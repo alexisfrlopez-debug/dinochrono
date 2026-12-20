@@ -1,0 +1,24 @@
+# Identifiants — JAMAIS dans le dépôt
+upload/
+token*.txt
+*client_secret*.json
+*service_account*.json
+*.pem
+*.key
+
+# Environnements et artefacts régénérables
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+sauvegarde.json
+
+# Bac à sable local (hors périmètre du dépôt propre)
+download/
+skills/
+tools/nsis/
+tools/*.deb
+build/app_nw/
+build/*.zip
+build/*.exe
+build/*.git

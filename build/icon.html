@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family:'Luckiest Guy'; src:url('../game/assets/LuckiestGuy-Regular.ttf') format('truetype'); font-weight:400; }
+  html,body { margin:0; padding:0; background:#333; }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="512" height="512"></canvas>
+<script src="../game/js/util.js"></script>
+<script src="../game/js/art_core.js"></script>
+<script>
+window.addEventListener('load', async () => {
+  try { await document.fonts.load('64px "Luckiest Guy"'); } catch (e) { }
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#FFD98E'); g.addColorStop(1, '#FF9E6D');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+  Art.glow(ctx, 400, 120, 150, '#FF8A5C', .8);
+  Art.circ(ctx, 400, 120, 52, '#FF8A5C');
+  ctx.fillStyle = '#E8A96C'; ctx.fillRect(0, 424, 512, 88);
+  ctx.fillStyle = '#D89455'; ctx.fillRect(0, 424, 512, 14);
+  ctx.save(); ctx.translate(236, 434); ctx.scale(2.35, 2.35);
+  Char.draw(ctx, 1, { t: 1.2, auSol: true, phase: 0.6 });
+  ctx.restore();
+  Art.star(ctx, 96, 128, 20, .3, '#FFF6E3', null);
+  Art.star(ctx, 452, 336, 15, .8, '#FFD23F', null);
+  Art.star(ctx, 148, 300, 10, .2, '#FFF6E3', null);
+  window.__iconePret = true;
+});
+</script>
+</body>
+</html>

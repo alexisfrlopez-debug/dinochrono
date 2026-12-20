@@ -1,0 +1,128 @@
+/* DINOCHRONO — utilitaires : maths, aléatoire, sauvegarde */
+'use strict';
+
+const U = {
+  clamp: (v, a, b) => v < a ? a : (v > b ? b : v),
+  lerp: (a, b, t) => a + (b - a) * t,
+  rand: (a, b) => a + Math.random() * (b - a),
+  randi: (a, b) => Math.floor(a + Math.random() * (b - a + 1)),
+  choice: (arr) => arr[Math.floor(Math.random() * arr.length)],
+  chance: (p) => Math.random() < p,
+  easeOut: (t) => 1 - Math.pow(1 - t, 3),
+  easeIn: (t) => t * t * t,
+  easeInOut: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  back: (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+  fmt: (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
+  fmt1: (n) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ','),
+  hex2rgb: (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)],
+  hexA: (hex, a) => { const c = U.hex2rgb(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; },
+  shade: (hex, f) => {
+    let [r, g, b] = U.hex2rgb(hex);
+    if (f >= 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+    else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
+    return `rgb(${r | 0},${g | 0},${b | 0})`;
+  },
+  mix: (h1, h2, t) => {
+    const a = U.hex2rgb(h1), b = U.hex2rgb(h2);
+    return `rgb(${a[0] + (b[0] - a[0]) * t | 0},${a[1] + (b[1] - a[1]) * t | 0},${a[2] + (b[2] - a[2]) * t | 0})`;
+  },
+};
+
+/* Constantes de jeu (unités de référence : 1080 px de haut) */
+const CFG = {
+  REF: 1080,
+  GRAVITE: 3600,
+  SAUT: -1215,
+  GRAVITE_MAINTENU: 1500,
+  MAINTIEN_MAX: 0.275,
+  VOL_GRAVITE: 1400,
+  VOL_IMPULSION: -600,
+  COYOTE: 0.09,
+  TAMPON: 0.12,
+  DINO_X: 0.21,
+  METRE: 10,
+  HAUTEURS_AIR: { haut: 168, bas: 76 },
+};
+
+/* ---------- Sauvegarde (localStorage + miroir fichier pour le mode portable) ---------- */
+const SAUVEGARDE_CLE = 'dinochrono_v1';
+
+const Save = {
+  data: null,
+
+  def() {
+    return {
+      t: 0,
+      opts: { vitesse: 1.0, volume: 8, plein: true },
+      debloque: 1,
+      aventureFinie: false,
+      best: {},
+      infiniRecord: 0,
+      pieces: 0,
+      pouvoirs: { ailes: 0, feu: 0, cornes: 0, licorne: 0, sablier: 0 },
+      succes: {},
+    };
+  },
+
+  cheminFichier() {
+    try {
+      if (window.nw && window.nw.require) {
+        const fs = window.nw.require('fs');
+        const path = window.nw.require('path');
+        return path.join(path.dirname(process.execPath), 'sauvegarde.json');
+      }
+    } catch (e) { }
+    return null;
+  },
+
+  load() {
+    let brut = null;
+    try { brut = localStorage.getItem(SAUVEGARDE_CLE); } catch (e) { }
+    let d = null;
+    try { if (brut) d = JSON.parse(brut); } catch (e) { d = null; }
+    const chemin = this.cheminFichier();
+    if (chemin) {
+      try {
+        const fs = window.nw.require('fs');
+        if (fs.existsSync(chemin)) {
+          const f = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+          if (!d || (f.t || 0) >= (d.t || 0)) d = f;
+        }
+      } catch (e) { }
+    }
+    const base = this.def();
+    this.data = Object.assign(base, d || {});
+    this.data.opts = Object.assign(this.def().opts, (d && d.opts) || {});
+    this.data.pouvoirs = Object.assign(this.def().pouvoirs, (d && d.pouvoirs) || {});
+    this.data.succes = (d && d.succes) || {};
+    this.data.best = (d && d.best) || {};
+    return this.data;
+  },
+
+  save() {
+    if (!this.data) return;
+    this.data.t = Date.now();
+    const brut = JSON.stringify(this.data);
+    try { localStorage.setItem(SAUVEGARDE_CLE, brut); } catch (e) { }
+    const chemin = this.cheminFichier();
+    if (chemin) {
+      try { window.nw.require('fs').writeFileSync(chemin, brut); } catch (e) { }
+    }
+  },
+
+  effacer() { this.data = this.def(); this.save(); },
+};
+
+/* Paramètres de debug passés dans l'URL (?era=3&bot=1&etat=playing…) */
+const DBG = (() => {
+  const q = new URLSearchParams(location.search);
+  const o = {};
+  if (q.has('era')) o.era = U.clamp(parseInt(q.get('era')) || 0, 0, 9);
+  if (q.has('etat')) o.etat = q.get('etat');
+  if (q.has('bot')) o.bot = true;
+  if (q.has('pouvoir')) o.pouvoir = q.get('pouvoir');
+  if (q.has('dieu')) o.dieu = true;
+  if (q.has('dist')) o.dist = parseInt(q.get('dist')) || 0;
+  if (q.has('vitesse')) o.vitesse = parseFloat(q.get('vitesse')) || 1;
+  return o;
+})();

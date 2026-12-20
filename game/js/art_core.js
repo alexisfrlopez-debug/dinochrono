@@ -1,0 +1,420 @@
+/* DINOCHRONO — art noyau : primitives, personnage, items, logo, portail */
+'use strict';
+
+const F_LOGO = '"Luckiest Guy", sans-serif';
+const F_UI = '"Baloo 2", "Noto Sans", sans-serif';
+
+const Art = {
+  /* rectangle arrondi (chemin) */
+  rrp(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  },
+  rr(ctx, x, y, w, h, r, fill, stroke, lw) {
+    this.rrp(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.stroke(); }
+  },
+  ell(ctx, x, y, rx, ry, fill, stroke, lw) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.stroke(); }
+  },
+  circ(ctx, x, y, r, fill, stroke, lw) { this.ell(ctx, x, y, r, r, fill, stroke, lw); },
+  poly(ctx, pts, fill, stroke, lw) {
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.lineJoin = 'round'; ctx.stroke(); }
+  },
+  tri(ctx, x, y, w, h, fill, stroke, lw) {
+    this.poly(ctx, [[x - w / 2, y], [x + w / 2, y], [x, y - h]], fill, stroke, lw);
+  },
+  star(ctx, x, y, r, rot, fill, stroke, lw) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rr2 = i % 2 ? r * 0.45 : r;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const px = Math.cos(a) * rr2, py = Math.sin(a) * rr2;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+    ctx.restore();
+  },
+  glow(ctx, x, y, r, color, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, U.hexA(color, a === undefined ? 0.5 : a));
+    g.addColorStop(1, U.hexA(color, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  },
+  line(ctx, x1, y1, x2, y2, color, lw, cap) {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 3; ctx.lineCap = cap || 'round'; ctx.stroke();
+  },
+  /* œil mignon */
+  eye(ctx, x, y, r, opt) {
+    opt = opt || {};
+    const blanc = opt.blanc || '#FFFFFF';
+    const noir = opt.noir || '#241D33';
+    if (opt.blinde) { // paupière fermée
+      Art.line(ctx, x - r * .8, y, x + r * .8, y, noir, r * .5);
+      return;
+    }
+    Art.circ(ctx, x, y, r, blanc, noir, r * 0.18);
+    const px = x + (opt.vx || 0) * r * .35, py = y + (opt.vy || 0) * r * .35;
+    Art.circ(ctx, px, py + r * .1, r * .42, noir);
+    if (opt.r > 5 && !opt.plat) Art.circ(ctx, px - r * .18, py - r * .08, r * .12, '#FFFFFF');
+  },
+  /* œil en croix (mort) */
+  eyeX(ctx, x, y, r, noir) {
+    noir = noir || '#241D33';
+    const k = r * .7;
+    Art.line(ctx, x - k, y - k, x + k, y + k, noir, r * .45);
+    Art.line(ctx, x - k, y + k, x + k, y - k, noir, r * .45);
+  },
+  txt(ctx, str, x, y, opt) {
+    opt = opt || {};
+    const s = opt.s || 1;
+    const fs = (opt.size || 40) * s;
+    ctx.font = `${opt.gras ? '700 ' : ''}${fs}px ${opt.police || F_UI}`;
+    ctx.textAlign = opt.align || 'center';
+    ctx.textBaseline = opt.baseline || 'middle';
+    if (opt.lw) {
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = opt.contour || '#241D33';
+      ctx.lineWidth = opt.lw * s;
+      ctx.strokeText(str, x, y);
+    }
+    if (opt.fill) { ctx.fillStyle = opt.fill; ctx.fillText(str, x, y); }
+    else { ctx.fillStyle = '#241D33'; ctx.fillText(str, x, y); }
+  },
+  /* texte avec mesure */
+  mesure(ctx, str, size, s, gras, police) {
+    ctx.font = `${gras ? '700 ' : ''}${size * (s || 1)}px ${police || F_UI}`;
+    return ctx.measureText(str).width;
+  },
+  /* nuage cartoon */
+  nuage(ctx, x, y, r, fill, alpha) {
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(x, y, r * .55, Math.PI, Math.PI * 1.9);
+    ctx.arc(x + r * .5, y - r * .28, r * .48, Math.PI * .8, Math.PI * 1.95);
+    ctx.arc(x + r * .95, y, r * .5, Math.PI * 1.1, Math.PI * 2.05);
+    ctx.arc(x + r * .5, y + r * .3, r * .55, Math.PI * 1.95, Math.PI * .98);
+    ctx.closePath(); ctx.fill();
+    if (alpha !== undefined) ctx.globalAlpha = 1;
+  },
+};
+
+/* palette du personnage */
+const PAL_DINO = {
+  corps: '#57C4A3', corps2: '#3DAA8A', ventre: '#FFF3D2',
+  contour: '#243038', joue: '#FF9BB0', douille: '#2E8C79',
+};
+const PAL_LICORNE = {
+  corps: '#FDF6FF', corps2: '#EBD8F7', ventre: '#FFD9EE',
+  contour: '#4A3358', joue: '#FFA9C4', douille: '#D9B8FF',
+  criniere: ['#FF5E7E', '#FFB84D', '#FFE14D', '#4DE1A0', '#5EB1FF'],
+};
+
+/* ---------- Personnage ---------- */
+const Char = {
+  /* ctx déjà translaté aux pieds du dino ; s = échelle ; o = état */
+  draw(ctx, s, o) {
+    o = o || {};
+    const t = o.t || 0;
+    const licorne = o.forme === 'licorne';
+    const P = licorne ? PAL_LICORNE : PAL_DINO;
+    const noir = P.contour;
+    const w = 2.6 * s; // épaisseur des contours
+
+    ctx.save();
+    // écrasement / étirement
+    const sq = o.squash || 0;
+    ctx.scale(1 + sq, 1 - sq);
+    if (o.incline) ctx.rotate(o.incline);
+    if (o.mort) ctx.rotate(-0.22);
+
+    // ---------- ailes (derrière) ----------
+    if (o.ailes || licorne) {
+      const bat = o.battement || 0;
+      const open = o.auSol ? 0.25 + Math.sin(t * 6) * 0.08 : 0.55 + Math.sin(bat * 8) * 0.5;
+      for (const cote of [-1, 1]) {
+        ctx.save();
+        ctx.translate(-14 * s, -80 * s);
+        ctx.scale(cote, 1);
+        ctx.rotate(open * (o.monter ? -0.5 : 0.35));
+        const wc = licorne ? '#FFFFFF' : '#F4EFFF';
+        const wr = licorne ? '#F2C7E8' : '#C9B6E8';
+        for (let i = 0; i < 4; i++) {
+          const L = (64 - i * 10) * s, H = (16 - i * 2.5) * s;
+          Art.ell(ctx, -L / 2, (i - 1.5) * 9 * s, L / 2, H, i === 0 ? wr : wc, noir, w * .9);
+        }
+        ctx.restore();
+      }
+    }
+
+    // ---------- queue ----------
+    ctx.save();
+    ctx.translate(-30 * s, -58 * s);
+    ctx.rotate(o.auSol ? Math.sin(t * 7) * 0.07 - 0.18 : -0.42 + Math.sin(t * 9) * 0.05);
+    Art.ell(ctx, -22 * s, 6 * s, 24 * s, 12 * s, P.corps2, noir, w);
+    if (licorne) { // bout de queue arc-en-ciel
+      const cols = PAL_LICORNE.criniere;
+      for (let i = 0; i < 5; i++)
+        Art.circ(ctx, -40 * s, 6 * s, 7 * s - i * s, cols[i], null);
+      Art.circ(ctx, -40 * s, 6 * s, 7 * s, null, noir, w * .8);
+    } else {
+      Art.ell(ctx, -42 * s, 8 * s, 8 * s, 7 * s, PAL_DINO.corps, noir, w);
+    }
+    ctx.restore();
+
+    // ---------- jambes ----------
+    const ph = o.phase || 0;
+    const jambe = (hx, est) => {
+      ctx.save();
+      ctx.translate(hx * s, -42 * s);
+      let ang = 0, lev = 0;
+      if (!o.auSol) { ang = est ? 0.35 : -0.3; }
+      else { ang = Math.sin(ph + (est ? 0 : Math.PI)) * 0.62; lev = Math.max(0, -Math.cos(ph + (est ? 0 : Math.PI))) * 10 * s; }
+      ctx.rotate(ang);
+      Art.rr(ctx, -9 * s, 0, 18 * s, 44 * s - lev, 9 * s, P.corps, noir, w);
+      Art.rr(ctx, -9 * s, 30 * s - lev, 30 * s, 14 * s, 6 * s, P.corps, noir, w); // pied
+      ctx.restore();
+    };
+    jambe(-6, false);
+
+    // ---------- corps ----------
+    Art.ell(ctx, -4 * s, -62 * s, 44 * s, 40 * s, P.corps, noir, w);
+    Art.ell(ctx, 2 * s, -50 * s, 27 * s, 27 * s, P.ventre, null); // ventre
+    if (licorne) { Art.ell(ctx, 2 * s, -50 * s, 12 * s, 10 * s, '#FFC1DA', null); }
+
+    // ---------- épi / cornes ----------
+    if (!licorne) {
+      for (let i = 0; i < 4; i++) {
+        const ex = -30 + i * 16, ey = -98 + i * 2;
+        Art.tri(ctx, ex * s, ey * s, 16 * s, 14 * s, P.douille, noir, w * .8);
+      }
+    }
+    if (o.cornes) { // cornes de dragon
+      for (const cx of [18, 40]) {
+        ctx.save();
+        ctx.translate(cx * s, -110 * s);
+        ctx.rotate(cx < 30 ? -0.35 : 0.3);
+        Art.ell(ctx, 0, -12 * s, 7 * s, 16 * s, '#E0485E', noir, w);
+        Art.tri(ctx, 0, -26 * s, 10 * s, 12 * s, '#FFC93C', null);
+        ctx.restore();
+      }
+    }
+
+    // ---------- tête ----------
+    const hy = -92 * s;
+    Art.circ(ctx, 30 * s, hy, 36 * s, P.corps, noir, w);
+    Art.rr(ctx, 48 * s, hy + 12 * s, 34 * s, 24 * s, 11 * s, P.corps, noir, w); // museau
+    // bouche
+    if (o.bouche || o.mort) {
+      Art.circ(ctx, 70 * s, hy + 26 * s, 7 * s, P.contour, null);
+    }
+    if (o.feu) { // lueur de feu
+      Art.glow(ctx, 74 * s, hy + 24 * s, 20 * s, '#FF8A2A', .55);
+    }
+    if (licorne) { // corne dorée
+      ctx.save();
+      ctx.translate(38 * s, hy - 32 * s); ctx.rotate(0.12);
+      Art.tri(ctx, 0, 0, 14 * s, 30 * s, '#FFD23F', P.contour, w);
+      Art.line(ctx, -4 * s, -8 * s, 5 * s, -12 * s, U.hexA('#FFFFFF', .8), 2 * s);
+      ctx.restore();
+      // crinière arc-en-ciel
+      const cols = PAL_LICORNE.craniere || PAL_LICORNE.criniere;
+      for (let i = 0; i < 5; i++) {
+        Art.ell(ctx, (10 - i * 9) * s, (hy - 30 + i * 7) * s, 9 * s, 13 * s, cols[i], null);
+        Art.ell(ctx, (10 - i * 9) * s, (hy - 30 + i * 7) * s, 9 * s, 13 * s, null, P.contour, w * .7);
+      }
+    }
+    // œil
+    const ex = 38 * s, ey = hy - 4 * s;
+    if (o.mort) Art.eyeX(ctx, ex, ey, 8 * s, noir);
+    else if (licorne) {
+      Art.eye(ctx, ex, ey, 9 * s, { vx: .2, r: 9 * s });
+      Art.line(ctx, ex - 10 * s, ey - 10 * s, ex - 2 * s, ey - 12 * s, P.contour, 2 * s); // cil
+      Art.line(ctx, ex - 11 * s, ey - 5 * s, ex - 3 * s, ey - 9 * s, P.contour, 2 * s);
+    } else {
+      const cligne = (t % 3.7) < 0.12;
+      Art.eye(ctx, ex, ey, 9 * s, { vx: .3, blinde: cligne, r: 9 * s });
+    }
+    // joue
+    Art.circ(ctx, 26 * s, hy + 14 * s, 6 * s, U.hexA(P.joue, .55), null);
+    if (!licorne) Art.circ(ctx, -14 * s, -60 * s, 7 * s, U.hexA(P.joue, .4), null);
+
+    // petit bras
+    ctx.save();
+    ctx.translate(10 * s, -66 * s);
+    ctx.rotate(o.auSol ? Math.sin(ph * 2) * .18 - .2 : -0.7);
+    Art.rr(ctx, 0, -4 * s, 22 * s, 10 * s, 5 * s, P.corps2, noir, w * .9);
+    ctx.restore();
+
+    jambe(16, true);
+    ctx.restore();
+  },
+};
+
+/* ---------- Items bonus ---------- */
+const ITEMS = {
+  piece: { nom: 'Pièce', couleur: '#FFC93C' },
+  ailes: { nom: 'Ailes de Pégasaure', couleur: '#7EE0FF', duree: 8 },
+  feu: { nom: 'Souffle de Pyro-Rex', couleur: '#FF7A3D', duree: 8 },
+  cornes: { nom: 'Cornes de Dracosaure', couleur: '#FF5E7E', duree: 8 },
+  licorne: { nom: 'Licorne Étoilée', couleur: '#C89BFF', duree: 10 },
+  sablier: { nom: 'Chrono-Sieste', couleur: '#6FDCFF', duree: 6 },
+};
+
+const ItemsArt = {
+  rayon: 30,
+  bulle(ctx, k, s, t) {
+    const it = ITEMS[k];
+    const R = 34 * s;
+    const bob = Math.sin(t * 3 + (k.charCodeAt(0) % 5)) * 5 * s;
+    ctx.save(); ctx.translate(0, bob);
+    Art.glow(ctx, 0, 0, R * 2.1, it.couleur, .30 + Math.sin(t * 5) * .08);
+    Art.circ(ctx, 0, 0, R, '#FFFFFF', it.couleur, 3.4 * s);
+    this.icone(ctx, k, s, t);
+    ctx.restore();
+  },
+  icone(ctx, k, s, t) {
+    const c = ITEMS[k].couleur;
+    switch (k) {
+      case 'piece': {
+        Art.circ(ctx, 0, 0, 20 * s, '#FFD84D', '#B8860B', 3 * s);
+        Art.star(ctx, 0, 0, 11 * s, t, '#FFEB99', '#B8860B', 2 * s);
+        break;
+      }
+      case 'ailes': {
+        for (const cote of [-1, 1]) {
+          ctx.save(); ctx.scale(cote, 1); ctx.rotate(Math.sin(t * 6) * .12 - .15);
+          Art.ell(ctx, -14 * s, 0, 15 * s, 7 * s, '#EFD9FF', '#241D33', 2.5 * s);
+          Art.ell(ctx, -9 * s, 7 * s, 10 * s, 5 * s, '#FFFFFF', '#241D33', 2 * s);
+          ctx.restore();
+        }
+        break;
+      }
+      case 'feu': {
+        Art.glow(ctx, 0, 0, 26 * s, '#FF8A2A', .5);
+        Art.poly(ctx, [[-2, -22], [10, -6], [6, 2], [14, 6], [4, 22], [-8, 12], [-14, 4], [-10, -8]]
+          .map(p => [p[0] * s, p[1] * s]), '#FF9E3D', '#D14E14', 2.6 * s);
+        Art.poly(ctx, [[-2, -10], [5, 0], [1, 4], [4, 12], [-5, 6], [-7, -2]]
+          .map(p => [p[0] * s, p[1] * s]), '#FFDD55', null);
+        break;
+      }
+      case 'cornes': {
+        for (const cote of [-1, 1]) {
+          ctx.save(); ctx.scale(cote, 1);
+          Art.ell(ctx, 8 * s, -8 * s, 6 * s, 15 * s, '#E0485E', '#241D33', 2.4 * s);
+          Art.circ(ctx, 11 * s, -21 * s, 5 * s, '#FFC93C', '#241D33', 2 * s);
+          ctx.restore();
+        }
+        break;
+      }
+      case 'licorne': {
+        const cols = PAL_LICORNE.criniere;
+        for (let i = 0; i < 5; i++) {
+          const a = t * 2 + i * Math.PI * 2 / 5;
+          Art.circ(ctx, Math.cos(a) * 13 * s, Math.sin(a) * 13 * s, 5.5 * s, cols[i], null);
+        }
+        Art.circ(ctx, 0, 0, 9 * s, '#FFFFFF', '#4A3358', 2.4 * s);
+        Art.tri(ctx, 0, -20 * s, 9 * s, 14 * s, '#FFD23F', '#4A3358', 2 * s);
+        Art.star(ctx, 12 * s, -14 * s, 5 * s, t * 2, '#FFD23F', null);
+        break;
+      }
+      case 'sablier': {
+        Art.rr(ctx, -14 * s, -22 * s, 28 * s, 44 * s, 8 * s, U.hexA('#BEEFFF', .9), '#241D33', 2.6 * s);
+        Art.poly(ctx, [[-9 * s, -17 * s], [9 * s, -17 * s], [-9 * s, 17 * s], [9 * s, 17 * s]], U.hexA('#6FDCFF', .35), null);
+        Art.tri(ctx, 0, 2 * s, 16 * s, 12 * s, '#FFD23F', '#241D33', 2 * s);
+        Art.tri(ctx, 0, -4 * s, 16 * s, -12 * s, '#FFD23F', '#241D33', 2 * s);
+        break;
+      }
+    }
+  },
+};
+
+/* ---------- Logo ---------- */
+const Logo = {
+  texte(ctx, cx, y, s, t, W) {
+    let size = 120 * s;
+    const str = 'DINOCHRONO';
+    let tw = Art.mesure(ctx, str, size, 1, false, F_LOGO);
+    if (tw > W * 0.86) size *= W * 0.86 / tw;
+    tw = Art.mesure(ctx, str, size, 1, false, F_LOGO);
+    ctx.save();
+    ctx.translate(cx, y);
+    ctx.rotate(Math.sin(t * .9) * .008);
+    // ombre
+    Art.txt(ctx, str, 4 * s, 7 * s, { police: F_LOGO, size, fill: U.hexA('#241D33', .35), lw: 0 });
+    Art.txt(ctx, str, 0, 0, {
+      police: F_LOGO, size, fill: '#FFF6E3',
+      lw: size * .14, contour: '#243038', s: 1
+    });
+    // reflet
+    ctx.save();
+    ctx.beginPath(); ctx.rect(-W / 2, -size * .78, W, size * .34); ctx.clip();
+    Art.txt(ctx, str, 0, 0, { police: F_LOGO, size, fill: '#FFFFFF', lw: 0, s: 1 });
+    ctx.restore();
+    ctx.restore();
+    return size;
+  },
+  sousTitre(ctx, cx, y, s, t, accent) {
+    const pulse = 1 + Math.sin(t * 2) * .015;
+    Art.txt(ctx, 'LE PARADOXE TEMPOREL DU DINOSAURE', cx, y, {
+      police: F_UI, gras: true, size: 30 * pulse, fill: '#FFE9B8',
+      lw: 8 * s, contour: '#243038', s
+    });
+  },
+};
+
+/* ---------- Portail de fin de niveau ---------- */
+const Portail = {
+  draw(ctx, x, gy, s, era, t) {
+    const W = 120 * s, H = 180 * s;
+    const base = gy;
+    const cx = x, top = base - H;
+    // marches
+    Art.rr(ctx, cx - W / 2 - 14 * s, base - 10 * s, W + 28 * s, 12 * s, 6 * s, era.pal.sol2, era.pal.contour, 3 * s);
+    // arche
+    Art.glow(ctx, cx, base - H / 2, W * 1.5, era.pal.accent, .35);
+    ctx.beginPath();
+    ctx.moveTo(cx - W / 2, base);
+    ctx.lineTo(cx - W / 2, top + W / 2);
+    ctx.arc(cx, top + W / 2, W / 2, Math.PI, 0);
+    ctx.lineTo(cx + W / 2, base);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(cx, top, cx, base);
+    g.addColorStop(0, U.hexA('#FFFFFF', .85));
+    g.addColorStop(.5, U.hexA(era.pal.accent, .75));
+    g.addColorStop(1, U.hexA(era.pal.accent, .55));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = era.pal.contour || '#243038'; ctx.lineWidth = 5 * s; ctx.stroke();
+    // tourbillon
+    for (let i = 0; i < 7; i++) {
+      const a = t * 2.2 + i * Math.PI * 2 / 7;
+      const rr2 = (W / 2 - 14 * s) * (1 - (t * .5 + i / 7) % 1);
+      Art.circ(ctx, cx + Math.cos(a) * rr2, base - H / 2 + Math.sin(a) * rr2 * .9, 4.5 * s, ['#FFFFFF', '#FFE14D', era.pal.accent][i % 3], null);
+    }
+    // étincelles
+    for (let i = 0; i < 4; i++) {
+      const sy = top - 8 * s + ((t * 40 + i * 45) % (H * .5));
+      Art.star(ctx, cx + (i % 2 ? -W / 2 - 12 * s : W / 2 + 12 * s), sy, 5 * s, t * 3 + i, '#FFD23F', null);
+    }
+  },
+};

@@ -1,0 +1,636 @@
+/* DINOCHRONO — interface : écrans, menus à un bouton, HUD, bandeaux, cartes */
+'use strict';
+
+const UI = {
+  focus: 0, bas: false, maintienT: 0, dejaValide: false, repeteT: 0,
+  zones: [], toasts: [],
+  bandeauTxt: '', bandeauT: 0, bandeauTmax: 0,
+  accueilT: 0,
+
+  /* ---------- Navigation un bouton ---------- */
+  entrer(etat, focus) {
+    Jeu.etat = etat;
+    this.focus = focus || 0; this.bas = false; this.maintienT = 0; this.dejaValide = false;
+    Au.clic();
+  },
+
+  espaceBas() {
+    const e = Jeu.etat;
+    if (e === 'titre') { Au.ensure(); this.entrer('menu'); return; }
+    if (e === 'intro') { Jeu.introT = 99; return; }
+    if (e === 'joue') return; // géré par Jeu
+    if (e === 'mort' && Jeu.mortT < 0.9) return;
+    this.bas = true; this.maintienT = 0; this.dejaValide = false; this.repeteT = 0;
+  },
+
+  espaceHaut() {
+    if (!this.bas) return;
+    const court = this.maintienT < 0.42;
+    this.bas = false; this.maintienT = 0;
+    if (!this.dejaValide && court) this.tap();
+  },
+
+  majMaintien(dt) {
+    if (Jeu.etat === 'joue' || !this.bas) return;
+    this.maintienT += dt;
+    if (!this.dejaValide && this.maintienT >= 0.42) {
+      this.dejaValide = true; this.repeteT = 0;
+      this.valider();
+    } else if (this.dejaValide && this.ligneRepetable()) {
+      this.repeteT += dt;
+      if (this.repeteT > 0.3) { this.repeteT = 0; this.valider(); }
+    }
+  },
+
+  tap() {
+    const e = Jeu.etat;
+    if (e === 'mort') { this.rejouer(); return; }
+    if (e === 'finNiveau') { this.niveauSuivant(); return; }
+    if (e === 'victoire') { Jeu.demarrer('infini'); return; }
+    if (e === 'aide' || e === 'succes') { this.entrer('menu'); return; }
+    const n = this.nbItems();
+    if (n > 0) { this.focus = (this.focus + 1) % n; Au.clic(); }
+  },
+
+  valider() {
+    const e = Jeu.etat;
+    if (e === 'mort') { this.entrer('menu'); return; }
+    if (e === 'finNiveau') { this.entrer('menu'); return; }
+    if (e === 'victoire') { this.entrer('menu'); return; }
+    if (e === 'menu') {
+      const lvl = this.prochainNiveau();
+      switch (this.focus) {
+        case 0: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl); break;
+        case 1: this.entrer('niveaux'); break;
+        case 2: this.entrer('options'); break;
+        case 3: this.entrer('succes'); break;
+        case 4: this.entrer('aide'); break;
+      }
+      return;
+    }
+    if (e === 'options') {
+      const o = Save.data.opts;
+      switch (this.focus) {
+        case 0: o.vitesse = Math.round((o.vitesse + 0.1) * 10) / 10; if (o.vitesse > 1.5) o.vitesse = 0.5; Save.save(); Au.clic(); break;
+        case 1: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
+        case 2: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
+        case 3: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
+        case 4: this.entrer('menu'); break;
+      }
+      return;
+    }
+    if (e === 'niveaux') {
+      if (this.focus >= 10) {
+        if (Save.data.aventureFinie) Jeu.demarrer('infini');
+        else { this.bandeau('Termine d\'abord l\'aventure, explorateur du temps !', 2.6); Au.clic(); }
+      } else {
+        const n = this.focus + 1;
+        if (n <= Save.data.debloque) Jeu.demarrer(n);
+        else { this.bandeau('Ce tableau est encore dans la brume temporelle…', 2.6); Au.clic(); }
+      }
+      return;
+    }
+    if (e === 'succes') { this.entrer('menu'); return; }
+    if (e === 'aide') { this.entrer('menu'); return; }
+    if (e === 'pause') {
+      switch (this.focus) {
+        case 0: Jeu.etat = 'joue'; Au.ensure(); this.bas = false; break;
+        case 1: Jeu.demarrer(Jeu.infini ? 'infini' : Jeu.niveau); break;
+        case 2: Au.musiqueStop(); this.entrer('menu'); break;
+      }
+    }
+  },
+
+  ligneRepetable() {
+    return Jeu.etat === 'options' && this.focus <= 1;
+  },
+
+  nbItems() {
+    switch (Jeu.etat) {
+      case 'menu': return 5;
+      case 'options': return 5;
+      case 'niveaux': return 11;
+      case 'succes': return 13; // 12 succès + RETOUR
+      case 'pause': return 3;
+    }
+    return 0;
+  },
+
+  prochainNiveau() { return U.clamp(Save.data.debloque, 1, 10); },
+
+  rejouer() { Jeu.demarrer(Jeu.infini ? 'infini' : Jeu.niveau); },
+  niveauSuivant() {
+    if (Jeu.niveau >= 10) this.entrer('menu');
+    else Jeu.demarrer(Jeu.niveau + 1);
+  },
+
+  /* clic souris/tactile : zone → action */
+  clic(x, y) {
+    const e = Jeu.etat;
+    if (e === 'titre') { Au.ensure(); this.entrer('menu'); return; }
+    if (e === 'joue') return;
+    for (const z of this.zones) {
+      if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
+        if (z.action === 'valider') { this.focus = z.idx; this.valider(); }
+        else if (z.action === 'tap') { this.focus = z.idx || 0; this.tap(); }
+        return;
+      }
+    }
+  },
+
+  fleche(dir) {
+    if (Jeu.etat === 'niveaux') {
+      const n = 11;
+      this.focus = (this.focus + (dir > 0 ? 1 : n - 1)) % n;
+      Au.clic();
+    } else if (['menu', 'options', 'succes', 'pause'].includes(Jeu.etat)) {
+      const n = this.nbItems();
+      this.focus = (this.focus + (dir > 0 ? 1 : n - 1)) % n;
+      Au.clic();
+    }
+  },
+
+  retour() {
+    const e = Jeu.etat;
+    if (e === 'joue') { Jeu.etat = 'pause'; this.focus = 0; return; }
+    if (e === 'pause') { Jeu.etat = 'joue'; return; }
+    if (['menu', 'options', 'niveaux', 'succes', 'aide'].includes(e)) this.entrer('menu');
+  },
+
+  /* ---------- Bandeaux & toasts ---------- */
+  bandeau(txt, duree) {
+    this.bandeauTxt = txt; this.bandeauT = duree || 3.6; this.bandeauTmax = this.bandeauT;
+  },
+  toastSucces(a) {
+    this.toasts.push({ a, vie: 3.4, tmax: 3.4 });
+  },
+
+  maj(dt) {
+    if (this.bandeauT > 0) this.bandeauT -= dt;
+    for (let i = this.toasts.length - 1; i >= 0; i--) {
+      const t = this.toasts[i];
+      t.vie -= dt;
+      if (t.vie <= 0) this.toasts.splice(i, 1);
+    }
+    this.majMaintien(dt);
+  },
+
+  /* ============================================================= */
+  rendu(ctx) {
+    const J = Jeu, W = J.W, H = J.H, s = J.s;
+    this.zones.length = 0;
+    this.accueilT += 1 / 60;
+
+    J.renduMonde();
+    const e = J.etat;
+    if (e === 'titre') this.rTitre(ctx, s);
+    else if (e === 'menu') this.rMenu(ctx, s);
+    else if (e === 'niveaux') this.rNiveaux(ctx, s);
+    else if (e === 'options') this.rOptions(ctx, s);
+    else if (e === 'succes') this.rSucces(ctx, s);
+    else if (e === 'aide') this.rAide(ctx, s);
+    else if (e === 'intro') this.rIntro(ctx, s);
+    else if (e === 'joue') this.rHUD(ctx, s);
+    else if (e === 'pause') { this.rVoile(ctx); this.rPause(ctx, s); }
+    else if (e === 'mort') this.rMort(ctx, s);
+    else if (e === 'finNiveau') this.rFinNiveau(ctx, s);
+    else if (e === 'victoire') this.rVictoire(ctx, s);
+
+    this.rBandeau(ctx, s);
+    this.rToasts(ctx, s);
+  },
+
+  panneau(ctx, x, y, w, h, alpha) {
+    Art.rr(ctx, x, y, w, h, 22, `rgba(20,14,38,${alpha || .82})`, '#241D33', 4);
+  },
+
+  /* ---------- Titre ---------- */
+  rTitre(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    ctx.fillStyle = 'rgba(18,10,34,0.35)'; ctx.fillRect(0, 0, W, H);
+    const cy = H * 0.34;
+    const taille = Logo.texte(ctx, W / 2, cy, s, J.t, W);
+    Logo.sousTitre(ctx, W / 2, cy + taille * 0.72, s, J.t);
+    // dino qui court déjà dans le décor
+    const pulse = 1 + Math.sin(J.t * 3.2) * .05;
+    Art.txt(ctx, 'APPUYE SUR  ESPACE', W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
+    Art.txt(ctx, 'pour entrer dans la brèche temporelle', W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
+    Art.txt(ctx, 'v1.0 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+  },
+
+  /* ---------- Élément de menu générique ---------- */
+  itemMenu(ctx, s, cx, y, w, idx, label, sous, opts) {
+    opts = opts || {};
+    const J = Jeu, H = J.H;
+    const actif = this.focus === idx && !opts.sansFocus;
+    const h = 92 * s;
+    const k = actif ? 1 + Math.sin(J.t * 6) * .006 : 1;
+    const ww = w * (actif ? 1.02 : .94) * k;
+    const x = cx - ww / 2;
+    // fond
+    Art.rr(ctx, x, y, ww, h, 20 * s, actif ? 'rgba(46,32,72,0.92)' : 'rgba(28,20,48,0.78)', actif ? J.pal.accent : '#3A2E58', actif ? 5 : 3);
+    // pastèche gauche
+    if (opts.pastille) {
+      Art.rr(ctx, x + 14 * s, y + h / 2 - 26 * s, 52 * s, 52 * s, 14 * s, opts.pastille, null);
+      Art.circ(ctx, x + 40 * s, y + h / 2, 10 * s, 'rgba(255,255,255,0.35)', null);
+    }
+    const tx = opts.pastille ? x + 92 * s : x + 34 * s;
+    Art.txt(ctx, label, tx, y + h / 2 - (sous ? 12 * s : 0), { police: F_LOGO, size: 34, fill: actif ? '#FFF6E3' : '#C9BEE0', align: 'left', lw: 0, s });
+    if (sous) Art.txt(ctx, sous, tx, y + h / 2 + 22 * s, { police: F_UI, size: 21, fill: actif ? '#FFE9B8' : '#B8A8D0', align: 'left', s });
+    // valeur à droite (pour les options)
+    if (opts.valeur !== undefined) {
+      Art.txt(ctx, opts.valeur, x + ww - 30 * s, y + h / 2, { police: F_LOGO, size: 32, fill: '#FFF6E3', align: 'right', s });
+    }
+    // flèche du focus
+    if (actif) {
+      const ax = cx - w / 2 - 44 * s;
+      const bounce = Math.sin(J.t * 7) * 6 * s;
+      Art.poly(ctx, [[ax + 16 * s, y + h / 2 - 12 * s], [ax + 16 * s, y + h / 2 + 12 * s], [ax - 6 * s, y + h / 2]], J.pal.accent, null);
+      // barre de maintien
+      if (this.bas && !this.dejaValide) {
+        const p = U.clamp(this.maintienT / .42, 0, 1);
+        Art.rr(ctx, x + 10 * s, y + h - 9 * s, (ww - 20 * s) * p, 6 * s, 3 * s, '#FFD23F', null);
+      } else if (this.bas && this.dejaValide) {
+        Art.rr(ctx, x + 10 * s, y + h - 9 * s, ww - 20 * s, 6 * s, 3 * s, '#4DE1A0', null);
+      }
+    }
+    this.zones.push({ x, y, w: ww, h, idx, action: 'valider' });
+  },
+
+  hintBas(ctx, s) {
+    const J = Jeu;
+    Art.txt(ctx, 'ESPACE : choisir un item   —   ESPACE MAINTENU : valider', J.W / 2, J.H - 36 * s, { police: F_UI, size: 21, fill: 'rgba(255,246,227,0.8)', s });
+  },
+
+  rMenu(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    ctx.fillStyle = 'rgba(18,10,34,0.45)'; ctx.fillRect(0, 0, W, H);
+    Art.txt(ctx, 'DINOCHRONO', W / 2, 88 * s, { police: F_LOGO, size: 62, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
+    const w = Math.min(640 * s, W * .8);
+    const y0 = H * .24;
+    const h = 92 * s, gap = 18 * s;
+    const items = [
+      ['JOUER', Save.data.aventureFinie ? 'Course infinie — paradoxe résolu !' : 'Tableau ' + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
+      ['TABLEAUX', 'Choisir une époque', '#FFB84D'],
+      ['OPTIONS', 'Vitesse, volume, plein écran', '#7EE0FF'],
+      ['SUCCÈS', Object.keys(Save.data.succes).length + ' / ' + ACH.length + ' débloqués', '#4DE1A0'],
+      ['AIDE', 'Comment jouer (et pourquoi)', '#C89BFF'],
+    ];
+    items.forEach((it, i) => {
+      this.itemMenu(ctx, s, W / 2, y0 + i * (h + gap), w, i, it[0], it[1], { pastille: it[2] });
+    });
+    this.hintBas(ctx, s);
+  },
+
+  /* ---------- Tableaux (niveaux) ---------- */
+  rNiveaux(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    ctx.fillStyle = 'rgba(18,10,34,0.55)'; ctx.fillRect(0, 0, W, H);
+    Art.txt(ctx, 'LES 10 TABLEAUX DU TEMPS', W / 2, 80 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
+    const cols = 5;
+    const gapx = 18 * s, gapy = 26 * s;
+    const cw = Math.min(230 * s, (W - 60 * s - (cols - 1) * gapx) / cols), ch = 150 * s;
+    const gridW = cols * cw + (cols - 1) * gapx;
+    const x0 = W / 2 - gridW / 2, y0 = H * .19;
+    for (let i = 0; i < 10; i++) {
+      const cx = x0 + (i % cols) * (cw + gapx), cy = y0 + Math.floor(i / cols) * (ch + gapy);
+      const era = ERAS[i];
+      const actif = this.focus === i;
+      const ouvert = i + 1 <= Save.data.debloque;
+      // carte
+      Art.rr(ctx, cx, cy, cw, ch, 18 * s, actif ? 'rgba(46,32,72,.95)' : 'rgba(26,18,46,.85)', actif ? J.pal.accent : '#3A2E58', actif ? 5 : 3);
+      // bandeau époque
+      const g2 = ctx.createLinearGradient(0, cy, 0, cy + ch * .4);
+      g2.addColorStop(0, era.pal.ciel[0]); g2.addColorStop(1, era.pal.ciel[1]);
+      Art.rr(ctx, cx + 8 * s, cy + 8 * s, cw - 16 * s, ch * .32, 12 * s, g2, '#241D33', 2.5 * s);
+      Art.circ(ctx, cx + cw - 30 * s, cy + 8 * s + ch * .16, 11 * s, era.pal.soleil, '#241D33', 1.5 * s);
+      Art.txt(ctx, era.nomCourt || era.nom, cx + cw / 2 - 8 * s, cy + 8 * s + ch * .16, { police: F_UI, gras: true, size: 17, fill: '#241D33', align: 'center', s });
+      Art.txt(ctx, String(i + 1), cx + cw / 2, cy + ch * .62, { police: F_LOGO, size: 46, fill: ouvert ? '#FFF6E3' : '#6E6088', s });
+      const b = Save.data.best[i + 1];
+      Art.txt(ctx, b ? 'Record : ' + U.fmt(b.pts) : 'Non visité', cx + cw / 2, cy + ch - 20 * s, { police: F_UI, size: 16, fill: b ? '#FFE9B8' : '#C9BEE0', s });
+      if (!ouvert) {
+        ctx.globalAlpha = .92;
+        Art.circ(ctx, cx + cw / 2, cy + ch * .62, 24 * s, '#3A2E58', '#241D33', 3 * s);
+        Art.rr(ctx, cx + cw / 2 - 13 * s, cy + ch * .62 - 4 * s, 26 * s, 20 * s, 5 * s, '#241D33', null);
+        Art.rr(ctx, cx + cw / 2 - 8 * s, cy + ch * .62 - 11 * s, 16 * s, 11 * s, 5 * s, '#241D33', null);
+        Art.circ(ctx, cx + cw / 2, cy + ch * .62 + 5 * s, 3 * s, '#C9BEE0', null);
+        ctx.globalAlpha = 1;
+      }
+      if (actif) {
+        const p = this.bas && !this.dejaValide ? U.clamp(this.maintienT / .42, 0, 1) : (this.bas ? 1 : 0);
+        Art.rr(ctx, cx + 10 * s, cy + ch - 7 * s, (cw - 20 * s) * p, 6 * s, 3 * s, '#FFD23F', null);
+        Art.poly(ctx, [[cx + cw / 2 - 12 * s, cy - 14 * s], [cx + cw / 2 + 12 * s, cy - 14 * s], [cx + cw / 2, cy - 2 * s]], J.pal.accent, null);
+      }
+      this.zones.push({ x: cx, y: cy, w: cw, h: ch, idx: i, action: 'valider' });
+    }
+    // carte INFINI, centrée sous la grille
+    {
+      const i = 10;
+      const cx = W / 2 - cw / 2, cy = y0 + 2 * (ch + gapy);
+      const actif = this.focus === 10;
+      const ouvert = Save.data.aventureFinie;
+      Art.rr(ctx, cx, cy, cw, ch, 18 * s, actif ? 'rgba(46,32,72,.95)' : 'rgba(26,18,46,.85)', ouvert ? (actif ? '#FFD23F' : '#C89BFF') : '#3A2E58', actif ? 5 : 3);
+      const g2 = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+      PAL_LICORNE.criniere.forEach((c, k) => g2.addColorStop(k / 4, c));
+      Art.rr(ctx, cx + 8 * s, cy + 8 * s, cw - 16 * s, ch * .32, 12 * s, g2, '#241D33', 2.5 * s);
+      Art.txt(ctx, 'MODE', cx + cw / 2, cy + 8 * s + ch * .16, { police: F_UI, gras: true, size: 17, fill: '#FFFFFF', lw: 3 * s, contour: '#241D33', s });
+      Art.txt(ctx, 'INFINI', cx + cw / 2, cy + ch * .62, { police: F_LOGO, size: 40, fill: ouvert ? '#FFF6E3' : '#6E6088', s });
+      Art.txt(ctx, ouvert ? 'Record : ' + U.fmt(Save.data.infiniRecord) + ' m' : 'Fini l\'aventure !', cx + cw / 2, cy + ch - 20 * s, { police: F_UI, size: 16, fill: ouvert ? '#FFE9B8' : '#C9BEE0', s });
+      if (actif) {
+        const p = this.bas && !this.dejaValide ? U.clamp(this.maintienT / .42, 0, 1) : (this.bas ? 1 : 0);
+        Art.rr(ctx, cx + 10 * s, cy + ch - 7 * s, (cw - 20 * s) * p, 6 * s, 3 * s, '#FFD23F', null);
+      }
+      this.zones.push({ x: cx, y: cy, w: cw, h: ch, idx: 10, action: 'valider' });
+    }
+    this.hintBas(ctx, s);
+  },
+
+  /* ---------- Options ---------- */
+  rOptions(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    const o = Save.data.opts;
+    ctx.fillStyle = 'rgba(18,10,34,0.5)'; ctx.fillRect(0, 0, W, H);
+    Art.txt(ctx, 'OPTIONS', W / 2, 96 * s, { police: F_LOGO, size: 60, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
+    const w = Math.min(700 * s, W * .84);
+    const y0 = H * .26, h = 92 * s, gap = 18 * s;
+    const vitesseTxt = 'x' + U.fmt1(o.vitesse) + (o.vitesse <= 0.8 ? '  balade' : o.vitesse >= 1.3 ? '  turbo !' : '');
+    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'Adapte la difficulté — pour elle ou pour toi', { valeur: vitesseTxt });
+    this.itemMenu(ctx, s, W / 2, y0 + h + gap, w, 1, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10' });
+    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non' });
+    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E' });
+    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'RETOUR', 'Revenir au menu', {});
+    this.hintBas(ctx, s);
+  },
+
+  /* ---------- Succès ---------- */
+  rSucces(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    ctx.fillStyle = 'rgba(18,10,34,0.6)'; ctx.fillRect(0, 0, W, H);
+    Art.txt(ctx, 'SUCCÈS', W / 2, 86 * s, { police: F_LOGO, size: 58, fill: '#FFD23F', lw: 12 * s, contour: '#243038', s });
+    const w = Math.min(720 * s, W * .86);
+    const rows = 6, cols2 = 2;
+    const cw = w / 2 - 10 * s, ch = 86 * s;
+    const x0 = W / 2 - w / 2, y0 = H * .18;
+    for (let i = 0; i < ACH.length; i++) {
+      const a = ACH[i];
+      const cx = x0 + (i % cols2) * (cw + 20 * s), cy = y0 + Math.floor(i / cols2) * (ch + 12 * s);
+      const actif = this.focus === i;
+      const eu = !!Save.data.succes[a.id];
+      Art.rr(ctx, cx, cy, cw, ch, 14 * s, actif ? 'rgba(46,32,72,.95)' : 'rgba(26,18,46,.8)', actif ? J.pal.accent : '#3A2E58', actif ? 4 : 2.5);
+      Art.circ(ctx, cx + 36 * s, cy + ch / 2, 24 * s, eu ? '#4DE1A0' : '#3A2E58', eu ? '#1E7A4A' : '#241D33', 3 * s);
+      if (eu) Art.poly(ctx, [[cx + 26 * s, cy + ch / 2], [cx + 34 * s, cy + ch / 2 + 9 * s], [cx + 48 * s, cy + ch / 2 - 10 * s]], '#1E4A2E', null, 5 * s);
+      else Art.txt(ctx, '?', cx + 36 * s, cy + ch / 2 + 1, { police: F_LOGO, size: 28, fill: '#6E6088', s });
+      Art.txt(ctx, eu ? a.nom : '???', cx + 72 * s, cy + ch / 2 - 13 * s, { police: F_UI, gras: true, size: 23, fill: eu ? '#FFF6E3' : '#8E80A8', align: 'left', s });
+      Art.txt(ctx, eu ? a.sous : 'Succès mystérieux', cx + 72 * s, cy + ch / 2 + 16 * s, { police: F_UI, size: 18, fill: '#8E80A8', align: 'left', s });
+      if (actif) Art.rr(ctx, cx + 6 * s, cy + ch - 6 * s, cw - 12 * s, 4 * s, 2 * s, '#FFD23F', null);
+    }
+    this.itemMenu(ctx, s, W / 2, y0 + 6 * (ch + 12 * s) + 16 * s, w, 12, 'RETOUR', '', {});
+    this.hintBas(ctx, s);
+  },
+
+  /* ---------- Aide ---------- */
+  rAide(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    ctx.fillStyle = 'rgba(18,10,34,0.6)'; ctx.fillRect(0, 0, W, H);
+    Art.txt(ctx, 'COMMENT JOUER', W / 2, 80 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    const w = Math.min(780 * s, W * .9), x = W / 2 - w / 2, y = H * .15;
+    const hPan = H * .68;
+    this.panneau(ctx, x, y, w, hPan, .8);
+    const dy = 50 * s;
+    let yy = y + 44 * s;
+    const ligne = (t, taille, couleur, gras, tx) => {
+      Art.txt(ctx, t, tx === undefined ? W / 2 : tx, yy, { police: F_UI, gras: gras !== false, size: taille, fill: couleur, s, align: tx === undefined ? 'center' : 'left' });
+      yy += dy;
+    };
+    ligne('ESPACE : sauter (garde appuyé pour sauter plus haut)', 26, '#FFD23F');
+    ligne('Un seul contrôle. Les obstacles volants du haut : ne saute pas !', 23, '#FFF6E3');
+    ligne('P : pause — Échap : menu (bonus, pas obligatoire)', 23, '#FFF6E3');
+    yy += 8 * s;
+    ligne('LES ITEMS BONUS', 28, '#7EE0FF');
+    const items = [['piece', 'Pièce : +50 points'], ['ailes', 'Ailes : vole avec ESPACE (8 s)'], ['feu', 'Feu : crache des boules de feu (8 s)'],
+    ['cornes', 'Cornes : fonce et brise les obstacles (8 s)'], ['licorne', 'Licorne : vol + invincible + pièces aimantées (10 s)'], ['sablier', 'Sablier : le temps fait une sieste (6 s)']];
+    items.forEach(([k, t]) => {
+      ctx.save(); ctx.translate(W / 2 - 200 * s, yy); ctx.scale(.5, .5);
+      ItemsArt.icone(ctx, k, s, J.t); ctx.restore();
+      Art.txt(ctx, t, W / 2 - 160 * s, yy, { police: F_UI, size: 22, fill: '#FFF6E3', align: 'left', s });
+      yy += 44 * s;
+    });
+    yy += 6 * s;
+    ligne('Avance d\'époque en époque jusqu\'au Royaume des Licornes,', 21, '#C9BEE0', false);
+    ligne('puis défie la Course Infinie. Anachronismes garantis.', 21, '#C9BEE0', false);
+    ligne('Polices : Luckiest Guy & Baloo 2 (OFL, Google Fonts)', 18, '#9E90B8', false);
+    this.itemMenu(ctx, s, W / 2, y + hPan + 20 * s, 420 * s, 0, 'RETOUR', '', {});
+  },
+
+  /* ---------- Intro de niveau ---------- */
+  rIntro(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    const k = U.clamp(J.introT * 1.8, 0, 1);
+    const ease = U.back(k);
+    const cx = W / 2, cy = H * .42;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(ease, ease);
+    ctx.globalAlpha = U.clamp((2.7 - J.introT) / .5, 0, 1) * U.clamp(k * 2, 0, 1);
+    const w = Math.min(760 * s, W * .9);
+    this.panneau(ctx, -w / 2, -170 * s, w, 340 * s, .9);
+    if (J.infini) {
+      Art.txt(ctx, 'COURSE INFINIE', 0, -110 * s, { police: F_LOGO, size: 56, fill: '#FFD23F', lw: 10 * s, contour: '#243038', s });
+      Art.txt(ctx, 'Les époques s\'enchaînent. Bonne chance.', 0, -40 * s, { police: F_UI, size: 26, fill: '#FFF6E3', s });
+    } else {
+      Art.txt(ctx, 'TABLEAU ' + J.niveau + ' / 10', 0, -120 * s, { police: F_UI, gras: true, size: 30, fill: '#FFE9B8', s });
+      Art.txt(ctx, J.era.nom, 0, -58 * s, { police: F_LOGO, size: 62, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
+      Art.txt(ctx, J.era.titre + ' — ' + J.era.sous, 0, 6 * s, { police: F_UI, size: 26, fill: '#C9BEE0', s });
+      Art.txt(ctx, 'Objectif : ' + U.fmt(J.cible) + ' m', 0, 64 * s, { police: F_UI, gras: true, size: 28, fill: J.pal.accent, s });
+      Art.txt(ctx, 'ESPACE pour commencer plus vite', 0, 120 * s, { police: F_UI, size: 20, fill: '#8E80A8', s });
+    }
+    ctx.restore();
+  },
+
+  /* ---------- HUD ---------- */
+  rHUD(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    // points (gauche)
+    Art.txt(ctx, 'POINTS', 30 * s, 34 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.65)', align: 'left', s });
+    Art.txt(ctx, U.fmt(J.pts), 30 * s, 74 * s, { police: F_LOGO, size: 50, fill: '#FFF6E3', lw: 9 * s, contour: '#243038', align: 'left', s });
+    // pièces
+    ctx.save(); ctx.translate(46 * s, 122 * s); ctx.scale(.62, .62); ItemsArt.icone(ctx, 'piece', s, J.t); ctx.restore();
+    Art.txt(ctx, String(Save.data.pieces), 74 * s, 122 * s, { police: F_UI, gras: true, size: 28, fill: '#FFD23F', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', align: 'left', s });
+    // pouvoir actif
+    if (J.pouvoir) {
+      const it = ITEMS[J.pouvoir.type];
+      const p = J.pouvoir.t / J.pouvoir.tmax;
+      const y = 168 * s;
+      Art.rr(ctx, 28 * s, y - 24 * s, 290 * s, 48 * s, 13 * s, 'rgba(20,14,38,0.8)', it.couleur, 3 * s);
+      Art.rr(ctx, 28 * s, y + 16 * s, 290 * s * p, 8 * s, 4 * s, it.couleur, null);
+      ctx.save(); ctx.translate(58 * s, y - 1 * s); ctx.scale(.44, .44); ItemsArt.icone(ctx, J.pouvoir.type, s, J.t); ctx.restore();
+      Art.txt(ctx, it.nom, 84 * s, y - 3 * s, { police: F_UI, gras: true, size: 22, fill: '#FFF6E3', align: 'left', lw: 4 * s, contour: 'rgba(20,14,38,0.5)', s });
+    }
+    // tableau + progression
+    const milieu = W / 2;
+    Art.txt(ctx, J.infini ? 'COURSE INFINIE' : 'TABLEAU ' + J.niveau + ' - ' + J.era.nom, milieu, 42 * s, { police: F_UI, gras: true, size: 25, fill: '#FFF6E3', lw: 6 * s, contour: '#243038', s });
+    if (!J.infini) {
+      const bw = Math.min(430 * s, W * .4);
+      const k = U.clamp(J.dist / J.cible, 0, 1);
+      Art.rr(ctx, milieu - bw / 2, 62 * s, bw, 15 * s, 7.5 * s, 'rgba(20,14,38,0.7)', '#241D33', 2.5 * s);
+      Art.rr(ctx, milieu - bw / 2 + 2 * s, 64 * s, (bw - 4 * s) * k, 11 * s, 5.5 * s, J.pal.accent, null);
+      Art.circ(ctx, milieu - bw / 2 + (bw - 4 * s) * k, 69.5 * s, 11 * s, '#FFF6E3', '#241D33', 3 * s);
+    }
+    // distance + record (droite)
+    Art.txt(ctx, 'DISTANCE', W - 30 * s, 34 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.65)', align: 'right', s });
+    Art.txt(ctx, U.fmt(J.dist) + ' m', W - 30 * s, 74 * s, { police: F_LOGO, size: 42, fill: '#FFE9B8', lw: 8 * s, contour: '#243038', align: 'right', s });
+    const rec = J.infini ? 'Record : ' + U.fmt(Save.data.infiniRecord) + ' m' : 'Record : ' + U.fmt(J.recordPts) + ' pts';
+    Art.txt(ctx, rec, W - 30 * s, 120 * s, { police: F_UI, gras: true, size: 22, fill: 'rgba(255,246,227,0.95)', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
+    // vitesse en bas à droite
+    Art.txt(ctx, 'Vitesse x' + U.fmt1(Save.data.opts.vitesse), W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
+    // astuce pause
+    if (J.dist < 260) Art.txt(ctx, 'P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
+  },
+
+  rVoile(ctx) {
+    ctx.fillStyle = 'rgba(12,8,26,0.6)';
+    ctx.fillRect(0, 0, Jeu.W, Jeu.H);
+  },
+
+  /* ---------- Pause ---------- */
+  rPause(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    Art.txt(ctx, 'PAUSE TEMPORELLE', W / 2, H * .22, { police: F_LOGO, size: 56, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    Art.txt(ctx, '(le temps attend. il a l\'habitude.)', W / 2, H * .22 + 54 * s, { police: F_UI, size: 23, fill: '#C9BEE0', s });
+    const w = Math.min(520 * s, W * .8);
+    const y0 = H * .36, h = 92 * s, gap = 18 * s;
+    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'REPRENDRE', 'On continue l\'aventure', { pastille: '#4DE1A0' });
+    this.itemMenu(ctx, s, W / 2, y0 + h + gap, w, 1, 'RECOMMENCER', J.infini ? 'Nouvelle course infinie' : 'Rejouer le tableau ' + J.niveau, { pastille: '#FFB84D' });
+    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'MENU', 'Retour au grand menu', { pastille: '#FF5E7E' });
+    this.hintBas(ctx, s);
+  },
+
+  /* ---------- Cartes de fin ---------- */
+  carte(ctx, s, titre, sousTitre, lignes, actions) {
+    const J = Jeu, W = J.W, H = J.H;
+    const w = Math.min(780 * s, W * .92), h = 480 * s;
+    const x = W / 2 - w / 2, y = H / 2 - h / 2;
+    const pop = U.back(U.clamp((J.carteT || 0) * 1.4, 0, 1));
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(pop, pop); ctx.translate(-W / 2, -H / 2);
+    this.panneau(ctx, x, y, w, h, .92);
+    Art.txt(ctx, titre, W / 2, y + 76 * s, { police: F_LOGO, size: 58, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    if (sousTitre) Art.txt(ctx, sousTitre, W / 2, y + 128 * s, { police: F_UI, gras: true, size: 25, fill: '#FFD23F', s });
+    let yy = y + 186 * s;
+    for (const [t, c] of lignes) {
+      Art.txt(ctx, t, W / 2, yy, { police: F_UI, size: 24, fill: c || '#FFF6E3', s });
+      yy += 44 * s;
+    }
+    // actions
+    const ay = y + h - 66 * s;
+    Art.txt(ctx, actions[0], W / 2 - 26 * s, ay, { police: F_UI, gras: true, size: 25, fill: '#4DE1A0', align: 'right', s });
+    Art.txt(ctx, actions[1], W / 2 + 26 * s, ay, { police: F_UI, gras: true, size: 25, fill: '#FF9BB0', align: 'left', s });
+    // barre de maintien au centre
+    const p = this.bas && !this.dejaValide ? U.clamp(this.maintienT / .42, 0, 1) : (this.bas ? 1 : 0);
+    if (p > 0) Art.rr(ctx, W / 2 + 60 * s, ay - 14 * s, 180 * s * p, 10 * s, 5 * s, '#FF5E7E', null);
+    this.zones.push({ x: 0, y: 0, w: W / 2, h: H, idx: 0, action: 'tap' }); // moitié gauche = tap
+    this.zones.push({ x: W / 2, y: 0, w: W / 2, h: H, idx: 0, action: 'valider' }); // moitié droite = hold
+    ctx.restore();
+  },
+
+  rMort(ctx, s) {
+    const J = Jeu;
+    if (J.mortT < 0.85) return;
+    this.rVoile(ctx);
+    const lignes = [
+      [J.causeMort ? 'Cause : ' + J.causeMort : '', '#FF9BB0'],
+      ['« ' + J.ligneMort + ' »', '#C9BEE0'],
+      ['Distance : ' + U.fmt(J.dist) + ' m — Points : ' + U.fmt(J.pts), '#FFF6E3'],
+    ];
+    this.carte(ctx, s, 'OH NON !', null, lignes, ['ESPACE court : rejouer', 'ESPACE maintenu : menu']);
+  },
+
+  rFinNiveau(ctx, s) {
+    const J = Jeu;
+    this.rVoile(ctx);
+    const lignes = [
+      ['Distance : ' + U.fmt(J.dist) + ' m', '#FFF6E3'],
+      ['Points : ' + U.fmt(J.pts) + '  (bonus portail +100)', '#FFD23F'],
+      ['Prochain arrêt : ' + (J.niveau < 10 ? ERAS[J.niveau].nom : '???'), '#C9BEE0'],
+    ];
+    this.carte(ctx, s, 'PORTAIL ATTEINT !', 'Tableau ' + J.niveau + ' terminé', lignes,
+      ['ESPACE court : suivant', 'ESPACE maintenu : menu']);
+  },
+
+  rVictoire(ctx, s) {
+    const J = Jeu;
+    this.rVoile(ctx);
+    const lignes = [
+      ['Les 10 époques ont été traversées sans perdre', '#FFF6E3'],
+      ['la licence de voyageur temporel. Impressionnant.', '#FFF6E3'],
+      ['Anachronismes collectés : trop pour compter.', '#FFD23F'],
+    ];
+    this.carte(ctx, s, 'PARADOXE RÉSOLU !', 'Aventure terminée', lignes,
+      ['ESPACE court : course infinie', 'ESPACE maintenu : menu']);
+  },
+
+  /* ---------- Bandeau anachronisme ---------- */
+  rBandeau(ctx, s) {
+    if (this.bandeauT <= 0) return;
+    if (Jeu.etat !== 'joue' && Jeu.etat !== 'intro') return; // pas au-dessus des cartes de fin
+    const J = Jeu, W = J.W;
+    const k = this.bandeauT;
+    const entree = U.clamp((this.bandeauTmax - k) * 4, 0, 1);
+    const sortie = U.clamp(k * 2.2, 0, 1);
+    const alpha = Math.min(entree, sortie);
+    const w = Math.min(700 * s, W * .9);
+    const h = 96 * s;
+    const y = 186 * s + (1 - entree) * -120 * s;
+    const x = W / 2 - w / 2;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    Art.rr(ctx, x, y, w, h, 18 * s, 'rgba(255,246,227,0.96)', J.pal ? J.pal.contour : '#241D33', 4 * s);
+    // chip
+    Art.rr(ctx, x + 16 * s, y + 14 * s, 150 * s, 30 * s, 8 * s, (J.pal && J.pal.accent) || '#FF5E7E', null);
+    Art.txt(ctx, 'ANACHRONISME', x + 91 * s, y + 29 * s, { police: F_UI, gras: true, size: 17, fill: '#FFFFFF', s });
+    // texte (2 lignes max)
+    const txt = this.bandeauTxt;
+    const fs = 20;
+    ctx.font = `700 ${fs * s}px ${F_UI}`;
+    const mots = txt.split(' ');
+    let l1 = '', l2 = '';
+    for (const m of mots) {
+      const test = (l1 + ' ' + m).trim();
+      if (ctx.measureText(test).width < w - 220 * s) l1 = test;
+      else l2 = (l2 + ' ' + m).trim();
+    }
+    Art.txt(ctx, l1, x + 196 * s, y + h / 2 - 10 * s, { police: F_UI, gras: true, size: fs, fill: '#241D33', align: 'left', s });
+    if (l2) Art.txt(ctx, l2, x + 196 * s, y + h / 2 + 14 * s, { police: F_UI, size: fs, fill: '#4A3A58', align: 'left', s });
+    ctx.restore();
+  },
+
+  /* ---------- Toast succès ---------- */
+  rToasts(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    let yy = H - 215 * s;
+    for (let i = this.toasts.length - 1; i >= 0; i--) {
+      const t = this.toasts[i];
+      const k = U.clamp(t.vie / .5, 0, 1) * U.clamp((t.tmax - t.vie) * 5, 0, 1);
+      ctx.save(); ctx.globalAlpha = k;
+      const w = 460 * s;
+      Art.rr(ctx, W / 2 - w / 2, yy - 30 * s, w, 64 * s, 14 * s, 'rgba(30,74,46,0.95)', '#4DE1A0', 3.5 * s);
+      Art.star(ctx, W / 2 - w / 2 + 34 * s, yy + 2 * s, 14 * s, J.t, '#FFD23F', null);
+      Art.txt(ctx, 'SUCCÈS : ' + t.a.nom, W / 2 + 20 * s, yy - 8 * s, { police: F_UI, gras: true, size: 21, fill: '#FFFFFF', s });
+      Art.txt(ctx, t.a.sous, W / 2 + 20 * s, yy + 16 * s, { police: F_UI, size: 17, fill: '#B8E8C9', s });
+      ctx.restore();
+      yy -= 78 * s;
+    }
+  },
+};
+
+/* Plein écran (NW.js ou navigateur) */
+function pleinEcran(on) {
+  try {
+    if (window.nw && window.nw.Window) {
+      const win = window.nw.Window.get();
+      if (on) win.enterFullscreen(); else win.leaveFullscreen();
+      return;
+    }
+    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    else if (!on && document.exitFullscreen) document.exitFullscreen();
+  } catch (e) { }
+}

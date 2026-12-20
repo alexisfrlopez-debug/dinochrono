@@ -1,0 +1,105 @@
+DINOCHRONO — Le paradoxe temporel du dinosaure
+================================================
+Version 1.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Aucune dépendance à installer : tout est inclus.
+
+------------------------------------------------------------
+CE QUE C'EST
+------------------------------------------------------------
+Le petit dinosaure de Chrome, en version enrichie : il court
+à travers 10 époques pleines d'anachronismes (distributeur
+de sodas chez les pharaons, Wi-Fi préhistorique, pigeon en
+costume...), ramasse des pouvoirs (ailes, boules de feu,
+cornes, transformation en licorne volante), et une seule
+touche suffit : la barre d'ESPACE.
+
+10 tableaux : Préhistoire, Égypte, Rome, Moyen Âge, Far West,
+Belle Vapeur, Années Néon, Époque actuelle, Futur 2199 et
+Royaume magique des licornes. Finissez-les pour débloquer la
+Course Infinie. Les records et la progression sont sauvegardés.
+
+------------------------------------------------------------
+INSTALLATION — les deux fichiers livrés
+------------------------------------------------------------
+1) Dinochrono-Installateur.exe  (l'installateur classique)
+   - Double-cliquez et suivez l'assistant (en français).
+   - Installe dans Program Files, crée les raccourcis
+     (bureau + menu démarrer) et une désinstallation propre
+     via Paramètres Windows > Applications (ou le raccourci
+     "Désinstaller Dinochrono" du menu démarrer).
+   - Peut demander une autorisation administrateur : c'est
+     normal pour écrire dans Program Files.
+
+2) Dinochrono-Portable.exe  (le portable, un seul fichier)
+   - Placez-le où vous voulez (clé USB, dossier...)
+     et double-cliquez. Le jeu se lance, c'est tout.
+   - Au premier lancement, il extrait le dossier "Dinochrono"
+     juste à côté de lui (une seule fois, ~1 minute).
+   - Gardez-le au même endroit pour conserver la progression.
+   - Astuce : sur une clé USB, la sauvegarde voyage avec le jeu.
+
+------------------------------------------------------------
+COMMENT JOUER
+------------------------------------------------------------
+ESPACE........ sauter (gardez appuyé pour sauter plus haut)
+Avec les ailes ou en licorne : ESPACE donne un coup d'aile.
+P............. pause (bonus)
+Échap......... revenir au menu (bonus)
+F11........... plein écran / fenêtre (bonus)
+
+Menus à UNE touche : un petit appui sur ESPACE change de ligne,
+un appui maintenu (~1 demi-seconde) valide. La souris et les
+flèches fonctionnent aussi si vous préférez.
+
+Les obstacles volants DU HAUT : ne sautez pas, passez dessous !
+
+------------------------------------------------------------
+RÉGLER LA DIFFICULTÉ (vitesse de défilement)
+------------------------------------------------------------
+Menu > OPTIONS > VITESSE DE DÉFILEMENT : de x0,5 (balade)
+à x1,5 (turbo). Réglage sauvegardé automatiquement — idéal
+pour adapter le jeu à l'âge de la joueuse. Le volume est
+juste en dessous.
+
+------------------------------------------------------------
+POUVOIRS BONUS
+------------------------------------------------------------
+Pièce.......... +50 points (+100 en licorne)
+Ailes.......... vol pendant 8 s (ESPACE = coup d'aile)
+Feu............ crache des boules de feu pendant 8 s
+Cornes......... brise les obstacles au sol pendant 8 s
+Licorne........ vol + invincible + pièces aimantées (10 s)
+Sablier........ le temps fait une sieste pendant 6 s
+
+------------------------------------------------------------
+SAUVEGARDE
+------------------------------------------------------------
+Installateur : dans votre profil utilisateur (standard).
+Portable : fichier "sauvegarde.json" dans le dossier du jeu.
+Le menu OPTIONS > AMNÉSIE TEMPORELLE efface tout (records,
+pièces, succès) si vous voulez repartir de zéro.
+
+------------------------------------------------------------
+EN CAS DE SOUCI
+------------------------------------------------------------
+- L'écran reste noir au lancement ? Attendez 5 secondes
+  (premier démarrage de Chromium), puis relancez.
+- Le jeu est lent ? Fermez les autres applis, ou dans le jeu :
+  OPTIONS > PLEIN ÉCRAN > Non (mode fenêtré).
+- Windows demande une vérification SmartScreen ? Cliquez
+  "Informations complémentaires" > "Exécuter quand même"
+  (l'exécutable est signé par aucun éditeur, c'est un jeu
+  fait maison).
+
+------------------------------------------------------------
+CRÉDITS & LICENCES
+------------------------------------------------------------
+Jeu développé sur mesure (dessins, musiques et bruitages
+générés par le jeu lui-même, aucune image externe).
+Runtime : NW.js (Chromium + Node.js) — licence MIT/BSD.
+Polices : Luckiest Guy et Baloo 2 — Google Fonts, licence
+SIL Open Font License (libres et gratuites).
+Les faits historiques présentés dans le jeu sont tous
+rigoureusement faux. En cas de doute : sautez.
+
+Bonne course temporelle !

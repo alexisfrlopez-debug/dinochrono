@@ -1,0 +1,22 @@
+﻿CONTRAT DE LICENCE DINOSAURESQUE
+================================
+
+Article 1 — Le jeu DINOCHRONO est fourni "tel quel", avec ses cactus, ses
+anachronismes et sa licorne concurrente. Aucun dinosaure n'a ete blesse
+pendant le developpement (ils etaient deja disparus, question de timing).
+
+Article 2 — Tu peux installer ce jeu chez toi, chez ta fille, chez ta grand-
+mere et meme chez le chat (le chat n'est pas d'accord, mais bon).
+
+Article 3 — Une seule touche est requise : la barre d'espace. Toute autre
+touche est un bonus, pas un engagement.
+
+Article 4 — Le projet utilise le runtime libre NW.js (Chromium/Node.js,
+licence MIT/BSD) et les polices Luckiest Guy et Baloo 2 (Google Fonts,
+licence ouverte SIL OFL). Merci a eux.
+
+Article 5 — Les faits historiques presentes dans le jeu sont rigoureusement
+inexacts. Le developpeur decline toute responsabilite en cas de mauvaise
+note en histoire.
+
+Article 6 — En cas de doute, saute.

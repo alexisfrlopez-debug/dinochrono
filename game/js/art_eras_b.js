@@ -691,13 +691,14 @@ const EraArt = {
     fn(ctx);
     return { cv, w: cv.width, h: cv.height };
   },
-  construire(era, s) {
+  construire(era, s, pal) {
     const P = PeintresEpoques[era.id];
     if (!P) return null;
-    const loin = this.tuile(2400 * s, 440 * s, (ctx) => P.loin(ctx, era.pal, s));
-    const mi = this.tuile(1700 * s, 368 * s, (ctx) => P.mi(ctx, era.pal, s));
-    const sol = this.tuile(760 * s, 120 * s, (ctx) => P.sol(ctx, era.pal, s));
+    pal = pal || era.pal;
+    const loin = this.tuile(2400 * s, 440 * s, (ctx) => P.loin(ctx, pal, s));
+    const mi = this.tuile(1700 * s, 368 * s, (ctx) => P.mi(ctx, pal, s));
+    const sol = this.tuile(760 * s, 120 * s, (ctx) => P.sol(ctx, pal, s));
     return { loin, mi, sol };
   },
-  dessine: Object.assign({}, DessinsObstaclesA, DessinsObstaclesB),
+  dessine: Object.assign({}, DessinsObstaclesA, DessinsObstaclesB, DessinsObstaclesNuit),
 };

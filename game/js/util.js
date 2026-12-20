@@ -56,6 +56,30 @@ function difficulte() {
   return DIFFICULTES[U.clamp(d | 0, 0, DIFFICULTES.length - 1)];
 }
 
+/* ---------- Cycle jour/nuit : passages progressifs jour→nuit→jour ---------- */
+const CYCLES = [
+  { nom: 'DYNAMIQUE', court: 'Dynamique', sous: 'Le jour devient nuit, puis se lève à nouveau' },
+  { nom: 'TOUJOURS JOUR', court: 'Jour fixe', sous: 'Grand soleil permanent, aucun changement' },
+  { nom: 'TOUJOURS NUIT', court: 'Nuit fixe', sous: 'Nuit permanente, population nocturne garantie' },
+];
+function cycleOpt() {
+  const c = (Save.data && Save.data.opts && Save.data.opts.cycle) | 0;
+  return CYCLES[U.clamp(c, 0, CYCLES.length - 1)];
+}
+
+/* ---------- Styles graphiques (v1.3) ---------- */
+const STYLES = [
+  { nom: 'CARTOON', court: 'Cartoon', sous: 'Le look officiel du continuum temporel' },
+  { nom: 'PIXEL ART', court: 'Pixel art', sous: 'Gros pixels rétro, comme en 1987' },
+  { nom: 'RÉALISME', court: 'Réalisme', sous: 'Lumières travaillées, couleurs sobres' },
+  { nom: 'PHOTO-RÉALISME', court: 'Photo-réal.', sous: 'Profondeur de champ, bloom lumineux et grain' },
+  { nom: "DESSIN D'ENFANT", court: "Dessin d'enfant", sous: 'Feutres, papier granuleux et tracés qui tremblent' },
+];
+function styleOpt() {
+  const st = (Save.data && Save.data.opts && Save.data.opts.style) | 0;
+  return STYLES[U.clamp(st, 0, STYLES.length - 1)];
+}
+
 /* ---------- Sauvegarde (localStorage + miroir fichier pour le mode portable) ---------- */
 const SAUVEGARDE_CLE = 'dinochrono_v1';
 
@@ -65,7 +89,7 @@ const Save = {
   def() {
     return {
       t: 0,
-      opts: { vitesse: 1.0, difficulte: 1, volume: 8, plein: true },
+      opts: { vitesse: 1.0, difficulte: 1, cycle: 0, style: 0, volume: 8, plein: true },
       dino: 0,
       debloque: 1,
       aventureFinie: false,
@@ -138,5 +162,8 @@ const DBG = (() => {
   if (q.has('dist')) o.dist = parseInt(q.get('dist')) || 0;
   if (q.has('vitesse')) o.vitesse = parseFloat(q.get('vitesse')) || 1;
   if (q.has('difficulte')) o.difficulte = U.clamp(parseInt(q.get('difficulte')) || 0, 0, 3);
+  if (q.has('cycle')) o.cycle = U.clamp(parseInt(q.get('cycle')) || 0, 0, 2);
+  if (q.has('style')) o.style = U.clamp(parseInt(q.get('style')) || 0, 0, STYLES.length - 1);
+  if (q.has('nuit')) o.nuit = U.clamp(parseFloat(q.get('nuit')) || 0, 0, 1);
   return o;
 })();

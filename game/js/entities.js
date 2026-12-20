@@ -34,7 +34,8 @@ class Particules {
     this.add({ x, y, vx: U.rand(-20, 20) * s, vy: U.rand(-70, -30) * s, vie: U.rand(.7, 1.2), tmax: 1.2, taille: U.rand(8, 16) * s, couleur: couleur || 'rgba(120,120,130,0.4)', grav: -20 * s, type: 'rond', alpha: .5 });
   }
   ambiance(x, y, s, type, couleur) {
-    this.add({ x, y, vx: type === 'pluie' ? U.rand(-160, -100) * s : U.rand(-140, -60) * s, vy: type === 'pluie' ? U.rand(300, 460) * s : U.rand(-20, 30) * s, vie: U.rand(2, 4), tmax: 4, taille: U.rand(2.5, 5) * s, couleur, grav: 0, type: type === 'pluie' ? 'trait' : (type === 'etoile' ? 'etoile' : 'rond'), alpha: .6 });
+    const luciole = type === 'luciole';
+    this.add({ x, y, vx: type === 'pluie' ? U.rand(-160, -100) * s : (luciole ? U.rand(-55, -25) * s : U.rand(-140, -60) * s), vy: type === 'pluie' ? U.rand(300, 460) * s : (luciole ? U.rand(-14, 14) * s : U.rand(-20, 30) * s), vie: luciole ? U.rand(4, 7) : U.rand(2, 4), tmax: luciole ? 7 : 4, taille: (luciole ? U.rand(2.2, 4) : U.rand(2.5, 5)) * s, couleur, grav: 0, type: type === 'pluie' ? 'trait' : (type === 'etoile' || luciole ? 'etoile' : 'rond'), alpha: .6 });
   }
   arcenciel(x, y, s, c) {
     this.add({ x, y, vx: U.rand(-90, -50) * s, vy: U.rand(-14, 14) * s, vie: .5, tmax: .5, taille: U.rand(6, 10) * s, couleur: c, grav: 0, type: 'rond', alpha: .85 });
@@ -149,7 +150,7 @@ class Etiquettes {
       Art.rr(ctx, bx - 130 * s, by - 34 * s, 260 * s, 62 * s, 12 * s, U.hexA('#FFF6E3', .96), '#241D33', 3 * s);
       Art.poly(ctx, [[bx - 9 * s, by + 27 * s], [bx + 9 * s, by + 27 * s], [bx, by + 38 * s]], '#FFF6E3', '#241D33', 3 * s);
       Art.txt(ctx, e.titre, bx, by - 15 * s, { police: F_UI, gras: true, size: 22, fill: '#241D33', s });
-      if (e.sous) Art.txt(ctx, e.sous, bx, by + 9 * s, { police: F_UI, size: 15, fill: '#6E5E50', s });
+      if (e.sous) Art.txt(ctx, e.sous, bx, by + 9 * s, { police: F_UI, gras: true, size: 17, fill: '#4A4034', s });
       ctx.globalAlpha = 1;
     }
   }

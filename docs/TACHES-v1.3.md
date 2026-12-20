@@ -112,9 +112,19 @@ dès sa rédaction, avant toute implémentation.
 ## Statut
 | Tâche | État |
 | --- | --- |
-| T0 consignation + sync | en cours |
-| T1 cycle jour/nuit | à faire |
-| T2 obstacles nocturnes | à faire |
-| T3 styles graphiques | à faire |
-| T4 tests | à faire |
-| T5 livraison v1.3.0 | à faire |
+| T0 consignation + sync | ✔ fait (cahier publié sur Drive racine) |
+| T1 cycle jour/nuit | ✔ fait (cycleT 96 s, transitions easeInOut, palette nuit effective, lune/étoiles/lucioles, HUD soleil/lune + arc, option CYCLE 3 modes, persistance) |
+| T2 obstacles nocturnes | ✔ fait (obstaclesNuit+airsNuit ×10 époques, 17 dessins art_nuit.js, pool pondéré nuit>0,55 → 78 %, succès Chauve-souris d'or, tests auto OK) |
+| T3 styles graphiques | ✔ fait (5 styles, calques pré-rendus, passe sprite volumétrique dino, palettes/peaux par style, perf 39-57 FPS en rendu LOGICIEL sans GPU ; 60 attendus sur GPU) |
+| T4 tests | ✔ fait (Playwright + VLM : jour/crépuscule/nuit 9-9-8, farwest nuit 8, égypte nuit 8, magique nuit 8, néon nuit 7,5, options 8/8 items OK, aide 9, succès 8,5, titre v1.3 10, pixel art vérifié blocs 4×4 100 %, dpr 1,75 OK) |
+| T5 livraison v1.3.0 | en cours (repack exe + LISEZMOI + release + sync) |
+
+### Notes de reprise (important pour recyclage du bac)
+- Plus de `ctx.filter` nulle part (rendu logiciel sans GPU = 2 FPS sinon) : la nuit
+  utilise des couches pré-rendues croisées en alpha, la volumétrie dino une passe
+  sprite `source-atop`, le flou photo une réduction/agrandissement, les styles des
+  calques statiques pré-rendus (1 blit/image).
+- `Jeu.dpr` stocké dans `redim()`, `boucle()` applique `setTransform(dpr,…)` —
+  corrige les écrans Windows à 125 %/150 %.
+- Tests : `scripts/test_nuit.py` (pools nocturnes), `scripts/sonde.py` (état),
+  `scripts/perf.py` (FPS), `scripts/shot.py` (captures), revue `z-ai vision`.

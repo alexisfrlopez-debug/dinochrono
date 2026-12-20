@@ -1,6 +1,33 @@
 /* DINOCHRONO — cœur du jeu : états, physique, pouvoirs, progression */
 'use strict';
 
+/* ---------- Petites usines à couleurs (retournent toujours du #hex) ---------- */
+function _h2n(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+function _n2h(r, g, b) {
+  const c = (v) => U.clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
+  return '#' + c(r) + c(g) + c(b);
+}
+function hmix(a, b, t) { const A = _h2n(a), B = _h2n(b); return _n2h(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t); }
+function hshade(h, f) {
+  const [r, g, b] = _h2n(h);
+  if (f >= 0) return _n2h(r + (255 - r) * f, g + (255 - g) * f, b + (255 - b) * f);
+  return _n2h(r * (1 + f), g * (1 + f), b * (1 + f));
+}
+function hdesat(h, k) { const [r, g, b] = _h2n(h); const l = r * .3 + g * .59 + b * .11; return _n2h(r + (l - r) * k, g + (l - g) * k, b + (l - b) * k); }
+function hpop(h, k, mul) {
+  const [r, g, b] = _h2n(h); const l = r * .3 + g * .59 + b * .11;
+  return _n2h((r + (r - l) * k) * mul, (g + (g - l) * k) * mul, (b + (b - l) * k) * mul);
+}
+/* applique une teinte à tous les champs hex d'une peau (contour préservé) */
+function teinterPeau(peau, fn) {
+  const p = {};
+  for (const k in peau) {
+    const v = peau[k];
+    p[k] = (typeof v === 'string' && v[0] === '#' && k !== 'contour') ? fn(v) : v;
+  }
+  return p;
+}
+
 const Jeu = {
   canvas: null, ctx: null,
   W: 0, H: 0, s: 1, gy: 0, t: 0,
@@ -10,6 +37,7 @@ const Jeu = {
   niveau: 1, infini: false, cible: 0, recordPts: 0,
 
   scrollX: 0, v: 0, dist: 0, pts: 0, bonusPts: 0, piecesRun: 0,
+  cycleT: 6, nuit: 0, palJour: null, aVuNuit: false,
   dino: null, obstacles: [], items: [],
   particules: null, textes: null, boules: null, etiquettes: null,
   prochObst: 1.4, prochItem: 4, prochainFeu: 0, prochainAmb: 0, ambType: 'feuilles',
@@ -41,6 +69,7 @@ const Jeu = {
 
   redim() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    this.dpr = dpr;
     const w = window.innerWidth, h = window.innerHeight;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
@@ -59,9 +88,102 @@ const Jeu = {
   setEre(i) {
     this.eraIdx = ((i % ERAS.length) + ERAS.length) % ERAS.length;
     this.era = ERAS[this.eraIdx];
-    this.pal = this.era.pal;
-    this.couche = EraArt.construire(this.era, this.s);
+    this.palJour = this.era.pal;
+    this.construireCouches();
+    this.calculerPalette(true);
     this.ambType = { prehistoire: 'feuilles', egypte: 'sable', rome: 'feuilles', moyenage: 'feuilles', farwest: 'sable', usines: 'fumee', neon: 'etoiles', ville: 'feuilles', cyberpunk: 'pluie', magique: 'etoiles' }[this.era.id] || 'feuilles';
+  },
+
+  /* ---------- Cycle jour/nuit (v1.3) ---------- */
+  /* Facteur nuit 0→1 : transitions GRADUELLES (crépuscule puis aube). */
+  facteurNuit() {
+    if (DBG.nuit !== undefined) return U.clamp(DBG.nuit, 0, 1);
+    const c = cycleOpt();
+    if (c === CYCLES[1]) return 0;
+    if (c === CYCLES[2]) return 1;
+    const k = (this.cycleT % 96) / 96;              // cycle complet : 96 s
+    const J = .31, C = .44, N = .79, A = .92;       // jour / crépuscule / nuit / aube
+    if (k < J) return 0;
+    if (k < C) return U.easeInOut((k - J) / (C - J));
+    if (k < N) return 1;
+    if (k < A) return 1 - U.easeInOut((k - N) / (A - N));
+    return 0;
+  },
+
+  /* Palette nue = palette jour + fondu nuit uniquement (pas de style). */
+  paletteNue(n) {
+    const src = this.palJour || (this.era && this.era.pal);
+    if (!src) return null;
+    const p = {};
+    for (const cle in src) {
+      const v = src[cle];
+      if (Array.isArray(v)) p[cle] = [hmix(v[0], '#0D1735', .84 * n), hmix(v[1], '#28325E', .84 * n)];
+      else if (cle === 'soleil') p[cle] = hmix(v, '#EAF0FF', n);
+      else if (cle === 'brume') p[cle] = hmix(v, '#43507E', .58 * n);
+      else if (cle === 'tache') p[cle] = hmix(v, '#23284E', .5 * n);
+      else if (cle === 'accent') p[cle] = n > 0 ? hshade(v, -.12 * n) : v;
+      else if (cle === 'contour') p[cle] = v;
+      else if (cle.indexOf('loin') === 0) p[cle] = hmix(v, '#242C50', .74 * n);
+      else if (cle.indexOf('mi') === 0) p[cle] = hmix(v, '#212A4E', .7 * n);
+      else if (cle.indexOf('sol') === 0) p[cle] = hmix(v, '#2B3054', .6 * n);
+      else p[cle] = v;
+    }
+    return p;
+  },
+
+  /* Teinte du style graphique appliquée à une palette. */
+  ajusterStyle(p, st) {
+    if (!p) return p;
+    if (st === 2 || st === 3) {
+      const lum = st === 3 ? .8 : .84, desat = st === 3 ? .3 : .24;
+      for (const cle in p) {
+        if (cle === 'contour') continue;
+        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hdesat(hshade(x, lum - 1), desat));
+        else p[cle] = hdesat(hshade(p[cle], lum - 1), desat);
+      }
+    } else if (st === 4) {
+      for (const cle in p) {
+        if (cle === 'contour') continue;
+        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hpop(x, .48, 1.08));
+        else p[cle] = hpop(p[cle], .48, 1.08);
+      }
+    }
+    return p;
+  },
+
+  /* Palette effective = palette nue + teinte du style. */
+  calculerPalette(force) {
+    const st = Save.data.opts.style | 0;
+    if (!force && this._palEff && this._palN === this.nuit && this._palSt === st) { this.pal = this._palEff; return; }
+    this._palEff = this.ajusterStyle(this.paletteNue(this.nuit), st) || this.palJour;
+    this._palN = this.nuit; this._palSt = st;
+    this.pal = this._palEff;
+  },
+
+  /* Couches de parallaxe : version JOUR + version NUIT pré-rendues.
+     Le fondu se fait par transparence (aucun ctx.filter, rapide partout).
+     Photo-réalisme : versions floutées (réduction puis agrandissement lissé). */
+  flouter(tuile) {
+    if (!tuile) return tuile;
+    const k = 5;
+    const sw = Math.max(2, Math.floor(tuile.w / k)), sh = Math.max(2, Math.floor(tuile.h / k));
+    const petit = document.createElement('canvas'); petit.width = sw; petit.height = sh;
+    petit.getContext('2d').drawImage(tuile.cv, 0, 0, sw, sh);
+    const cv = document.createElement('canvas'); cv.width = tuile.w; cv.height = tuile.h;
+    cv.getContext('2d').drawImage(petit, 0, 0, sw, sh, 0, 0, tuile.w, tuile.h);
+    return { cv, w: tuile.w, h: tuile.h };
+  },
+
+  construireCouches() {
+    const st = Save.data.opts.style | 0;
+    const pJour = this.ajusterStyle(this.paletteNue(0), st);
+    const pNuit = this.ajusterStyle(this.paletteNue(1), st);
+    this.couche = EraArt.construire(this.era, this.s, pJour) || this.couche;
+    this.coucheNuit = EraArt.construire(this.era, this.s, pNuit);
+    if (st === 3 && this.couche) {
+      this.coucheFlou = { loin: this.flouter(this.couche.loin), mi: this.flouter(this.couche.mi), sol: this.couche.sol };
+      this.coucheFlouNuit = this.coucheNuit ? { loin: this.flouter(this.coucheNuit.loin), mi: this.flouter(this.coucheNuit.mi), sol: this.coucheNuit.sol } : null;
+    } else { this.coucheFlou = this.coucheFlouNuit = null; }
   },
 
   /* ---------- Lancement ---------- */
@@ -77,6 +199,9 @@ const Jeu = {
     this.particules.liste.length = 0;
     this.pouvoir = null; this.portail = null; this.secousse = 0;
     this.vus = {};
+    this.cycleT = U.rand(4, 10); this.aVuNuit = false;
+    this.nuit = this.facteurNuit();
+    this.calculerPalette(true);
     this.cible = this.infini ? Infinity : this.era.dist;
     this.recordPts = this.infini ? (Save.data.infiniRecord || 0) : ((Save.data.best[this.niveau] || {}).pts || 0);
     this.prochObst = 1.7; this.prochItem = U.rand(2.5, 5); this.prochainFeu = 0;
@@ -168,6 +293,13 @@ const Jeu = {
     this.t += dt;
     if (this.secousse > 0) this.secousse = Math.max(0, this.secousse - dt * 2.2);
     if (this.flashEre > 0) this.flashEre = Math.max(0, this.flashEre - dt * 1.6);
+
+    // horloge du cycle jour/nuit (figée en pause / mort / fin de tableau)
+    if (['titre', 'menu', 'niveaux', 'dinos', 'options', 'succes', 'aide', 'intro', 'joue'].includes(this.etat)) {
+      this.cycleT += dt;
+      this.nuit = this.facteurNuit();
+      this.calculerPalette(false);
+    }
 
     switch (this.etat) {
       case 'titre': case 'menu': case 'niveaux': case 'dinos': case 'options': case 'succes': case 'aide':
@@ -339,6 +471,12 @@ const Jeu = {
       if (this.portail.x <= d.x + 30 * this.s) { this.finNiveau(); return; }
     }
 
+    // succès « Chauve-souris d'or » : traverser une nuit complète d'une traite
+    if (cycleOpt() === CYCLES[0] && DBG.nuit === undefined) {
+      if (!this.aVuNuit && this.nuit > .85) this.aVuNuit = true;
+      else if (this.aVuNuit && this.nuit < .12) { this.aVuNuit = false; this.succes('chauve_souris'); }
+    }
+
     // mode infini : changement d'époque
     if (this.infini) {
       const ei = Math.floor(this.dist / 2600) % ERAS.length;
@@ -391,6 +529,10 @@ const Jeu = {
         this.particules.ambiance(U.rand(0, this.W), -10, s, 'pluie', U.hexA('#00D9FF', .5));
         break;
     }
+    // lucioles nocturnes : dans toutes les époques, dès que la nuit tombe
+    if (this.nuit > .35 && U.chance(.45)) {
+      this.particules.ambiance(this.W + 20, this.gy - U.rand(20, 260) * s, s, 'luciole', '#D9FF8A');
+    }
   },
 
   apparitions(dt) {
@@ -413,18 +555,24 @@ const Jeu = {
 
   spawnObstacle() {
     const era = this.era;
-    const enVol = this.pouvoir && (this.pouvoir.type === 'ailes' || this.pouvoir.type === 'licorne');
-    let pool = era.obstacles.slice();
-    let airs = era.airs.slice();
-    if (enVol) pool = pool.filter(o => true); // en vol, tout reste jouable
-    const air = U.chance(this.obstacles.length > 2 ? 0.3 : 0.22);
+    const airsJour = era.airs, airsNuit = era.airsNuit || [];
+    const solsJour = era.obstacles, solsNuit = era.obstaclesNuit || [];
+    // la nuit, la population d'obstacles CHANGE (v1.3)
+    const n = this.nuit;
+    const pNuit = n > .8 ? .78 : n > .55 ? .6 : n > .3 ? .35 : 0;
+    const air = U.chance(this.obstacles.length > 2 ? 0.3 : 0.22)
+      && ((n > .55 && airsNuit.length) || airsJour.length);
     let def, alt = null;
-    if (air && airs.length) {
-      def = U.choice(airs); alt = def.alt;
+    if (air) {
+      const nocturne = n > .55 && airsNuit.length > 0 && U.chance(pNuit);
+      const liste = nocturne ? airsNuit : airsJour;
+      def = U.choice(liste); alt = def.alt;
     } else {
-      def = U.choice(pool);
+      const nocturne = solsNuit.length > 0 && U.chance(pNuit);
+      const liste = nocturne ? solsNuit : solsJour;
+      def = U.choice(liste);
       // pondération légère : l'anachronisme apparaît un peu moins souvent
-      if (def.ana && U.chance(.5)) def = U.choice(pool.filter(o => !o.ana)) || def;
+      if (def.ana && U.chance(.5)) { const autres = liste.filter((o) => !o.ana); if (autres.length) def = U.choice(autres); }
     }
     const s = this.s;
     const o = {
@@ -571,27 +719,73 @@ const Jeu = {
   /* ---------- Rendu du monde (partagé par tous les états) ---------- */
   renduMonde() {
     const ctx = this.ctx, W = this.W, H = this.H, s = this.s, gy = this.gy;
-    // ciel
+    const nuit = this.nuit;
+    // ciel (palette effective : fondu progressif jour → nuit)
     const g = ctx.createLinearGradient(0, 0, 0, gy);
     g.addColorStop(0, this.pal.ciel[0]); g.addColorStop(1, this.pal.ciel[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, gy + 4);
-    // soleil générique
+    // étoiles scintillantes (apparaissent avec la nuit)
+    if (nuit > .06 && this.era.id !== 'neon') {
+      const n = nuit;
+      for (let i = 0; i < 46; i++) {
+        const sx = ((i * 823 + 511) % 1000) / 1000 * W;
+        const sy = Math.pow(((i * 373 + 89) % 1000) / 1000, 1.6) * gy * .82;
+        const tw = .35 + .65 * Math.abs(Math.sin(this.t * (.5 + (i % 5) * .3) + i * 2.1));
+        ctx.globalAlpha = n * tw * .9;
+        const r = (i % 7 === 0 ? 2.6 : 1.6) * s;
+        ctx.fillStyle = i % 11 === 0 ? '#FFE9B8' : '#FFFFFF';
+        ctx.fillRect(sx - r / 2, sy - r / 2, r, r);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // soleil / lune : fondu croisé progressif
     if (this.era.id !== 'neon') {
       const sx = W * .74, sy = H * .17, r = 64 * s;
-      Art.glow(ctx, sx, sy, r * 2.6, this.pal.soleil, .45);
-      Art.circ(ctx, sx, sy, r, this.pal.soleil, null);
+      if (nuit < .97) {          // soleil qui s'éteint
+        ctx.save(); ctx.globalAlpha = 1 - nuit;
+        Art.glow(ctx, sx, sy, r * 2.6, this.pal.soleil, .45);
+        Art.circ(ctx, sx, sy, r, this.pal.soleil, null);
+        // style DESSIN D'ENFANT : rayons de feutre autour du soleil
+        if ((Save.data.opts.style | 0) === 4) {
+          ctx.strokeStyle = '#FFD23F';
+          ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+          for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4 + .22;
+            const r1 = r * 1.28, r2 = r * (1.55 + (i % 2) * .2);
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1);
+            ctx.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      if (nuit > .03) {          // lune qui se lève
+        ctx.save(); ctx.globalAlpha = nuit;
+        const mx = W * .3, my = H * .16, mr = 52 * s;
+        Art.glow(ctx, mx, my, mr * 2.4, '#DFE8FF', .3);
+        Art.circ(ctx, mx, my, mr, '#E6ECFC', null);
+        Art.circ(ctx, mx - mr * .3, my - mr * .2, mr * .22, '#C9D4EE', null);
+        Art.circ(ctx, mx + mr * .25, my + mr * .3, mr * .16, '#C9D4EE', null);
+        Art.circ(ctx, mx + mr * .1, my - mr * .45, mr * .11, '#C9D4EE', null);
+        ctx.restore();
+      }
     }
-    // nuages dérivants (sauf époques nocturnes / brume industrielle déjà fournie)
+    // nuages dérivants (assombris la nuit) — sauf époques nocturnes / brume industrielle
     if (this.era.id !== 'neon' && this.era.id !== 'cyberpunk') {
-      const teinte = this.era.id === 'usines' ? '#E8E0D2' : '#FFFFFF';
+      const stC = Save.data.opts.style | 0;
+      const teinteJour = this.era.id === 'usines' ? '#E8E0D2' : '#FFFFFF';
+      let teinte = nuit > 0 ? hmix(teinteJour, '#3A4570', .72 * nuit) : teinteJour;
+      if (stC >= 2) teinte = hmix(teinte, '#C9CFDD', stC === 3 ? .5 : .35);
+      const alphaN = (this.era.id === 'usines' ? .55 : .92) * (1 - .3 * nuit);
       const perio = W + 500 * s;
       for (let i = 0; i < 4; i++) {
         const base = (i * 727) % 1000 / 1000;
         let cx = ((base * perio) - (this.scrollX * 0.2) % perio + perio) % perio - 250 * s;
         const cy = H * (0.08 + (i * 0.163) % 0.22);
         const r = (46 + (i * 17) % 26) * s;
-        Art.nuage(ctx, cx, cy, r, teinte, this.era.id === 'usines' ? .55 : .92);
-        if (i === 1) Art.nuage(ctx, cx + 180 * s, cy + 40 * s, r * .7, teinte, .8);
+        Art.nuage(ctx, cx, cy, r, teinte, alphaN);
+        if (i === 1) Art.nuage(ctx, cx + 180 * s, cy + 40 * s, r * .7, teinte, alphaN * .85);
       }
     }
     ctx.save();
@@ -599,16 +793,16 @@ const Jeu = {
       const a = this.secousse * 12 * s;
       ctx.translate(U.rand(-a, a), U.rand(-a, a));
     }
-    // couches parallaxe
-    this.defile(ctx, this.couche.loin, 0.12, gy + 14 * s);
+    // couches parallaxe (fondu jour→nuit par transparence, flou photo pré-calculé)
+    this.defile(ctx, 'loin', 0.12, gy + 14 * s);
     // brume entre couches
     ctx.fillStyle = U.hexA(this.pal.brume, .25);
     ctx.fillRect(0, gy - 150 * s, W, 150 * s);
-    this.defile(ctx, this.couche.mi, 0.34, gy + 8 * s);
+    this.defile(ctx, 'mi', 0.34, gy + 8 * s);
     // sol
     ctx.fillStyle = this.pal.sol;
     ctx.fillRect(0, gy, W, H - gy);
-    this.defile(ctx, this.couche.sol, 1.0, gy + 118 * s);
+    this.defile(ctx, 'sol', 1.0, gy + 118 * s);
     // obstacles / items / portail
     for (const o of this.obstacles) {
       ctx.save();
@@ -626,13 +820,27 @@ const Jeu = {
       ItemsArt.bulle(ctx, it.type, s, it.t);
       ctx.restore();
     }
-    // dino
+    // dino — la peau suit l'étalonnage du style ET la lumière de la lune
     const d = this.dino;
+    const st = Save.data.opts.style | 0;
     ctx.save();
     ctx.translate(d.x, d.y);
     const volant = d.vol;
-    Char.draw(ctx, s, {
+    let peau = (this.pouvoir && this.pouvoir.type === 'licorne') ? PAL_LICORNE : peauDino();
+    if (st === 2 || st === 3) {
+      const lum = st === 3 ? .8 : .84, desat = st === 3 ? .3 : .24;
+      peau = teinterPeau(peau, (v) => hdesat(hshade(v, lum - 1), desat));
+    } else if (st === 4) {
+      peau = teinterPeau(peau, (v) => hpop(v, .48, 1.08));
+    }
+    if (nuit > .03) peau = teinterPeau(peau, (v) => hmix(v, '#2A3468', .4 * nuit));
+    // ombre de contact : ancre le personnage (réalisme / photo-réalisme)
+    if (st >= 2 && d.auSol) {
+      Art.ell(ctx, 0, -4 * s, 46 * s, 9 * s, 'rgba(8,10,26,' + (st === 3 ? .32 : .22) + ')', null);
+    }
+    const etatDino = {
       t: this.t, forme: this.pouvoir && this.pouvoir.type === 'licorne' ? 'licorne' : 'dino',
+      skin: peau,
       auSol: d.auSol, phase: d.phase, squash: d.sq,
       maintenu: d.maintenu, battement: d.battement, monter: d.monter,
       ailes: this.pouvoir && this.pouvoir.type === 'ailes',
@@ -641,7 +849,30 @@ const Jeu = {
       bouche: this.pouvoir && this.pouvoir.type === 'feu',
       mort: d.mort,
       incline: volant ? U.clamp(d.vy / (2600 * s), -.3, .3) : 0,
-    });
+    };
+    if (st >= 2) {
+      // passe sprite isolée : lumière zénithale + occlusion au sol, sur le dino seul
+      const cw = Math.ceil(260 * s), chh = Math.ceil(180 * s);
+      if (!this._cvDino) this._cvDino = document.createElement('canvas');
+      if (this._cvDino.width !== cw || this._cvDino.height !== chh) { this._cvDino.width = cw; this._cvDino.height = chh; }
+      const cd = this._cvDino.getContext('2d');
+      cd.setTransform(1, 0, 0, 1, 0, 0);
+      cd.clearRect(0, 0, cw, chh);
+      cd.translate(cw * .38, chh);
+      Char.draw(cd, s, etatDino);
+      cd.setTransform(1, 0, 0, 1, 0, 0);
+      cd.globalCompositeOperation = 'source-atop';
+      const gv = cd.createLinearGradient(0, chh * .1, 0, chh);
+      gv.addColorStop(0, 'rgba(255,240,205,0.26)');
+      gv.addColorStop(.55, 'rgba(0,0,0,0)');
+      gv.addColorStop(1, 'rgba(6,10,30,0.34)');
+      cd.fillStyle = gv;
+      cd.fillRect(0, 0, cw, chh);
+      cd.globalCompositeOperation = 'source-over';
+      ctx.drawImage(this._cvDino, -cw * .38, -chh);
+    } else {
+      Char.draw(ctx, s, etatDino);
+    }
     ctx.restore();
     // boules de feu, particules, textes, étiquettes
     this.boules.dessine(ctx, s, this.t);
@@ -649,6 +880,11 @@ const Jeu = {
     this.textes.dessine(ctx, s);
     this.etiquettes.dessine(ctx, s);
     ctx.restore();
+    // voile nocturne unifiant (subtil, après le monde, avant l'interface)
+    if (nuit > .05) {
+      ctx.fillStyle = 'rgba(16,22,58,' + (.12 * nuit).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
     // flash de changement d'époque
     if (this.flashEre > 0) {
       ctx.fillStyle = U.hexA('#FFFFFF', this.flashEre * .8);
@@ -656,11 +892,26 @@ const Jeu = {
     }
   },
 
-  defile(ctx, couche, parallax, yBas) {
-    const tw = couche.w;
+  defile(ctx, nom, parallax, yBas) {
+    const st = Save.data.opts.style | 0;
+    const flou = st === 3 && parallax < .5 && this.coucheFlou;
+    const jour = (flou ? this.coucheFlou : this.couche)[nom];
+    const nuitC = (this.nuit > .01 && this.coucheNuit) ? (flou ? this.coucheFlouNuit : this.coucheNuit)[nom] : null;
+    if (!jour) return;
+    const tw = jour.w;
     let off = (this.scrollX * parallax) % tw;
     if (off < 0) off += tw;
-    const y = yBas - couche.h;
-    for (let x = -off; x < this.W; x += tw) ctx.drawImage(couche.cv, x, y);
+    const y = yBas - jour.h;
+    for (let x = -off; x < this.W; x += tw) ctx.drawImage(jour.cv, x, y);
+    if (nuitC) {
+      const n = Math.min(1, this.nuit * 1.05);
+      ctx.globalAlpha = n;
+      const tw2 = nuitC.w;
+      let off2 = (this.scrollX * parallax) % tw2;
+      if (off2 < 0) off2 += tw2;
+      const y2 = yBas - nuitC.h;
+      for (let x = -off2; x < this.W; x += tw2) ctx.drawImage(nuitC.cv, x, y2);
+      ctx.globalAlpha = 1;
+    }
   },
 };

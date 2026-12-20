@@ -83,10 +83,12 @@ const UI = {
       switch (this.focus) {
         case 0: o.vitesse = Math.round((o.vitesse + 0.1) * 10) / 10; if (o.vitesse > 1.5) o.vitesse = 0.5; Save.save(); Au.clic(); break;
         case 1: o.difficulte = (((o.difficulte | 0) + 1) % DIFFICULTES.length + DIFFICULTES.length) % DIFFICULTES.length; Save.save(); Au.clic(); break;
-        case 2: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
-        case 3: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
-        case 4: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
-        case 5: this.entrer('menu'); break;
+        case 2: o.cycle = (((o.cycle | 0) + 1) % CYCLES.length + CYCLES.length) % CYCLES.length; Jeu.nuit = Jeu.facteurNuit(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
+        case 3: o.style = (((o.style | 0) + 1) % STYLES.length + STYLES.length) % STYLES.length; Jeu.construireCouches(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
+        case 4: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
+        case 5: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
+        case 6: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
+        case 7: this.entrer('menu'); break;
       }
       return;
     }
@@ -113,16 +115,17 @@ const UI = {
   },
 
   ligneRepetable() {
-    return Jeu.etat === 'options' && this.focus <= 2;
+    // appui maintenu : vitesse, difficulté, cycle, graphismes, volume
+    return Jeu.etat === 'options' && this.focus <= 4;
   },
 
   nbItems() {
     switch (Jeu.etat) {
       case 'menu': return 6;
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
-      case 'options': return 6;
+      case 'options': return 8;
       case 'niveaux': return 11;
-      case 'succes': return ACH.length + 1; // 13 succès + RETOUR
+      case 'succes': return ACH.length + 1; // succès + RETOUR
       case 'pause': return 3;
     }
     return 0;
@@ -228,7 +231,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, 'APPUYE SUR  ESPACE', W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, 'pour entrer dans la brèche temporelle', W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.2 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.3 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -287,7 +290,7 @@ const UI = {
       ['JOUER', Save.data.aventureFinie ? 'Course infinie — paradoxe résolu !' : 'Tableau ' + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
       ['TABLEAUX', 'Choisir une époque', '#FFB84D'],
       ['MON DINO', 'Adopter un compagnon (' + DINO_SKINS.length + ' disponibles)', peauDino().corps],
-      ['OPTIONS', 'Vitesse, difficulté, volume…', '#7EE0FF'],
+      ['OPTIONS', 'Vitesse, difficulté, jour/nuit, graphismes…', '#7EE0FF'],
       ['SUCCÈS', Object.keys(Save.data.succes).length + ' / ' + ACH.length + ' débloqués', '#4DE1A0'],
       ['AIDE', 'Comment jouer (et pourquoi)', '#C89BFF'],
     ];
@@ -410,17 +413,21 @@ const UI = {
     const J = Jeu, W = J.W, H = J.H;
     const o = Save.data.opts;
     ctx.fillStyle = 'rgba(18,10,34,0.5)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'OPTIONS', W / 2, 84 * s, { police: F_LOGO, size: 56, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
+    Art.txt(ctx, 'OPTIONS', W / 2, 70 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
     const w = Math.min(700 * s, W * .84);
-    const y0 = H * .21, h = 88 * s, gap = 15 * s;
+    const y0 = H * .155, h = 74 * s, gap = 11 * s;
     const vitesseTxt = 'x' + U.fmt1(o.vitesse) + (o.vitesse <= 0.8 ? '  balade' : o.vitesse >= 1.3 ? '  turbo !' : '');
     const d = DIFFICULTES[U.clamp(o.difficulte | 0, 0, DIFFICULTES.length - 1)];
-    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'La vitesse du monde sous les pattes', { valeur: vitesseTxt });
-    this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, 'DIFFICULTÉ', 'Espacement des obstacles (maintiens pour régler)', { valeur: d.nom });
-    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10' });
-    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non' });
-    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E' });
-    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, 'RETOUR', 'Revenir au menu', {});
+    const cy = CYCLES[U.clamp(o.cycle | 0, 0, CYCLES.length - 1)];
+    const st = STYLES[U.clamp(o.style | 0, 0, STYLES.length - 1)];
+    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'La vitesse du monde sous les pattes', { valeur: vitesseTxt, h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, 'DIFFICULTÉ', 'Espacement des obstacles (maintiens pour régler)', { valeur: d.nom, h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'CYCLE JOUR/NUIT', 'La nuit tombe en douceur — et change les obstacles', { valeur: cy.nom, h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'GRAPHISMES', 'Cartoon, pixel art, réalisme… (maintiens pour parcourir)', { valeur: st.nom, h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10', h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non', h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E', h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, 'RETOUR', '', { h: 74 });
     this.hintBas(ctx, s);
   },
 
@@ -448,7 +455,7 @@ const UI = {
       Art.txt(ctx, eu ? a.sous : 'Succès mystérieux', cx + 72 * s, cy + ch / 2 + 16 * s, { police: F_UI, size: 18, fill: '#8E80A8', align: 'left', s });
       if (actif) Art.rr(ctx, cx + 6 * s, cy + ch - 6 * s, cw - 12 * s, 4 * s, 2 * s, '#FFD23F', null);
     }
-    this.itemMenu(ctx, s, W / 2, y0 + rows * (ch + 12 * s) + 22 * s, w, ACH.length, 'RETOUR', '', {});
+    this.itemMenu(ctx, s, W / 2, y0 + rows * (ch + 12 * s) + 30 * s, w, ACH.length, 'RETOUR', '', {});
     this.hintBas(ctx, s);
   },
 
@@ -457,11 +464,11 @@ const UI = {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.6)'; ctx.fillRect(0, 0, W, H);
     Art.txt(ctx, 'COMMENT JOUER', W / 2, 80 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
-    const w = Math.min(780 * s, W * .9), x = W / 2 - w / 2, y = H * .15;
-    const hPan = H * .68;
+    const w = Math.min(780 * s, W * .9), x = W / 2 - w / 2, y = H * .13;
+    const hPan = H * .73;
     this.panneau(ctx, x, y, w, hPan, .8);
-    const dy = 50 * s;
-    let yy = y + 44 * s;
+    const dy = 44 * s;
+    let yy = y + 42 * s;
     const ligne = (t, taille, couleur, gras, tx) => {
       Art.txt(ctx, t, tx === undefined ? W / 2 : tx, yy, { police: F_UI, gras: gras !== false, size: taille, fill: couleur, s, align: tx === undefined ? 'center' : 'left' });
       yy += dy;
@@ -471,6 +478,8 @@ const UI = {
     ligne('P : pause — Échap : menu (bonus, pas obligatoire)', 23, '#FFF6E3');
     ligne('MON DINO : 6 compagnons à adopter (menu principal)', 21, '#C9BEE0', false);
     ligne('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles', 21, '#C9BEE0', false);
+    ligne('CYCLE JOUR/NUIT : la nuit tombe en douceur — obstacles spéciaux au noir', 21, '#C9BEE0', false);
+    ligne("GRAPHISMES : cartoon, pixel art, réalisme, photo-réalisme, dessin d'enfant", 21, '#C9BEE0', false);
     yy += 8 * s;
     ligne('LES ITEMS BONUS', 28, '#7EE0FF');
     const items = [['piece', 'Pièce : +50 points'], ['ailes', 'Ailes : vole avec ESPACE (8 s)'], ['feu', 'Feu : crache des boules de feu (8 s)'],
@@ -479,13 +488,13 @@ const UI = {
       ctx.save(); ctx.translate(W / 2 - 200 * s, yy); ctx.scale(.5, .5);
       ItemsArt.icone(ctx, k, s, J.t); ctx.restore();
       Art.txt(ctx, t, W / 2 - 160 * s, yy, { police: F_UI, size: 22, fill: '#FFF6E3', align: 'left', s });
-      yy += 44 * s;
+      yy += 40 * s;
     });
     yy += 6 * s;
     ligne('Avance d\'époque en époque jusqu\'au Royaume des Licornes,', 21, '#C9BEE0', false);
     ligne('puis défie la Course Infinie. Anachronismes garantis.', 21, '#C9BEE0', false);
     ligne('Polices : Luckiest Guy & Baloo 2 (OFL, Google Fonts)', 18, '#9E90B8', false);
-    this.itemMenu(ctx, s, W / 2, y + hPan + 20 * s, 420 * s, 0, 'RETOUR', '', {});
+    this.itemMenu(ctx, s, W / 2, Math.min(y + hPan + 16 * s, H - 70 * s), 420 * s, 0, 'RETOUR', '', {});
   },
 
   /* ---------- Intro de niveau ---------- */
@@ -547,9 +556,35 @@ const UI = {
     Art.txt(ctx, U.fmt(J.dist) + ' m', W - 30 * s, 74 * s, { police: F_LOGO, size: 42, fill: '#FFE9B8', lw: 8 * s, contour: '#243038', align: 'right', s });
     const rec = J.infini ? 'Record : ' + U.fmt(Save.data.infiniRecord) + ' m' : 'Record : ' + U.fmt(J.recordPts) + ' pts';
     Art.txt(ctx, rec, W - 30 * s, 120 * s, { police: F_UI, gras: true, size: 22, fill: 'rgba(255,246,227,0.95)', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
-    // vitesse + difficulté en bas à droite
-    const dTxt = 'Vitesse x' + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom;
+    // vitesse + difficulté + style en bas à droite
+    const dTxt = 'Vitesse x' + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court;
     Art.txt(ctx, dTxt, W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
+    // indicateur cycle jour/nuit (en haut à droite, sous le record)
+    {
+      const n = J.nuit, ix = W - 52 * s, iy = 158 * s, ir = 15 * s;
+      // badge sombre : distingue l'indicateur HUD d'un astre du décor
+      ctx.fillStyle = 'rgba(20,14,38,0.55)';
+      ctx.beginPath(); ctx.arc(ix, iy, ir + 8 * s, 0, Math.PI * 2); ctx.fill();
+      if (n < .97) {
+        ctx.save(); ctx.globalAlpha = 1 - n;
+        Art.glow(ctx, ix, iy, ir * 2.2, '#FFD23F', .5);
+        Art.circ(ctx, ix, iy, ir, '#FFD23F', null);
+        ctx.restore();
+      }
+      if (n > .03) {
+        ctx.save(); ctx.globalAlpha = n;
+        Art.circ(ctx, ix, iy, ir, '#E6ECFC', null);
+        Art.circ(ctx, ix - ir * .3, iy - ir * .2, ir * .24, '#C9D4EE', null);
+        ctx.restore();
+      }
+      // arc de progression du cycle autour de l'indicateur
+      if (cycleOpt() === CYCLES[0] && n > .01 && n < .99) {
+        const k = J.cycleT % 96 / 96;
+        ctx.beginPath();
+        ctx.arc(ix, iy, ir + 7 * s, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,246,227,0.55)'; ctx.lineWidth = 3 * s; ctx.stroke();
+      }
+    }
     // astuce pause
     if (J.dist < 260) Art.txt(ctx, 'P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
   },

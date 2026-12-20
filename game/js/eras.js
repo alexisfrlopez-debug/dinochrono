@@ -25,6 +25,13 @@ const ERAS = [
       { k: 'ptero', w: 88, h: 40, p: 5, alt: 'bas', nom: 'Ptérodactyle en retard', blague: 'Payé en poisson. Pas depuis longtemps.' },
       { k: 'ptero', w: 88, h: 40, p: 5, alt: 'haut', nom: 'Ptérodactyle distrait', blague: 'Ne saute pas sous lui. Passe dessous.' },
     ],
+    obstaclesNuit: [
+      { k: 'raptor_nuit', w: 74, h: 68, p: 5, nom: 'Raptor nocturne', blague: "Il ne dort jamais. Jamais. Sérieusement." },
+      { k: 'champi_lum', w: 48, h: 60, p: 4, nom: 'Champignon phosphorescent', blague: "L'éclairage public de la vallée." },
+    ],
+    airsNuit: [
+      { k: 'chauvesouris', w: 64, h: 44, p: 5, alt: 'bas', nom: 'Chauve-souris de garde', blague: 'Elle facture les heures de nuit.' },
+    ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : ce distributeur de sodas est posé là depuis 66 millions d\'années. Personne n\'a de pièce.',
       'Faute de Wi-Fi, les dinosaures communiquent en grognant. Le débit reste nul.',
@@ -58,6 +65,13 @@ const ERAS = [
     airs: [
       { k: 'ibis', w: 62, h: 36, p: 4, alt: 'haut', nom: 'Ibis sacré (contractuel)', blague: 'Il fait grève à mi-hauteur.' },
       { k: 'scarabee', w: 52, h: 34, p: 4, alt: 'bas', nom: 'Scarabée pressé', blague: 'Il pousse une boule de... sable.' },
+    ],
+    obstaclesNuit: [
+      { k: 'scorpion_nuit', w: 64, h: 46, p: 5, nom: 'Scorpion de nuit', blague: "Le jour, il fait la sieste sous le sable." },
+      { k: 'momie', w: 48, h: 84, p: 4, nom: 'Momie noctambule', blague: "Elle sortait juste prendre l'air. En bandages." },
+    ],
+    airsNuit: [
+      { k: 'chauvesouris', w: 62, h: 42, p: 5, alt: 'bas', nom: 'Chauve-souris du Nil', blague: 'Elle surveille les pyramides. Bénévolement.' },
     ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : le pharaon a commandé la climatisation. Livraison dans 3 000 ans. Ça tombera bien.',
@@ -93,6 +107,13 @@ const ERAS = [
       { k: 'aigle', w: 72, h: 36, p: 4, alt: 'haut', nom: 'Aigle impérial (en RTT)', blague: 'Il ne fait que surveiller. Vraiment.' },
       { k: 'javelot', w: 66, h: 22, p: 3, alt: 'bas', nom: 'Javelot d\'entraînement', blague: 'Personne ne l\'avait demandé.' },
     ],
+    obstaclesNuit: [
+      { k: 'loup_nuit', w: 72, h: 58, p: 5, nom: 'Louve de Rome nocturne', blague: 'Romulus et Rémus ? Elle garde juste le local.' },
+      { k: 'lanterne_nuit', w: 36, h: 70, p: 4, nom: 'Lanterne de vigile', blague: 'Le vigile est en pause. La lanterne assure.' },
+    ],
+    airsNuit: [
+      { k: 'chouette', w: 58, h: 54, p: 5, alt: 'bas', nom: "Chouette d'Athéna importée", blague: 'Douane romaine : « oiseau philosophe ».' },
+    ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : le food truck « Caminus Pizza » livre en 40 sénateurs, midi non compris.',
       'Les Romains ont inventé le covoiturage. En char. Il y avait déjà des embouteillages.',
@@ -126,6 +147,13 @@ const ERAS = [
     airs: [
       { k: 'dragon', w: 92, h: 44, p: 4, alt: 'haut', nom: 'Dragon en télétravail', blague: 'Il dort. Ne réveille pas sa sieste.' },
       { k: 'hache', w: 56, h: 30, p: 3, alt: 'bas', nom: 'Hache catapultée', blague: 'Livrée sans facture.' },
+    ],
+    obstaclesNuit: [
+      { k: 'fantome', w: 52, h: 70, p: 5, nom: 'Fantôme du château', blague: 'Il fait des rondes. Payé en « boo ».' },
+      { k: 'loup_nuit', w: 76, h: 60, p: 4, c: '#2E4038', c2: '#24342C', nom: 'Loup-garou pointilleux', blague: "Pleine Lune : il râle encore plus que d'habitude." },
+    ],
+    airsNuit: [
+      { k: 'chauvesouris', w: 66, h: 44, p: 5, alt: 'bas', nom: 'Chauve-souris des donjons', blague: 'Location de clocher, vue sur douves.' },
     ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : la machine à expresso du château fonctionne à la vapeur de dragon.',
@@ -161,6 +189,13 @@ const ERAS = [
       { k: 'vautour', w: 78, h: 36, p: 4, alt: 'haut', nom: 'Vautour optimiste', blague: 'Il parie sur toi. Contre toi.' },
       { k: 'buisson', w: 58, h: 44, p: 3, alt: 'bas', nom: 'Buisson en lévitation', blague: 'Le désert fait des blagues.' },
     ],
+    obstaclesNuit: [
+      { k: 'coyote', w: 70, h: 56, p: 5, nom: 'Coyote hurleur', blague: 'Il chante faux. Mais avec tout son cœur.' },
+      { k: 'bandit', w: 52, h: 88, p: 4, nom: 'Bandit masqué', blague: 'Il a oublié son cheval. Et le coffre. Tout, en fait.' },
+    ],
+    airsNuit: [
+      { k: 'chouette', w: 58, h: 54, p: 5, alt: 'bas', c: '#6E5C46', c2: '#5A4A38', nom: 'Grand-duc du désert', blague: 'Il a vu trop de westerns pour dormir.' },
+    ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : la machine à expresso du Saloon sert des doubles. En 1875. Rien que ça.',
       'Le shérif a fait installer un radar à diligences.',
@@ -194,6 +229,13 @@ const ERAS = [
     airs: [
       { k: 'engrenage', w: 64, h: 50, p: 4, alt: 'haut', nom: 'Engrenage évadé', blague: 'Il s\'est échappé de l\'usine n°7.' },
       { k: 'colis', w: 54, h: 56, p: 3, alt: 'bas', nom: 'Colis catapulté', blague: 'La Poste testait un concept.' },
+    ],
+    obstaclesNuit: [
+      { k: 'chat_nuit', w: 56, h: 48, p: 5, nom: 'Chat de gouttière syndiqué', blague: 'Nuit de 12 h. Chat de 14 h.' },
+      { k: 'fantome', w: 52, h: 70, p: 4, c: '#8A93B8', nom: "Esprit de l'usine n°7", blague: 'Il habite la machine à vapeur. Chaleureux.' },
+    ],
+    airsNuit: [
+      { k: 'chauvesouris', w: 62, h: 42, p: 5, alt: 'bas', c: '#3A3F55', nom: 'Chauve-souris de la cheminée', blague: 'Logement de fonction, chauffage inclus.' },
     ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : ce téléphone à vapeur capte très mal. Mais il CAPTE.',
@@ -229,6 +271,13 @@ const ERAS = [
       { k: 'drone_radio', w: 72, h: 40, p: 4, alt: 'haut', nom: 'Drone DJ nocturne', blague: 'Il balance la mixtape. En boucle.' },
       { k: 'frisbee', w: 60, h: 22, p: 3, alt: 'bas', nom: 'Frisbee néon', blague: 'Personne ne le rattrape jamais.' },
     ],
+    obstaclesNuit: [
+      { k: 'lampe_lava', w: 44, h: 92, p: 5, c: '#FF5E9E', nom: 'Lampe à lava nocturne', blague: 'Elle marmonne du synthé en bulles.' },
+      { k: 'fantome', w: 52, h: 70, p: 4, c: '#B14DE0', nom: 'Spectre synthé', blague: 'Il hante les platines. En playback.' },
+    ],
+    airsNuit: [
+      { k: 'chauvesouris', w: 66, h: 44, p: 5, alt: 'bas', c: '#7C4DE0', nom: 'Chauve-souris gothique', blague: 'Elle adore les clips de 1986.' },
+    ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : ce casque de réalité virtuelle est sorti en 1987. Il pince un peu les tempes.',
       'La cassette mixte contenait déjà 12 fois la même chanson. C\'était un succès.',
@@ -262,6 +311,13 @@ const ERAS = [
     airs: [
       { k: 'pigeon', w: 56, h: 40, p: 5, alt: 'haut', nom: 'Pigeon en costume', blague: 'Heure de pointe. Réunion à la 12e.' },
       { k: 'drone_colis', w: 64, h: 50, p: 3, alt: 'bas', nom: 'Drone livreur', blague: 'Votre colis : en retard. Comme toujours.' },
+    ],
+    obstaclesNuit: [
+      { k: 'rat_ville', w: 54, h: 40, p: 5, nom: 'Rat urbain branché', blague: 'La nuit, il roule sans casque. Sans vélo non plus.' },
+      { k: 'chat_nuit', w: 56, h: 48, p: 4, nom: 'Chat de gouttière Wi-Fi', blague: 'Il streame ses chasses de nuit. 3 abonnés.' },
+    ],
+    airsNuit: [
+      { k: 'chauvesouris', w: 62, h: 42, p: 5, alt: 'bas', c: '#3A3F52', nom: 'Chauve-souris urbaine', blague: 'Elle squatte les balcons. Loyer : insectes.' },
     ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : ce pigeon en costume attend son rendez-vous depuis trois heures.',
@@ -297,6 +353,13 @@ const ERAS = [
       { k: 'drone_surveillance', w: 66, h: 36, p: 4, alt: 'haut', nom: 'Drone de surveillance', blague: 'Il te note. Sur 20.' },
       { k: 'voiture_volante', w: 74, h: 40, p: 3, alt: 'bas', nom: 'Décapotable volante', blague: 'Permis spatial requis. Pas le tien.' },
     ],
+    obstaclesNuit: [
+      { k: 'hologramme_nuit', w: 56, h: 80, p: 5, c: '#40E0FF', nom: 'Panneau holographique nuit', blague: '« INTERDIT DE FINIR LA NUIT ICI. »' },
+      { k: 'fantome', w: 52, h: 70, p: 4, c: '#60C8FF', nom: 'Bug logiciel matérialisé', blague: 'Redémarrage prévu : jamais.' },
+    ],
+    airsNuit: [
+      { k: 'drone_nuit', w: 60, h: 46, p: 5, alt: 'bas', c: '#FF5E5E', nom: 'Drone KP-9 de nuit', blague: 'Il scanne tout. Même tes rêves.' },
+    ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : la pub holographique vend des vacances au Colisée antique. Départ 2199.',
       'Les drones de livraison sont payés en pixels. Ils réclament des octets.',
@@ -331,6 +394,13 @@ const ERAS = [
       { k: 'licorne_concurrente', w: 74, h: 48, p: 4, alt: 'haut', nom: 'Licorne concurrente', blague: 'Elle aussi un peu perdue, avoue-le.' },
       { k: 'papillon', w: 56, h: 40, p: 4, alt: 'bas', nom: 'Papillon géant', blague: 'Éclosion prévue : hier.' },
     ],
+    obstaclesNuit: [
+      { k: 'champi_lum', w: 48, h: 60, p: 5, c: '#FF9ED8', lum: '#FFD9EE', nom: 'Champignon à pois luisants', blague: 'Goûter fortement déconseillé par le royaume.' },
+      { k: 'esprit_lum', w: 48, h: 56, p: 4, c: '#9BE8FF', nom: 'Esprit farceur lumineux', blague: 'Il éclaire. Il chatouille. Deux métiers.' },
+    ],
+    airsNuit: [
+      { k: 'chauvesouris', w: 66, h: 44, p: 5, alt: 'bas', c: '#6E5AC8', nom: 'Chauve-souris enchanteuse', blague: "Ses ailes laissent des paillettes. C'est chou, c'est glissant." },
+    ],
     anachros: [
       'ANACHRONISME DÉTECTÉ : le péage de l\'arc-en-ciel accepte la carte bancaire. Depuis toujours, en fait.',
       'La licorne concurrente a une licence de vol. Le dino, non. C\'est LE paradoxe.',
@@ -362,5 +432,6 @@ const ACH = [
   { id: 'fin', nom: 'Paradoxe résolu', sous: 'Aventure terminée ! Mode INFINI débloqué' },
   { id: 'turbo', nom: 'Turbo Pompon', sous: 'Finir un tableau à vitesse 1,5×' },
   { id: 'furie', nom: 'Cœur de Mammouth', sous: 'Finir un tableau en difficulté FURIE' },
+  { id: 'chauve_souris', nom: "Chauve-souris d'or", sous: 'Traverser une nuit complète en un seul run' },
   { id: 'infini3000', nom: 'Sans-fond temporel', sous: '3 000 m en mode infini' },
 ];

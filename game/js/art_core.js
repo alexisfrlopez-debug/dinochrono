@@ -158,7 +158,7 @@ const Char = {
     o = o || {};
     const t = o.t || 0;
     const licorne = o.forme === 'licorne';
-    const P = licorne ? PAL_LICORNE : (o.skin || peauDino());
+    const P = o.skin || (licorne ? PAL_LICORNE : peauDino());
     const noir = P.contour;
     const w = 2.6 * s; // épaisseur des contours
 

@@ -14,11 +14,11 @@ SubCaption 1 " "
 SubCaption 2 " "
 SubCaption 3 " "
 
-VIProductVersion 1.5.3.0
+VIProductVersion 1.6.0.0
 VIAddVersionKey "ProductName" "Dinochrono Portable"
 VIAddVersionKey "FileDescription" "Dinochrono - Le paradoxe temporel du dinosaure"
 VIAddVersionKey "LegalCopyright" "Jeu fait maison - Polices Luckiest Guy et Baloo 2 (licence OFL)"
-VIAddVersionKey "FileVersion" "1.5"
+VIAddVersionKey "FileVersion" "1.6"
 
 Section "Principal"
   IfFileExists "$INSTDIR\Dinochrono.exe" lancer

@@ -1,6 +1,22 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.6.0 LIVRÉE, publiée et sauvegardée.**
+**Dernière mise à jour : 21/12/2026 — correctif v1.6.0 : installateur tronqué recompilé et re-téléversé (Drive + GitHub).**
+
+## ✅ Correctif v1.6.0 du 21/12/2026 — installateur tronqué (NSIS Error)
+**Problème** : l'installateur v1.6.0 téléversé ne faisait que 27,4 Mo au lieu
+de ~151 Mo — makensis avait été interrompu en cours de compression par un
+timeout d'outil → « NSIS Error / Installer integrity check has failed »
+chez l'utilisateur. Le fichier était tronqué AVANT l'upload : Drive
+(« Livrables v1.6.0 ») et la release GitHub v1.6.0 portaient le même exe
+de 27 378 209 octets (empreinte bbace218…) ; le portable, lui, était complet.
+**Correctif** : recompilation INTÉGRALE des 2 exes en arrière-plan nohup
+(`scripts/recompiler_exes_v160.sh` du bac à sable — journaux + code de sortie consignés dans `build/nsis-*.log` ; ne JAMAIS lancer makensis en
+avant-plan), versions internes NSIS passées à 1.6.0.0 (elles restaient à
+1.5.3), remplacement des fichiers sur Drive via `sync_remotes.sh livrables`
+et sur la release GitHub (assets remplacés + empreintes SHA-256 du corps
+corrigées — `scripts/corriger_release_v160.py` du bac à sable), état
+`.sync-etat.json` mis à jour. Vérif : tailles finales ≈ 151/152 Mo,
+signature NSIS en fin de fichier, empreintes recoupées local/Drive/GitHub.
 
 ## ✅ v1.6.0 livrée (21/12/2026)
 **6e style graphique « PHOTO ANIMÉ »** — façon Mortal Kombat (photos
@@ -145,7 +161,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.5.3 (correctif : le mode 3D est conservé après une défaite — DERNIÈRE)** :
+  - **v1.6.0 (6e style graphique « PHOTO ANIMÉ » + correctif installateur — DERNIÈRE)** :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.0
+  - v1.5.3 (correctif : le mode 3D est conservé après une défaite) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.3
   - v1.5.2 (correctifs course infinie + perspective 3D) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.2
@@ -168,8 +186,8 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.5.3** (2 exe v1.5.3 + LISEZMOI — DERNIÈRE) :
-  (dossier créé par scripts/sync_remotes.sh, version v1.5.3)
+- **Livrables v1.6.0** (2 exe v1.6.0 + LISEZMOI — DERNIÈRE) :
+  https://drive.google.com/drive/folders/1C6YF5AQS7VbyZHZXzBsm5FOIaGO4kTBx
 - Livrables v1.5.2 : dossier « Dinochrono - Livrables v1.5.2 »
 - Livrables v1.4 : dossier « Dinochrono - Livrables v1.4 »
 - Livrables v1.3 (archive) :

@@ -1,6 +1,24 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 20/12/2026 — v1.3.0 LIVRÉE, publiée et sauvegardée.**
+**Dernière mise à jour : 20/12/2026 — v1.4.0 LIVRÉE, publiée et sauvegardée.**
+
+## ✅ v1.4.0 livrée (20/12/2026)
+**Refonte TOTALE des 5 styles graphiques** — le style n'est plus un filtre
+d'écran mais un système de MATÉRIAUX au niveau des primitives de dessin
+(`game/js/art_styles.js` : `MAT.shape`/`MAT.trait` appelés par toutes les
+formes `Art.*`) : réalisme = contours supprimés + modelé clippé + ombres de
+contact + écailles du dino + ciels/sols/décors atmosphériques ; pixel art =
+posterisation 4 niveaux + bandes tramées + nuages en blocs ; enfant =
+recolorage feutres des décors + traits doubles qui tremblent + dino chibi +
+soleil souriant + obstacles qui bougent comme un dessin animé ; photo =
+peinture + bloom/grain/flou avec dino maintenu lisible. Pipeline restructuré :
+monde → post-traitement → interface NETTE. **Correctifs de plantage** :
+rayons d'hélices négatifs (drone_colis époque 8, drone_surveillance époque 9),
+`const` manquant (distributeur2061), garde-fous `Art.ell`/`glow`/`rrp` et
+filet try/catch par obstacle — plus aucun dessin ne peut figer la boucle.
+Perf rendu logiciel 1080p : 60/60/60/48/60 FPS par style. 4 itérations de
+revue visuelle VLM (verdict final : « les 5 directions se distinguent
+clairement »). Cahier détaillé : `docs/TACHES-v1.4.md` (T0→T4 ✔).
 
 ## ✅ v1.3.0 livrée (20/12/2026)
 **Cycle jour/nuit progressif** (96 s, crépuscule/aube en fondu, lune,
@@ -53,7 +71,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.3.0** (cycle jour/nuit + 5 styles graphiques — DERNIÈRE) :
+  - **v1.4.0** (refonte totale des styles + correctifs plantage — DERNIÈRE) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.4.0
+  - v1.3.0 (cycle jour/nuit + 5 styles graphiques) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.3.0
   - v1.2.0 (saut variable + 6 dinosaures) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.2.0

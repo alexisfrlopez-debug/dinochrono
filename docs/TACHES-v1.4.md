@@ -102,12 +102,12 @@ conservée.
       sur GPU), sinon optimisation des passes coûteuses
 
 ### T4 — Livraison v1.4.0
-- [ ] Version v1.4.0 partout (titre, LISEZMOI, REPRISE, NSIS, release)
-- [ ] LISEZMOI.txt : section refonte des styles + correctif plantage
-- [ ] Repack `Dinochrono-Installateur.exe` + `Dinochrono-Portable.exe`
+- [x] Version v1.4.0 partout (titre, LISEZMOI, REPRISE, NSIS, release)
+- [x] LISEZMOI.txt : section refonte des styles + correctif plantage + correctif plantage
+- [x] Repack `Dinochrono-Installateur.exe` + `Dinochrono-Portable.exe`
       (NW.js v0.122.0 + NSIS), vérification structurelle
-- [ ] Release GitHub v1.4.0 + dossier Drive « Livrables v1.4 »
-- [ ] **Sync git + drive après CHAQUE tâche (T1→T2→T3→T4)**
+- [x] Release GitHub v1.4.0 + dossier Drive « Livrables v1.4 »
+- [x] **Sync git + drive après CHAQUE tâche (T1→T2→T3→T4)**
 
 ## Points d'insertion technique (mémo)
 - Primitives : `art_core.js` `Art.*` (ell l.26, rr l.~15, poly l.~31)
@@ -126,11 +126,11 @@ conservée.
 ## Statut
 | Tâche | État |
 | --- | --- |
-| T0 consignation | en cours (fichier rédigé, publication Drive immédiate) |
+| T0 consignation | ✔ fait (cahier publié sur Drive racine AVANT exécution, règle respectée) |
 | T1 correctif plantage | ✔ fait (drone_colis + drone_surveillance + distributeur2061 ligne const manquante + garde-fous Art.ell/glow/rrp + filet try/catch par obstacle ; 14/14 tests, zéro pageerror, marathons 60 s OK) |
 | T2 refonte graphismes | ✔ fait (MAT matériaux au niveau des primitives : plus de contours ni de teinte cinéma en réalisme, quantification 4 niveaux + blocs rétro en pixel, recolorage feutres + chibi + soleil souriant + obstacles qui bougent en enfant, photo = bloom+grain+flou ; ciels/sols/nuages par style ; décors pré-rendus retraités par style ; perf logiciel 1080p : 60/60/60/48/60) |
 | T3 tests | ✔ fait (17 combos styles×époques zéro pageerror ~61 FPS GPU ; anti-plantage 14/14 ; logiciel 1080p mesuré par style ; 4 itérations revue VLM) |
-| T4 livraison v1.4.0 | à faire |
+| T4 livraison v1.4.0 | ✔ fait (exe recompilés NSIS 1.4.0 — au passage la propriété de fichier des exe passait encore pour 1.2, corrigée — LISEZMOI v1.4, source v1.4.0.zip, release GitHub v1.4.0, dossier Drive « Livrables v1.4 ») |
 
 ### Notes de reprise
 - Reprendre par T1 (correctif ellipse, 30 min), puis T2 (le gros morceau).

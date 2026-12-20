@@ -1,7 +1,32 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.4 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+NOUVEAUTÉS 1.4 :
++ REFONTE TOTALE DES 5 STYLES GRAPHIQUES — les styles ne
+  sont plus des filtres : chaque style REDÉSSINE le jeu
+  (textures, modelé, contours, palettes, décors, ciels).
+  C'est comme avoir 5 jeux différents au même endroit.
++ CORRECTIF — le jeu ne plante plus à l'Époque actuelle
+  (8e tableau) ni à Néo-City : les hélices des drones et
+  un distributeur de sodas défectueux sont réparés, et un
+  filet de sécurité empêche définitivement un dessin
+  d'obstacle de figer la partie.
+
+NOUVEAUTÉS 1.3 :
++ CYCLE JOUR/NUIT progressif — le crépuscule tombe, la lune
+  et les étoiles se lèvent, puis l'aube revient (option :
+  DYNAMIQUE / TOUJOURS JOUR / TOUJOURS NUIT).
++ OBSTACLES NOCTURNES — la nuit, la population change :
+  raptor aux yeux luisants, chauve-souris, momie, fantôme,
+  coyote hurleur, bandit, drone de patrouille... chaque
+  époque a ses créatures de nuit.
++ 5 STYLES GRAPHIQUES (Menu > OPTIONS > GRAPHISMES) :
+  CARTOON, PIXEL ART, RÉALISME, PHOTO-RÉALISME,
+  DESSIN D'ENFANT.
++ Nouveau succès « Chauve-souris d'or » : traverser une
+  nuit complète en un seul run.
 
 ------------------------------------------------------------
 CE QUE C'EST
@@ -95,6 +120,52 @@ le jeu à l'âge de la joueuse.
 2) VITESSE DE DÉFILEMENT — la vitesse du monde qui défile :
    de x0,5 (balade) à x1,5 (turbo). Le volume est juste en
    dessous.
+
+3) CYCLE JOUR/NUIT (nouveau v1.3) :
+   - DYNAMIQUE ...... un cycle complet dure 96 s : le jour
+                      pâlit en crépuscule, la nuit tombe
+                      en douceur, puis l'aube se lève.
+   - TOUJOURS JOUR .. grand soleil permanent
+   - TOUJOURS NUIT . nuit noire permanente, avec toute la
+                      population nocturne
+   La nuit, la faune change : les obstacles diurnes
+   laissent la place (en partie) aux créatures de nuit —
+   raptor insomniac et champignon phosphorescent en
+   Préhistoire, momie et scorpion en Égypte, fantôme et
+   loup-garou au Moyen Âge, coyote et bandit au Far West,
+   bug logiciel matérialisé en 2199... Les yeux luisent,
+   les lucioles flottent, la lune éclaire. Traverser une
+   nuit complète d'une traite débloque le succès
+   « Chauve-souris d'or ». Un petit indicateur soleil/lune
+   (haut à droite du HUD) montre où en est le cycle.
+
+4) GRAPHISMES (refondus en v1.4) — cinq rendus VRAIMENT
+   différents du même monde (plus de simple filtre) :
+   - CARTOON ........ le style officiel : aplats nets,
+                      contours marqués, couleurs vives
+   - PIXEL ART ...... tout l'écran est recomposé en gros
+                      pixels : palette rétro affichée en 4
+                      teintes par couleur, ciel à bandes
+                      tramées, nuages en blocs, sol tramé
+   - RÉALISME ....... PEINTURE : les contours disparaissent,
+                      chaque forme est modelée (ombre au
+                      sol, lumière zénithale, écailles sur
+                      le dino), ciels atmosphériques,
+                      textures de sol, palettes naturalistes
+   - PHOTO-RÉALISME . la peinture vue par un objectif :
+                      lueur bloom, flou de profondeur sur
+                      l'arrière-plan, grain argentique,
+                      vignettage d'objectif — le dino reste
+                      bien lisible pour jouer
+   - DESSIN D'ENFANT  tout au feutre sur papier granuleux :
+                      traits tracés deux fois qui tremblent
+                      comme un dessin animé, coloriages qui
+                      dépassent des traits, dino à grosse
+                      tête de gamin, soleil souriant, ciel
+                      et nuages de gribouillis
+   Le choix est appliqué partout et sauvegardé. Chaque
+   style reste fluide même sur une petite machine (le
+   photo-réalisme s'adapte automatiquement).
 
 ------------------------------------------------------------
 POUVOIRS BONUS

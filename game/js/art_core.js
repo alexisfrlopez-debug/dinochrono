@@ -119,7 +119,7 @@ const Art = {
   },
 };
 
-/* palette du personnage */
+/* palette du personnage — REX reste la peau par défaut (compatible) */
 const PAL_DINO = {
   corps: '#57C4A3', corps2: '#3DAA8A', ventre: '#FFF3D2',
   contour: '#243038', joue: '#FF9BB0', douille: '#2E8C79',
@@ -130,6 +130,27 @@ const PAL_LICORNE = {
   criniere: ['#FF5E7E', '#FFB84D', '#FFE14D', '#4DE1A0', '#5EB1FF'],
 };
 
+/* ---------- Les 6 dinosaures adoptables ---------- */
+const DINO_SKINS = [
+  { id: 'rex', nom: 'REX', sous: 'Le classique. Vert, fier et ponctuel.',
+    corps: '#57C4A3', corps2: '#3DAA8A', ventre: '#FFF3D2', contour: '#243038', joue: '#FF9BB0', douille: '#2E8C79' },
+  { id: 'pirolette', nom: 'PIROLETTE', sous: 'Rose bonbon. Saute en tournant sur elle-même. En théorie.',
+    corps: '#FF9BB0', corps2: '#F27595', ventre: '#FFF0F5', contour: '#5A2440', joue: '#E85A85', douille: '#D94F7E' },
+  { id: 'blub', nom: 'BLUB', sous: 'Bleu lagune. N\'a encore jamais vu la mer.',
+    corps: '#5EB1FF', corps2: '#3D8FDF', ventre: '#EAF6FF', contour: '#1E3450', joue: '#FFA9C4', douille: '#2F6FC4' },
+  { id: 'caramel', nom: 'CARAMEL', sous: 'Orange doré. Fond un petit peu au soleil.',
+    corps: '#FFB84D', corps2: '#F0982F', ventre: '#FFF3D2', contour: '#502E10', joue: '#FF9BB0', douille: '#D97714' },
+  { id: 'menthe', nom: 'MENTHE', sous: 'Turquoise pastel. Fraîche même au milieu de l\'Égypte.',
+    corps: '#7EE8C7', corps2: '#50CBA6', ventre: '#EAFFF6', contour: '#144A38', joue: '#FFA9C4', douille: '#33A588' },
+  { id: 'nougat', nom: 'NOUGAT', sous: 'Violet bonbon. Mystérieux, et un peu collant.',
+    corps: '#C89BFF', corps2: '#A87CE8', ventre: '#F3EAFF', contour: '#3A2558', joue: '#FFA9C4', douille: '#9468D6' },
+];
+/* peau choisie par la joueuse (REX par défaut) */
+function peauDino() {
+  const i = U.clamp(((Save.data && Save.data.dino) | 0), 0, DINO_SKINS.length - 1);
+  return DINO_SKINS[i];
+}
+
 /* ---------- Personnage ---------- */
 const Char = {
   /* ctx déjà translaté aux pieds du dino ; s = échelle ; o = état */
@@ -137,7 +158,7 @@ const Char = {
     o = o || {};
     const t = o.t || 0;
     const licorne = o.forme === 'licorne';
-    const P = licorne ? PAL_LICORNE : PAL_DINO;
+    const P = licorne ? PAL_LICORNE : (o.skin || peauDino());
     const noir = P.contour;
     const w = 2.6 * s; // épaisseur des contours
 
@@ -178,7 +199,7 @@ const Char = {
         Art.circ(ctx, -40 * s, 6 * s, 7 * s - i * s, cols[i], null);
       Art.circ(ctx, -40 * s, 6 * s, 7 * s, null, noir, w * .8);
     } else {
-      Art.ell(ctx, -42 * s, 8 * s, 8 * s, 7 * s, PAL_DINO.corps, noir, w);
+      Art.ell(ctx, -42 * s, 8 * s, 8 * s, 7 * s, P.corps, noir, w);
     }
     ctx.restore();
 

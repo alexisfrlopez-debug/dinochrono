@@ -5,12 +5,16 @@ dinosaure de Chrome, en version enrichie : une seule touche, 10 époques
 décalées, des pouvoirs absurdes et beaucoup d'humour.
 
 ## Fonctionnalités
-- **Une seule touche : ESPACE** (saut ; maintenue = saut plus haut ; avec les
-  ailes ou en licorne : coup d'aile). Menus 1 bouton : appui court = défiler,
+- **Une seule touche : ESPACE** (saut à hauteur variable : appui court = petit
+  bond, appui long = grand saut — étincelles de charge pendant le maintien ;
+  avec les ailes ou en licorne : coup d'aile). Menus 1 bouton : appui court = défiler,
   appui maintenu 0,42 s = valider. Souris, flèches, P (pause), Échap, F11 en bonus.
 - **10 tableaux** : Préhistoire, Égypte, Rome, Moyen Âge, Far West, Belle
   Vapeur, Années Néon, Époque actuelle, Néo-City 2199, Royaume magique —
   puis **Course infinie** débloquée à la fin de l'aventure.
+- **6 dinosaures jouables (v1.2)** : REX, PIROLETTE, BLUB, CARAMEL, MENTHE et
+  NOUGAT à adopter dans Menu > MON DINO (étoile dorée sur le compagnon choisi,
+  sauvegarde automatique).
 - **Pouvoirs bonus** : pièces (+50/+100), ailes de Pégasaure (vol, 8 s),
   souffle de Pyro-Rex (boules de feu, 8 s), cornes de Dracosaure (brise les
   obstacles, 8 s), transformation en licorne volante (vol + invincible +

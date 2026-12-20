@@ -32,9 +32,9 @@ const U = {
 const CFG = {
   REF: 1080,
   GRAVITE: 3600,
-  SAUT: -1215,
-  GRAVITE_MAINTENU: 1500,
-  MAINTIEN_MAX: 0.275,
+  SAUT: -1100,
+  GRAVITE_MAINTENU: 700,
+  MAINTIEN_MAX: 0.33,
   VOL_GRAVITE: 1400,
   VOL_IMPULSION: -600,
   COYOTE: 0.09,
@@ -66,6 +66,7 @@ const Save = {
     return {
       t: 0,
       opts: { vitesse: 1.0, difficulte: 1, volume: 8, plein: true },
+      dino: 0,
       debloque: 1,
       aventureFinie: false,
       best: {},

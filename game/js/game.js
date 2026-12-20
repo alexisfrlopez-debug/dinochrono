@@ -170,7 +170,7 @@ const Jeu = {
     if (this.flashEre > 0) this.flashEre = Math.max(0, this.flashEre - dt * 1.6);
 
     switch (this.etat) {
-      case 'titre': case 'menu': case 'niveaux': case 'options': case 'succes': case 'aide':
+      case 'titre': case 'menu': case 'niveaux': case 'dinos': case 'options': case 'succes': case 'aide':
         this.scrollX += 80 * this.s * dt;
         this.dino.phase += dt * 9;
         this.dino.y = this.gy; this.dino.auSol = true;
@@ -227,7 +227,16 @@ const Jeu = {
       if (d.y - 120 * this.s < plafond && d.vy < 0) d.vy = 0;
     } else {
       const enMontee = d.vy < 0 && d.maintenu;
-      if (enMontee && d.maintien < CFG.MAINTIEN_MAX) { d.maintien += dt; d.vy += CFG.GRAVITE_MAINTENU * this.s * dt; }
+      if (enMontee && d.maintien < CFG.MAINTIEN_MAX) {
+        d.maintien += dt; d.vy += CFG.GRAVITE_MAINTENU * this.s * dt;
+        // petites étincelles : le dino « charge » son grand saut pendant l'appui
+        if (U.chance(dt * 16)) this.particules.add({
+          x: d.x + U.rand(-28, 46) * this.s, y: d.y - U.rand(0, 40) * this.s,
+          vx: U.rand(-30, 50) * this.s, vy: -U.rand(120, 220) * this.s,
+          vie: .38, tmax: .38, taille: U.rand(4, 7) * this.s,
+          couleur: peauDino().corps, type: 'etoile',
+        });
+      }
       else d.vy += CFG.GRAVITE * this.s * dt;
       if (d.vy > 0) d.maintenu = false;
       d.tampon -= dt; d.coyote -= dt;
@@ -487,7 +496,7 @@ const Jeu = {
     Au.musiqueStop(); Au.impact();
     this.secousse = 1;
     this.etat = 'mort'; this.mortT = 0; this.carteT = 0;
-    this.particules.eclat(d.x, d.y - 60 * this.s, 14, this.s, '#57C4A3');
+    this.particules.eclat(d.x, d.y - 60 * this.s, 14, this.s, peauDino().corps);
     this.ligneMort = U.choice(this.era.morts);
     this.causeMort = o && o.def ? o.def.nom : '';
     // record

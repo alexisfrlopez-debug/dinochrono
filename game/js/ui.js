@@ -62,10 +62,20 @@ const UI = {
       switch (this.focus) {
         case 0: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl); break;
         case 1: this.entrer('niveaux'); break;
-        case 2: this.entrer('options'); break;
-        case 3: this.entrer('succes'); break;
-        case 4: this.entrer('aide'); break;
+        case 2: this.entrer('dinos', Save.data.dino | 0); break;
+        case 3: this.entrer('options'); break;
+        case 4: this.entrer('succes'); break;
+        case 5: this.entrer('aide'); break;
       }
+      return;
+    }
+    if (e === 'dinos') {
+      if (this.focus < DINO_SKINS.length) {
+        Save.data.dino = this.focus;
+        Save.save();
+        Au.pouvoir();
+        this.bandeau(DINO_SKINS[this.focus].nom + ' est de la partie !', 2.4);
+      } else this.entrer('menu');
       return;
     }
     if (e === 'options') {
@@ -108,7 +118,8 @@ const UI = {
 
   nbItems() {
     switch (Jeu.etat) {
-      case 'menu': return 5;
+      case 'menu': return 6;
+      case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
       case 'options': return 6;
       case 'niveaux': return 11;
       case 'succes': return ACH.length + 1; // 13 succès + RETOUR
@@ -144,7 +155,7 @@ const UI = {
       const n = 11;
       this.focus = (this.focus + (dir > 0 ? 1 : n - 1)) % n;
       Au.clic();
-    } else if (['menu', 'options', 'succes', 'pause'].includes(Jeu.etat)) {
+    } else if (['menu', 'options', 'dinos', 'succes', 'pause'].includes(Jeu.etat)) {
       const n = this.nbItems();
       this.focus = (this.focus + (dir > 0 ? 1 : n - 1)) % n;
       Au.clic();
@@ -155,7 +166,7 @@ const UI = {
     const e = Jeu.etat;
     if (e === 'joue') { Jeu.etat = 'pause'; this.focus = 0; return; }
     if (e === 'pause') { Jeu.etat = 'joue'; return; }
-    if (['menu', 'options', 'niveaux', 'succes', 'aide'].includes(e)) this.entrer('menu');
+    if (['menu', 'options', 'dinos', 'niveaux', 'succes', 'aide'].includes(e)) this.entrer('menu');
   },
 
   /* ---------- Bandeaux & toasts ---------- */
@@ -187,6 +198,7 @@ const UI = {
     if (e === 'titre') this.rTitre(ctx, s);
     else if (e === 'menu') this.rMenu(ctx, s);
     else if (e === 'niveaux') this.rNiveaux(ctx, s);
+    else if (e === 'dinos') this.rDinos(ctx, s);
     else if (e === 'options') this.rOptions(ctx, s);
     else if (e === 'succes') this.rSucces(ctx, s);
     else if (e === 'aide') this.rAide(ctx, s);
@@ -216,7 +228,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, 'APPUYE SUR  ESPACE', W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, 'pour entrer dans la brèche temporelle', W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.1 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.2 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -224,7 +236,7 @@ const UI = {
     opts = opts || {};
     const J = Jeu, H = J.H;
     const actif = this.focus === idx && !opts.sansFocus;
-    const h = 92 * s;
+    const h = (opts.h || 92) * s;
     const k = actif ? 1 + Math.sin(J.t * 6) * .006 : 1;
     const ww = w * (actif ? 1.02 : .94) * k;
     const x = cx - ww / 2;
@@ -266,19 +278,21 @@ const UI = {
   rMenu(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.45)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'DINOCHRONO', W / 2, 88 * s, { police: F_LOGO, size: 62, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
+    Art.txt(ctx, 'DINOCHRONO', W / 2, 76 * s, { police: F_LOGO, size: 58, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
     const w = Math.min(640 * s, W * .8);
-    const y0 = H * .24;
-    const h = 92 * s, gap = 18 * s;
+    const h = 78, gap = 13; // hauteurs en unités (menu compact à 6 entrées)
+    const total = 6 * (h + gap) - gap;
+    const y0 = Math.max(H * .17, (H + 96 * s - total * s) / 2);
     const items = [
       ['JOUER', Save.data.aventureFinie ? 'Course infinie — paradoxe résolu !' : 'Tableau ' + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
       ['TABLEAUX', 'Choisir une époque', '#FFB84D'],
+      ['MON DINO', 'Adopter un compagnon (' + DINO_SKINS.length + ' disponibles)', peauDino().corps],
       ['OPTIONS', 'Vitesse, difficulté, volume…', '#7EE0FF'],
       ['SUCCÈS', Object.keys(Save.data.succes).length + ' / ' + ACH.length + ' débloqués', '#4DE1A0'],
       ['AIDE', 'Comment jouer (et pourquoi)', '#C89BFF'],
     ];
     items.forEach((it, i) => {
-      this.itemMenu(ctx, s, W / 2, y0 + i * (h + gap), w, i, it[0], it[1], { pastille: it[2] });
+      this.itemMenu(ctx, s, W / 2, y0 + i * (h + gap) * s, w, i, it[0], it[1], { pastille: it[2], h });
     });
     this.hintBas(ctx, s);
   },
@@ -346,6 +360,51 @@ const UI = {
     this.hintBas(ctx, s);
   },
 
+  /* ---------- Choix du dinosaure ---------- */
+  rDinos(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    ctx.fillStyle = 'rgba(18,10,34,0.55)'; ctx.fillRect(0, 0, W, H);
+    Art.txt(ctx, 'ADOPTES TON DINO', W / 2, 78 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
+    const cols = 3;
+    const gapx = 22 * s, gapy = 16 * s;
+    const cw = Math.min(258 * s, (W - 60 * s - (cols - 1) * gapx) / cols), ch = 196 * s;
+    const gridW = cols * cw + (cols - 1) * gapx;
+    const x0 = W / 2 - gridW / 2, y0 = H * .185;
+    const choisi = U.clamp(Save.data.dino | 0, 0, DINO_SKINS.length - 1);
+    for (let i = 0; i < DINO_SKINS.length; i++) {
+      const dk = DINO_SKINS[i];
+      const cx = x0 + (i % cols) * (cw + gapx), cy = y0 + Math.floor(i / cols) * (ch + gapy);
+      const actif = this.focus === i;
+      const k = actif ? 1 + Math.sin(J.t * 6) * .008 : 1;
+      const cwA = cw * k, chA = ch * k;
+      const cxA = cx - (cwA - cw) / 2, cyA = cy - (chA - ch) / 2;
+      // carte
+      Art.rr(ctx, cxA, cyA, cwA, chA, 18 * s, actif ? 'rgba(46,32,72,.95)' : 'rgba(26,18,46,.85)',
+        i === choisi ? '#FFD23F' : (actif ? J.pal.accent : '#3A2E58'), i === choisi ? 4.5 : (actif ? 5 : 3));
+      // petit sol dans la carte
+      Art.rr(ctx, cxA + 18 * s, cyA + chA - 46 * s, cwA - 36 * s, 8 * s, 4 * s, U.hexA(dk.corps, .35), null);
+      // dino qui court sur place
+      ctx.save();
+      ctx.translate(cxA + cwA / 2, cyA + chA - 44 * s);
+      ctx.scale(.78, .78);
+      Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
+      ctx.restore();
+      // nom
+      Art.txt(ctx, dk.nom, cxA + cwA / 2, cyA + chA - 22 * s, { police: F_LOGO, size: 25, fill: actif ? '#FFF6E3' : '#C9BEE0', s });
+      // étoile du dino choisi
+      if (i === choisi) Art.star(ctx, cxA + cwA - 22 * s, cyA + 22 * s, 12 * s, J.t * 1.5, '#FFD23F', '#8A6A00', 2 * s);
+      this.zones.push({ x: cx, y: cy, w: cw, h: ch, idx: i, action: 'valider' });
+    }
+    // description du dino affiché (ou bouton RETOUR)
+    const sousY = y0 + 2 * (ch + gapy) + 26 * s;
+    if (this.focus < DINO_SKINS.length) {
+      const dk = DINO_SKINS[this.focus];
+      Art.txt(ctx, dk.sous, W / 2, sousY, { police: F_UI, gras: true, size: 23, fill: '#FFE9B8', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', s });
+    }
+    this.itemMenu(ctx, s, W / 2, sousY + 30 * s, Math.min(430 * s, W * .6), DINO_SKINS.length, 'RETOUR', '', { h: 62 });
+    this.hintBas(ctx, s);
+  },
+
   /* ---------- Options ---------- */
   rOptions(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
@@ -407,9 +466,10 @@ const UI = {
       Art.txt(ctx, t, tx === undefined ? W / 2 : tx, yy, { police: F_UI, gras: gras !== false, size: taille, fill: couleur, s, align: tx === undefined ? 'center' : 'left' });
       yy += dy;
     };
-    ligne('ESPACE : sauter (garde appuyé pour sauter plus haut)', 26, '#FFD23F');
+    ligne('ESPACE : sauter — COURT = petit bond, LONG = grand saut', 22, '#FFD23F');
     ligne('Un seul contrôle. Les obstacles volants du haut : ne saute pas !', 23, '#FFF6E3');
     ligne('P : pause — Échap : menu (bonus, pas obligatoire)', 23, '#FFF6E3');
+    ligne('MON DINO : 6 compagnons à adopter (menu principal)', 21, '#C9BEE0', false);
     ligne('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles', 21, '#C9BEE0', false);
     yy += 8 * s;
     ligne('LES ITEMS BONUS', 28, '#7EE0FF');

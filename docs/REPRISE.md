@@ -1,6 +1,15 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 20/12/2026 — v1.2.0 livrée, publiée et sauvegardée.**
+**Dernière mise à jour : 20/12/2026 — v1.3.0 EN COURS (cahier des tâches :
+`docs/TACHES-v1.3.md`). v1.2.0 livrée, publiée et sauvegardée.**
+
+## ⚠️ v1.3 en cours — reprise
+Nouvelles demandes : **cycle jour/nuit progressif + obstacles différents
+selon le cycle + choix du style graphique (cartoon, pixel art, réalisme,
+photo-réalisme, dessin d'enfant)**. Suivre pas à pas
+`docs/TACHES-v1.3.md` (T0→T5), cocher au fur et à mesure, sync après
+chaque tâche. Sources vives : `game/js/` du bac, à recopier dans
+`dinochrono-repo/game/` avant commit.
 
 ## Le projet en 30 secondes
 Jeu **Windows autonome** (10/11 ×64, zéro dépendance) inspiré du dinosaure de

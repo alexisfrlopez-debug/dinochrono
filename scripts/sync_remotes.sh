@@ -114,6 +114,7 @@ phase_miroir() {
   sync_fichier "$DRIVE_MIROIR"  "$BUNDLE"                miroir_bundle "Miroir     : bundle"
   sync_fichier "$DRIVE_MIROIR"  "$SRCZIP"                miroir_zip    "Miroir     : zip source"
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/REPRISE.md"  reprise       "Drive      : REPRISE.md (racine)"
+  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.3.md" taches_v13  "Drive      : TACHES-v1.3.md (racine)"
 }
 
 # ---- phase 3 : livrables Drive -------------------------------------------

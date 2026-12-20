@@ -108,13 +108,23 @@ const Jeu = {
   },
 
   /* ---------- Cycle jour/nuit (v1.3) ---------- */
+  /* Période du cycle : 96 s en tableau (rythme d'origine). En COURSE INFINIE
+     (v1.5.1), cycle resserré à 64 s : les runs y sont plus courts (la
+     difficulté grimpe vite) et chaque redémarrage repart du matin — avec le
+     rythme 96 s, la nuit ne tombait qu'après ~28 s de survie et semblait
+     absente du mode. À 64 s, le crépuscule arrive vers 8-15 s et la nuit
+     pleine vers 17-24 s : le cycle reste lisible sur des runs courts. */
+  cyclePeriode() {
+    return this.infini ? 64 : 96;
+  },
   /* Facteur nuit 0→1 : transitions GRADUELLES (crépuscule puis aube). */
   facteurNuit() {
     if (DBG.nuit !== undefined) return U.clamp(DBG.nuit, 0, 1);
     const c = cycleOpt();
     if (c === CYCLES[1]) return 0;
     if (c === CYCLES[2]) return 1;
-    const k = (this.cycleT % 96) / 96;              // cycle complet : 96 s
+    const P = this.cyclePeriode();                   // cycle complet : 96 s (tableau) / 64 s (infini)
+    const k = (this.cycleT % P) / P;
     const J = .31, C = .44, N = .79, A = .92;       // jour / crépuscule / nuit / aube
     if (k < J) return 0;
     if (k < C) return U.easeInOut((k - J) / (C - J));
@@ -228,7 +238,12 @@ const Jeu = {
     this.particules.liste.length = 0;
     this.pouvoir = null; this.portail = null; this.secousse = 0;
     this.vus = {};
-    this.cycleT = U.rand(4, 10); this.aVuNuit = false;
+    /* v1.5.1 : départ de l'horloge jour/nuit — tableau : matinée (comme
+       toujours) ; course infinie : en fin de matinée du cycle resserré
+       (64 s), pour que le crépuscule tombe vite (≈ 8-15 s) même sur un run
+       court. */
+    this.cycleT = this.infini ? U.rand(5, 12) : U.rand(4, 10);
+    this.aVuNuit = false;
     this.nuit = this.facteurNuit();
     this.calculerPalette(true);
     this.cible = this.infini ? Infinity : this.era.dist;

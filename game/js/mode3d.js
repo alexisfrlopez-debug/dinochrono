@@ -38,14 +38,29 @@ const M3D = {
   horizon() { return Jeu.H * (this.vue ? .44 : .40); },
   /* échelle d'un billboard à la profondeur d (pixels par unité de référence) */
   pk(d) { return this.FOCAL / Math.max(80, d + this.camD()); },
-  /* échelle à passer aux peintres : d=0 → taille 2D exacte */
-  k3(d) { return Jeu.s * this.camD() / Math.max(80, d + this.camD()); },
+  /* v1.5.2 — échelle des billboards = pk(d), LE facteur de perspective
+     utilisé pour les positions (px par unité monde). Avant : k3 (×s) —
+     incohérent avec pk (rapport FOCAL/(camD·s) ≈ 2,3 en 3e pers., 12 en
+     1re) : les sprites étaient dessinés trop petits pour la géométrie,
+     d'où des obstacles « invisibles » flottant dans un monde trop grand.
+     Désormais sprites et positions partagent la MÊME perspective. */
+  k3(d) { return this.pk(d); },
   /* projection d'un point monde (x latéral, y altitude, d profondeur) */
   proj(x, y, d) {
     const p = this.pk(d);
     return { x: Jeu.W / 2 + (x - this.camX) * p, y: this.horizon() + (this.camH() - y) * p, p };
   },
   fog(d) { return U.clamp(1 - (d - this.FOG_D) / 900, 0, 1); },
+  /* v1.5.2 — échelle VRAIE des obstacles/items : perspective pk + léger
+     bonus de lisibilité au loin (×1,22 à l'apparition, annulé sous 300 u)
+     — taille exacte au contact, croissance géométrique authentique :
+     l'obstacle grandit à mesure qu'il se rapproche. */
+  kObst(d) {
+    return this.pk(d) * (1 + 0.22 * U.clamp((d - 300) / 2500, 0, 1));
+  },
+  /* brume atténuée pour les obstacles et items (gameplay : doivent rester
+     lisibles bien plus loin que le décor d'ambiance) */
+  fogO(d) { return U.clamp(1 - (d - 2500) / 1200, 0, 1); },
 
   basculerVue() {
     this.vue = 1 - this.vue;
@@ -412,7 +427,7 @@ const M3D = {
         const off = this.TRACK_HW + 90 + (hsh >> 8) % 360;
         const d = k * KD - u + (hsh >> 16) % 300;
         if (d < 60 || d > this.FOG_D + 400) continue;
-        const p = this.proj(cote * off, 0, d), sc = this.k3(d) * .92;
+        const p = this.proj(cote * off, 0, d), sc = this.pk(d) * .92;
         const fogA = this.fog(d);
         if (fogA <= 0.02) continue;
         const fn = EraArt.dessine[def.k];
@@ -433,14 +448,23 @@ const M3D = {
     }
 
     // ----- obstacles (billboards, tri par profondeur descendante) -----
+    /* v1.5.2 : ceux qui ONT DÉPASSÉ le dino (d<0, entre caméra et dino)
+       se dessinent APRÈS lui — l'ordre des plans suit la vraie profondeur. */
     const visibles = J.obstacles.filter((o) => o.d < this.FOG_D + 600 && o.d + this.camD() >= 70);
     visibles.sort((a, b) => b.d - a.d);
-    for (const o of visibles) {
+    const dessinerObst = (o) => {
       const A = o.altW ? o.altW + (o.bobU || 0) : 0;
       const p = this.proj(o.zw, A, o.d);
-      const sc = this.k3(o.d);
-      const fogA = this.fog(o.d);
-      if (fogA <= 0.02) continue;
+      const sc = this.kObst(o.d);
+      const fogA = this.fogO(o.d);
+      if (fogA <= 0.02) return;
+      /* v1.5.2 : ombre au sol — ancre le billboard sur la piste et sert de
+         repère de taille qui grandit lui aussi avec l'approche */
+      const pg = this.proj(o.zw, 0, o.d);
+      ctx.save();
+      ctx.globalAlpha = fogA * (o.altW ? .35 : .62);
+      Art.ell(ctx, pg.x, pg.y + 4 * this.pk(o.d), o.w * sc * (o.altW ? .45 : .62), o.w * sc * (o.altW ? .13 : .18), 'rgba(8,10,26,.6)', null);
+      ctx.restore();
       const fn = EraArt.dessine[o.k];
       ctx.save();
       ctx.globalAlpha = fogA;
@@ -458,16 +482,17 @@ const M3D = {
       }
       ctx.restore();
       ctx.globalAlpha = 1;
-    }
+    };
+    for (const o of visibles) if (o.d >= 0) dessinerObst(o);
 
     // ----- portail -----
     if (J.portail) {
       const dP = J.portail.d;
       const p = this.proj(0, 0, dP);
-      const fogA = this.fog(dP);
+      const fogA = this.fogO(dP);
       if (fogA > 0.02) {
         ctx.save(); ctx.globalAlpha = fogA;
-        Portail.draw(ctx, p.x, p.y, this.k3(dP) * 1.4, J.era, J.t);
+        Portail.draw(ctx, p.x, p.y, this.kObst(dP) * 1.4, J.era, J.t);
         ctx.restore(); ctx.globalAlpha = 1;
       }
     }
@@ -476,11 +501,11 @@ const M3D = {
     for (const it of J.items) {
       if (it.d > this.FOG_D + 300) continue;
       const p = this.proj(it.zw, it.altW, it.d);
-      const fogA = this.fog(it.d);
+      const fogA = this.fogO(it.d);
       if (fogA <= 0.02) continue;
       ctx.save(); ctx.globalAlpha = fogA;
       ctx.translate(p.x, p.y);
-      ItemsArt.bulle(ctx, it.type, this.k3(it.d), it.t);
+      ItemsArt.bulle(ctx, it.type, this.kObst(it.d), it.t);
       ctx.restore(); ctx.globalAlpha = 1;
     }
 
@@ -502,15 +527,18 @@ const M3D = {
         peau = Object.assign({}, peau, { contour: MAT.crayon(peau.contour) });
       }
       if (nuit > .03) peau = teinterPeau(peau, (v) => hmix(v, '#2A3468', .4 * nuit));
-      // ombre de contact au sol (styles réalistes)
+      // ombre de contact au sol (styles réalistes) — à l'échelle de la perspective
       if (st >= 2) {
         const pg = this.proj(d.zw, 0, 0);
-        Art.ell(ctx, pg.x, pg.y + 4 * s, 46 * s, 9 * s, 'rgba(8,10,26,' + (st === 3 ? .32 : .22) + ')', null);
+        const k0 = this.pk(0);
+        Art.ell(ctx, pg.x, pg.y + 3 * k0, 44 * k0, 9 * k0, 'rgba(8,10,26,' + (st === 3 ? .32 : .22) + ')', null);
       }
       const incline = -this.dir * 0.1 - (d.zw - this.camX) * 0.0009;
       ctx.save();
       ctx.translate(p.x, p.y);
-      Char.draw(ctx, s, {
+      /* v1.5.2 — vue DE DOS + échelle de perspective vraie (pk(0)) : le
+         dino est à la taille que la géométrie impose (≈ FOCAL/camD px/u). */
+      Char.drawDos(ctx, this.pk(0), {
         t: J.t, forme: J.pouvoir && J.pouvoir.type === 'licorne' ? 'licorne' : 'dino',
         skin: peau, auSol: d.auSol, phase: d.phase, squash: d.sq,
         maintenu: d.maintenu, battement: d.battement, monter: d.monter,
@@ -547,6 +575,11 @@ const M3D = {
       ctx.restore();
       ctx.globalAlpha = 1;
     }
+
+    /* v1.5.2 : obstacles qui viennent de DÉPASSER le dino (d<0) — plus
+       proches que lui, ils se dessinent par-dessus (vraie profondeur),
+       en géant qui « passe devant la caméra » : l'effet whoosh. */
+    for (const o of visibles) if (o.d < 0) dessinerObst(o);
 
     // ----- particules (écran), textes, étiquettes -----
     J.particules.dessine(ctx, s);

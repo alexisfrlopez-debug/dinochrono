@@ -1,6 +1,24 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.5.0 LIVRÉE, publiée et sauvegardée.**
+**Dernière mise à jour : 21/12/2026 — v1.5.2 LIVRÉE, publiée et sauvegardée.**
+
+## ✅ v1.5.2 livrée (21/12/2026)
+**Correctifs post-v1.5.0** — (1) *cycle jour/nuit en course infinie* : le
+cycle tournait bien partout (sondes Playwright) mais démarrait trop loin
+du crépuscule (96 s, nuit après ~28 s de survie) — désormais **64 s** en
+course infinie + départ en fin de matinée → nuit visible vers 17-24 s
+même sur un run court (`game.js` : `cyclePeriode()` ; tableaux 96 s
+inchangés). (2) *mode 3D* : le dino est désormais **vu de dos** en 3e
+personne (`art_core.js` : `Char.drawDos()` — occiput, crête d'épis dans
+l'axe, queue vers la caméra, 2 pattes latérales) et surtout **perspective
+VRAIE** : tous les billboards passent à l'échelle `pk(d)` des positions —
+les sprites étaient dessinés 2,3× trop petits en 3e pers. et 12× en 1re
+pers. (`k3` incohérent avec `pk`) → obstacles **visibles de loin, exacts
+au contact, qui grandissent à mesure qu'ils se rapprochent**, ombres au
+sol, whoosh des obstacles dépassés dessinés devant le dino. Vérifs :
+`scripts/verif_cycle_court.py` OK, revue VLM (« seen from behind »,
+« clear perspective scaling »), `test_v15.py` complet PASS, exes
+recompilés 1.5.2, release GitHub v1.5.2, Drive à jour.
 
 ## ✅ v1.5.0 livrée (21/12/2026)
 **COURSE 3D** — nouveau mode pseudo-3D (`game/js/mode3d.js`, ~470 lignes) :

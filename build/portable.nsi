@@ -14,7 +14,7 @@ SubCaption 1 " "
 SubCaption 2 " "
 SubCaption 3 " "
 
-VIProductVersion 1.5.0.0
+VIProductVersion 1.5.2.0
 VIAddVersionKey "ProductName" "Dinochrono Portable"
 VIAddVersionKey "FileDescription" "Dinochrono - Le paradoxe temporel du dinosaure"
 VIAddVersionKey "LegalCopyright" "Jeu fait maison - Polices Luckiest Guy et Baloo 2 (licence OFL)"

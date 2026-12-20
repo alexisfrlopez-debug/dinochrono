@@ -312,6 +312,151 @@ const Char = {
     jambe(16, true);
     ctx.restore();
   },
+
+  /* v1.5.2 — vue DE DOS du dino (mode 3D, 3e personne) : la caméra est
+     DERRIÈRE le coureur, on voit son dos — tête à l'arrière, crête d'épis
+     dans l'axe (colonne vertébrale), queue qui pend vers la caméra entre
+     les deux pattes, ventre invisible. Même gabarit que draw() : pieds à
+     l'origine, hauteur ~110 s, mêmes options (style, peau, pouvoirs). */
+  drawDos(ctx, s, o) {
+    o = o || {};
+    const t = o.t || 0;
+    const licorne = o.forme === 'licorne';
+    const P = o.skin || (licorne ? PAL_LICORNE : peauDino());
+    const noir = P.contour;
+    const w = 2.6 * s;
+
+    ctx.save();
+    const sq = o.squash || 0;
+    ctx.scale(1 + sq, 1 - sq);
+    if (o.incline) ctx.rotate(o.incline);
+    if (o.mort) ctx.rotate(-0.22);
+
+    // ---------- ailes (de part et d'autre du dos) ----------
+    if (o.ailes || licorne) {
+      const bat = o.battement || 0;
+      const open = o.auSol ? 0.25 + Math.sin(t * 6) * 0.08 : 0.55 + Math.sin(bat * 8) * 0.5;
+      for (const cote of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cote * 20 * s, -80 * s);
+        ctx.scale(cote, 1);
+        ctx.rotate(open * (o.monter ? -0.5 : 0.35));
+        const wc = licorne ? '#FFFFFF' : '#F4EFFF';
+        const wr = licorne ? '#F2C7E8' : '#C9B6E8';
+        for (let i = 0; i < 4; i++) {
+          const L = (64 - i * 10) * s, H = (16 - i * 2.5) * s;
+          Art.ell(ctx, -L / 2, (i - 1.5) * 9 * s, L / 2, H, i === 0 ? wr : wc, noir, w * .9);
+        }
+        ctx.restore();
+      }
+    }
+
+    // ---------- pattes (gauche et droite, course alternée) ----------
+    const ph = o.phase || 0;
+    const patte = (cote) => {
+      ctx.save();
+      ctx.translate(cote * 17 * s, -42 * s);
+      let ang = 0, lev = 0;
+      if (!o.auSol) { ang = cote * (o.monter ? -0.3 : 0.38); }
+      else {
+        ang = Math.sin(ph + (cote > 0 ? 0 : Math.PI)) * 0.5 * (cote > 0 ? 1 : -1) * 0.9;
+        lev = Math.max(0, -Math.cos(ph + (cote > 0 ? 0 : Math.PI))) * 10 * s;
+      }
+      ctx.rotate(ang);
+      Art.rr(ctx, -9 * s, 0, 18 * s, 44 * s - lev, 9 * s, P.corps, noir, w);
+      Art.rr(ctx, -15 * s, 30 * s - lev, 30 * s, 14 * s, 6 * s, P.corps, noir, w); // pied (vu de dos)
+      ctx.restore();
+    };
+    patte(-1);
+    patte(1);
+
+    // ---------- corps : LE DOS (ventre invisible de dos) ----------
+    Art.ell(ctx, 0, -64 * s, 37 * s, 42 * s, P.corps, noir, w);
+    /* flanc plus foncé = volume arrière */
+    Art.ell(ctx, 0, -50 * s, 30 * s, 22 * s, P.corps2, null);
+    /* v1.4 RÉALISME / PHOTO : écailles sur TOUT le dos (visible de face) */
+    if (o.style === 2 || o.style === 3) {
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(0, -64 * s, 36 * s, 41 * s, 0, 0, 7); ctx.clip();
+      ctx.globalAlpha = o.style === 3 ? .4 : .3;
+      ctx.strokeStyle = P.corps2; ctx.lineWidth = 2.1 * s; ctx.lineCap = 'round';
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        const ax = -28 * s + c * 17 * s + (r % 2) * 8 * s;
+        const ay = -92 * s + r * 12 * s;
+        ctx.beginPath(); ctx.arc(ax, ay, 5.4 * s, .12 * Math.PI, .88 * Math.PI); ctx.stroke();
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // ---------- petits bras de part et d'autre ----------
+    for (const cote of [-1, 1]) {
+      ctx.save();
+      ctx.translate(cote * 34 * s, -68 * s);
+      ctx.rotate(cote * (o.auSol ? Math.sin(ph * 2) * .18 - .2 : -0.7));
+      Art.rr(ctx, 0, -5 * s, 18 * s, 10 * s, 5 * s, P.corps2, noir, w * .9);
+      ctx.restore();
+    }
+
+    // ---------- tête vue de l'arrière ----------
+    const hy = -94 * s;
+    if (o.style === 4) { ctx.save(); ctx.translate(0, hy); ctx.scale(1.22, 1.22); ctx.translate(0, -hy); }
+    /* occiput (arrière du crâne), museau invisible mais déborde un peu en haut */
+    Art.circ(ctx, 0, hy, 34 * s, P.corps, noir, w);
+    Art.rr(ctx, -14 * s, hy - 30 * s, 28 * s, 14 * s, 7 * s, P.corps2, noir, w * .8); // bourrelet du museau qui dépasse en haut
+    if (licorne) {
+      /* corne dorée vue de derrière : pointe quasi vers nous → courte, plantée sur l'occiput */
+      Art.tri(ctx, 0, hy - 34 * s, 12 * s, 18 * s, '#FFD23F', P.contour, w * .8);
+      /* crinière arc-en-ciel qui retombe de chaque côté de la tête */
+      const cols = PAL_LICORNE.criniere;
+      for (let i = 0; i < 5; i++) {
+        for (const cote of [-1, 1]) {
+          Art.ell(ctx, cote * (26 + i * 3) * s, hy + (4 + i * 9) * s, 7 * s, 12 * s, cols[i], null);
+        }
+      }
+    }
+    if (o.cornes) { // cornes de dragon visibles de dos, des deux côtés
+      for (const cote of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cote * 20 * s, hy - 14 * s);
+        ctx.rotate(cote * 0.3);
+        Art.ell(ctx, 0, -12 * s, 7 * s, 16 * s, '#E0485E', noir, w);
+        Art.tri(ctx, 0, -26 * s, 10 * s, 12 * s, '#FFC93C', null);
+        ctx.restore();
+      }
+    }
+    if (o.feu) { // halo de feu autour de la tête
+      Art.glow(ctx, 0, hy, 46 * s, '#FF8A2A', .5);
+    }
+    /* cornes/oreilles discrètes de profil → de dos : deux petites oreilles */
+    if (!licorne) {
+      for (const cote of [-1, 1]) Art.ell(ctx, cote * 26 * s, hy - 18 * s, 7 * s, 9 * s, P.corps2, noir, w * .8);
+    }
+    if (o.style === 4) ctx.restore();
+
+    // ---------- crête d'épis dans l'axe (colonne vertébrale) ----------
+    if (!licorne) {
+      for (let i = 0; i < 5; i++) {
+        const yy = -58 * s + i * 9 * s;      // de la nuque au bas du dos
+        const tail = (9 - i * 1.1) * s;
+        Art.tri(ctx, 0, yy, tail * 2, tail * 1.7, P.douille, noir, w * .8);
+      }
+    }
+
+    // ---------- queue vers la caméra (dessinée en dernier = la plus proche) ----------
+    ctx.save();
+    ctx.translate(0, -30 * s);
+    ctx.rotate(Math.sin(t * 7) * 0.1);
+    Art.ell(ctx, 0, 4 * s, 12 * s, 16 * s, P.corps2, noir, w);  // racine large
+    Art.ell(ctx, 0, 18 * s, 6.5 * s, 11 * s, P.corps, noir, w); // pointe entre les pattes
+    if (licorne) { // bout arc-en-ciel
+      const cols = PAL_LICORNE.criniere;
+      for (let i = 0; i < 5; i++)
+        Art.circ(ctx, 0, (24 + i * 4) * s, (6 - i * 0.8) * s, cols[i], null);
+    }
+    ctx.restore();
+
+    ctx.restore();
+  },
 };
 
 /* ---------- Items bonus ---------- */

@@ -1,7 +1,20 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.5.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+CORRECTIFS 1.5.2 :
++ COURSE 3D — à la 3e personne, le dinosaure est désormais
+  vu DE DOS (comme une vraie caméra de poursuite), et les
+  obstacles suivent la perspective exacte de la route :
+  on les voit arriver de loin, ils grandissent à mesure
+  qu'ils se rapprochent et défilent devant la caméra
+  une fois dépassés. Beaucoup plus lisible en 1re
+  personne aussi.
++ COURSE INFINIE — le cycle jour/nuit est resserré
+  (64 s au lieu de 96 s) et démarre plus proche du
+  crépuscule : la nuit tombe dès les premières secondes
+  du run, au lieu d'après ~28 s de survie.
 
 NOUVEAUTÉS 1.5 :
 + COURSE 3D — un tout nouveau mode de jeu en pseudo-3D :

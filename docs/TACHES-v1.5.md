@@ -147,3 +147,73 @@ rédaction, AVANT toute implémentation.
   21/12/2026) : numérotation inchangée 0 cartoon / 1 pixel / 2 réalisme /
   3 photo / 4 enfant.
 - Ne pas casser le pipeline v1.4 : monde → post-traitement → UI nette.
+
+---
+
+# v1.5.2 — Correctifs post-livraison (21/12/2026)
+
+## Demandes client (texte original)
+> « Vérifie que les cycles jour/nuit soient bien présents dans tous les
+> tableaux/modes de jeu parce que j'ai l'impression que ce n'est pas le
+> cas en mode "course infinie". Corrige si ce n'est pas le cas »
+>
+> « en mode 3D, je veux qu'à la 3e personne on voit le dinosaure de dos,
+> pas de côté (ça n'a pas vraiment de sens sinon) et je veux de même que
+> l'on voit les obstacles de face (actuellement on ne les voit pas ou
+> quasiment pas). Pour un véritable effet 3D, il faut que les obstacles
+> grandissent à mesure qu'ils se rapprochent »
+
+## Diagnostic (mesuré, pas deviné)
+1. **Cycle jour/nuit** : sondes Playwright (`scripts/sonde_cycle.py`,
+   `sonde_infini_long.py`) → l'horloge TOURNE bien dans tous les modes
+   (tableau, infinie 2D, infinie 3D : nuit 0→1→0 complète, changements
+   d'époque OK). VRAI problème : en course infinie le cycle démarre à
+   `rand(4,10)` sur 96 s → la nuit ne tombe qu'après ~28 s de survie,
+   et les runs y meurent vite (difficulté ∝ dist/4000) → la nuit semblait
+   absente du mode.
+2. **Mode 3D** : le dino 3e pers. utilisait `Char.draw` (sprite de
+   PROFIL — confirmé par zoom VLM : tête à droite, un œil) ; et surtout
+   **incohérence géométrique** : sprites à l'échelle `k3 = s·camD/(d+camD)`
+   mais positions à `pk = FOCAL/(d+camD)` → obstacles dessinés 2,3× trop
+   petits en 3e pers. et **12× trop petits en 1re pers.** par rapport à
+   la perspective réelle → « on ne les voit pas ou quasiment pas ».
+
+## Correctifs
+- **v1.5.1 — cycle infinie lisible** (`game.js`) : `cyclePeriode()` = 64 s
+  en course infinie (96 s inchangé en tableau) ; départ de l'horloge à
+  `rand(5,12)` (fin de matinée) en infinie → crépuscule vers 8-15 s, nuit
+  pleine vers 17-24 s, aube vers 45 s.
+- **v1.5.2 — dino DE DOS** (`art_core.js`) : `Char.drawDos()` — vue
+  arrière complète (occiput, crête d'épis dans l'axe de la colonne,
+  queue qui pend vers la caméra, 2 pattes latérales en course alternée,
+  écailles sur tout le dos en réalisme/photo, licorne/cornes/ailes/feu,
+  chibi en dessin d'enfant). `mode3d.js` l'appelle en 3e personne.
+- **v1.5.2 — perspective VRAIE des billboards** (`mode3d.js`) : tous les
+  sprites (obstacles, items, décor, portail, dino) passent à l'échelle
+  `pk(d)` — la MÊME que les positions → taille exacte au contact,
+  croissance géométrique authentique (« ça grandit et ça arrive sur
+  moi ») ; léger bonus de lisibilité au loin (×1,22 à l'apparition,
+  annulé < 300 u) ; brume douce dédiée `fogO` (obstacles visibles bien
+  plus loin que le décor) ; ombre au sol par obstacle (s'ancre et grandit
+  avec l'approche) ; obstacles dépassés (d<0) dessinés APRÈS le dino
+  (vraie profondeur + whoosh géant devant la caméra).
+- K3 devient alias de pk (aucun appelant externe).
+
+## Vérification
+- `scripts/verif_cycle_court.py` : infinie 2D → nuit pleine t+20 s,
+  retour du jour t+50 s (cycle 64 s) ; tableau 1 → nuit t+30 s (rythme
+  d'origine préservé) — BILAN OK/OK.
+- Revue VLM avant/après : avant = dino « clairement en profil » +
+  obstacles « tiny dots » ; après = « seen from behind (back/tail view) »,
+  « obstacles recognizable sprites… clear perspective scaling », « feels
+  like a true pseudo-3D road » (les deux vues).
+- `test_v15.py` complet repassé : TOUS LES TESTS PASSENT (3D 12 époques
+  zéro erreur, contrôles, résolution, menu 8, 2D 5 styles).
+- Exes recompilés (NSIS 1.5.2) + release GitHub v1.5.2 + Drive à jour.
+
+| Tâche | État |
+| --- | --- |
+| C1 cycle infinie | ✔ fait (64 s + départ proche crépuscule ; sondes OK) |
+| C2 dino de dos | ✔ fait (Char.drawDos, VLM : « seen from behind ») |
+| C3 obstacles perspective vraie | ✔ fait (pk partout, ombres, whoosh, VLM : « clear perspective scaling ») |
+| C4 tests + livraison | ✔ fait (test_v15 OK, exe 1.5.2, release + Drive) |

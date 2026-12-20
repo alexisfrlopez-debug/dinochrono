@@ -8,6 +8,10 @@
 ## Demandes client (texte original)
 > « j'ai testé les différents modes graphiques, je pense qu'on peut supprimer
 > le mode réalisme et photo-réalisme qui ont peu d'intérêt. »
+> *(ANNULÉ LE 21/12/2026 :)* « en fait laisse les modes réalisme et
+> photo-réalisme, finalement ils ont un intérêt, faudrait juste que je puisse
+> choisir la résolution dans les options selon la configuration de
+> l'ordinateur. continue les autres demandes »
 >
 > « Il manque dans le menu principal un bouton pour quitter le jeu (obligé
 > de faire alt+f4 actuellement) »
@@ -24,18 +28,21 @@ Ce fichier est poussé sur le Drive (racine du dossier projet) dès sa
 rédaction, AVANT toute implémentation.
 
 ## Décisions de conception (consignées avant exécution)
-- **Styles :** RÉALISME (st 2) et PHOTO-RÉALISME (st 3) SUPPRIMÉS du menu ET
-  du code (branches mortes retirées) ; styles restants renumérotés
-  0=CARTOON, 1=PIXEL ART, 2=DESSIN D'ENFANT. Sauvegardes anciennes migrées
-  au chargement (réalisme/photo → cartoon ; dessin d'enfant → nouveau n° 2).
+- **Styles :** les 5 styles (CARTOON, PIXEL ART, RÉALISME, PHOTO-RÉALISME,
+  DESSIN D'ENFANT) sont TOUS conservés — le client a annulé la suppression.
+- **Résolution :** nouvelle option dans le menu OPTIONS — AUTO (native),
+  1080p, 720p, 540p. La résolution plafonne la définition du canvas interne
+  (dpr recalculé, l'image est étirée plein écran) : à baisser sur machine
+  peu puissante pour gagner en fluidité. L'option est répétitive (maintien)
+  et prend effet immédiatement (redimensionnement à chaud).
 - **Quitter :** entrée QUITTER dans le menu principal → sauvegarde puis
   fermeture propre (`nw.Window.get().close()` sous NW.js, replis
   `nw.App.quit()` / `window.close()` dans un navigateur).
 - **Mode 3D :** pseudo-3D « route en perspective + billboards » sur le même
   canvas 2D — aucune dépendance, rendu logiciel fluide :
-  - projection perspective maison (point de fuite, échelle = focale /
-    profondeur) ; les ~80 obstacles existants des 10 époques sont réutilisés
-    comme billboards (aucun dessin à refaire), idem portail et items ;
+  - projection perspective maison (focale, caméra reculée derrière/au-dessus
+    du dino) ; les ~80 obstacles existants des 10 époques sont réutilisés
+    comme billboards (aucun dessin à refaire), idem items et portail ;
   - contrôles : ESPACE = saut (physique identique, hauteur variable),
     **flèches ←/→ = déplacement latéral continu** borné à la piste,
     P pause, Échap menu, **V = bascule caméra 1re/3e personne** ;
@@ -47,8 +54,9 @@ rédaction, AVANT toute implémentation.
     sont PARTAGÉS avec le mode classique ;
   - bonus en 3D : pièces, sablier, cornes, feu (boules vers l'avant) ;
     ailes et licorne ne tombent pas en 3D (v1.5) ;
-  - entrée « COURSE 3D » au menu principal ; bot 3D pour les tests
-    automatiques ; succès « Pilote du paradoxe » (800 m en 3D).
+  - entrée « COURSE 3D » au menu principal (même aventure/portée que
+    JOUER, en 3D) ; bot 3D pour les tests automatiques ; succès
+    « Pilote du paradoxe » (800 m en 3D).
 
 ## Tâches
 
@@ -59,19 +67,15 @@ rédaction, AVANT toute implémentation.
 - [ ] Commit + `bash scripts/sync_remotes.sh git` + `miroir`
       (GitHub + Drive racine, AVANT toute implémentation)
 
-### T1 — Suppression des styles RÉALISME et PHOTO-RÉALISME
-- [ ] `util.js` : STYLES réduit à 3 entrées (cartoon, pixel art, dessin
-      d'enfant) + migration des sauvegardes anciennes
-- [ ] `art_styles.js` : MAT/TraitementTuiles/StylesArt — branches st 2/3
-      (réalisme/photo) supprimées, dessin d'enfant renuméroté 2 ; c'est le
-      gros fichier de refonte (matériaux des primitives)
-- [ ] `game.js` : ajusterStyle/peau du dino/ombres de contact/couches
-      floues — branches réalisme/photo retirées, enfant = 2 ; dpr toujours
-      1,75 max (plus de plafond photo)
-- [ ] `main.js` : postTraitement — bloom/grain photo supprimés, papier
-      enfant uniquement ; `ui.js` : libellés menu OPTIONS + écran AIDE
-- [ ] Test : les 3 styles × époques clés, captures, zéro pageerror ;
-      sauvegarde v1.4 (style réalisme) → cartoon après migration
+### T1 — Option RÉSOLUTION dans le menu OPTIONS
+- [ ] `util.js` : const RESOLUTIONS (AUTO / 1080p / 720p / 540p), option
+      persistée `opts.res` (défaut AUTO), DBG ?res= pour les tests
+- [ ] `game.js` `redim()` : plafonner le dpr selon la résolution choisie
+      (hauteur de canvas interne ≤ 1080/720/540) — effet immédiat à chaud
+- [ ] `ui.js` : item RÉSOLUTION dans OPTIONS (devient 9 entrées), répétition
+      au maintien, appel `Jeu.redim()` au changement
+- [ ] Test : capture 720p/540p — image plus douce mais jeu fluide ;
+      zéro pageerror ; l'option persiste en sauvegarde
 
 ### T2 — Bouton QUITTER au menu principal
 - [ ] `ui.js` : 7e entrée « QUITTER » (menu passe à 7 items + COURSE 3D en
@@ -129,8 +133,8 @@ rédaction, AVANT toute implémentation.
 ## Statut
 | Tâche | État |
 | --- | --- |
-| T0 consignation | ⏳ en cours (ce fichier publié sur Drive racine AVANT exécution) |
-| T1 suppression styles | ⏳ à faire |
+| T0 consignation | ✔ fait (publié sur Drive racine AVANT exécution ;périmètre révisé le 21/12 : styles conservés) |
+| T1 résolution réglable | ⏳ à faire (remplace « suppression des styles », annulée par le client) |
 | T2 bouton QUITTER | ⏳ à faire |
 | T3 mode 3D | ⏳ à faire |
 | T4 tests | ⏳ à faire |
@@ -139,7 +143,7 @@ rédaction, AVANT toute implémentation.
 ### Notes de reprise
 - Toujours la règle des 3 gestes : consigner (ce fichier) → implémenter →
   synchroniser (git + drive) après CHAQUE tâche.
-- La numérotation des styles a changé en v1.5 : 0 cartoon, 1 pixel art,
-  2 dessin d'enfant. Toute comparaison `st === 4` (enfant) dans du code
-  ancien doit être lue `st === 2` désormais.
+- Les 5 styles v1.4 sont INTACTS (le client a annulé leur suppression le
+  21/12/2026) : numérotation inchangée 0 cartoon / 1 pixel / 2 réalisme /
+  3 photo / 4 enfant.
 - Ne pas casser le pipeline v1.4 : monde → post-traitement → UI nette.

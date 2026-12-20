@@ -256,6 +256,10 @@
     Jeu.renduMonde();
     postTraitement();
     ctx.setTransform(Jeu.dpr, 0, 0, Jeu.dpr, 0, 0);
+    /* v1.6.1 : écritures du monde (textes flottants, étiquettes) sur le
+       calque net — APRÈS le post-traitement, AVANT l'interface : lisibles
+       dans tous les styles, PHOTO ANIMÉ (posterisation + scanlines) compris */
+    Jeu.renduTextes(ctx);
     UI.rendu(ctx, true);
 
     if (DBG.bot && Jeu.etat === 'joue') Jeu.dino.maintenu = Jeu.botAppui > 0;

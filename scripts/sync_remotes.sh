@@ -20,12 +20,12 @@ set -u
 REPO=/home/z/my-project/dinochrono-repo
 DL=/home/z/my-project/download
 ETAT=$DL/.sync-etat.json
-VERSION=v1.6.0
+VERSION=v1.6.1
 GITHUB_URL=https://github.com/alexisfrlopez-debug/dinochrono.git
 DRIVE_PROJET=1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74     # racine du dossier projet Drive
 DRIVE_MIROIR=1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X      # « Dinochrono - Miroir Git »
 BUNDLE=$DL/dinochrono-miroir.git
-SRCZIP=$DL/dinochrono-source-v1.6.0.zip
+SRCZIP=$DL/dinochrono-source-v1.6.1.zip
 
 PHASE=tout
 FORCE=0
@@ -118,6 +118,7 @@ phase_miroir() {
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.4.md" taches_v14  "Drive      : TACHES-v1.4.md (racine)"
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.5.md" taches_v15  "Drive      : TACHES-v1.5.md (racine)"
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.md" taches_v16  "Drive      : TACHES-v1.6.md (racine)"
+sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.1.md" taches_v161 "Drive      : TACHES-v1.6.1.md (racine)"
 }
 
 # ---- phase 3 : livrables Drive -------------------------------------------

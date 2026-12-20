@@ -4,7 +4,7 @@
 !include "MUI2.nsh"
 
 !define NOM "Dinochrono"
-!define VERSION "1.6.0"
+!define VERSION "1.6.1"
 !define EDITEUR "Fait maison (avec un dinosaure)"
 
 Name "${NOM} ${VERSION}"
@@ -16,7 +16,7 @@ RequestExecutionLevel admin
 !define MUI_ABORTWARNING
 SetCompressor /SOLID lzma
 
-VIProductVersion 1.6.0.0
+VIProductVersion 1.6.1.0
 VIAddVersionKey "ProductName" "Dinochrono"
 VIAddVersionKey "FileDescription" "Installateur de Dinochrono"
 VIAddVersionKey "LegalCopyright" "Jeu fait maison - Polices Luckiest Guy et Baloo 2 (licence OFL)"

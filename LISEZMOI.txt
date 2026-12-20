@@ -1,7 +1,22 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.6.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.6.1 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+NOUVEAUTÉS 1.6.1 :
++ COURSE 3D — la piste est désormais délimitée du décor par des
+  MURETS (matériau selon l'époque : pierre, bois, métal, barrière,
+  néon, bonbon) et hors piste s'élèvent les GRANDS DÉCORS des
+  fonds 2D, vus de face : volcans, pyramides, colisée, châteaux
+  forts, mesas, usines, tours néon, mégatours… Ils GRANDISSENT à
+  mesure qu'ils approchent de la caméra puis s'estompent dans la
+  brume — tous les styles graphiques s'appliquent.
++ PHOTO ANIMÉ — le dinosaure est enfin vu DE DOS en course 3D
+  (nouveau sprite photo arrière), le ciel nocturne s'assombrit
+  franchement (jour et nuit bien distincts, étoiles visibles,
+  lune), et les écritures du monde (points bonus, étiquettes
+  humour) sont dessinées NETTES : la posterisation ne les rendait
+  plus lisibles.
 
 NOUVEAUTÉS 1.6 :
 + 6e STYLE GRAPHIQUE « PHOTO ANIMÉ » (Menu > OPTIONS > GRAPHISMES) :

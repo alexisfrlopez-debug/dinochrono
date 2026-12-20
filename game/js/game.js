@@ -790,8 +790,10 @@ const Jeu = {
     // ciel — PEINTRE PAR STYLE (v1.4) : dégradé cartoon, bandes tramées pixel,
     // peinture atmosphérique réaliste, optique photo, aplat de feutre enfant
     StylesArt.ciel(ctx, W, gy + 4, s, this.pal, st);
-    // étoiles scintillantes (apparaissent avec la nuit)
-    if (nuit > .06 && this.era.id !== 'neon') {
+    // étoiles scintillantes (apparaissent avec la nuit) — sauf époques
+    // nocturnes ; v1.6.1 PHOTO ANIMÉ : dessinées sur le CALQUE NET
+    // (renduTextes) sinon la posterisation 1/3 les effaçait
+    if (nuit > .06 && this.era.id !== 'neon' && st !== 5) {
       const n = nuit;
       for (let i = 0; i < 46; i++) {
         const sx = ((i * 823 + 511) % 1000) / 1000 * W;
@@ -970,15 +972,19 @@ const Jeu = {
       Char.draw(ctx, s, etatDino);
     }
     ctx.restore();
-    // boules de feu, particules, textes, étiquettes
+    // boules de feu, particules — v1.6.1 : textes/étiquettes passent sur le
+    // CALQUE NET (renduTextes, appelé par main.js APRÈS le post-traitement
+    // de style) : le PHOTO ANIMÉ ne les rendait plus lisibles (posterisation
+    // + trame + scanlines). Les particules, elles, restent dans le monde.
     this.boules.dessine(ctx, s, this.t);
     this.particules.dessine(ctx, s);
-    this.textes.dessine(ctx, s);
-    this.etiquettes.dessine(ctx, s);
     ctx.restore();
     // voile nocturne unifiant (subtil, après le monde, avant l'interface)
     if (nuit > .05) {
-      ctx.fillStyle = 'rgba(16,22,58,' + (.12 * nuit).toFixed(3) + ')';
+      /* v1.6.1 : renforcé en PHOTO ANIMÉ — ciel photo clair sinon la
+         différence jour/nuit se voyait à peine */
+      const av = (st === 5 ? .30 : .12) * nuit;
+      ctx.fillStyle = 'rgba(16,22,58,' + av.toFixed(3) + ')';
       ctx.fillRect(0, 0, W, H);
     }
     // flash de changement d'époque
@@ -986,6 +992,35 @@ const Jeu = {
       ctx.fillStyle = U.hexA('#FFFFFF', this.flashEre * .8);
       ctx.fillRect(0, 0, W, H);
     }
+  },
+
+  /* v1.6.1 — calque NET pour les écritures du monde : textes flottants
+     (« LE PORTAIL ! », points bonus…) et étiquettes humoristiques sont
+     dessinés APRÈS le post-traitement de style (voir main.js) pour rester
+     lisibles — posterisation/trame/scanlines du PHOTO ANIMÉ comprises. */
+  renduTextes(ctx) {
+    if (!ctx) return;
+    const s = this.s;
+    /* étoiles du PHOTO ANIMÉ : sur le calque net (la posterisation 1/3 de
+       l'écran effaçait ces points de 1-2 px — on ne voyait plus d'étoiles) */
+    const st5 = (Save.data && Save.data.opts && Save.data.opts.style | 0) === 5;
+    if (st5 && this.nuit > .06 && this.era && this.era.id !== 'neon') {
+      const W = this.W, n = this.nuit;
+      const haut = this.mode3d && typeof M3D !== 'undefined' ? M3D.horizon() : this.gy;
+      const mul = this.mode3d ? .9 : .82;
+      for (let i = 0; i < 46; i++) {
+        const sx = ((i * 823 + 511) % 1000) / 1000 * W;
+        const sy = Math.pow(((i * 373 + 89) % 1000) / 1000, 1.6) * haut * mul;
+        const tw = .35 + .65 * Math.abs(Math.sin(this.t * (.5 + (i % 5) * .3) + i * 2.1));
+        ctx.globalAlpha = n * tw * .95;
+        const r = (i % 7 === 0 ? 2.8 : 1.8) * s;
+        ctx.fillStyle = i % 11 === 0 ? '#FFE9B8' : '#FFFFFF';
+        ctx.fillRect(sx - r / 2, sy - r / 2, r, r);
+      }
+      ctx.globalAlpha = 1;
+    }
+    this.textes.dessine(ctx, s);
+    this.etiquettes.dessine(ctx, s);
   },
 
   defile(ctx, nom, parallax, yBas) {

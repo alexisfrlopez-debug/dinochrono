@@ -315,6 +315,153 @@ const M3D = {
     } else this.dir = 0;
   },
 
+  /* ---------- v1.6.1 : MURETS latéraux en perspective ----------
+     La piste est désormais DÉLIMITÉE du décor par deux murets bas
+     (hauteur MURET_H unités) dont le parement alterne par segment →
+     repère de défilement. Matériau par époque (DECORS3D.MURETS). */
+  dessineMurets(ctx, pal, nuit) {
+    if (typeof DECORS3D === 'undefined') return;
+    const conf = DECORS3D.MURETS[Jeu.era.id] || DECORS3D.MURETS.prehistoire;
+    const H = 44, WW = 26, L2 = 150;      // hauteur / épaisseur / segment (unités)
+    const u = this.u;
+    const mixN = (c) => nuit > 0 ? hmix(c, '#242C50', .62 * nuit) : c;
+    const c1 = mixN(conf.c1), c2 = mixN(conf.c2), cH = mixN(conf.haut);
+    const kMin = Math.floor((u - L2) / L2), kMax = Math.ceil((u + this.FOG_D + 500) / L2);
+    for (let k = kMax; k >= kMin; k--) {                // loin → près
+      const d1 = k * L2 - u, d2 = d1 + L2;
+      if (d2 <= 0) continue;
+      const a = Math.max(0, d1), b = d2;
+      const fogA = this.fog((a + b) / 2);
+      if (fogA <= .02) continue;
+      const coul = (k & 1) ? c1 : c2;
+      for (const cote of [-1, 1]) {
+        const xi = cote * this.TRACK_HW, xo = cote * (this.TRACK_HW + WW);
+        const p1 = this.proj(xi, 0, a), p2 = this.proj(xi, 0, b);
+        const p3 = this.proj(xi, H, b), p4 = this.proj(xi, H, a);
+        ctx.globalAlpha = fogA;
+        /* face intérieure du muret */
+        ctx.fillStyle = coul;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+        ctx.closePath(); ctx.fill();
+        /* dessus du muret (visible, caméra plus haute) */
+        const q3 = this.proj(xo, H, b), q4 = this.proj(xo, H, a);
+        ctx.fillStyle = cH;
+        ctx.beginPath();
+        ctx.moveTo(p4.x, p4.y); ctx.lineTo(p3.x, p3.y);
+        ctx.lineTo(q3.x, q3.y); ctx.lineTo(q4.x, q4.y);
+        ctx.closePath(); ctx.fill();
+        /* détails de matière — seulement si le segment est assez gros */
+        const hpx = Math.abs(p4.y - p1.y);
+        if (hpx > 14 && fogA > .25) {
+          ctx.strokeStyle = mixN(U.shade(conf.c2, -.28));
+          ctx.lineWidth = Math.max(1.5, 2 * Jeu.s);
+          if (conf.type === 'pierre' || conf.type === 'bois') {
+            /* joints verticaux entre segments + lignes d'assise (pierre) /
+               planches verticales (bois) */
+            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+            if (conf.type === 'pierre') {
+              const m1 = this.proj(xi, H * .45, a), m2 = this.proj(xi, H * .45, b);
+              ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.stroke();
+            } else {
+              for (const tt of [.33, .66]) {
+                const dm = a + (b - a) * tt;
+                const g1 = this.proj(xi, 0, dm), g2 = this.proj(xi, H, dm);
+                ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y); ctx.stroke();
+              }
+            }
+          } else if (conf.type === 'metal') {
+            /* rivets : deux points au milieu de la face */
+            const rm = this.proj(xi, H * .5, (a + b) / 2);
+            ctx.fillStyle = mixN(U.shade(conf.haut, -.35));
+            ctx.fillRect(rm.x - 2, rm.y - 2, 4, 4);
+            const rm2 = this.proj(xi, H * .5, a + (b - a) * .25);
+            ctx.fillRect(rm2.x - 2, rm2.y - 2, 4, 4);
+          } else if (conf.type === 'barriere') {
+            /* bandes de signalisation jaunes un segment sur deux */
+            if (!(k & 1)) {
+              const s1 = this.proj(xi, H * .42, a), s2 = this.proj(xi, H * .42, b);
+              const s3 = this.proj(xi, H * .72, b), s4 = this.proj(xi, H * .72, a);
+              ctx.fillStyle = mixN('#E8C93C');
+              ctx.beginPath();
+              ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+              ctx.lineTo(s3.x, s3.y); ctx.lineTo(s4.x, s4.y);
+              ctx.closePath(); ctx.fill();
+            }
+          } else if (conf.type === 'neon' && conf.liseré) {
+            /* liseré néon lumineux sur l'arête supérieure intérieure */
+            ctx.strokeStyle = conf.liseré;
+            ctx.lineWidth = Math.max(2, 2.6 * Jeu.s);
+            ctx.beginPath(); ctx.moveTo(p4.x, p4.y); ctx.lineTo(p3.x, p3.y); ctx.stroke();
+          } else if (conf.type === 'bonbon') {
+            /* rayure « canne de sucre » : bande blanche sur un segment sur deux */
+            if (!(k & 1)) {
+              const w = (b - a) * .3;
+              const s1 = this.proj(xi, 0, a), s2 = this.proj(xi, 0, a + w);
+              const s3 = this.proj(xi, H, a + w), s4 = this.proj(xi, H, a);
+              ctx.fillStyle = mixN('#FFF0F8');
+              ctx.beginPath();
+              ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+              ctx.lineTo(s3.x, s3.y); ctx.lineTo(s4.x, s4.y);
+              ctx.closePath(); ctx.fill();
+            }
+          }
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  },
+
+  /* ---------- v1.6.1 : GRANDS DÉCORS hors piste (billboards) ----------
+     Les silhouettes qu'on voit en FOND dans les modes 2D — volcans,
+     pyramides, châteaux, usines, mégatours… — cette fois vus DE FACE et
+     posés au-delà des murets, à l'échelle pk(d) : ils GRANDISSENT à mesure
+     qu'ils se rapprochent de la caméra, puis s'estompent dans la brume. */
+  dessineGrandsDecors(ctx, pal) {
+    if (typeof DECORS3D === 'undefined') return;
+    const J = Jeu, u = this.u;
+    const st = Save.data.opts.style | 0;
+    const nq = Math.round(J.nuit * 12) / 12;   // nuit quantifiée (clé de cache)
+    const KD = 760;
+    const k0 = Math.floor(u / KD), k1 = k0 + Math.ceil((this.FOG_D + 700) / KD);
+    for (let k = k1; k >= k0; k--) {                     // loin → près
+      for (const cote of [-1, 1]) {
+        const hsh = (((k * 2654435761) ^ (J.eraIdx * 131) ^ (cote > 0 ? 0x9E3779B1 : 0x7BF39A21)) >>> 0);
+        if ((hsh % 7) < 2) continue;                      // espacement irrégulier
+        const ent = DECORS3D.tirer(J.era.id, hsh >> 3);
+        if (!ent) continue;
+        const off = this.TRACK_HW + (ent.g ? 300 + (hsh >> 8) % 560 : 150 + (hsh >> 8) % 240);
+        const d = k * KD - u + (hsh >> 16) % 260;
+        if (d < 80 || d > this.FOG_D + 600) continue;
+        const p = this.proj(cote * off, 0, d);
+        const sc = this.pk(d) * .9;
+        const fogA = this.fog(d);
+        if (fogA <= .02 || sc <= 0) continue;
+        /* v1.6.1 perf : décor pré-rendu (une peinture par style/nuit/époque)
+           puis BLIET à l'échelle — indispensable au PHOTO ANIMÉ dont les
+           remplissages photo-texturés coûtaient trop cher plein écran ;
+           les détails animés (fumées, antenne) restent en direct. */
+        const spr = DECORS3D.sprite(ent, st, nq);
+        const kk = sc / spr.sc0;
+        ctx.save();
+        ctx.globalAlpha = fogA;
+        ctx.translate(p.x, p.y);
+        try {
+          const W2 = spr.cv.width, H2 = spr.cv.height;
+          ctx.drawImage(spr.cv, -W2 * kk / 2, -(H2 - 12) * kk, W2 * kk, H2 * kk);
+          const an = DECORS3D.anim[ent.fn];
+          if (an) an(ctx, pal, sc, J.t, fogA);
+        } catch (e) {
+          if (!Jeu._dessinRate) Jeu._dessinRate = {};
+          if (!Jeu._dessinRate[ent.fn]) { Jeu._dessinRate[ent.fn] = (e && e.message) || 'err'; console.error('granddecor ' + ent.fn, e); }
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+    }
+  },
+
   /* ================= RENDU ================= */
   rendu(ctx) {
     const J = Jeu, W = J.W, H = J.H, s = J.s, pal = J.pal, nuit = J.nuit;
@@ -329,7 +476,9 @@ const M3D = {
 
     // ----- ciel (peintre par style, réutilisé du 2D) -----
     StylesArt.ciel(ctx, W, hy + 6, s, pal, st);
-    if (nuit > .06 && J.era.id !== 'neon') {
+    /* étoiles : v1.6.1 PHOTO ANIMÉ — sur le calque NET (renduTextes de
+       game.js) : la posterisation 1/3 de l'écran les effaçait */
+    if (nuit > .06 && J.era.id !== 'neon' && st !== 5) {
       const n = nuit;
       for (let i = 0; i < 46; i++) {
         const sx = ((i * 823 + 511) % 1000) / 1000 * W;
@@ -402,19 +551,13 @@ const M3D = {
       ctx.lineTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y);
       ctx.closePath(); ctx.fill();
     }
-    // bordures de piste (lignes qui fuient vers le point de fuite)
-    ctx.strokeStyle = pal.tache; ctx.lineWidth = Math.max(2, 3 * s); ctx.lineCap = 'round';
-    for (const cote of [-1, 1]) {
-      ctx.beginPath();
-      for (let d = 0; d <= this.FOG_D + 400; d += 220) {
-        const p = this.proj(cote * this.TRACK_HW, 0, d);
-        d ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
-      }
-      ctx.globalAlpha = .85; ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
+    /* ----- v1.6.1 : MURETS + GRANDS DÉCORS (remplacent les simples
+       lignes de bordure) : la piste est délimitée, et hors piste on
+       retrouve les décors de fond des modes 2D, vus de face. ----- */
+    this.dessineMurets(ctx, pal, nuit);
+    this.dessineGrandsDecors(ctx, pal);
 
-    // ----- décor au bord de la piste (peintres d'obstacles de l'époque) -----
+    /* ----- décor au bord de la piste (peintres d'obstacles de l'époque) ----- */
     const KD = 540;
     const k0 = Math.floor(u / KD), k1 = k0 + Math.ceil((this.FOG_D + 500) / KD);
     for (let k = k0; k <= k1; k++) {
@@ -542,10 +685,12 @@ const M3D = {
       const incline = -this.dir * 0.1 - (d.zw - this.camX) * 0.0009;
       ctx.save();
       ctx.translate(p.x, p.y);
-      /* v1.6 PHOTO ANIMÉ : l'acteur filmé en billboard aussi en 3D */
-      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok) {
-        Photos.dinoDessine(ctx, this.pk(0) * 1.12, {
-          t: J.t, forme: 'dino', auSol: d.auSol, phase: d.phase, squash: d.sq,
+      /* v1.6.1 PHOTO ANIMÉ : l'acteur filmé vu DE DOS en 3D (sprite arrière
+         dédié) ; sans sprite arrière, repli vectoriel drawDos (jamais le
+         sprite de profil qui faisait face au mauvais sens). */
+      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dinoDos) {
+        Photos.dinoDessineDos(ctx, this.pk(0) * 1.12, {
+          t: J.t, auSol: d.auSol, phase: d.phase, squash: d.sq,
           monter: d.monter, feu: J.pouvoir && J.pouvoir.type === 'feu',
           mort: d.mort, incline,
         });
@@ -596,10 +741,10 @@ const M3D = {
        en géant qui « passe devant la caméra » : l'effet whoosh. */
     for (const o of visibles) if (o.d < 0) dessinerObst(o);
 
-    // ----- particules (écran), textes, étiquettes -----
+    // ----- particules (écran) — v1.6.1 : textes/étiquettes dessinés HORS
+    // post-traitement (calque net de main.js) : lisibles dans tous styles,
+    // surtout PHOTO ANIMÉ (posterisation + scanlines ne les mangent plus) -----
     J.particules.dessine(ctx, s);
-    J.textes.dessine(ctx, s);
-    J.etiquettes.dessine(ctx, s);
 
     ctx.restore();  // fin secousse
 
@@ -610,7 +755,10 @@ const M3D = {
     ctx.fillStyle = brume;
     ctx.fillRect(0, hy - 4, W, 104);
     if (nuit > .05) {
-      ctx.fillStyle = 'rgba(16,22,58,' + (.12 * nuit).toFixed(3) + ')';
+      /* v1.6.1 : voile nocturne renforcé en PHOTO ANIMÉ (le ciel photo
+         clair sinon masquait la différence jour/nuit) */
+      const av = (st === 5 ? .30 : .12) * nuit;
+      ctx.fillStyle = 'rgba(16,22,58,' + av.toFixed(3) + ')';
       ctx.fillRect(0, 0, W, H);
     }
     if (J.flashEre > 0) {

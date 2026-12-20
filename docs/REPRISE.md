@@ -1,6 +1,33 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — correctif v1.6.0 : installateur tronqué recompilé et re-téléversé (Drive + GitHub).**
+**Dernière mise à jour : 21/12/2026 — v1.6.1 : murets + grands décors hors piste en course 3D ; correctifs PHOTO ANIMÉ (dino de dos en 3D, nuit lisible, écritures nettes).**
+
+## ✅ v1.6.1 livrée (21/12/2026)
+**COURSE 3D plus incarnée** — (1) *murets* : la piste est délimitée du décor
+par deux murets bas en perspective (matériau par époque : pierre, bois, métal
+riveté, barrière à bandes jaunes, néon à liseré lumineux, bonbon rayé ;
+parement alterné = repère de vitesse, fondu dans la brume). (2) *grands
+décors hors piste* : les silhouettes des fonds 2D (volcans, pyramides,
+colisée, aqueducs, châteaux, mesas, usines, tours néon, mégatours, château
+bonbon…) refondues en peintres individuels (module game/js/decor3d.js,
+DECORS3D), posées au-delà des murets en billboards à l'échelle pk(d) →
+**vus de face, ils GRANDISSENT à l'approche puis s'estompent dans la
+brume** ; pré-rendu en cache par époque+style+nuit (perf : la photo-texture
+plein écran coûtait trop cher — photo 3D repassé à 56–60 FPS logiciel,
+60 sur les autres styles). **PHOTO ANIMÉ corrigé** — (1) en 3D le dino est
+enfin **vu de dos** : sprite photo arrière (assets/photos/dino_dos.png — même jouet
+re-photographié de derrière par IA + pipeline photos_mk) avec repli
+vectoriel drawDos ; (2) **nuit lisible** : ciel photo abaissé vers un bleu
+nuit profond (0,62·nuit), voile unifiant renforcé (0,30), étoiles
+maintenant visibles (dessinées sur le calque net, la posterisation 1/3 les
+effaçait) ; (3) **écritures nettes** : textes flottants + étiquettes
+humour dessinés APRÈS le post-traitement (Jeu.renduTextes appelé par
+main.js) — lisibles dans les 6 styles. Vérifs : captures VLM multi-époques
+(murets/décors/perspective/zéro glitch), jour vs nuit 2D+3D distincts,
+dino de dos confirmé, étiquette lisible ; FPS 56–60 ; suites
+test_rejouer_3d + test_styles_v16 + test_v15 TOUT OK. Ex: exes NSIS
+1.6.1.0, release GitHub v1.6.1, dossier Drive « Livrables v1.6.1 »,
+zip source v1.6.1, LISEZMOI/REPRISE/TACHES-v1.6.1 à jour.
 
 ## ✅ Correctif v1.6.0 du 21/12/2026 — installateur tronqué (NSIS Error)
 **Problème** : l'installateur v1.6.0 téléversé ne faisait que 27,4 Mo au lieu
@@ -161,7 +188,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.6.0 (6e style graphique « PHOTO ANIMÉ » + correctif installateur — DERNIÈRE)** :
+  - **v1.6.1 (murets + grands décors hors piste en 3D ; correctifs PHOTO ANIMÉ — DERNIÈRE)** :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.1
+  - v1.6.0 (6e style graphique « PHOTO ANIMÉ » + correctif installateur) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.0
   - v1.5.3 (correctif : le mode 3D est conservé après une défaite) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.3
@@ -186,7 +215,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.6.0** (2 exe v1.6.0 + LISEZMOI — DERNIÈRE) :
+- **Livrables v1.6.1** (2 exe v1.6.1 + LISEZMOI — DERNIÈRE) : dossier
+  « Dinochrono - Livrables v1.6.1 » à la racine du dossier projet Drive
+- **Livrables v1.6.0** (archive) :
   https://drive.google.com/drive/folders/1C6YF5AQS7VbyZHZXzBsm5FOIaGO4kTBx
 - Livrables v1.5.2 : dossier « Dinochrono - Livrables v1.5.2 »
 - Livrables v1.4 : dossier « Dinochrono - Livrables v1.4 »

@@ -15,6 +15,7 @@ const Photos = {
 
   FICHIERS: {
     dino: 'assets/photos/dino.png',
+    dinoDos: 'assets/photos/dino_dos.png',   /* v1.6.1 : vu de dos pour la course 3D */
     cactus: 'assets/photos/cactus.png',
     rocher: 'assets/photos/rocher.png',
     sable: 'assets/photos/sable.png',
@@ -100,6 +101,37 @@ const Photos = {
     return true;
   },
 
+  /* ---------- v1.6.1 — dino photo vu DE DOS (course 3D, 3e personne) ----
+     Sprite photo arrière dédié (même jouet T-Rex photographié de derrière).
+     Animation « saccadée » identique à dinoDessine : tangage 4 frames,
+     pose de saut, pose de mort basculée. ctx : déjà translaté aux pieds. */
+  dinoDessineDos(ctx, s, o) {
+    const im = this.img.dinoDos;
+    if (!im) return false;
+    const t = o.t || 0;
+    const H = 112 * s;
+    const W = H * im.width / im.height;
+    let ang = 0, bob = 0;
+    if (o.mort) { ang = -0.55; bob = 4 * s; }
+    else if (!o.auSol) { ang = o.monter ? -0.10 : 0.12; }
+    else {
+      const k = Math.floor(t * 10) % 4;              /* 4 frames saccadées */
+      ang = [0.04, -0.03, 0.03, -0.02][k];
+      bob = [2.2, 0, 2.2, 0][k] * s;
+    }
+    if (o.incline) ang += o.incline * .6;
+    ctx.save();
+    const sq = o.squash || 0;
+    ctx.translate(0, bob);
+    ctx.rotate(ang);
+    ctx.scale(1 + sq, 1 - sq);
+    ctx.drawImage(im, -W / 2, -H, W, H);
+    ctx.restore();
+    /* pouvoir de feu : halo chaud au-dessus de la tête (vue arrière) */
+    if (o.feu) Art.glow(ctx, 0, -H * .92, 26 * s, '#FF8A2A', .5);
+    return true;
+  },
+
   /* ---------- texture pierre teintée (cache par teinte quantifiée) ---------- */
   texture(teinte) {
     const base = this.img.pierre;
@@ -141,12 +173,18 @@ const Photos = {
     ctx.fillStyle = fill;
   },
 
-  /* ---------- CIEL : photo étirée + teinte de la palette du moment ---------- */
+  /* ---------- CIEL : photo étirée + teinte de la palette du moment ----------
+     v1.6.1 : la nuit, on abaisse franchement la photo vers un bleu nuit
+     profond (0,62·nuit) — le ciel photo clair rendait le jour et la nuit
+     presque indiscernables. La nuit est quantifiée en 8 pas dans la clé
+     de cache : ~8 reconstructions par cycle de 64 s, coût négligeable. */
   ciel(ctx, W, H, pal, st) {
     const im = this.img.ciel;
     if (!im || !this.ok) { StylesArt.peindreCiel(ctx, W, H, pal, 0); return; }
     const k0 = StylesArt._snap(pal.ciel[0]), k1 = StylesArt._snap(pal.ciel[1]);
-    const cle = 'P' + W + 'x' + H + k0 + k1;
+    const nuit = (typeof Jeu !== 'undefined' && Jeu.nuit) ? Jeu.nuit : 0;
+    const nq = Math.round(nuit * 8) / 8;
+    const cle = 'P' + W + 'x' + H + k0 + k1 + 'n' + nq;
     if (this._cielCle !== cle) {
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const c = cv.getContext('2d');
@@ -161,6 +199,11 @@ const Photos = {
       g.addColorStop(.8, U.hexA(k1, .3));
       g.addColorStop(1, U.hexA(k1, .5));
       c.fillStyle = g; c.fillRect(0, 0, W, H);
+      /* abaissement nocturne franc — étoiles et lune ressortent enfin */
+      if (nq > 0) {
+        c.fillStyle = 'rgba(9,14,42,' + (0.62 * nq).toFixed(3) + ')';
+        c.fillRect(0, 0, W, H);
+      }
       this._cielCv = cv; this._cielCle = cle;
     }
     ctx.drawImage(this._cielCv, 0, 0);

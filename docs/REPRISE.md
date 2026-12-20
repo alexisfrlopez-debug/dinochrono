@@ -1,24 +1,53 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 20/12/2026 — v1.0.0 livrée, publiée et sauvegardée.**
+**Dernière mise à jour : 20/12/2026 — v1.2.0 livrée, publiée et sauvegardée.**
 
 ## Le projet en 30 secondes
 Jeu **Windows autonome** (10/11 ×64, zéro dépendance) inspiré du dinosaure de
 Chrome : plein écran, cartoon flat en couleurs, **une seule touche (ESPACE)**,
-**10 tableaux-décors** qui s'enrichissent (Préhistoire → Égypte → Rome →
-Moyen Âge → Far West → Usines → Années Néon → Époque actuelle → Futur 2199 →
-Royaume magique), **pouvoirs bonus** (ailes, feu, cornes, transformation en
-licorne volante, sablier), humour et anachronismes, **vitesse réglable
-×0,5 → ×1,5**, progression et records sauvegardés. Livré en **installateur** +
-**portable**. 60 FPS vérifiés en 1080p.
+**saut à hauteur variable** (v1.2 : appui court = petit bond, appui long =
+grand saut, étincelles de charge), **6 dinosaures adoptables** (v1.2 : REX,
+PIROLETTE, BLUB, CARAMEL, MENTHE, NOUGAT), **10 tableaux-décors** qui
+s'enrichissent (Préhistoire → Égypte → Rome → Moyen Âge → Far West → Usines →
+Années Néon → Époque actuelle → Futur 2199 → Royaume magique), **pouvoirs
+bonus** (ailes, feu, cornes, transformation en licorne volante, sablier),
+humour et anachronismes, **difficulté réglable BALADE / NORMAL / SPORTIF /
+FURIE** (v1.1 : espacement des obstacles de ~1,5 s à ~0,6 s), **vitesse
+réglable ×0,5 → ×1,5**, progression et records sauvegardés. Livré en
+**installateur** + **portable**. 60 FPS vérifiés en 1080p.
 Pile : NW.js v0.122.0 (Chromium) + NSIS 3.13 ; tout le graphisme et le son
 sont générés par le jeu (aucun asset externe hormis 2 polices).
+
+## RÈGLE PERMANENTE — synchronisation systématique
+**Toute modification du projet (code, docs, livrables) est synchronisée
+immédiatement après la livraison, sans attendre la fin de la session.**
+Un seul geste, à la fin de chaque tâche :
+
+    bash scripts/sync_remotes.sh
+
+Le script est idempotent (n'envoie que ce qui a changé ; empreintes dans
+`download/.sync-etat.json`) et :
+1. pousse `main` + étiquettes vers GitHub ;
+2. met à jour le miroir Drive : bundle `dinochrono-miroir.git` + archive
+   `dinochrono-source-vX.zip` dans « Dinochrono - Miroir Git », et
+   `docs/REPRISE.md` à la racine du dossier projet Drive ;
+3. téléverse les livrables modifiés (exe, LISEZMOI) dans
+   « Dinochrono - Livrables vX ».
+
+Chaque nouvelle version étiquetée reçoit aussi une **release GitHub** avec les
+exe et leurs empreintes SHA-256. Un contrôle automatique quotidien (21 h,
+Europe/Paris) relance le script et n'agit que si des changements sont détectés.
 
 ## Où tout se trouve
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
-- Release v1.0.0 (les 2 exe + LISEZMOI) :
-  https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.0.0
+- Releases (exe + LISEZMOI + empreintes SHA-256) :
+  - **v1.2.0** (saut variable + 6 dinosaures — DERNIÈRE) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.2.0
+  - **v1.1.0** (difficulté réglable — sans exe, voir v1.2.0) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.1.0
+  - **v1.0.0** (livraison initiale) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.0.0
 - Clonage : `git clone https://github.com/alexisfrlopez-debug/dinochrono.git`
   (PAT GitHub classique 40 car. → bac à sable : `/home/z/my-project/upload/token_git.txt`)
 - Branche `main`, étiquette `v1.0.0`.
@@ -26,14 +55,17 @@ sont générés par le jeu (aucun asset externe hormis 2 polices).
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.0** (2 exe + LISEZMOI) :
+- **Livrables v1.2** (2 exe v1.2 + LISEZMOI — DERNIÈRE) :
+  https://drive.google.com/drive/folders/1-0QuH485Szq-LxOYKE2xJAhipyo_ypIr
+- **Livrables v1.0** (archive de la livraison initiale) :
   https://drive.google.com/drive/folders/1fmq2ay2DpVCtQf_vSOTKmQdFPSmeXK9B
 - **Miroir Git** :
   https://drive.google.com/drive/folders/1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X
   - `dinochrono-miroir.git` : **bundle git complet** (historique + étiquettes),
     clonable directement : `git clone dinochrono-miroir.git dinochrono`
-  - `dinochrono-source-v1.0.0.zip` : archive de la source telle que livrée
-- Le présent fichier est à la racine du Drive.
+  - `dinochrono-source-v1.2.0.zip` : archive de la source telle que livrée
+- Le présent fichier est aussi à la racine du Drive (mis à jour par le script
+  de synchronisation).
 - Accès programmatique : clé de service dans
   `/home/z/my-project/upload/physichong-4b3b7222b48c.json` (a accès au dossier
   projet). Scripts prêts à l'emploi : `scripts/drive_test.py`,
@@ -42,11 +74,12 @@ sont générés par le jeu (aucun asset externe hormis 2 polices).
 ### Bac à sable (/home/z/my-project/)
 ```
 dinochrono-repo/   ← LE dépôt git propre (source de vérité, poussé sur GitHub)
-game/              ← code du jeu (copie de travail d'origine, identique à v1.0)
+game/              ← code du jeu (copie de travail, identique au dépôt)
 build/             ← scripts de packaging + exes compilés (régénérables)
-scripts/           ← tests (shot.py, perf.py) + outils Drive (drive_*.py)
+scripts/           ← tests (shot.py, perf.py, test_*.py) + outils Drive (drive_*.py)
+  (dans le dépôt : scripts/sync_remotes.sh = LA synchronisation systématique)
 tools/             ← NSIS extrait (régénérable) + makensis.sh
-download/          ← livrables générés (2 exe + LISEZMOI)
+download/          ← livrables (2 exe + LISEZMOI + zip source + bundle miroir)
 upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
 ```
 
@@ -54,7 +87,7 @@ upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
 1. **Récupérer le code** (3 options) :
    - GitHub : `git clone https://github.com/alexisfrlopez-debug/dinochrono.git`
    - Bundle Drive : `git clone dinochrono-miroir.git dinochrono`
-   - Zip Drive : dézipper `dinochrono-source-v1.0.0.zip`
+   - Zip Drive : dézipper `dinochrono-source-v1.2.0.zip`
 2. **Reconstruire l'environnement** : `bash build/setup-env.sh`
    (NSIS local sans sudo, NW.js v0.122.0 win-x64, polices Luckiest Guy +
    Baloo 2, libs Python)
@@ -63,23 +96,30 @@ upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
    puis ouvrir /tmp/t.png. Paramètres d'URL : `?era=0..9` ·
    `?etat=titre|menu|niveaux|options|succes|aide` · `?bot=1` (autopilote) ·
    `?dieu=1` (invincible) · `?pouvoir=licorne|feu|ailes|cornes|sablier` ·
-   `?dist=2000` · `?vitesse=1.5`. FPS : `python3 scripts/perf.py "…"` (attendu : 60)
+   `?dist=2000` · `?vitesse=1.5`. FPS : `python3 scripts/perf.py "…"` (attendu : 60).
+   Tests fonctionnels (doivent tous finir par « TOUS LES TESTS PASSENT ») :
+   `test_nav_difficulte.py` (difficulté + persistance), `test_difficulte.py`
+   (espacement mesuré), `test_dinos.py` (6 dinosaures), `test_saut.py` (saut
+   variable)
 4. **Compiler** : `bash build/compiler.sh` → `download/Dinochrono-{Portable,Installateur}.exe`
-5. **Publier** : pousser sur GitHub, puis joindre les exe à une nouvelle release
-   (API : POST /repos/alexisfrlopez-debug/dinochrono/releases puis
-   uploads.github.com/…). Les identifiants sont dans upload/ du bac à sable.
+5. **Publier / synchroniser (RÈGLE PERMANENTE)** :
+   `bash scripts/sync_remotes.sh` — GitHub (main + étiquettes), miroir Drive,
+   livrables Drive. À chaque nouvelle étiquette vX.Y.0, créer en plus la
+   release GitHub avec les exe + empreintes (API : POST
+   /repos/alexisfrlopez-debug/dinochrono/releases puis uploads.github.com/…).
+   Les identifiants sont dans upload/ du bac à sable — jamais commités.
 
 ## Architecture du jeu (game/js/)
 | Fichier | Rôle |
 |---|---|
-| `util.js` | maths, constantes CFG (physique du saut), sauvegarde (localStorage + `sauvegarde.json` à côté de l'exe), debug DBG |
+| `util.js` | maths, constantes CFG (physique du saut), difficultés DIFFICULTES (BALADE/NORMAL/SPORTIF/FURIE × espacement), sauvegarde (localStorage + `sauvegarde.json` à côté de l'exe), debug DBG |
 | `audio.js` | WebAudio synthétisé : effets + séquenceur musical 16 pas (un thème par époque) |
 | `art_core.js` | primitives cartoon, dino + licorne (`Char.draw`), items bonus, logo, portail |
 | `eras.js` | **DONNÉES des 10 époques** : palettes, obstacles + blagues, airs, anachronismes, morts, musique, distance objectif — LE fichier à éditer pour ajouter une époque |
 | `art_eras_a.js` / `art_eras_b.js` | décors parallaxe + dessins d'obstacles par époque (`EraArt.dessine`) |
 | `entities.js` | particules, textes flottants, boules de feu, étiquettes humour, collisions pardonnantes |
-| `game.js` | cœur : machine à états, physique, pouvoirs, progression, mode infini, bot de test |
-| `ui.js` | écrans + menus 1 bouton (appui court = naviguer, maintien 0,42 s = valider), HUD, bandeaux |
+| `game.js` | cœur : machine à états, physique, saut variable, générateur d'obstacles (espacement × difficulté), pouvoirs, progression, mode infini, bot de test |
+| `ui.js` | écrans + menus 1 bouton (appui court = naviguer, maintien 0,42 s = valider), HUD, bandeaux, écran MON DINO |
 | `main.js` | boucle + entrées (ESPACE, P pause, Échap, F11, souris) |
 
 ## Réglages clés

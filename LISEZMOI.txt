@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 ------------------------------------------------------------
@@ -41,7 +41,11 @@ INSTALLATION — les deux fichiers livrés
 ------------------------------------------------------------
 COMMENT JOUER
 ------------------------------------------------------------
-ESPACE........ sauter (gardez appuyé pour sauter plus haut)
+ESPACE........ sauter — LA HAUTEUR DÉPEND DE L'APPUI :
+               appui court = petit bond, appui long =
+               grand saut (des petites étincelles montent
+               pendant que tu maintiens : c'est le dino
+               qui charge son saut !)
 Avec les ailes ou en licorne : ESPACE donne un coup d'aile.
 P............. pause (bonus)
 Échap......... revenir au menu (bonus)
@@ -54,12 +58,43 @@ flèches fonctionnent aussi si vous préférez.
 Les obstacles volants DU HAUT : ne sautez pas, passez dessous !
 
 ------------------------------------------------------------
-RÉGLER LA DIFFICULTÉ (vitesse de défilement)
+CHOISIR SON DINOSAURE (nouveauté v1.2)
 ------------------------------------------------------------
-Menu > OPTIONS > VITESSE DE DÉFILEMENT : de x0,5 (balade)
-à x1,5 (turbo). Réglage sauvegardé automatiquement — idéal
-pour adapter le jeu à l'âge de la joueuse. Le volume est
-juste en dessous.
+Menu > MON DINO : six compagnons à adopter, tous aussi
+rapides les uns que les autres (c'est le style qui change) :
+
+  REX....... le classique, vert et fier
+  PIROLETTE. rose bonbon, saute en tournis (en théorie)
+  BLUB...... bleu lagune, n'a jamais vu la mer
+  CARAMEL... orange doré, fond un peu au soleil
+  MENTHE.... turquoise pastel, fraîche même en Égypte
+  NOUGAT.... violet bonbon, mystérieux et un peu collant
+
+Le dino choisi court dans tous les menus et toutes les
+époques. Il est marqué d'une étoile dorée sur sa carte,
+et le choix est sauvegardé automatiquement.
+
+------------------------------------------------------------
+RÉGLER LA DIFFICULTÉ
+------------------------------------------------------------
+Deux réglages indépendants, dans Menu > OPTIONS. Tous les
+deux sont sauvegardés automatiquement — idéals pour adapter
+le jeu à l'âge de la joueuse.
+
+1) DIFFICULTÉ — l'espacement entre les obstacles :
+   - BALADE .... obstacles très espacés, parfait pour
+                 admirer le paysage (et apprendre à sauter)
+   - NORMAL .... le rythme officiel du continuum temporel
+   - SPORTIF ... obstacles rapprochés, gare aux petits genoux
+   - FURIE ..... ultra serré — même le T-Rex transpire
+   Astuce : BALADE environ double l'espace entre les
+   obstacles par rapport à NORMAL ; FURIE le resserre
+   fortement. Finir un tableau en FURIE débloque le succès
+   "Cœur de Mammouth".
+
+2) VITESSE DE DÉFILEMENT — la vitesse du monde qui défile :
+   de x0,5 (balade) à x1,5 (turbo). Le volume est juste en
+   dessous.
 
 ------------------------------------------------------------
 POUVOIRS BONUS

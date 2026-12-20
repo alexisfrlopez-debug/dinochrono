@@ -34,7 +34,7 @@ décalées, des pouvoirs absurdes et beaucoup d'humour.
 ```
 ├── game/               # le jeu : index.html + js/ (9 modules) + assets/ (polices)
 ├── build/              # packaging : setup-env.sh, compiler.sh, *.nsi, icônes, licence
-├── scripts/            # tests navigateur (shot.py, perf.py) + outils Drive (drive_*.py)
+├── scripts/            # tests navigateur (shot.py, perf.py, test_*.py) + outils Drive + sync_remotes.sh
 ├── tools/makensis.sh    # wrapper NSIS local (aucun sudo requis)
 ├── docs/REPRISE.md      # guide de reprise complet (miroir du fichier à la racine du Drive)
 ├── LISEZMOI.txt         # mode d'emploi du jeu (fourni avec les exe)
@@ -46,6 +46,15 @@ décalées, des pouvoirs absurdes et beaucoup d'humour.
 bash build/setup-env.sh   # NSIS local + NW.js v0.122.0 win-x64 + polices + libs Python
 bash build/compiler.sh    # -> download/Dinochrono-{Portable,Installateur}.exe
 ```
+
+## Synchroniser (règle permanente)
+Toute modification du projet est publiée immédiatement via :
+```bash
+bash scripts/sync_remotes.sh
+```
+GitHub (main + étiquettes) + miroir Drive (bundle, zip source, REPRISE.md) +
+livrables Drive (« Dinochrono - Livrables vX »). Idempotent : ne renvoie que ce
+qui a changé. Chaque étiquette vX.Y.0 reçoit une release GitHub avec les exe.
 
 ## Tester dans un navigateur
 ```bash

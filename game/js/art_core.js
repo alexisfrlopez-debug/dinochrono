@@ -7,7 +7,8 @@ const F_UI = '"Baloo 2", "Noto Sans", sans-serif';
 const Art = {
   /* rectangle arrondi (chemin) */
   rrp(ctx, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    if (r < .01) r = 0;
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -22,6 +23,9 @@ const Art = {
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.stroke(); }
   },
   ell(ctx, x, y, rx, ry, fill, stroke, lw) {
+    /* garde-fou : un rayon négatif (ex. rayon animé par sinus) ferait
+       planter ctx.ellipse et tuerait la boucle de jeu (v1.4-T1) */
+    rx = Math.abs(rx) || .01; ry = Math.abs(ry) || .01;
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
@@ -53,6 +57,7 @@ const Art = {
     ctx.restore();
   },
   glow(ctx, x, y, r, color, a) {
+    r = Math.max(.5, Math.abs(r));
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, U.hexA(color, a === undefined ? 0.5 : a));
     g.addColorStop(1, U.hexA(color, 0));

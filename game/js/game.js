@@ -808,8 +808,16 @@ const Jeu = {
       ctx.save();
       ctx.translate(o.x + o.w * s / 2, o.y + (o.bob || 0));
       const fn = EraArt.dessine[o.k];
-      if (fn) fn(ctx, o.def, this.pal, s, this.t);
-      else { Art.rr(ctx, -o.w * s / 2, -o.h * s, o.w * s, o.h * s, 8 * s, this.pal.accent, '#241D33', 3 * s); }
+      try {
+        /* filet de sécurité (v1.4-T1) : un dessin d'obstacle défaillant
+           ne doit JAMAIS tuer la boucle de rendu — bloc générique en secours */
+        if (fn) fn(ctx, o.def, this.pal, s, this.t);
+        else Art.rr(ctx, -o.w * s / 2, -o.h * s, o.w * s, o.h * s, 8 * s, this.pal.accent, '#241D33', 3 * s);
+      } catch (e) {
+        if (!Jeu._dessinRate) Jeu._dessinRate = {};
+        if (!Jeu._dessinRate[o.k]) { Jeu._dessinRate[o.k] = (e && e.message) || 'err'; console.error('dessin ' + o.k, e); }
+        Art.rr(ctx, -o.w * s / 2, -o.h * s, o.w * s, o.h * s, 8 * s, this.pal.accent, '#241D33', 3 * s);
+      }
       ctx.restore();
     }
     if (this.portail) Portail.draw(ctx, this.portail.x + 40 * s, gy, s, this.era, this.t);

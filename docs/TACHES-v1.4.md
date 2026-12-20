@@ -44,15 +44,15 @@ jeu figé. Deux obstacles concernés :
 - [ ] Commit + `bash scripts/sync_remotes.sh` (GitHub + Drive racine)
 
 ### T1 — CORRECTIF plantage époque 8
-- [ ] `art_eras_b.js` `drone_colis` + `drone_surveillance` : rayon d'hélice
+- [x] `art_eras_b.js` `drone_colis` + `drone_surveillance` : rayon d'hélice
       toujours positif (`Math.max(.8*s, …)`), garder l'animation de spin
-- [ ] `art_core.js` garde-fous globaux : `Art.ell`/`circ` clamp rayons
+- [x] `art_core.js` garde-fous globaux : `Art.ell`/`circ` clamp rayons
       (`Math.abs`), `rrp` clamp rayon d'arrondi, `Art.glow`/`arc` idem —
       cette classe d'erreur ne peut plus figer le jeu
-- [ ] Test : `sonde.py` époques 7/8/9 × 30 s, mode jour ET nuit
+- [x] Test : `sonde.py` époques 7/8/9 × 30 s, mode jour ET nuit
       (`nuit=1`), **zéro pageerror**
-- [ ] Test : les 10 époques × 20 s en bot/dieu, zéro pageerror
-- [ ] **Sync git + drive**
+- [x] Test : les 10 époques × 20 s en bot/dieu, zéro pageerror
+- [x] **Sync git + drive**
 
 ### T2 — REFONTE TOTALE des graphismes par style (5 jeux distincts)
 Principe : le style cesse d'être un filtre d'écran pour devenir un
@@ -127,7 +127,7 @@ conservée.
 | Tâche | État |
 | --- | --- |
 | T0 consignation | en cours (fichier rédigé, publication Drive immédiate) |
-| T1 correctif plantage | à faire |
+| T1 correctif plantage | ✔ fait (drone_colis + drone_surveillance + distributeur2061 ligne const manquante + garde-fous Art.ell/glow/rrp + filet try/catch par obstacle ; 14/14 tests, zéro pageerror, marathons 60 s OK) |
 | T2 refonte graphismes | à faire |
 | T3 tests | à faire |
 | T4 livraison v1.4.0 | à faire |

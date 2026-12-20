@@ -503,7 +503,8 @@ const DessinsObstaclesB = {
     for (const cx of [-w * .3, w * .3]) {
       Art.line(ctx, cx, -h * .42, cx, -h * .2, n, 3 * s);
       const bat = Math.sin(t * 30) * 3;
-      Art.ell(ctx, cx, -h * .12, w * .16, 2.6 * s + bat * s, U.hexA('#C9C9C9', .9), null);
+      /* rayon d'hélice CLAMPÉ : ne doit jamais devenir négatif (plantage v1.3) */
+      Art.ell(ctx, cx, -h * .12, w * .16, Math.max(.8 * s, 2.6 * s + bat * s), U.hexA('#C9C9C9', .9), null);
     }
     Art.rr(ctx, -w * .32, -h * .52, w * .64, h * .26, 6 * s, '#C9C9C9', n, 2.8 * s);
     Art.eye(ctx, 0, -h * .39, 4 * s, { vx: .3 });
@@ -551,6 +552,7 @@ const DessinsObstaclesB = {
     for (let i = 0; i < 3; i++) Art.circ(ctx, -w * .18 + i * w * .18, -h * .06, 2.6 * s, '#FF00AA', null);
   },
   distributeur2061(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour;   /* LIGNE MANQUANTE en v1.3 → plantage époque 9 (v1.4-T1) */
     Art.rr(ctx, -w * .38, -h * .88, w * .76, h * .56, 6 * s, '#0A1428', n, 3 * s);
     Art.txt(ctx, 'SODA 2199', 0, -h * .78, { size: 12, fill: '#00D9FF', gras: true, s: 1 });
     for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++)
@@ -585,7 +587,8 @@ const DessinsObstaclesB = {
     for (const cx of [-w * .4, w * .4]) {
       Art.line(ctx, cx, -h * .5, cx * 1.2, -h * .14, n, 3 * s);
       const bat = Math.sin(t * 28) * 3;
-      Art.ell(ctx, cx * 1.2, -h * .08, w * .18, 2.6 * s + bat * s, U.hexA('#00D9FF', .9), null);
+      /* rayon d'hélice CLAMPÉ : ne doit jamais devenir négatif (plantage v1.3) */
+      Art.ell(ctx, cx * 1.2, -h * .08, w * .18, Math.max(.8 * s, 2.6 * s + bat * s), U.hexA('#00D9FF', .9), null);
     }
     Art.txt(ctx, '8/20', w * .26, -h * .7, { size: 9, fill: '#FF00AA', gras: true, s: 1, align: 'left' });
   },

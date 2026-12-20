@@ -432,7 +432,7 @@ const UI = {
     this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'La vitesse du monde sous les pattes', { valeur: vitesseTxt, h: 74 });
     this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, 'DIFFICULTÉ', 'Espacement des obstacles (maintiens pour régler)', { valeur: d.nom, h: 74 });
     this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'CYCLE JOUR/NUIT', 'La nuit tombe en douceur — et change les obstacles', { valeur: cy.nom, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'GRAPHISMES', '5 styles : cartoon, pixel, réalisme, photo, enfant', { valeur: st.nom, h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'GRAPHISMES', '6 styles : cartoon, pixel, réalisme, photo, enfant, photo animé', { valeur: st.nom, h: 74 });
     this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'RÉSOLUTION', 'Auto / 1080p / 720p / 540p — à baisser si ça rame', { valeur: rr.nom, h: 74 });
     this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10', h: 74 });
     this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non', h: 74 });

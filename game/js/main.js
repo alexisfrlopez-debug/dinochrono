@@ -48,6 +48,16 @@
       c2.fillStyle = c2.createPattern(papierTile(), 'repeat');
       c2.fillRect(0, 0, W, H);
       c2.globalAlpha = 1;
+    } else if (st === 5) {
+      /* PHOTO ANIMÉ (v1.6) : scanlines CRT + vignettage + grain argentique
+         — la « borne d'arcade » 1992, blit unique par image. */
+      c2.fillStyle = 'rgba(6,8,20,.16)';
+      for (let y = 0; y < H; y += 3) c2.fillRect(0, y, W, 1);
+      c2.globalAlpha = .09;
+      c2.fillStyle = c2.createPattern(grainTile(), 'repeat');
+      c2.fillRect(0, 0, W, H);
+      c2.globalAlpha = 1;
+      vignette(c2, W, H, .26);
     }
     overlayCv = cv2; overlayCle = cle;
     return cv2;
@@ -161,6 +171,35 @@
          désormais DESSINÉS par MAT (primitives) — plus de déformation
          de bandes. Il reste le support papier de la feuille. */
       ctx.drawImage(obtenirOverlay(4, W, H), 0, 0);
+      return;
+    }
+
+    if (st === 5) {
+      /* PHOTO ANIMÉ (v1.6) : la passe « digitisation » — posterisation
+         6 niveaux/canal + trame ordonnée sur un tampon réduit, puis
+         agrandissement lissé, overlay scanlines + vignette + grain. */
+      const pw = Math.max(2, Math.round(W / 3)), ph = Math.max(2, Math.round(H / 3));
+      const p = canvasPost(pw, ph), pc = p.getContext('2d');
+      pc.imageSmoothingEnabled = true;
+      pc.clearRect(0, 0, pw, ph);
+      pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
+      try {
+        const im = pc.getImageData(0, 0, pw, ph), d = im.data;
+        const bayer = [0, 2, 3, 1];          /* trame ordonnée 2×2 */
+        for (let i = 0; i < d.length; i += 4) {
+          const px = (i >> 2) % pw, py = (i >> 2) / pw | 0;
+          const b = bayer[(py & 1) * 2 + (px & 1)] * 12 - 18;
+          for (let c = 0; c < 3; c++) {
+            let v = d[i + c] + b;
+            v = v < 0 ? 0 : (v > 255 ? 255 : v);
+            d[i + c] = Math.round(v / 51) * 51;
+          }
+        }
+        pc.putImageData(im, 0, 0);
+      } catch (e) { }
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(p, 0, 0, pw, ph, 0, 0, W, H);
+      ctx.drawImage(obtenirOverlay(5, W, H), 0, 0);
       return;
     }
   }

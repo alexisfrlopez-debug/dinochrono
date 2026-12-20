@@ -1,6 +1,23 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.5.3 LIVRÉE, publiée et sauvegardée.**
+**Dernière mise à jour : 21/12/2026 — v1.6.0 LIVRÉE, publiée et sauvegardée.**
+
+## ✅ v1.6.0 livrée (21/12/2026)
+**6e style graphique « PHOTO ANIMÉ »** — façon Mortal Kombat (photos
+digitisées) : vraies photos récupérées sur internet, retravaillées en
+sprites PNG (`game/assets/photos/`, scripts `photos_mk*.py` du bac à
+sable) — jouet T-Rex (personnage, animation 4 frames + pose saut/mort),
+saguaro et rocher (obstacles photo), sable + pierre (textures MAT),
+ciel photo + nuages découpés. Nouveau module `game/js/photos.js`
+(chargement tolérant : repli vectoriel si un asset manque). Le style
+agit partout : `MAT.shape` (remplissage photo-texturé), ciel/sol/nuages,
+tuiles posterisées, dino photo (2D + billboard 3D), obstacles photo
+(2D + 3D + bord de route), post-traitement écran = posterisation 6
+niveaux + trame ordonnée + scanlines CRT + vignette + grain (main.js).
+`STYLES[5]` + OPTIONS GRAPHISMES (6 styles). Ex: exes NSIS v1.6.0,
+release GitHub v1.6.0, dossier Drive « Livrables v1.6 ». Vérifs :
+`scripts/test_styles_v16.py` (2D/3D/nuit/sélection menu/blits/repli :
+TOUT OK, ~61 FPS ; captures VLM validées).
 
 ## ✅ v1.5.3 livrée (21/12/2026)
 **Correctif mode 3D conservé** — après une défaite en 3D, la nouvelle

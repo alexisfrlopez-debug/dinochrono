@@ -103,6 +103,29 @@ const MAT = {
       return;
     }
 
+    if (st === 5) {                       // PHOTO ANIMÉ : remplissage photo-texturée
+      if (fill) {
+        if (typeof Photos !== 'undefined' && Photos.ok)
+          Photos.fill(ctx, fill);           /* texture de pierre teintée par la couleur d'origine */
+        else { ctx.fillStyle = fill; }
+        ctx.fill();
+        /* modelé digitisé léger sur les grandes formes (claire en haut, sombre en bas) */
+        if (aire > 1500 && box) {
+          ctx.save(); ctx.clip();
+          ctx.globalAlpha = .17;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(box.x, box.y, box.w, box.h * .4);
+          ctx.globalAlpha = .22;
+          ctx.fillStyle = '#08101E';
+          ctx.fillRect(box.x, box.y + box.h * .66, box.w, box.h * .34 + 1);
+          ctx.restore(); ctx.globalAlpha = 1;
+        }
+      }
+      /* contour « sprite découpé » : trait sombre appuyé façon digitisation */
+      if (stroke) { ctx.strokeStyle = MAT.quant(stroke); ctx.lineWidth = (lw || 3) * 1.15; ctx.lineJoin = 'round'; ctx.stroke(); }
+      return;
+    }
+
     if (st === 4) {                       // DESSIN D'ENFANT : feutres
       const jx = box ? this.bruit(box.x, box.y) * 2.4 : 0;
       const jy = box ? this.bruit(box.y, box.x) * 2.4 : 0;
@@ -164,6 +187,11 @@ const MAT = {
       ctx.globalAlpha = 1;
       return;
     }
+    if (st === 5) {                        // PHOTO ANIMÉ : trait digitisé
+      ctx.strokeStyle = this.quant(color); ctx.lineWidth = lw * 1.1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      return;
+    }
     if (st === 4) {                        // trait de feutre en 3 segments
       const col = this.crayon(color) === '#FBF3E4' ? color : this.crayon(color);
       ctx.strokeStyle = col; ctx.lineWidth = lw * 1.2; ctx.lineJoin = 'round';
@@ -219,6 +247,20 @@ const TraitementTuiles = {
       c.globalAlpha = 1;
       return tuile;
     }
+    if (st === 5) {                       // PHOTO ANIMÉ : posterisation + grain photo
+      const im = c.getImageData(0, 0, W2, H2), d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = Math.round(d[i] / 51) * 51;
+        d[i + 1] = Math.round(d[i + 1] / 51) * 51;
+        d[i + 2] = Math.round(d[i + 2] / 51) * 51;
+      }
+      c.putImageData(im, 0, 0);
+      c.globalAlpha = .13;
+      c.fillStyle = c.createPattern(StylesArt.grain(), 'repeat');
+      c.fillRect(0, 0, W2, H2);
+      c.globalAlpha = 1;
+      return tuile;
+    }
     if (st === 4) {                       // ENFANT : RECOLORAGE feutres + gribouillis
       const im = c.getImageData(0, 0, W2, H2), d = im.data;
       for (let i = 0; i < d.length; i += 4) {
@@ -267,6 +309,11 @@ const StylesArt = {
   },
   ciel(ctx, W, H, s, pal, st) {
     const c0 = pal.ciel[0], c1 = pal.ciel[1];
+    if (st === 5) {                       /* PHOTO ANIMÉ : vraie photo de ciel */
+      if (typeof Photos !== 'undefined' && Photos.ok) { Photos.ciel(ctx, W, H, pal, st); return; }
+      this.peindreCiel(ctx, W, H, { ciel: [c0, c1], soleil: pal.soleil }, 2);
+      return;
+    }
     if (st === 2 || st === 3) {
       const k0 = this._snap(c0), k1 = this._snap(c1), ks = this._snap(pal.soleil);
       const cle = st + '|' + W + 'x' + H + '|' + k0 + k1 + ks;
@@ -344,6 +391,9 @@ const StylesArt = {
 
   /* ---------- SOL ---------- */
   sol(ctx, W, H, s, gy, pal, st) {
+    if (st === 5) {                                    // photo animé : sable photo
+      if (typeof Photos !== 'undefined' && Photos.ok) { Photos.sol(ctx, W, H, s, gy, pal); return; }
+    }
     if (st === 1) {                                    // pixel : trame d'horizon
       const pat = ctx.createPattern(this.damier(pal.sol, pal.sol2), 'repeat');
       ctx.fillStyle = pat;
@@ -396,6 +446,10 @@ const StylesArt = {
   /* ---------- NUAGES ---------- */
   nuage(ctx, x, y, r, teinte, alpha, st) {
     if (alpha !== undefined) ctx.globalAlpha = alpha;
+    if (st === 5) {                                    // photo : vrais nuages découpés
+      if (typeof Photos !== 'undefined' && Photos.ok) { Photos.nuage(ctx, x, y, r, teinte, alpha); return; }
+      if (alpha !== undefined) ctx.globalAlpha = 1;
+    }
     if (st === 1) {                                    // pixel : nuage en BLOCS rétro
       const col = MAT.quant(teinte);
       ctx.fillStyle = col;

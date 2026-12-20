@@ -13,6 +13,7 @@ rm -rf app_nw/index.html app_nw/js app_nw/assets
 cp -r "$RACINE/game/index.html" "$RACINE/game/js" app_nw/
 mkdir -p app_nw/assets
 cp "$RACINE"/game/assets/*.ttf app_nw/assets/
+cp -r "$RACINE/game/assets/photos" app_nw/assets/photos   # v1.6 : sprites du style PHOTO ANIMÉ
 cp icon.png app_nw/assets/icon.png
 cp package.json app_nw/
 if [ -f app_nw/nw.exe ]; then mv app_nw/nw.exe app_nw/Dinochrono.exe; fi

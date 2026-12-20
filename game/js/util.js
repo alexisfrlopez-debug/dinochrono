@@ -67,13 +67,14 @@ function cycleOpt() {
   return CYCLES[U.clamp(c, 0, CYCLES.length - 1)];
 }
 
-/* ---------- Styles graphiques (v1.3) ---------- */
+/* ---------- Styles graphiques (v1.3 / v1.6 : + PHOTO ANIMÉ) ---------- */
 const STYLES = [
   { nom: 'CARTOON', court: 'Cartoon', sous: 'Le look officiel du continuum temporel' },
   { nom: 'PIXEL ART', court: 'Pixel art', sous: 'Gros pixels rétro, comme en 1987' },
   { nom: 'RÉALISME', court: 'Réalisme', sous: 'Lumières travaillées, couleurs sobres' },
   { nom: 'PHOTO-RÉALISME', court: 'Photo-réal.', sous: 'Profondeur de champ, bloom lumineux et grain' },
   { nom: "DESSIN D'ENFANT", court: "Dessin d'enfant", sous: 'Feutres, papier granuleux et tracés qui tremblent' },
+  { nom: 'PHOTO ANIMÉ', court: 'Photo animé', sous: 'Photos découpées et digitisées, façon Mortal Kombat' },
 ];
 function styleOpt() {
   const st = (Save.data && Save.data.opts && Save.data.opts.style) | 0;

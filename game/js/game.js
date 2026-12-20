@@ -171,6 +171,14 @@ const Jeu = {
         if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hdesat(hshade(x, lum - 1), desat));
         else p[cle] = hdesat(hshade(p[cle], lum - 1), desat);
       }
+    } else if (st === 5) {
+      /* PHOTO ANIMÉ : palette légèrement assombrie/désaturée (mood borne
+         d'arcade) — la posterisation écran fait le reste */
+      for (const cle in p) {
+        if (cle === 'contour') continue;
+        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hdesat(hshade(x, .95 - 1), .12));
+        else p[cle] = hdesat(hshade(p[cle], .95 - 1), .12);
+      }
     } else if (st === 4) {
       /* DESSIN D'ENFANT : palette = boîte de 14 feutres (v1.4) */
       for (const cle in p) {
@@ -871,10 +879,13 @@ const Jeu = {
         ctx.ellipse(0, -3 * s, o.w * s * .52, 8 * s, 0, 0, 7); ctx.fill();
       }
       const fn = EraArt.dessine[o.k];
+      /* v1.6 PHOTO ANIMÉ : cactus et rocher deviennent de VRAIES photos */
+      const photo = (st === 5 && typeof Photos !== 'undefined' && Photos.ok) ? Photos.obst(o.k) : null;
       try {
         /* filet de sécurité (v1.4-T1) : un dessin d'obstacle défaillant
            ne doit JAMAIS tuer la boucle de rendu — bloc générique en secours */
-        if (fn) fn(ctx, o.def, this.pal, s, this.t);
+        if (photo) Photos.boite(ctx, photo.im, o.w, o.h, s, photo);
+        else if (fn) fn(ctx, o.def, this.pal, s, this.t);
         else Art.rr(ctx, -o.w * s / 2, -o.h * s, o.w * s, o.h * s, 8 * s, this.pal.accent, '#241D33', 3 * s);
       } catch (e) {
         if (!Jeu._dessinRate) Jeu._dessinRate = {};
@@ -939,8 +950,12 @@ const Jeu = {
       const cd = this._cvDino.getContext('2d');
       cd.setTransform(1, 0, 0, 1, 0, 0);
       cd.clearRect(0, 0, cw, chh);
-      cd.translate(cw * .38, chh);
-      Char.draw(cd, s, etatDino);
+      /* v1.6 PHOTO ANIMÉ : l'acteur filmé remplace le dino vectoriel ;
+         même tampon isolé → lumière zénithale + occlusion au sol par-dessus */
+      const photo = st === 5 && typeof Photos !== 'undefined' && Photos.ok;
+      cd.translate(cw * (photo ? .40 : .38), chh);
+      if (photo) Photos.dinoDessine(cd, s, etatDino);
+      else Char.draw(cd, s, etatDino);
       cd.setTransform(1, 0, 0, 1, 0, 0);
       cd.globalCompositeOperation = 'source-atop';
       const gv = cd.createLinearGradient(0, chh * .1, 0, chh);
@@ -950,7 +965,7 @@ const Jeu = {
       cd.fillStyle = gv;
       cd.fillRect(0, 0, cw, chh);
       cd.globalCompositeOperation = 'source-over';
-      ctx.drawImage(this._cvDino, -cw * .38, -chh);
+      ctx.drawImage(this._cvDino, -cw * (photo ? .40 : .38), -chh);
     } else {
       Char.draw(ctx, s, etatDino);
     }

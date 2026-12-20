@@ -431,11 +431,14 @@ const M3D = {
         const fogA = this.fog(d);
         if (fogA <= 0.02) continue;
         const fn = EraArt.dessine[def.k];
+        /* v1.6 PHOTO ANIMÉ : cactus/rocher du bord de route en vraie photo */
+        const photoD = (st === 5 && typeof Photos !== 'undefined' && Photos.ok) ? Photos.obst(def.k) : null;
         ctx.save();
         ctx.globalAlpha = fogA;
         ctx.translate(p.x, p.y);
         try {
-          if (fn) fn(ctx, def, pal, sc, J.t);
+          if (photoD) Photos.boite(ctx, photoD.im, def.w, def.h, sc, photoD);
+          else if (fn) fn(ctx, def, pal, sc, J.t);
           else Art.rr(ctx, -def.w * sc / 2, -def.h * sc, def.w * sc, def.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
         } catch (e) {
           if (!Jeu._dessinRate) Jeu._dessinRate = {};
@@ -466,6 +469,8 @@ const M3D = {
       Art.ell(ctx, pg.x, pg.y + 4 * this.pk(o.d), o.w * sc * (o.altW ? .45 : .62), o.w * sc * (o.altW ? .13 : .18), 'rgba(8,10,26,.6)', null);
       ctx.restore();
       const fn = EraArt.dessine[o.k];
+      /* v1.6 PHOTO ANIMÉ : obstacles photo en billboards aussi */
+      const photo = (st === 5 && typeof Photos !== 'undefined' && Photos.ok) ? Photos.obst(o.k) : null;
       ctx.save();
       ctx.globalAlpha = fogA;
       ctx.translate(p.x, p.y);
@@ -473,7 +478,8 @@ const M3D = {
         ctx.rotate(MAT.bruit(o.d | 0, o.zw | 0) * .028);
       }
       try {
-        if (fn) fn(ctx, o.def, pal, sc, J.t);
+        if (photo) Photos.boite(ctx, photo.im, o.w, o.h, sc, photo);
+        else if (fn) fn(ctx, o.def, pal, sc, J.t);
         else Art.rr(ctx, -o.w * sc / 2, -o.h * sc, o.w * sc, o.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
       } catch (e) {
         if (!Jeu._dessinRate) Jeu._dessinRate = {};
@@ -536,6 +542,14 @@ const M3D = {
       const incline = -this.dir * 0.1 - (d.zw - this.camX) * 0.0009;
       ctx.save();
       ctx.translate(p.x, p.y);
+      /* v1.6 PHOTO ANIMÉ : l'acteur filmé en billboard aussi en 3D */
+      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok) {
+        Photos.dinoDessine(ctx, this.pk(0) * 1.12, {
+          t: J.t, forme: 'dino', auSol: d.auSol, phase: d.phase, squash: d.sq,
+          monter: d.monter, feu: J.pouvoir && J.pouvoir.type === 'feu',
+          mort: d.mort, incline,
+        });
+      } else {
       /* v1.5.2 — vue DE DOS + échelle de perspective vraie (pk(0)) : le
          dino est à la taille que la géométrie impose (≈ FOCAL/camD px/u). */
       Char.drawDos(ctx, this.pk(0), {
@@ -548,6 +562,7 @@ const M3D = {
         bouche: J.pouvoir && J.pouvoir.type === 'feu',
         mort: d.mort, style: st, incline,
       });
+      }
       ctx.restore();
     } else {
       /* 1re personne : museau du dino en bas de l'écran + pattes qui pompongent */

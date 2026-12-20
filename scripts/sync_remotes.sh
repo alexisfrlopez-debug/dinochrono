@@ -102,7 +102,7 @@ phase_git() {
       exit 1
     fi
   else
-    echo "GitHub     : déjà à jour ($(HEAD:0:8}))"
+    echo "GitHub     : déjà à jour (${HEAD:0:8})"
   fi
 }
 

@@ -123,6 +123,12 @@ conservée.
 - Les sources vives sont dans `game/js/` du bac, copiées vers
   `dinochrono-repo/game/` avant commit
 
+## Livraison finale
+- Release GitHub v1.4.0 (exe + LISEZMOI + empreintes) :
+  https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.4.0
+- Dossier Drive « Dinochrono - Livrables v1.4 » : exe + LISEZMOI
+- Miroir Drive : bundle git + dinochrono-source-v1.4.0.zip à jour
+
 ## Statut
 | Tâche | État |
 | --- | --- |

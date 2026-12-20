@@ -191,12 +191,14 @@ const UI = {
   },
 
   /* ============================================================= */
-  rendu(ctx) {
+  rendu(ctx, sansMonde) {
     const J = Jeu, W = J.W, H = J.H, s = J.s;
     this.zones.length = 0;
     this.accueilT += 1 / 60;
 
-    J.renduMonde();
+    /* v1.4 : le monde est rendu par la boucle principale AVANT le
+       post-traitement de style, l'interface reste NETTE par-dessus. */
+    if (!sansMonde) J.renduMonde();
     const e = J.etat;
     if (e === 'titre') this.rTitre(ctx, s);
     else if (e === 'menu') this.rMenu(ctx, s);

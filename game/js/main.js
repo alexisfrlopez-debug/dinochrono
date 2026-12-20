@@ -3,7 +3,7 @@
 
 (function () {
   const canvas = document.getElementById('ecran');
-  let derniere = 0, boote = false, redimT = 0;
+  let derniere = 0, boote = false, redimT = 0, demiCadence = 0;
   let postCv = null, grainCv = null, papierCv = null;
 
   /* ---------- canvas de travail pour les post-traitements ---------- */
@@ -31,38 +31,20 @@
     const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
     const c2 = cv2.getContext('2d');
     if (st === 2) {
-      const grad = c2.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, 'rgba(255,206,140,0.14)');
-      grad.addColorStop(.5, 'rgba(255,214,150,0)');
-      grad.addColorStop(1, 'rgba(24,34,84,0.34)');
-      c2.fillStyle = grad; c2.fillRect(0, 0, W, H);
-      const sx = W * .74, sy = H * .17, rr = H * .42;
-      const g2 = c2.createRadialGradient(sx, sy, 0, sx, sy, rr);
-      g2.addColorStop(0, 'rgba(255,214,150,0.2)');
-      g2.addColorStop(1, 'rgba(255,214,150,0)');
-      c2.fillStyle = g2; c2.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
-      vignette(c2, W, H, .42);
+      /* (v1.4) réalisme : plus de calque — le style est dessiné, pas filtré */
     } else if (st === 3) {
-      const sx = W * .74, sy = H * .17;
-      const gf = c2.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, H) * .5);
-      gf.addColorStop(0, 'rgba(255,220,160,0.25)');
-      gf.addColorStop(.55, 'rgba(255,180,120,0.06)');
-      gf.addColorStop(1, 'rgba(255,180,120,0)');
-      c2.fillStyle = gf; c2.fillRect(0, 0, W, H);
-      const grad = c2.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, 'rgba(255,206,140,0.1)');
-      grad.addColorStop(1, 'rgba(22,32,80,0.34)');
-      c2.fillStyle = grad; c2.fillRect(0, 0, W, H);
-      vignette(c2, W, H, .5);
-      c2.globalAlpha = .2;
+      /* PHOTO (v1.4) : grain argentique léger + vignettage d'objectif doux ;
+         la teinte cinéma est retirée — la photo vient des matériaux+bloom. */
+      c2.globalAlpha = .1;
       c2.fillStyle = c2.createPattern(grainTile(), 'repeat');
       c2.fillRect(0, 0, W, H);
       c2.globalAlpha = 1;
+      vignette(c2, W, H, .18);
     } else if (st === 4) {
-      c2.globalAlpha = .3;
+      c2.globalAlpha = .18;
       c2.fillStyle = '#F4ECD9';
       c2.fillRect(0, 0, W, H);
-      c2.globalAlpha = .5;
+      c2.globalAlpha = .34;
       c2.fillStyle = c2.createPattern(papierTile(), 'repeat');
       c2.fillRect(0, 0, W, H);
       c2.globalAlpha = 1;
@@ -125,49 +107,59 @@
       pc.imageSmoothingEnabled = true;
       pc.clearRect(0, 0, pw, ph);
       pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
+      /* v1.4 : rampe rétro + saturation sur TOUT l'écran — palette 1987
+         (quantif 6 niveaux par canal sur le tampon basse rés., coût minime) */
+      try {
+        const im = pc.getImageData(0, 0, pw, ph), d = im.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+          for (let c = 0; c < 3; c++) {
+            let v = d[i + c] + (d[i + c] - l) * .5;
+            v = v < 0 ? 0 : (v > 255 ? 255 : v);
+            d[i + c] = Math.round(v / 85) * 85;   /* 4 niveaux : POSTERISATION rétro */
+          }
+        }
+        pc.putImageData(im, 0, 0);
+      } catch (e) { }
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(p, 0, 0, pw, ph, 0, 0, W, H);
       ctx.imageSmoothingEnabled = true;
       return;
     }
 
-    if (st === 2) {                                    // RÉALISME : calque cinéma pré-rendu
-      ctx.drawImage(obtenirOverlay(2, W, H), 0, 0);
+    if (st === 2) {
+      /* RÉALISME (v1.4 refonte) : PLUS AUCUN filtre d'écran — le monde
+         lui-même est peint (matériaux MAT, modelé clippé, ombres de
+         contact, textures de sol). Le style vit dans le dessin. */
       return;
     }
 
-    if (st === 3) {                                    // PHOTO-RÉALISME : bloom + teinte + grain + vignettage fort
-      // bloom : version très réduite de l'image, ré-étalée en mode additif
-      const pw = Math.max(2, Math.round(W / 7)), ph = Math.max(2, Math.round(H / 7));
+    if (st === 3) {                                    // PHOTO-RÉALISME : bloom + grain + vignettage
+      // bloom : version très réduite de l'image, ré-étalée en mode additif.
+      // v1.4 : capture 1 image sur 2 (la lueur est douce, lag invisible) —
+      // divise par 2 le coût de la lecture plein écran en rendu logiciel.
+      const pw = Math.max(2, Math.round(W / 8)), ph = Math.max(2, Math.round(H / 8));
       const p = canvasPost(pw, ph), pc = p.getContext('2d');
-      pc.imageSmoothingEnabled = true;
-      pc.clearRect(0, 0, pw, ph);
-      pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
+      demiCadence++;
+      if (demiCadence & 1) {
+        pc.imageSmoothingEnabled = true;
+        pc.clearRect(0, 0, pw, ph);
+        pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
+      }
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = .22;
+      ctx.globalAlpha = .2;
       ctx.drawImage(p, 0, 0, pw, ph, 0, 0, W, H);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
-      // calque photo pré-rendu : halo optique + teinte cinéma + vignette + grain
+      // calque photo pré-rendu : grain argentique + vignettage d'objectif
       ctx.drawImage(obtenirOverlay(3, W, H), 0, 0);
       return;
     }
 
-    if (st === 4) {                                    // DESSIN D'ENFANT : papier + tracé qui tremble
-      const p = canvasPost(W, H), pc = p.getContext('2d');
-      pc.setTransform(1, 0, 0, 1, 0, 0);
-      pc.clearRect(0, 0, W, H);
-      pc.drawImage(cv, 0, 0);
-      // bandes horizontales décalées d'une ondulation fixe → « dessiné à la main »
-      const nbBandes = Math.max(10, Math.round(H / 84));
-      const hb = Math.ceil(H / nbBandes);
-      const amp = Math.max(3, W / 320);
-      for (let i = 0; i <= nbBandes; i++) {
-        const y = i * hb;
-        const off = Math.sin(y * 0.011 + 2.6) * amp * 2 + Math.sin(y * 0.043 + 0.4) * amp;
-        ctx.drawImage(p, 0, y, W, hb + 2, off, y, W, hb + 2);
-      }
-      // calque papier pré-rendu (teinte crème + granulosité)
+    if (st === 4) {                                    // DESSIN D'ENFANT (v1.4) : papier uniquement
+      /* Le tremblement du trait et les coloriages qui débordent sont
+         désormais DESSINÉS par MAT (primitives) — plus de déformation
+         de bandes. Il reste le support papier de la feuille. */
       ctx.drawImage(obtenirOverlay(4, W, H), 0, 0);
       return;
     }
@@ -216,8 +208,12 @@
     const ctx = Jeu.ctx;
     // rendu en pixels CSS (le canvas garde une réserve devicePixelRatio)
     ctx.setTransform(Jeu.dpr, 0, 0, Jeu.dpr, 0, 0);
-    UI.rendu(ctx);
+    /* v1.4 : MONDE → post-traitement de style → INTERFACE NETTE.
+       Le HUD n'est plus pixelisé/grainé par les styles. */
+    Jeu.renduMonde();
     postTraitement();
+    ctx.setTransform(Jeu.dpr, 0, 0, Jeu.dpr, 0, 0);
+    UI.rendu(ctx, true);
 
     if (DBG.bot && Jeu.etat === 'joue') Jeu.dino.maintenu = Jeu.botAppui > 0;
     requestAnimationFrame(boucle);

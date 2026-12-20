@@ -19,8 +19,8 @@ const Art = {
   },
   rr(ctx, x, y, w, h, r, fill, stroke, lw) {
     this.rrp(ctx, x, y, w, h, r);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.stroke(); }
+    /* v1.4 : le remplissage/contour passent par le MATÉRIAU du style */
+    MAT.shape(ctx, { x, y, w, h }, fill, stroke, lw);
   },
   ell(ctx, x, y, rx, ry, fill, stroke, lw) {
     /* garde-fou : un rayon négatif (ex. rayon animé par sinus) ferait
@@ -28,16 +28,19 @@ const Art = {
     rx = Math.abs(rx) || .01; ry = Math.abs(ry) || .01;
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.stroke(); }
+    MAT.shape(ctx, { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 }, fill, stroke, lw);
   },
   circ(ctx, x, y, r, fill, stroke, lw) { this.ell(ctx, x, y, r, r, fill, stroke, lw); },
   poly(ctx, pts, fill, stroke, lw) {
     ctx.beginPath();
-    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    let mx = 1e9, my = 1e9, Mx = -1e9, My = -1e9;
+    pts.forEach((p, i) => {
+      i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+      if (p[0] < mx) mx = p[0]; if (p[0] > Mx) Mx = p[0];
+      if (p[1] < my) my = p[1]; if (p[1] > My) My = p[1];
+    });
     ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.lineJoin = 'round'; ctx.stroke(); }
+    MAT.shape(ctx, { x: mx, y: my, w: Mx - mx, h: My - my }, fill, stroke, lw);
   },
   tri(ctx, x, y, w, h, fill, stroke, lw) {
     this.poly(ctx, [[x - w / 2, y], [x + w / 2, y], [x, y - h]], fill, stroke, lw);
@@ -52,8 +55,7 @@ const Art = {
       i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
     }
     ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+    MAT.shape(ctx, { x: x - r, y: y - r, w: r * 2, h: r * 2 }, fill, stroke, lw);
     ctx.restore();
   },
   glow(ctx, x, y, r, color, a) {
@@ -65,8 +67,7 @@ const Art = {
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   },
   line(ctx, x1, y1, x2, y2, color, lw, cap) {
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-    ctx.strokeStyle = color; ctx.lineWidth = lw || 3; ctx.lineCap = cap || 'round'; ctx.stroke();
+    MAT.trait(ctx, x1, y1, x2, y2, color, lw, cap);
   },
   /* œil mignon */
   eye(ctx, x, y, r, opt) {
@@ -227,6 +228,19 @@ const Char = {
     Art.ell(ctx, -4 * s, -62 * s, 44 * s, 40 * s, P.corps, noir, w);
     Art.ell(ctx, 2 * s, -50 * s, 27 * s, 27 * s, P.ventre, null); // ventre
     if (licorne) { Art.ell(ctx, 2 * s, -50 * s, 12 * s, 10 * s, '#FFC1DA', null); }
+    /* v1.4 — RÉALISME / PHOTO : écailles peintes sur le dos (clip corps) */
+    if (o.style === 2 || o.style === 3) {
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(-4 * s, -62 * s, 43 * s, 39 * s, 0, 0, 7); ctx.clip();
+      ctx.globalAlpha = o.style === 3 ? .4 : .3;
+      ctx.strokeStyle = P.corps2; ctx.lineWidth = 2.1 * s; ctx.lineCap = 'round';
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+        const ax = -34 * s + c * 14 * s + (r % 2) * 7 * s;
+        const ay = -86 * s + r * 11 * s;
+        ctx.beginPath(); ctx.arc(ax, ay, 5.4 * s, .12 * Math.PI, .88 * Math.PI); ctx.stroke();
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
 
     // ---------- épi / cornes ----------
     if (!licorne) {
@@ -248,6 +262,8 @@ const Char = {
 
     // ---------- tête ----------
     const hy = -92 * s;
+    /* v1.4 DESSIN D'ENFANT : grosse tête de chibi (proportions de gamin) */
+    if (o.style === 4) { ctx.save(); ctx.translate(30 * s, 0); ctx.scale(1.22, 1.22); ctx.translate(-30 * s, 0); }
     Art.circ(ctx, 30 * s, hy, 36 * s, P.corps, noir, w);
     Art.rr(ctx, 48 * s, hy + 12 * s, 34 * s, 24 * s, 11 * s, P.corps, noir, w); // museau
     // bouche
@@ -284,6 +300,7 @@ const Char = {
     // joue
     Art.circ(ctx, 26 * s, hy + 14 * s, 6 * s, U.hexA(P.joue, .55), null);
     if (!licorne) Art.circ(ctx, -14 * s, -60 * s, 7 * s, U.hexA(P.joue, .4), null);
+    if (o.style === 4) ctx.restore();   /* fin tête chibi */
 
     // petit bras
     ctx.save();

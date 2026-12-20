@@ -68,7 +68,10 @@ const Jeu = {
   },
 
   redim() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    /* v1.4 : photo-réalisme plafonne à 1.25 (le bloom plein écran est
+       coûteux en rendu logiciel sur écrans HiDPI) — la douceur photo assume */
+    const stOpt = (Save.data && Save.data.opts && (Save.data.opts.style | 0)) || 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, stOpt === 3 ? 1.25 : 1.75);
     this.dpr = dpr;
     const w = window.innerWidth, h = window.innerHeight;
     this.canvas.width = Math.round(w * dpr);
@@ -131,21 +134,28 @@ const Jeu = {
     return p;
   },
 
-  /* Teinte du style graphique appliquée à une palette. */
+  /* Teinte du style graphique appliquée à une palette (v1.4 : refonte totale —
+     le style agit sur les COULEURS, les formes suivent via MAT dans Art.*). */
   ajusterStyle(p, st) {
     if (!p) return p;
-    if (st === 2 || st === 3) {
-      const lum = st === 3 ? .8 : .84, desat = st === 3 ? .3 : .24;
+    if (st === 1) {
+      /* PIXEL ART : rampe rétro 6 niveaux + saturation punchy (v1.4) */
+      for (const cle in p) {
+        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hpop(MAT.quant(x), .16, 1.03));
+        else p[cle] = hpop(MAT.quant(p[cle]), .16, 1.03);
+      }
+    } else if (st === 2 || st === 3) {
+      const lum = st === 3 ? .82 : .84, desat = st === 3 ? .25 : .24;
       for (const cle in p) {
         if (cle === 'contour') continue;
         if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hdesat(hshade(x, lum - 1), desat));
         else p[cle] = hdesat(hshade(p[cle], lum - 1), desat);
       }
     } else if (st === 4) {
+      /* DESSIN D'ENFANT : palette = boîte de 14 feutres (v1.4) */
       for (const cle in p) {
-        if (cle === 'contour') continue;
-        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hpop(x, .48, 1.08));
-        else p[cle] = hpop(p[cle], .48, 1.08);
+        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => MAT.crayon(x));
+        else p[cle] = MAT.crayon(p[cle]);
       }
     }
     return p;
@@ -165,7 +175,7 @@ const Jeu = {
      Photo-réalisme : versions floutées (réduction puis agrandissement lissé). */
   flouter(tuile) {
     if (!tuile) return tuile;
-    const k = 5;
+    const k = 7;
     const sw = Math.max(2, Math.floor(tuile.w / k)), sh = Math.max(2, Math.floor(tuile.h / k));
     const petit = document.createElement('canvas'); petit.width = sw; petit.height = sh;
     petit.getContext('2d').drawImage(tuile.cv, 0, 0, sw, sh);
@@ -180,6 +190,12 @@ const Jeu = {
     const pNuit = this.ajusterStyle(this.paletteNue(1), st);
     this.couche = EraArt.construire(this.era, this.s, pJour) || this.couche;
     this.coucheNuit = EraArt.construire(this.era, this.s, pNuit);
+    /* v1.4 : MATIÈRE du style appliquée aux décors pré-rendus (rampe rétro,
+       profondeur atmosphérique, recolorage feutres) */
+    if (this.couche && st) for (const k of ['loin', 'mi', 'sol'])
+      if (this.couche[k]) TraitementTuiles.appliquer(this.couche[k], st);
+    if (this.coucheNuit && st) for (const k of ['loin', 'mi', 'sol'])
+      if (this.coucheNuit[k]) TraitementTuiles.appliquer(this.coucheNuit[k], st);
     if (st === 3 && this.couche) {
       this.coucheFlou = { loin: this.flouter(this.couche.loin), mi: this.flouter(this.couche.mi), sol: this.couche.sol };
       this.coucheFlouNuit = this.coucheNuit ? { loin: this.flouter(this.coucheNuit.loin), mi: this.flouter(this.coucheNuit.mi), sol: this.coucheNuit.sol } : null;
@@ -720,10 +736,10 @@ const Jeu = {
   renduMonde() {
     const ctx = this.ctx, W = this.W, H = this.H, s = this.s, gy = this.gy;
     const nuit = this.nuit;
-    // ciel (palette effective : fondu progressif jour → nuit)
-    const g = ctx.createLinearGradient(0, 0, 0, gy);
-    g.addColorStop(0, this.pal.ciel[0]); g.addColorStop(1, this.pal.ciel[1]);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, gy + 4);
+    const st = Save.data.opts.style | 0;
+    // ciel — PEINTRE PAR STYLE (v1.4) : dégradé cartoon, bandes tramées pixel,
+    // peinture atmosphérique réaliste, optique photo, aplat de feutre enfant
+    StylesArt.ciel(ctx, W, gy + 4, s, this.pal, st);
     // étoiles scintillantes (apparaissent avec la nuit)
     if (nuit > .06 && this.era.id !== 'neon') {
       const n = nuit;
@@ -743,20 +759,12 @@ const Jeu = {
       const sx = W * .74, sy = H * .17, r = 64 * s;
       if (nuit < .97) {          // soleil qui s'éteint
         ctx.save(); ctx.globalAlpha = 1 - nuit;
-        Art.glow(ctx, sx, sy, r * 2.6, this.pal.soleil, .45);
-        Art.circ(ctx, sx, sy, r, this.pal.soleil, null);
-        // style DESSIN D'ENFANT : rayons de feutre autour du soleil
-        if ((Save.data.opts.style | 0) === 4) {
-          ctx.strokeStyle = '#FFD23F';
-          ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
-          for (let i = 0; i < 8; i++) {
-            const a = i * Math.PI / 4 + .22;
-            const r1 = r * 1.28, r2 = r * (1.55 + (i % 2) * .2);
-            ctx.beginPath();
-            ctx.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1);
-            ctx.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2);
-            ctx.stroke();
-          }
+        if (st === 4) {
+          /* DESSIN D'ENFANT : soleil de gamin avec rayons qui tournent et sourire */
+          StylesArt.soleilEnfant(ctx, sx, sy, r * .92, s, this.t);
+        } else {
+          Art.glow(ctx, sx, sy, r * 2.6, this.pal.soleil, st >= 2 ? .3 : .45);
+          Art.circ(ctx, sx, sy, r, this.pal.soleil, null);
         }
         ctx.restore();
       }
@@ -784,8 +792,8 @@ const Jeu = {
         let cx = ((base * perio) - (this.scrollX * 0.2) % perio + perio) % perio - 250 * s;
         const cy = H * (0.08 + (i * 0.163) % 0.22);
         const r = (46 + (i * 17) % 26) * s;
-        Art.nuage(ctx, cx, cy, r, teinte, alphaN);
-        if (i === 1) Art.nuage(ctx, cx + 180 * s, cy + 40 * s, r * .7, teinte, alphaN * .85);
+        StylesArt.nuage(ctx, cx, cy, r, teinte, alphaN, st);
+        if (i === 1) StylesArt.nuage(ctx, cx + 180 * s, cy + 40 * s, r * .7, teinte, alphaN * .85, st);
       }
     }
     ctx.save();
@@ -799,14 +807,27 @@ const Jeu = {
     ctx.fillStyle = U.hexA(this.pal.brume, .25);
     ctx.fillRect(0, gy - 150 * s, W, 150 * s);
     this.defile(ctx, 'mi', 0.34, gy + 8 * s);
-    // sol
+    // sol — MATÉRIAU PAR STYLE (v1.4) : trame rétro, grain naturel, gribouillis
     ctx.fillStyle = this.pal.sol;
     ctx.fillRect(0, gy, W, H - gy);
+    StylesArt.sol(ctx, W, H, s, gy, this.pal, st);
     this.defile(ctx, 'sol', 1.0, gy + 118 * s);
     // obstacles / items / portail
     for (const o of this.obstacles) {
       ctx.save();
       ctx.translate(o.x + o.w * s / 2, o.y + (o.bob || 0));
+      /* v1.4 DESSIN D'ENFANT : chaque obstacle BOUGE comme un dessin animé
+         à la main (rotation/étirement re-tirés toutes les ~130 ms) */
+      if (st === 4) {
+        ctx.rotate(MAT.bruit(o.x | 0, o.y | 0) * .028);
+        ctx.scale(1 + MAT.bruit((o.x | 0) + 7, 3) * .05, 1 - MAT.bruit(5, (o.y | 0) + 7) * .05);
+      }
+      /* v1.4 réalisme / photo : ombre de contact sous chaque obstacle posé */
+      if (st >= 2 && !o.alt) {
+        ctx.fillStyle = 'rgba(8,10,26,' + (st === 3 ? .3 : .2) + ')';
+        ctx.beginPath();
+        ctx.ellipse(0, -3 * s, o.w * s * .52, 8 * s, 0, 0, 7); ctx.fill();
+      }
       const fn = EraArt.dessine[o.k];
       try {
         /* filet de sécurité (v1.4-T1) : un dessin d'obstacle défaillant
@@ -830,16 +851,25 @@ const Jeu = {
     }
     // dino — la peau suit l'étalonnage du style ET la lumière de la lune
     const d = this.dino;
-    const st = Save.data.opts.style | 0;
+    /* (st déclaré en tête de renduMonde) */
     ctx.save();
     ctx.translate(d.x, d.y);
     const volant = d.vol;
     let peau = (this.pouvoir && this.pouvoir.type === 'licorne') ? PAL_LICORNE : peauDino();
-    if (st === 2 || st === 3) {
-      const lum = st === 3 ? .8 : .84, desat = st === 3 ? .3 : .24;
+    if (st === 1) {
+      /* PIXEL ART : peau quantifiée en rampe rétro */
+      peau = teinterPeau(peau, (v) => MAT.quant(hpop(v, .1, 1.02)));
+      peau = Object.assign({}, peau, { contour: MAT.quant(peau.contour) });
+    } else if (st === 2 || st === 3) {
+      /* RÉALISME / PHOTO : peau naturaliste désaturée, légèrement terreuse
+         (photo garde un peu plus de contraste pour la lisibilité du runner) */
+      const lum = st === 3 ? .82 : .84, desat = st === 3 ? .26 : .26;
       peau = teinterPeau(peau, (v) => hdesat(hshade(v, lum - 1), desat));
+      peau = teinterPeau(peau, (v) => hmix(v, '#9A8A6E', st === 3 ? .07 : .13));
     } else if (st === 4) {
-      peau = teinterPeau(peau, (v) => hpop(v, .48, 1.08));
+      /* DESSIN D'ENFANT : peau tirée de la boîte de feutres */
+      peau = teinterPeau(peau, (v) => MAT.crayon(v));
+      peau = Object.assign({}, peau, { contour: MAT.crayon(peau.contour) });
     }
     if (nuit > .03) peau = teinterPeau(peau, (v) => hmix(v, '#2A3468', .4 * nuit));
     // ombre de contact : ancre le personnage (réalisme / photo-réalisme)
@@ -856,6 +886,7 @@ const Jeu = {
       feu: this.pouvoir && this.pouvoir.type === 'feu',
       bouche: this.pouvoir && this.pouvoir.type === 'feu',
       mort: d.mort,
+      style: st,
       incline: volant ? U.clamp(d.vy / (2600 * s), -.3, .3) : 0,
     };
     if (st >= 2) {

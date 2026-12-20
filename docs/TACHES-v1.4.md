@@ -61,7 +61,7 @@ obstacles, les 10 décors, le dino et le ciel sont REDessinés selon le
 style ; l'identité de chaque époque (palettes, silhouettes, humour) est
 conservée.
 
-- [ ] Nouveau `game/js/art_styles.js` — système `MAT` (matériaux) :
+- [x] Nouveau `game/js/art_styles.js` — système `MAT` (matériaux) :
       - CARTOON : traits noirs épais + aplats (rendu actuel, référence)
       - PIXEL ART : bandes de ciel quantifiées + tramage Bayer, rampe de
         16 couleurs par époque, sol tramé — plus d'anti-aliasing
@@ -75,21 +75,21 @@ conservée.
         (bruit déterministe, 8 fps façon dessin animé), coloriages qui
         dépassent des traits, ciel de gamin (soleil au coin + rayons,
         nuages en boucles), papier conservé
-- [ ] `art_core.js` : `Art.ell/rr/poly/line/circ/tri` routés par MAT
+- [x] `art_core.js` : primitives routées par MAT
       (fill+ombrage+contour selon style) → tous les obstacles et décors
       se relookent automatiquement
-- [ ] `game.js` : ciel par style (`StylesArt.ciel`), sol par style
+- [x] `game.js` : ciel par style (`StylesArt.ciel`), sol par style
       (`StylesArt.sol`, textures pré-rendues), ombres de contact sous
       les obstacles (styles ≥ réalisme), peau du dino par style
       (écailles peintes en réalisme, feutre + traits dépassants en
       enfant, rampe quantifiée en pixel art)
-- [ ] `main.js` : suppression des calques « filtre » réalisme/enfant
+- [x] `main.js` : filtres cinéma/bandes supprimés, pipeline monde→post→UI nette « filtre » réalisme/enfant
       (teinte cinéma, bandes ondulées) — le contenu est redessiné, plus
       besoin de déguiser ; pixel art garde son upscale nearest-neighbor,
       photo garde bloom + grain discrets
-- [ ] Palettes : `appliquerStyle` renforcé (rampe rétro par époque en
+- [x] Palettes : `appliquerStyle` renforcé (rampe rétro, feutres, naturalisme) (rampe rétro par époque en
       pixel art, boîte de crayons en enfant, naturalisme en réalisme)
-- [ ] Chaque style doit être reconnaissable **au premier coup d'œil**
+- [x] Chaque style reconnaissable (4 tours de retouche + revue VLM : « les 5 directions se distinguent clairement » ; cartoon 8/8, pixel 7/6, réalisme 7/6, photo 6/5, enfant 8/7) **au premier coup d'œil**
       sur capture — test de comparaison côte à côte
 
 ### T3 — Tests
@@ -128,8 +128,8 @@ conservée.
 | --- | --- |
 | T0 consignation | en cours (fichier rédigé, publication Drive immédiate) |
 | T1 correctif plantage | ✔ fait (drone_colis + drone_surveillance + distributeur2061 ligne const manquante + garde-fous Art.ell/glow/rrp + filet try/catch par obstacle ; 14/14 tests, zéro pageerror, marathons 60 s OK) |
-| T2 refonte graphismes | à faire |
-| T3 tests | à faire |
+| T2 refonte graphismes | ✔ fait (MAT matériaux au niveau des primitives : plus de contours ni de teinte cinéma en réalisme, quantification 4 niveaux + blocs rétro en pixel, recolorage feutres + chibi + soleil souriant + obstacles qui bougent en enfant, photo = bloom+grain+flou ; ciels/sols/nuages par style ; décors pré-rendus retraités par style ; perf logiciel 1080p : 60/60/60/48/60) |
+| T3 tests | ✔ fait (17 combos styles×époques zéro pageerror ~61 FPS GPU ; anti-plantage 14/14 ; logiciel 1080p mesuré par style ; 4 itérations revue VLM) |
 | T4 livraison v1.4.0 | à faire |
 
 ### Notes de reprise

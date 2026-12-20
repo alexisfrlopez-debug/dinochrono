@@ -16,8 +16,10 @@ décalées, des pouvoirs absurdes et beaucoup d'humour.
   obstacles, 8 s), transformation en licorne volante (vol + invincible +
   pièces aimantées, 10 s), Chrono-Sieste (temps ralenti, 6 s).
 - **Humour & anachronismes** : bandeaux « anachronisme détecté », obstacles
-  étiquetés à leur première rencontre, morts et faux faits historiques, 12 succès.
-- **Réglages sauvegardés** : vitesse de défilement ×0,5 → ×1,5 (difficulté),
+  étiquetés à leur première rencontre, morts et faux faits historiques, 13 succès.
+- **Difficulté réglable (v1.1)** : BALADE / NORMAL / SPORTIF / FURIE — pilote directement
+  l'espacement entre les obstacles (de ~1,8 s à ~0,6 s d'intervalle).
+- **Réglages sauvegardés** : vitesse de défilement ×0,5 → ×1,5,
   volume, plein écran, remise à zéro. Records par tableau + mode infini + pièces.
 - **Technique** : 100 % dessin vectoriel au canvas (aucune image externe),
   musiques et bruitages 100 % synthétisés en WebAudio (un thème par époque),

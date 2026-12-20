@@ -72,10 +72,11 @@ const UI = {
       const o = Save.data.opts;
       switch (this.focus) {
         case 0: o.vitesse = Math.round((o.vitesse + 0.1) * 10) / 10; if (o.vitesse > 1.5) o.vitesse = 0.5; Save.save(); Au.clic(); break;
-        case 1: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
-        case 2: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
-        case 3: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
-        case 4: this.entrer('menu'); break;
+        case 1: o.difficulte = (((o.difficulte | 0) + 1) % DIFFICULTES.length + DIFFICULTES.length) % DIFFICULTES.length; Save.save(); Au.clic(); break;
+        case 2: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
+        case 3: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
+        case 4: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
+        case 5: this.entrer('menu'); break;
       }
       return;
     }
@@ -102,15 +103,15 @@ const UI = {
   },
 
   ligneRepetable() {
-    return Jeu.etat === 'options' && this.focus <= 1;
+    return Jeu.etat === 'options' && this.focus <= 2;
   },
 
   nbItems() {
     switch (Jeu.etat) {
       case 'menu': return 5;
-      case 'options': return 5;
+      case 'options': return 6;
       case 'niveaux': return 11;
-      case 'succes': return 13; // 12 succès + RETOUR
+      case 'succes': return ACH.length + 1; // 13 succès + RETOUR
       case 'pause': return 3;
     }
     return 0;
@@ -215,7 +216,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, 'APPUYE SUR  ESPACE', W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, 'pour entrer dans la brèche temporelle', W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.0 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.1 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -272,7 +273,7 @@ const UI = {
     const items = [
       ['JOUER', Save.data.aventureFinie ? 'Course infinie — paradoxe résolu !' : 'Tableau ' + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
       ['TABLEAUX', 'Choisir une époque', '#FFB84D'],
-      ['OPTIONS', 'Vitesse, volume, plein écran', '#7EE0FF'],
+      ['OPTIONS', 'Vitesse, difficulté, volume…', '#7EE0FF'],
       ['SUCCÈS', Object.keys(Save.data.succes).length + ' / ' + ACH.length + ' débloqués', '#4DE1A0'],
       ['AIDE', 'Comment jouer (et pourquoi)', '#C89BFF'],
     ];
@@ -350,15 +351,17 @@ const UI = {
     const J = Jeu, W = J.W, H = J.H;
     const o = Save.data.opts;
     ctx.fillStyle = 'rgba(18,10,34,0.5)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'OPTIONS', W / 2, 96 * s, { police: F_LOGO, size: 60, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
+    Art.txt(ctx, 'OPTIONS', W / 2, 84 * s, { police: F_LOGO, size: 56, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
     const w = Math.min(700 * s, W * .84);
-    const y0 = H * .26, h = 92 * s, gap = 18 * s;
+    const y0 = H * .21, h = 88 * s, gap = 15 * s;
     const vitesseTxt = 'x' + U.fmt1(o.vitesse) + (o.vitesse <= 0.8 ? '  balade' : o.vitesse >= 1.3 ? '  turbo !' : '');
-    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'Adapte la difficulté — pour elle ou pour toi', { valeur: vitesseTxt });
-    this.itemMenu(ctx, s, W / 2, y0 + h + gap, w, 1, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10' });
-    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non' });
-    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E' });
-    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'RETOUR', 'Revenir au menu', {});
+    const d = DIFFICULTES[U.clamp(o.difficulte | 0, 0, DIFFICULTES.length - 1)];
+    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'La vitesse du monde sous les pattes', { valeur: vitesseTxt });
+    this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, 'DIFFICULTÉ', 'Espacement des obstacles (maintiens pour régler)', { valeur: d.nom });
+    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10' });
+    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non' });
+    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E' });
+    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, 'RETOUR', 'Revenir au menu', {});
     this.hintBas(ctx, s);
   },
 
@@ -368,12 +371,14 @@ const UI = {
     ctx.fillStyle = 'rgba(18,10,34,0.6)'; ctx.fillRect(0, 0, W, H);
     Art.txt(ctx, 'SUCCÈS', W / 2, 86 * s, { police: F_LOGO, size: 58, fill: '#FFD23F', lw: 12 * s, contour: '#243038', s });
     const w = Math.min(720 * s, W * .86);
-    const rows = 6, cols2 = 2;
+    const rows = Math.ceil(ACH.length / 2), cols2 = 2;
     const cw = w / 2 - 10 * s, ch = 86 * s;
-    const x0 = W / 2 - w / 2, y0 = H * .18;
+    const x0 = W / 2 - w / 2, y0 = H * .15;
     for (let i = 0; i < ACH.length; i++) {
       const a = ACH[i];
-      const cx = x0 + (i % cols2) * (cw + 20 * s), cy = y0 + Math.floor(i / cols2) * (ch + 12 * s);
+      const seul = i === ACH.length - 1 && ACH.length % 2 === 1;
+      const cx = seul ? W / 2 - cw / 2 : x0 + (i % cols2) * (cw + 20 * s);
+      const cy = y0 + Math.floor(i / cols2) * (ch + 12 * s);
       const actif = this.focus === i;
       const eu = !!Save.data.succes[a.id];
       Art.rr(ctx, cx, cy, cw, ch, 14 * s, actif ? 'rgba(46,32,72,.95)' : 'rgba(26,18,46,.8)', actif ? J.pal.accent : '#3A2E58', actif ? 4 : 2.5);
@@ -384,7 +389,7 @@ const UI = {
       Art.txt(ctx, eu ? a.sous : 'Succès mystérieux', cx + 72 * s, cy + ch / 2 + 16 * s, { police: F_UI, size: 18, fill: '#8E80A8', align: 'left', s });
       if (actif) Art.rr(ctx, cx + 6 * s, cy + ch - 6 * s, cw - 12 * s, 4 * s, 2 * s, '#FFD23F', null);
     }
-    this.itemMenu(ctx, s, W / 2, y0 + 6 * (ch + 12 * s) + 16 * s, w, 12, 'RETOUR', '', {});
+    this.itemMenu(ctx, s, W / 2, y0 + rows * (ch + 12 * s) + 22 * s, w, ACH.length, 'RETOUR', '', {});
     this.hintBas(ctx, s);
   },
 
@@ -405,6 +410,7 @@ const UI = {
     ligne('ESPACE : sauter (garde appuyé pour sauter plus haut)', 26, '#FFD23F');
     ligne('Un seul contrôle. Les obstacles volants du haut : ne saute pas !', 23, '#FFF6E3');
     ligne('P : pause — Échap : menu (bonus, pas obligatoire)', 23, '#FFF6E3');
+    ligne('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles', 21, '#C9BEE0', false);
     yy += 8 * s;
     ligne('LES ITEMS BONUS', 28, '#7EE0FF');
     const items = [['piece', 'Pièce : +50 points'], ['ailes', 'Ailes : vole avec ESPACE (8 s)'], ['feu', 'Feu : crache des boules de feu (8 s)'],
@@ -481,8 +487,9 @@ const UI = {
     Art.txt(ctx, U.fmt(J.dist) + ' m', W - 30 * s, 74 * s, { police: F_LOGO, size: 42, fill: '#FFE9B8', lw: 8 * s, contour: '#243038', align: 'right', s });
     const rec = J.infini ? 'Record : ' + U.fmt(Save.data.infiniRecord) + ' m' : 'Record : ' + U.fmt(J.recordPts) + ' pts';
     Art.txt(ctx, rec, W - 30 * s, 120 * s, { police: F_UI, gras: true, size: 22, fill: 'rgba(255,246,227,0.95)', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
-    // vitesse en bas à droite
-    Art.txt(ctx, 'Vitesse x' + U.fmt1(Save.data.opts.vitesse), W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
+    // vitesse + difficulté en bas à droite
+    const dTxt = 'Vitesse x' + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom;
+    Art.txt(ctx, dTxt, W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
     // astuce pause
     if (J.dist < 260) Art.txt(ctx, 'P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
   },

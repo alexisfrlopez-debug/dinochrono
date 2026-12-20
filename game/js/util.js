@@ -44,6 +44,18 @@ const CFG = {
   HAUTEURS_AIR: { haut: 168, bas: 76 },
 };
 
+/* ---------- Niveaux de difficulté : gèrent l'espacement entre les obstacles ---------- */
+const DIFFICULTES = [
+  { nom: 'BALADE', court: 'Balade', mult: 1.75, sous: 'Obstacles très espacés — parfait pour admirer le paysage', couleur: '#4DE1A0' },
+  { nom: 'NORMAL', court: 'Normal', mult: 1.0, sous: 'Le rythme officiel du continuum temporel', couleur: '#7EE0FF' },
+  { nom: 'SPORTIF', court: 'Sportif', mult: 0.8, sous: 'Obstacles rapprochés — gare aux petits genoux !', couleur: '#FFB84D' },
+  { nom: 'FURIE', court: 'Furie', mult: 0.62, sous: 'Ultra serré — même le T-Rex transpire', couleur: '#FF5E7E' },
+];
+function difficulte() {
+  const d = (Save.data && Save.data.opts && Save.data.opts.difficulte) || 0;
+  return DIFFICULTES[U.clamp(d | 0, 0, DIFFICULTES.length - 1)];
+}
+
 /* ---------- Sauvegarde (localStorage + miroir fichier pour le mode portable) ---------- */
 const SAUVEGARDE_CLE = 'dinochrono_v1';
 
@@ -53,7 +65,7 @@ const Save = {
   def() {
     return {
       t: 0,
-      opts: { vitesse: 1.0, volume: 8, plein: true },
+      opts: { vitesse: 1.0, difficulte: 1, volume: 8, plein: true },
       debloque: 1,
       aventureFinie: false,
       best: {},
@@ -124,5 +136,6 @@ const DBG = (() => {
   if (q.has('dieu')) o.dieu = true;
   if (q.has('dist')) o.dist = parseInt(q.get('dist')) || 0;
   if (q.has('vitesse')) o.vitesse = parseFloat(q.get('vitesse')) || 1;
+  if (q.has('difficulte')) o.difficulte = U.clamp(parseInt(q.get('difficulte')) || 0, 0, 3);
   return o;
 })();

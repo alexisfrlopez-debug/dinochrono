@@ -361,5 +361,6 @@ const ACH = [
   { id: 'ere5', nom: 'Touriste temporel', sous: 'Finir le tableau 5' },
   { id: 'fin', nom: 'Paradoxe résolu', sous: 'Aventure terminée ! Mode INFINI débloqué' },
   { id: 'turbo', nom: 'Turbo Pompon', sous: 'Finir un tableau à vitesse 1,5×' },
+  { id: 'furie', nom: 'Cœur de Mammouth', sous: 'Finir un tableau en difficulté FURIE' },
   { id: 'infini3000', nom: 'Sans-fond temporel', sous: '3 000 m en mode infini' },
 ];

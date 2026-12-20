@@ -86,6 +86,7 @@ const Jeu = {
     this.etat = 'intro'; this.introT = 0;
     Au.musique(this.eraIdx);
     if (DBG.vitesse) Save.data.opts.vitesse = U.clamp(DBG.vitesse, .5, 1.5);
+    if (DBG.difficulte !== undefined) Save.data.opts.difficulte = U.clamp(DBG.difficulte, 0, 3);
   },
 
   /* ---------- Pouvoirs ---------- */
@@ -389,8 +390,9 @@ const Jeu = {
     if (this.prochObst <= 0 && (this.infini || !this.portail)) {
       this.spawnObstacle();
       const diff = this.infini ? Math.min(this.dist / 4000, 1) : this.niveau / 10;
-      const base = U.rand(0.62, 1.25) - diff * 0.28;
-      this.prochObst = Math.max(0.5, base / Math.sqrt(Save.data.opts.vitesse));
+      // la difficulté choisie dilate ou resserre l'espacement entre les obstacles
+      const base = (U.rand(0.62, 1.25) - diff * 0.28) * difficulte().mult;
+      this.prochObst = Math.max(0.48, base / Math.sqrt(Save.data.opts.vitesse));
     }
     // items
     this.prochItem -= dt;
@@ -508,6 +510,7 @@ const Jeu = {
     this.carteT = 0;
     if (this.niveau >= 5) this.succes('ere5');
     if (Save.data.opts.vitesse >= 1.5) this.succes('turbo');
+    if (Save.data.opts.difficulte >= 3) this.succes('furie');
     if (this.pts >= 1000) this.succes('mille_points');
     if (this.niveau >= 10) {
       Save.data.aventureFinie = true;

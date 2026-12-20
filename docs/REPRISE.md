@@ -66,10 +66,17 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
   - `dinochrono-source-v1.2.0.zip` : archive de la source telle que livrée
 - Le présent fichier est aussi à la racine du Drive (mis à jour par le script
   de synchronisation).
-- Accès programmatique : clé de service dans
-  `/home/z/my-project/upload/physichong-4b3b7222b48c.json` (a accès au dossier
-  projet). Scripts prêts à l'emploi : `scripts/drive_test.py`,
-  `scripts/drive_upload.py` (upload résumable, sans limite de taille).
+- Accès programmatique :
+  - **Uploads : OAuth utilisateur** — `scripts/drive_upload_utilisateur.py`
+    (upload résumable, sans limite de taille). Les comptes de service n'ont
+    plus de quota de stockage Google (« Service Accounts do not have storage
+    quota ») : l'upload via la clé de service échoue en 403. Le refresh token
+    de l'utilisateur vit dans le dossier « Tokens » du Drive (copie locale :
+    `/home/z/my-project/upload/oauth_token_relais.json`, jamais commité) ;
+    les fichiers appartiennent au compte utilisateur (quota 200 Go).
+  - **Dossiers / lecture : clé de service** dans
+    `/home/z/my-project/upload/physichong-4b3b7222b48c.json` (création de
+    dossiers, listing, lecture) : `scripts/drive_test.py`.
 
 ### Bac à sable (/home/z/my-project/)
 ```

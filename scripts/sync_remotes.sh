@@ -5,6 +5,8 @@
 # est synchronisée immédiatement via ce script, sans attendre la fin de la
 # session. Idempotent : n'envoie que ce qui a changé, ne fait rien sinon.
 # État des empreintes : /home/z/my-project/download/.sync-etat.json
+# Uploads Drive : OAuth utilisateur (scripts/drive_upload_utilisateur.py) —
+# les comptes de service n'ont plus de quota de stockage Google (403).
 #
 # Usage :
 #   bash scripts/sync_remotes.sh              # tout (git + miroir + livrables)
@@ -68,7 +70,7 @@ sync_fichier() {
   if [ ! -f "$FICHIER" ]; then echo "$LIBELLE : ABSENT ($FICHIER)"; return 0; fi
   S=$(sha "$FICHIER")
   if [ "$FORCE" = 1 ] || [ "$(etat_get "$CLE")" != "$S" ]; then
-    if python3 "$REPO/scripts/drive_upload.py" "$PARENT" "$FICHIER"; then
+    if python3 "$REPO/scripts/drive_upload_utilisateur.py" "$PARENT" "$FICHIER"; then
       etat_set "$CLE" "$S"
       CHANGEMENTS=$((CHANGEMENTS+1))
       echo "$LIBELLE : envoyé"

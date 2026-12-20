@@ -20,12 +20,12 @@ set -u
 REPO=/home/z/my-project/dinochrono-repo
 DL=/home/z/my-project/download
 ETAT=$DL/.sync-etat.json
-VERSION=v1.5.2
+VERSION=v1.5.3
 GITHUB_URL=https://github.com/alexisfrlopez-debug/dinochrono.git
 DRIVE_PROJET=1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74     # racine du dossier projet Drive
 DRIVE_MIROIR=1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X      # « Dinochrono - Miroir Git »
 BUNDLE=$DL/dinochrono-miroir.git
-SRCZIP=$DL/dinochrono-source-v1.5.2.zip
+SRCZIP=$DL/dinochrono-source-v1.5.3.zip
 
 PHASE=tout
 FORCE=0

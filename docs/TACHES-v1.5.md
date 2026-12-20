@@ -217,3 +217,47 @@ rédaction, AVANT toute implémentation.
 | C2 dino de dos | ✔ fait (Char.drawDos, VLM : « seen from behind ») |
 | C3 obstacles perspective vraie | ✔ fait (pk partout, ombres, whoosh, VLM : « clear perspective scaling ») |
 | C4 tests + livraison | ✔ fait (test_v15 OK, exe 1.5.2, release + Drive) |
+
+---
+
+# v1.5.3 — Correctif post-livraison (21/12/2026)
+
+## Demande client (texte original)
+> « il reste un truc à corriger : lorsque je perds une partie 3D,
+> il lance ensuite une partie en 2D plutôt que de rester en mode 3D »
+
+## Diagnostic
+`UI.rejouer()` (écran de mort, ESPACE court) relançait
+`Jeu.demarrer(niveau)` SANS le 3e argument `mode3d` →
+`Jeu.mode3d = !!undefined = false` → la partie repartait en 2D.
+Même oubli sur 3 autres relances de session : pause → RECOMMENCER
+(`UI.valider()`), tableau suivant (`UI.niveauSuivant()`), et
+victoire → course infinie (`UI.tap()`). Les lancements VOLONTAIRES
+depuis le menu (AVENTURE = 2D, COURSE 3D = 3D, sélection de
+tableau = 2D) étaient et restent inchangés.
+
+## Correctif (`game/js/ui.js`)
+Les 4 relances de session transmettent désormais `Jeu.mode3d` en
+3e argument de `Jeu.demarrer()` (qui fait déjà `M3D.reset()` et
+remet caméra/dino à zéro) :
+- `rejouer()` (mort → ESPACE court) ;
+- pause → RECOMMENCER ;
+- `niveauSuivant()` (finNiveau → ESPACE court) ;
+- victoire → course infinie.
+
+## Vérification
+`scripts/test_rejouer_3d.py` (Playwright, mort réelle par collision
+puis ESPACE court simulé) :
+- mort 3D → rejouer : **mode3d: true**, état `intro`, caméra
+  remise à zéro (camX 0) ;
+- pause → recommencer : **mode3d: true** ;
+- niveau suivant : **mode3d: true** (niveau N+1) ;
+- victoire → infinie : **mode3d: true + infini: true** ;
+- contre-épreuve : menu → AVENTURE lance bien en 2D ;
+- zéro erreur de page.
+Exes recompilés (NSIS 1.5.3) + release GitHub v1.5.3 + Drive à jour.
+
+| Tâche | État |
+| --- | --- |
+| Correctif mode conservé | ✔ fait (4 relances de session, test Playwright PASS) |
+| Livraison | ✔ fait (exe 1.5.3, release GitHub v1.5.3, Drive à jour) |

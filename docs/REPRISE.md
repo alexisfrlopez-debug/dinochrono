@@ -1,6 +1,19 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.5.2 LIVRÉE, publiée et sauvegardée.**
+**Dernière mise à jour : 21/12/2026 — v1.5.3 LIVRÉE, publiée et sauvegardée.**
+
+## ✅ v1.5.3 livrée (21/12/2026)
+**Correctif mode 3D conservé** — après une défaite en 3D, la nouvelle
+partie repartait en 2D : `UI.rejouer()` (et 3 autres relances de session :
+pause→RECOMMENCER, `niveauSuivant()`, victoire→infini) appelaient
+`Jeu.demarrer(niveau)` SANS le 3e argument `mode3d` → `mode3d=false`.
+Désormais les 4 relances de session transmettent `Jeu.mode3d`
+(`game/js/ui.js`) ; les lancements volontaires depuis le menu restent
+inchangés (AVENTURE = 2D, COURSE 3D = 3D). Vérifs :
+`scripts/test_rejouer_3d.py` (mort réelle puis ESPACE court simulé) :
+rejouer/recommencer/suivant/infini → mode3d:true, contre-épreuve menu
+AVENTURE → 2D, zéro erreur de page ; exes recompilés 1.5.3, release
+GitHub v1.5.3, Drive à jour.
 
 ## ✅ v1.5.2 livrée (21/12/2026)
 **Correctifs post-v1.5.0** — (1) *cycle jour/nuit en course infinie* : le
@@ -115,7 +128,11 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.5.0** (course 3D + résolution réglable + bouton QUITTER — DERNIÈRE) :
+  - **v1.5.3 (correctif : le mode 3D est conservé après une défaite — DERNIÈRE)** :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.3
+  - v1.5.2 (correctifs course infinie + perspective 3D) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.2
+  - v1.5.0 (course 3D + résolution réglable + bouton QUITTER) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.0
   - v1.4.0 (refonte totale des styles + correctifs plantage) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.4.0
@@ -134,8 +151,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.5** (2 exe v1.5 + LISEZMOI — DERNIÈRE) :
-  (dossier créé par scripts/sync_remotes.sh, version v1.5)
+- **Livrables v1.5.3** (2 exe v1.5.3 + LISEZMOI — DERNIÈRE) :
+  (dossier créé par scripts/sync_remotes.sh, version v1.5.3)
+- Livrables v1.5.2 : dossier « Dinochrono - Livrables v1.5.2 »
 - Livrables v1.4 : dossier « Dinochrono - Livrables v1.4 »
 - Livrables v1.3 (archive) :
   https://drive.google.com/drive/folders/1WYk4gs7P0LEE-6yUBVmvt2fwJXo4XVP1

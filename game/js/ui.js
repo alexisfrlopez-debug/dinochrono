@@ -46,7 +46,7 @@ const UI = {
     const e = Jeu.etat;
     if (e === 'mort') { this.rejouer(); return; }
     if (e === 'finNiveau') { this.niveauSuivant(); return; }
-    if (e === 'victoire') { Jeu.demarrer('infini'); return; }
+    if (e === 'victoire') { Jeu.demarrer('infini', undefined, Jeu.mode3d); return; }
     if (e === 'aide' || e === 'succes') { this.entrer('menu'); return; }
     const n = this.nbItems();
     if (n > 0) { this.focus = (this.focus + 1) % n; Au.clic(); }
@@ -111,7 +111,7 @@ const UI = {
     if (e === 'pause') {
       switch (this.focus) {
         case 0: Jeu.etat = 'joue'; Au.ensure(); this.bas = false; break;
-        case 1: Jeu.demarrer(Jeu.infini ? 'infini' : Jeu.niveau); break;
+        case 1: Jeu.demarrer(Jeu.infini ? 'infini' : Jeu.niveau, undefined, Jeu.mode3d); break;
         case 2: Au.musiqueStop(); this.entrer('menu'); break;
       }
     }
@@ -136,10 +136,11 @@ const UI = {
 
   prochainNiveau() { return U.clamp(Save.data.debloque, 1, 10); },
 
-  rejouer() { Jeu.demarrer(Jeu.infini ? 'infini' : Jeu.niveau); },
+  /* v1.5.3 : rejouer conserve le mode 3D de la partie perdue */
+  rejouer() { Jeu.demarrer(Jeu.infini ? 'infini' : Jeu.niveau, undefined, Jeu.mode3d); },
   niveauSuivant() {
     if (Jeu.niveau >= 10) this.entrer('menu');
-    else Jeu.demarrer(Jeu.niveau + 1);
+    else Jeu.demarrer(Jeu.niveau + 1, undefined, Jeu.mode3d);
   },
 
   /* clic souris/tactile : zone → action */

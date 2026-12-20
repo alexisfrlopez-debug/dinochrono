@@ -1,0 +1,145 @@
+# DINOCHRONO v1.5 — Cahier des tâches
+
+> **Consigné le 21/12/2026 AVANT exécution (règle permanente du client), pour
+> reprise possible en cas de problème ou de recyclage du bac à sable.**
+> État initial : v1.4.0 livrée et synchronisée (GitHub + Drive à jour,
+> dossier « Livrables v1.4 »).
+
+## Demandes client (texte original)
+> « j'ai testé les différents modes graphiques, je pense qu'on peut supprimer
+> le mode réalisme et photo-réalisme qui ont peu d'intérêt. »
+>
+> « Il manque dans le menu principal un bouton pour quitter le jeu (obligé
+> de faire alt+f4 actuellement) »
+>
+> « J'aimerais un mode de jeu supplémentaire, en 3D ou pseudo 3D, avec un
+> choix de vue 1ère personne et 3eme personne, les obstacles arrivant de
+> face, et des controles supplémentaires (flêche gauche et droite) pour
+> déplacer le dinosaure à gauche et à droite, en plus du saut, pour éviter
+> les obstacles »
+
+## Règle permanente (rappel)
+`bash scripts/sync_remotes.sh` après **chaque** tâche terminée.
+Ce fichier est poussé sur le Drive (racine du dossier projet) dès sa
+rédaction, AVANT toute implémentation.
+
+## Décisions de conception (consignées avant exécution)
+- **Styles :** RÉALISME (st 2) et PHOTO-RÉALISME (st 3) SUPPRIMÉS du menu ET
+  du code (branches mortes retirées) ; styles restants renumérotés
+  0=CARTOON, 1=PIXEL ART, 2=DESSIN D'ENFANT. Sauvegardes anciennes migrées
+  au chargement (réalisme/photo → cartoon ; dessin d'enfant → nouveau n° 2).
+- **Quitter :** entrée QUITTER dans le menu principal → sauvegarde puis
+  fermeture propre (`nw.Window.get().close()` sous NW.js, replis
+  `nw.App.quit()` / `window.close()` dans un navigateur).
+- **Mode 3D :** pseudo-3D « route en perspective + billboards » sur le même
+  canvas 2D — aucune dépendance, rendu logiciel fluide :
+  - projection perspective maison (point de fuite, échelle = focale /
+    profondeur) ; les ~80 obstacles existants des 10 époques sont réutilisés
+    comme billboards (aucun dessin à refaire), idem portail et items ;
+  - contrôles : ESPACE = saut (physique identique, hauteur variable),
+    **flèches ←/→ = déplacement latéral continu** borné à la piste,
+    P pause, Échap menu, **V = bascule caméra 1re/3e personne** ;
+  - caméra 3e personne : poursuite derrière/au-dessus du dino, décalage
+    latéral amorti ; caméra 1re personne : dans la tête du dino, suit les
+    sauts (tangage léger) ;
+  - les 10 tableaux, la difficulté, le cycle jour/nuit (obstacles
+    nocturnes compris), les anachronismes, la progression et les records
+    sont PARTAGÉS avec le mode classique ;
+  - bonus en 3D : pièces, sablier, cornes, feu (boules vers l'avant) ;
+    ailes et licorne ne tombent pas en 3D (v1.5) ;
+  - entrée « COURSE 3D » au menu principal ; bot 3D pour les tests
+    automatiques ; succès « Pilote du paradoxe » (800 m en 3D).
+
+## Tâches
+
+### T0 — Consignation + sync initiale ⏳
+- [x] Rédiger `docs/TACHES-v1.5.md` (ce fichier)
+- [x] Mettre à jour `scripts/sync_remotes.sh` pour v1.5 (dossier Livrables
+      v1.5, zip source v1.5.0, ce cahier)
+- [ ] Commit + `bash scripts/sync_remotes.sh git` + `miroir`
+      (GitHub + Drive racine, AVANT toute implémentation)
+
+### T1 — Suppression des styles RÉALISME et PHOTO-RÉALISME
+- [ ] `util.js` : STYLES réduit à 3 entrées (cartoon, pixel art, dessin
+      d'enfant) + migration des sauvegardes anciennes
+- [ ] `art_styles.js` : MAT/TraitementTuiles/StylesArt — branches st 2/3
+      (réalisme/photo) supprimées, dessin d'enfant renuméroté 2 ; c'est le
+      gros fichier de refonte (matériaux des primitives)
+- [ ] `game.js` : ajusterStyle/peau du dino/ombres de contact/couches
+      floues — branches réalisme/photo retirées, enfant = 2 ; dpr toujours
+      1,75 max (plus de plafond photo)
+- [ ] `main.js` : postTraitement — bloom/grain photo supprimés, papier
+      enfant uniquement ; `ui.js` : libellés menu OPTIONS + écran AIDE
+- [ ] Test : les 3 styles × époques clés, captures, zéro pageerror ;
+      sauvegarde v1.4 (style réalisme) → cartoon après migration
+
+### T2 — Bouton QUITTER au menu principal
+- [ ] `ui.js` : 7e entrée « QUITTER » (menu passe à 7 items + COURSE 3D en
+      T3 = 8) ; valider → sauvegarde + fermeture (NW.js d'abord)
+- [ ] Test : présence + capture ; en navigateur pur, repli élégant
+
+### T3 — MODE 3D pseudo-3D (le gros morceau)
+- [ ] Nouveau `game/js/mode3d.js` : projection perspective, route + piste,
+      billboards obstacles/items/portail, dino 3e/1re personne, physique
+      partagée (saut), déplacement latéral ←/→, collisions 3D, bot de test
+- [ ] `game.js` : aiguillage mode3d (maj/rendu/demarrer/mort), champ
+      dino.z, redim sans écraser la position latérale
+- [ ] `main.js` : flèches ←/→ en jeu 3D (appui + relâche), touche V
+- [ ] `ui.js` : entrée COURSE 3D, intro/carte adaptée, HUD 3D (caméra,
+      aide), écran AIDE enrichi ; `util.js` : DBG mode3d/vue3d ; `eras.js` :
+      succès pilote_3d
+- [ ] `index.html` : charge mode3d.js
+
+### T4 — Tests
+- [ ] Zéro pageerror : 10 époques × mode 3D (bot/dieu, 20 s) + 3 styles ×
+      10 époques en 2D ; anti-plantage (14/14 conservés)
+- [ ] Captures : 3D 3e/1re personne (jour + nuit), menu QUITTER, 3 styles
+- [ ] Tests fonctionnels existants repassent (nav/difficulté/dinos/saut)
+- [ ] `perf.py` : FPS ≥ 50 en logiciel 720p sur le mode 3D
+- [ ] Revue visuelle des captures (route lisible, obstacles nets)
+
+### T5 — Livraison v1.5.0
+- [ ] Version v1.5.0 partout (écran titre, LISEZMOI, REPRISE, NSIS,
+      package.json)
+- [ ] Repack des 2 exe (NW.js v0.122.0 + NSIS), vérification structurelle
+- [ ] Release GitHub v1.5.0 + dossier Drive « Livrables v1.5 » + miroir
+      (bundle + source v1.5.0.zip)
+- [ ] **Sync git + drive après CHAQUE tâche (T0→T5)**
+
+## Points d'insertion technique (mémo)
+- Styles : `util.js` STYLES l.71 · `art_styles.js` MAT l.12 + StylesArt
+  l.242 + TraitementTuiles l.194 · `game.js` ajusterStyle l.139 +
+  construireCouches l.187 + renduMonde l.736 (st>=2 / st===4) + dino l.852 ·
+  `main.js` postTraitement l.97 + overlay l.28
+- Menu : `ui.js` rMenu l.283 (items), valider l.55 (case menu), nbItems
+  l.122 — QUITTER + COURSE 3D
+- Mode 3D : `game.js` maj l.308 ('joue'), demarrer l.206, mort l.657,
+  redim l.70 (dino.x) · `main.js` surToucheBas l.223 (flèches/V) +
+  surToucheHaut l.258 · HUD `ui.js` rHUD l.528
+- Le sol 3D n'utilise pas StylesArt.sol (prévu pour bande plate) : la piste
+  est tracée en perspective avec les couleurs de palette déjà re-teintées
+  par style (ajusterStyle s'applique à pal) — documenté dans mode3d.js
+
+## Livraison finale (prévue)
+- Release GitHub v1.5.0 (exe + LISEZMOI + empreintes SHA-256)
+- Dossier Drive « Dinochrono - Livrables v1.5 » : 2 exe + LISEZMOI
+- Miroir Drive : bundle git + dinochrono-source-v1.5.0.zip + REPRISE.md
+- Statut : tableau ci-dessous mis à jour à chaque tâche
+
+## Statut
+| Tâche | État |
+| --- | --- |
+| T0 consignation | ⏳ en cours (ce fichier publié sur Drive racine AVANT exécution) |
+| T1 suppression styles | ⏳ à faire |
+| T2 bouton QUITTER | ⏳ à faire |
+| T3 mode 3D | ⏳ à faire |
+| T4 tests | ⏳ à faire |
+| T5 livraison v1.5.0 | ⏳ à faire |
+
+### Notes de reprise
+- Toujours la règle des 3 gestes : consigner (ce fichier) → implémenter →
+  synchroniser (git + drive) après CHAQUE tâche.
+- La numérotation des styles a changé en v1.5 : 0 cartoon, 1 pixel art,
+  2 dessin d'enfant. Toute comparaison `st === 4` (enfant) dans du code
+  ancien doit être lue `st === 2` désormais.
+- Ne pas casser le pipeline v1.4 : monde → post-traitement → UI nette.

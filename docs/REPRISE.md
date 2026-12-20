@@ -1,15 +1,17 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 20/12/2026 — v1.3.0 EN COURS (cahier des tâches :
-`docs/TACHES-v1.3.md`). v1.2.0 livrée, publiée et sauvegardée.**
+**Dernière mise à jour : 20/12/2026 — v1.3.0 LIVRÉE, publiée et sauvegardée.**
 
-## ⚠️ v1.3 en cours — reprise
-Nouvelles demandes : **cycle jour/nuit progressif + obstacles différents
-selon le cycle + choix du style graphique (cartoon, pixel art, réalisme,
-photo-réalisme, dessin d'enfant)**. Suivre pas à pas
-`docs/TACHES-v1.3.md` (T0→T5), cocher au fur et à mesure, sync après
-chaque tâche. Sources vives : `game/js/` du bac, à recopier dans
-`dinochrono-repo/game/` avant commit.
+## ✅ v1.3.0 livrée (20/12/2026)
+**Cycle jour/nuit progressif** (96 s, crépuscule/aube en fondu, lune,
+étoiles, lucioles, option DYNAMIQUE/JOUR FIXE/NUIT FIXE) · **obstacles
+nocturnes différents par époque** (17 dessins, `game/js/art_nuit.js`,
+pool pondéré) · **5 styles graphiques** (CARTOON, PIXEL ART, RÉALISME,
+PHOTO-RÉALISME, DESSIN D'ENFANT — calques pré-rendus, passe sprite
+volumétrique du dino) · succès « Chauve-souris d'or » · correctif dpr
+(écrans 125 %/150 %) · perf : plus aucun `ctx.filter` (39-57 FPS en
+rendu logiciel sans GPU, 60 sur GPU). Cahier détaillé :
+`docs/TACHES-v1.3.md` (T0→T5 tous ✔).
 
 ## Le projet en 30 secondes
 Jeu **Windows autonome** (10/11 ×64, zéro dépendance) inspiré du dinosaure de
@@ -51,7 +53,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.2.0** (saut variable + 6 dinosaures — DERNIÈRE) :
+  - **v1.3.0** (cycle jour/nuit + 5 styles graphiques — DERNIÈRE) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.3.0
+  - v1.2.0 (saut variable + 6 dinosaures) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.2.0
   - **v1.1.0** (difficulté réglable — sans exe, voir v1.2.0) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.1.0
@@ -64,7 +68,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.2** (2 exe v1.2 + LISEZMOI — DERNIÈRE) :
+- **Livrables v1.3** (2 exe v1.3 + LISEZMOI — DERNIÈRE) :
+  https://drive.google.com/drive/folders/1WYk4gs7P0LEE-6yUBVmvt2fwJXo4XVP1
+- Livrables v1.2 (archive de la version précédente) :
   https://drive.google.com/drive/folders/1-0QuH485Szq-LxOYKE2xJAhipyo_ypIr
 - **Livrables v1.0** (archive de la livraison initiale) :
   https://drive.google.com/drive/folders/1fmq2ay2DpVCtQf_vSOTKmQdFPSmeXK9B

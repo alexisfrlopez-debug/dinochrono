@@ -20,12 +20,12 @@ set -u
 REPO=/home/z/my-project/dinochrono-repo
 DL=/home/z/my-project/download
 ETAT=$DL/.sync-etat.json
-VERSION=v1.2
+VERSION=v1.3
 GITHUB_URL=https://github.com/alexisfrlopez-debug/dinochrono.git
 DRIVE_PROJET=1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74     # racine du dossier projet Drive
 DRIVE_MIROIR=1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X      # « Dinochrono - Miroir Git »
 BUNDLE=$DL/dinochrono-miroir.git
-SRCZIP=$DL/dinochrono-source-v1.2.0.zip
+SRCZIP=$DL/dinochrono-source-v1.3.0.zip
 
 PHASE=tout
 FORCE=0
@@ -119,11 +119,12 @@ phase_miroir() {
 
 # ---- phase 3 : livrables Drive -------------------------------------------
 phase_livrables() {
-  DOSSIER=$(etat_get dossier_livrables)
+  CLE_DOSSIER="dossier_livrables_$VERSION"
+  DOSSIER=$(etat_get "$CLE_DOSSIER")
   if [ -z "$DOSSIER" ]; then
     DOSSIER=$(python3 "$REPO/scripts/drive_test.py" creer "Dinochrono - Livrables $VERSION" "$DRIVE_PROJET" \
               | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' 2>/dev/null)
-    [ -n "$DOSSIER" ] && etat_set dossier_livrables "$DOSSIER"
+    [ -n "$DOSSIER" ] && etat_set "$CLE_DOSSIER" "$DOSSIER"
   fi
   if [ -z "$DOSSIER" ]; then
     echo "Livrables  : ÉCHEC, dossier « Dinochrono - Livrables $VERSION » introuvable"

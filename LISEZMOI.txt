@@ -1,7 +1,21 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.3 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+NOUVEAUTÉS 1.3 :
++ CYCLE JOUR/NUIT progressif — le crépuscule tombe, la lune
+  et les étoiles se lèvent, puis l'aube revient (option :
+  DYNAMIQUE / TOUJOURS JOUR / TOUJOURS NUIT).
++ OBSTACLES NOCTURNES — la nuit, la population change :
+  raptor aux yeux luisants, chauve-souris, momie, fantôme,
+  coyote hurleur, bandit, drone de patrouille... chaque
+  époque a ses créatures de nuit.
++ 5 STYLES GRAPHIQUES (Menu > OPTIONS > GRAPHISMES) :
+  CARTOON, PIXEL ART, RÉALISME, PHOTO-RÉALISME,
+  DESSIN D'ENFANT.
++ Nouveau succès « Chauve-souris d'or » : traverser une
+  nuit complète en un seul run.
 
 ------------------------------------------------------------
 CE QUE C'EST
@@ -95,6 +109,37 @@ le jeu à l'âge de la joueuse.
 2) VITESSE DE DÉFILEMENT — la vitesse du monde qui défile :
    de x0,5 (balade) à x1,5 (turbo). Le volume est juste en
    dessous.
+
+3) CYCLE JOUR/NUIT (nouveau v1.3) :
+   - DYNAMIQUE ...... un cycle complet dure 96 s : le jour
+                      pâlit en crépuscule, la nuit tombe
+                      en douceur, puis l'aube se lève.
+   - TOUJOURS JOUR .. grand soleil permanent
+   - TOUJOURS NUIT . nuit noire permanente, avec toute la
+                      population nocturne
+   La nuit, la faune change : les obstacles diurnes
+   laissent la place (en partie) aux créatures de nuit —
+   raptor insomniac et champignon phosphorescent en
+   Préhistoire, momie et scorpion en Égypte, fantôme et
+   loup-garou au Moyen Âge, coyote et bandit au Far West,
+   bug logiciel matérialisé en 2199... Les yeux luisent,
+   les lucioles flottent, la lune éclaire. Traverser une
+   nuit complète d'une traite débloque le succès
+   « Chauve-souris d'or ». Un petit indicateur soleil/lune
+   (haut à droite du HUD) montre où en est le cycle.
+
+4) GRAPHISMES (nouveau v1.3) — cinq rendus du même monde :
+   - CARTOON ........ le style officiel, plat et coloré
+   - PIXEL ART ...... gros pixels rétro, comme en 1987
+   - RÉALISME ....... couleurs sobres, lumière cinéma,
+                      vignettage, dino volumétrique
+   - PHOTO-RÉALISME . arrière-plan flou (profondeur de
+                      champ), bloom lumineux, grain photo
+   - DESSIN D'ENFANT  papier granuleux, feutres, tracés qui
+                      tremblent, soleil à rayons
+   Le choix est appliqué partout (menus compris) et
+   sauvegardé. Les styles coûteux restent fluides même sur
+   de petites machines.
 
 ------------------------------------------------------------
 POUVOIRS BONUS

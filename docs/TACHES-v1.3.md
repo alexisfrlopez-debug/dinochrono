@@ -117,7 +117,7 @@ dès sa rédaction, avant toute implémentation.
 | T2 obstacles nocturnes | ✔ fait (obstaclesNuit+airsNuit ×10 époques, 17 dessins art_nuit.js, pool pondéré nuit>0,55 → 78 %, succès Chauve-souris d'or, tests auto OK) |
 | T3 styles graphiques | ✔ fait (5 styles, calques pré-rendus, passe sprite volumétrique dino, palettes/peaux par style, perf 39-57 FPS en rendu LOGICIEL sans GPU ; 60 attendus sur GPU) |
 | T4 tests | ✔ fait (Playwright + VLM : jour/crépuscule/nuit 9-9-8, farwest nuit 8, égypte nuit 8, magique nuit 8, néon nuit 7,5, options 8/8 items OK, aide 9, succès 8,5, titre v1.3 10, pixel art vérifié blocs 4×4 100 %, dpr 1,75 OK) |
-| T5 livraison v1.3.0 | en cours (repack exe + LISEZMOI + release + sync) |
+| T5 livraison v1.3.0 | ✔ FAIT (exe recompilés NSIS 1.3.0, LISEZMOI v1.3, source v1.3.0.zip, release GitHub https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.3.0, dossier Drive « Livrables v1.3 », tout synchronisé) |
 
 ### Notes de reprise (important pour recyclage du bac)
 - Plus de `ctx.filter` nulle part (rendu logiciel sans GPU = 2 FPS sinon) : la nuit

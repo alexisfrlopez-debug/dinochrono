@@ -177,6 +177,10 @@
     } catch (e) { }
 
     Save.load();
+    /* v1.5 : nouveaux réglages (résolution, vue 3D) — valeurs par défaut si
+       la sauvegarde date d'avant, + surcharges de debug */
+    if (DBG.res !== undefined) Save.data.opts.res = U.clamp(DBG.res, 0, RESOLUTIONS.length - 1);
+    if (DBG.vue3d !== undefined) Save.data.opts.vue3d = U.clamp(DBG.vue3d, 0, 1);
     if (DBG.cycle !== undefined) Save.data.opts.cycle = U.clamp(DBG.cycle, 0, 2);
     if (DBG.style !== undefined) Save.data.opts.style = U.clamp(DBG.style, 0, STYLES.length - 1);
     Jeu.init(canvas);
@@ -221,6 +225,12 @@
 
   /* ---------- Entrées ---------- */
   function surToucheBas(ev) {
+    /* v1.5 — mode 3D : flèches = déplacement latéral, V = caméra */
+    if (Jeu.etat === 'joue' && Jeu.mode3d) {
+      if (ev.code === 'ArrowLeft') { ev.preventDefault(); M3D.touche(-1, true); return; }
+      if (ev.code === 'ArrowRight') { ev.preventDefault(); M3D.touche(1, true); return; }
+      if (ev.code === 'KeyV') { ev.preventDefault(); if (!ev.repeat) M3D.basculerVue(); return; }
+    }
     if (ev.code === 'Space') {
       ev.preventDefault();
       if (ev.repeat) return;
@@ -256,6 +266,10 @@
   }
 
   function surToucheHaut(ev) {
+    if (Jeu.etat === 'joue' && Jeu.mode3d) {
+      if (ev.code === 'ArrowLeft') { M3D.touche(-1, false); return; }
+      if (ev.code === 'ArrowRight') { M3D.touche(1, false); return; }
+    }
     if (ev.code !== 'Space') return;
     ev.preventDefault();
     if (Jeu.etat === 'joue') { Jeu.dino.maintenu = false; Jeu.espaceHaut(); }

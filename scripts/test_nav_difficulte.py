@@ -32,11 +32,12 @@ with sync_playwright() as p:
     st = page.evaluate('Jeu.etat')
     check('titre -> menu', st == 'menu', st)
 
-    # 2. focus OPTIONS (3 taps depuis JOUER: 0->1->2->3) puis hold = valider
-    for _ in range(3):
+    # 2. focus OPTIONS (4 taps depuis JOUER: 0->1->2->3->4 — menu v1.5 à 8 entrées)
+    #    puis hold = valider
+    for _ in range(4):
         page.keyboard.press('Space'); page.wait_for_timeout(120)
     f = page.evaluate('UI.focus')
-    check('focus sur OPTIONS', f == 3, f'focus={f}')
+    check('focus sur OPTIONS', f == 4, f'focus={f}')
     page.keyboard.down('Space'); page.wait_for_timeout(600); page.keyboard.up('Space')
     page.wait_for_timeout(200)
     st = page.evaluate('Jeu.etat')
@@ -57,11 +58,11 @@ with sync_playwright() as p:
     brut = page.evaluate("localStorage.getItem('dinochrono_v1')")
     check('sauvegarde localStorage contient difficulte=3', brut and '"difficulte":3' in brut)
 
-    # 5. retour menu : 4 taps pour atteindre RETOUR (1->2->3->4->5) puis hold
-    for _ in range(4):
+    # 5. retour menu : 7 taps pour atteindre RETOUR (1->2->…->8, options v1.5 à 9 entrées)
+    for _ in range(7):
         page.keyboard.press('Space'); page.wait_for_timeout(120)
     f = page.evaluate('UI.focus')
-    check('focus sur RETOUR (options)', f == 5, f'focus={f}')
+    check('focus sur RETOUR (options)', f == 8, f'focus={f}')
     page.keyboard.down('Space'); page.wait_for_timeout(700); page.keyboard.up('Space')
     page.wait_for_timeout(200)
     st = page.evaluate('Jeu.etat')

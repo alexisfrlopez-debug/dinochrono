@@ -1,7 +1,23 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.4 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+NOUVEAUTÉS 1.5 :
++ COURSE 3D — un tout nouveau mode de jeu en pseudo-3D :
+  les obstacles arrivent DE FACE sur une route en
+  perspective. Flèches GAUCHE/DROITE pour esquiver à gauche
+  et à droite, ESPACE pour sauter, touche V pour basculer
+  entre la vue 3e personne (le dino devant vous) et la
+  vue 1re personne (dans la tête du dino). Mêmes époques,
+  même difficulté, mêmes records que le mode classique.
+  Nouveau succès « Pilote du paradoxe » (800 m en 3D).
++ QUITTER — le menu principal a enfin son bouton QUITTER
+  (sauvegarde puis fermeture propre) : plus besoin
+  d'Alt+F4.
++ RÉSOLUTION réglable (OPTIONS) — AUTO, 1080p, 720p ou
+  540p : à baisser si le jeu rame sur votre machine,
+  l'image reste plein écran et gagne en fluidité.
 
 NOUVEAUTÉS 1.4 :
 + REFONTE TOTALE DES 5 STYLES GRAPHIQUES — les styles ne
@@ -66,12 +82,26 @@ INSTALLATION — les deux fichiers livrés
 ------------------------------------------------------------
 COMMENT JOUER
 ------------------------------------------------------------
+Deux modes, au choix depuis le menu principal :
+
+JOUER (le mode classique, vu de côté) :
 ESPACE........ sauter — LA HAUTEUR DÉPEND DE L'APPUI :
                appui court = petit bond, appui long =
                grand saut (des petites étincelles montent
                pendant que tu maintiens : c'est le dino
                qui charge son saut !)
 Avec les ailes ou en licorne : ESPACE donne un coup d'aile.
+Les obstacles volants DU HAUT : ne sautez pas, passez
+ dessous !
+
+COURSE 3D (nouveauté v1.5, vu de face) :
+← →........... déplacer le dino à gauche / à droite
+               de la route pour esquiver les obstacles
+ESPACE........ sauter (même hauteur variable)
+V............. basculer la caméra 1re / 3e personne
+               (sauvegardé : le jeu retient votre choix)
+
+Dans les deux modes :
 P............. pause (bonus)
 Échap......... revenir au menu (bonus)
 F11........... plein écran / fenêtre (bonus)
@@ -79,8 +109,6 @@ F11........... plein écran / fenêtre (bonus)
 Menus à UNE touche : un petit appui sur ESPACE change de ligne,
 un appui maintenu (~1 demi-seconde) valide. La souris et les
 flèches fonctionnent aussi si vous préférez.
-
-Les obstacles volants DU HAUT : ne sautez pas, passez dessous !
 
 ------------------------------------------------------------
 CHOISIR SON DINOSAURE (nouveauté v1.2)
@@ -138,6 +166,8 @@ le jeu à l'âge de la joueuse.
    nuit complète d'une traite débloque le succès
    « Chauve-souris d'or ». Un petit indicateur soleil/lune
    (haut à droite du HUD) montre où en est le cycle.
+   Ça marche AUSSI en course 3D : les obstacles nocturnes
+   arrivent de face, éclairés par la lune.
 
 4) GRAPHISMES (refondus en v1.4) — cinq rendus VRAIMENT
    différents du même monde (plus de simple filtre) :
@@ -165,7 +195,19 @@ le jeu à l'âge de la joueuse.
                       et nuages de gribouillis
    Le choix est appliqué partout et sauvegardé. Chaque
    style reste fluide même sur une petite machine (le
-   photo-réalisme s'adapte automatiquement).
+   photo-réalisme s'adapte automatiquement). Les 5 styles
+   fonctionnent aussi en COURSE 3D.
+
+5) RÉSOLUTION (nouveau v1.5) — la définition interne du
+   jeu, selon la puissance de votre machine :
+   - AUTO ..... la définition native de l'écran (défaut)
+   - 1080p .... qualité pleine, allégée sur très grands écrans
+   - 720p ..... image plus douce, rendu nettement plus léger
+   - 540p ..... priorité fluidité — image floue assumée
+   L'image reste toujours étirée plein écran ; sur une
+   machine qui peine, passer de AUTO à 720p ou 540p fait
+   souvent gagner beaucoup d'images par seconde. Le choix
+   est sauvegardé et s'applique immédiatement.
 
 ------------------------------------------------------------
 POUVOIRS BONUS
@@ -191,7 +233,9 @@ EN CAS DE SOUCI
 - L'écran reste noir au lancement ? Attendez 5 secondes
   (premier démarrage de Chromium), puis relancez.
 - Le jeu est lent ? Fermez les autres applis, ou dans le jeu :
-  OPTIONS > PLEIN ÉCRAN > Non (mode fenêtré).
+  OPTIONS > RÉSOLUTION > 720p (ou 540p) — l'image reste
+  plein écran mais le rendu coûte beaucoup moins cher.
+  OPTIONS > PLEIN ÉCRAN > Non (mode fenêtré) aide aussi.
 - Windows demande une vérification SmartScreen ? Cliquez
   "Informations complémentaires" > "Exécuter quand même"
   (l'exécutable est signé par aucun éditeur, c'est un jeu

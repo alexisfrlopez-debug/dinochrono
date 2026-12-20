@@ -1,7 +1,34 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.3 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+NOUVEAUTÉS 1.5 :
++ COURSE 3D — un tout nouveau mode de jeu en pseudo-3D :
+  les obstacles arrivent DE FACE sur une route en
+  perspective. Flèches GAUCHE/DROITE pour esquiver à gauche
+  et à droite, ESPACE pour sauter, touche V pour basculer
+  entre la vue 3e personne (le dino devant vous) et la
+  vue 1re personne (dans la tête du dino). Mêmes époques,
+  même difficulté, mêmes records que le mode classique.
+  Nouveau succès « Pilote du paradoxe » (800 m en 3D).
++ QUITTER — le menu principal a enfin son bouton QUITTER
+  (sauvegarde puis fermeture propre) : plus besoin
+  d'Alt+F4.
++ RÉSOLUTION réglable (OPTIONS) — AUTO, 1080p, 720p ou
+  540p : à baisser si le jeu rame sur votre machine,
+  l'image reste plein écran et gagne en fluidité.
+
+NOUVEAUTÉS 1.4 :
++ REFONTE TOTALE DES 5 STYLES GRAPHIQUES — les styles ne
+  sont plus des filtres : chaque style REDÉSSINE le jeu
+  (textures, modelé, contours, palettes, décors, ciels).
+  C'est comme avoir 5 jeux différents au même endroit.
++ CORRECTIF — le jeu ne plante plus à l'Époque actuelle
+  (8e tableau) ni à Néo-City : les hélices des drones et
+  un distributeur de sodas défectueux sont réparés, et un
+  filet de sécurité empêche définitivement un dessin
+  d'obstacle de figer la partie.
 
 NOUVEAUTÉS 1.3 :
 + CYCLE JOUR/NUIT progressif — le crépuscule tombe, la lune
@@ -55,12 +82,26 @@ INSTALLATION — les deux fichiers livrés
 ------------------------------------------------------------
 COMMENT JOUER
 ------------------------------------------------------------
+Deux modes, au choix depuis le menu principal :
+
+JOUER (le mode classique, vu de côté) :
 ESPACE........ sauter — LA HAUTEUR DÉPEND DE L'APPUI :
                appui court = petit bond, appui long =
                grand saut (des petites étincelles montent
                pendant que tu maintiens : c'est le dino
                qui charge son saut !)
 Avec les ailes ou en licorne : ESPACE donne un coup d'aile.
+Les obstacles volants DU HAUT : ne sautez pas, passez
+ dessous !
+
+COURSE 3D (nouveauté v1.5, vu de face) :
+← →........... déplacer le dino à gauche / à droite
+               de la route pour esquiver les obstacles
+ESPACE........ sauter (même hauteur variable)
+V............. basculer la caméra 1re / 3e personne
+               (sauvegardé : le jeu retient votre choix)
+
+Dans les deux modes :
 P............. pause (bonus)
 Échap......... revenir au menu (bonus)
 F11........... plein écran / fenêtre (bonus)
@@ -68,8 +109,6 @@ F11........... plein écran / fenêtre (bonus)
 Menus à UNE touche : un petit appui sur ESPACE change de ligne,
 un appui maintenu (~1 demi-seconde) valide. La souris et les
 flèches fonctionnent aussi si vous préférez.
-
-Les obstacles volants DU HAUT : ne sautez pas, passez dessous !
 
 ------------------------------------------------------------
 CHOISIR SON DINOSAURE (nouveauté v1.2)
@@ -127,19 +166,48 @@ le jeu à l'âge de la joueuse.
    nuit complète d'une traite débloque le succès
    « Chauve-souris d'or ». Un petit indicateur soleil/lune
    (haut à droite du HUD) montre où en est le cycle.
+   Ça marche AUSSI en course 3D : les obstacles nocturnes
+   arrivent de face, éclairés par la lune.
 
-4) GRAPHISMES (nouveau v1.3) — cinq rendus du même monde :
-   - CARTOON ........ le style officiel, plat et coloré
-   - PIXEL ART ...... gros pixels rétro, comme en 1987
-   - RÉALISME ....... couleurs sobres, lumière cinéma,
-                      vignettage, dino volumétrique
-   - PHOTO-RÉALISME . arrière-plan flou (profondeur de
-                      champ), bloom lumineux, grain photo
-   - DESSIN D'ENFANT  papier granuleux, feutres, tracés qui
-                      tremblent, soleil à rayons
-   Le choix est appliqué partout (menus compris) et
-   sauvegardé. Les styles coûteux restent fluides même sur
-   de petites machines.
+4) GRAPHISMES (refondus en v1.4) — cinq rendus VRAIMENT
+   différents du même monde (plus de simple filtre) :
+   - CARTOON ........ le style officiel : aplats nets,
+                      contours marqués, couleurs vives
+   - PIXEL ART ...... tout l'écran est recomposé en gros
+                      pixels : palette rétro affichée en 4
+                      teintes par couleur, ciel à bandes
+                      tramées, nuages en blocs, sol tramé
+   - RÉALISME ....... PEINTURE : les contours disparaissent,
+                      chaque forme est modelée (ombre au
+                      sol, lumière zénithale, écailles sur
+                      le dino), ciels atmosphériques,
+                      textures de sol, palettes naturalistes
+   - PHOTO-RÉALISME . la peinture vue par un objectif :
+                      lueur bloom, flou de profondeur sur
+                      l'arrière-plan, grain argentique,
+                      vignettage d'objectif — le dino reste
+                      bien lisible pour jouer
+   - DESSIN D'ENFANT  tout au feutre sur papier granuleux :
+                      traits tracés deux fois qui tremblent
+                      comme un dessin animé, coloriages qui
+                      dépassent des traits, dino à grosse
+                      tête de gamin, soleil souriant, ciel
+                      et nuages de gribouillis
+   Le choix est appliqué partout et sauvegardé. Chaque
+   style reste fluide même sur une petite machine (le
+   photo-réalisme s'adapte automatiquement). Les 5 styles
+   fonctionnent aussi en COURSE 3D.
+
+5) RÉSOLUTION (nouveau v1.5) — la définition interne du
+   jeu, selon la puissance de votre machine :
+   - AUTO ..... la définition native de l'écran (défaut)
+   - 1080p .... qualité pleine, allégée sur très grands écrans
+   - 720p ..... image plus douce, rendu nettement plus léger
+   - 540p ..... priorité fluidité — image floue assumée
+   L'image reste toujours étirée plein écran ; sur une
+   machine qui peine, passer de AUTO à 720p ou 540p fait
+   souvent gagner beaucoup d'images par seconde. Le choix
+   est sauvegardé et s'applique immédiatement.
 
 ------------------------------------------------------------
 POUVOIRS BONUS
@@ -165,7 +233,9 @@ EN CAS DE SOUCI
 - L'écran reste noir au lancement ? Attendez 5 secondes
   (premier démarrage de Chromium), puis relancez.
 - Le jeu est lent ? Fermez les autres applis, ou dans le jeu :
-  OPTIONS > PLEIN ÉCRAN > Non (mode fenêtré).
+  OPTIONS > RÉSOLUTION > 720p (ou 540p) — l'image reste
+  plein écran mais le rendu coûte beaucoup moins cher.
+  OPTIONS > PLEIN ÉCRAN > Non (mode fenêtré) aide aussi.
 - Windows demande une vérification SmartScreen ? Cliquez
   "Informations complémentaires" > "Exécuter quand même"
   (l'exécutable est signé par aucun éditeur, c'est un jeu

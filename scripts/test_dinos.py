@@ -30,10 +30,11 @@ with sync_playwright() as p:
     pg.keyboard.press('Space'); pg.wait_for_timeout(250)
     check('titre -> menu', pg.evaluate('Jeu.etat') == 'menu')
 
-    # 2. focus MON DINO = index 2 (2 taps depuis JOUER)
+    # 2. focus MON DINO = index 3 (3 taps depuis JOUER — menu v1.5 à 8 entrées)
     pg.keyboard.press('Space'); pg.wait_for_timeout(100)
     pg.keyboard.press('Space'); pg.wait_for_timeout(100)
-    check('focus sur MON DINO', pg.evaluate('UI.focus') == 2, pg.evaluate('UI.focus'))
+    pg.keyboard.press('Space'); pg.wait_for_timeout(100)
+    check('focus sur MON DINO', pg.evaluate('UI.focus') == 3, pg.evaluate('UI.focus'))
     pg.keyboard.down('Space'); pg.wait_for_timeout(600); pg.keyboard.up('Space')
     pg.wait_for_timeout(200)
     check('menu -> écran dinos', pg.evaluate('Jeu.etat') == 'dinos', pg.evaluate('Jeu.etat'))
@@ -89,7 +90,7 @@ with sync_playwright() as p:
 
     # 7. retour au menu -> dinos -> clic souris sur NOUGAT (carte index 5)
     pg.keyboard.press('Space'); pg.wait_for_timeout(250)  # menu
-    for _ in range(2):
+    for _ in range(3):  # 0->1->2->3 : MON DINO (menu v1.5 à 8 entrées)
         pg.keyboard.press('Space'); pg.wait_for_timeout(90)
     pg.keyboard.down('Space'); pg.wait_for_timeout(600); pg.keyboard.up('Space')
     pg.wait_for_timeout(200)

@@ -1,6 +1,32 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 20/12/2026 — v1.4.0 LIVRÉE, publiée et sauvegardée.**
+**Dernière mise à jour : 21/12/2026 — v1.5.0 LIVRÉE, publiée et sauvegardée.**
+
+## ✅ v1.5.0 livrée (21/12/2026)
+**COURSE 3D** — nouveau mode pseudo-3D (`game/js/mode3d.js`, ~470 lignes) :
+route en perspective avec bandes qui défilent, décor au bord tiré des
+peintres d'obstacles de chaque époque, obstacles/items/portail en
+billboards (réutilisation intégrale de l'art existant), caméra 3e personne
+(poursuite amortie) et 1re personne (museau + pattes en bas d'écran,
+touche **V** pour basculer, choix sauvegardé). Contrôles : **←/→ pour
+esquiver latéralement** (déplacement continu borné à la piste), ESPACE
+pour sauter (physique CFG partagée, hauteur variable). Collisions
+3D profondeur+latéral+vertical ; les obstacles volants se sautent ou
+s'esquivent. Partagé avec le 2D : époques, difficulté, cycle jour/nuit
+(obstacles nocturnes compris), anachronismes, records, portail. Succès
+« Pilote du paradoxe » (800 m en 3D). · **RÉSOLUTION réglable** dans les
+OPTIONS (AUTO / 1080p / 720p / 540p) : plafonne la définition interne du
+canvas (dpr) pour gagner en fluidité sur petite machine, effet immédiat,
+persisté. · **QUITTER** au menu principal (8 entrées désormais, + COURSE
+3D) : sauvegarde puis `nw.Window.get().close()` (replis navigateur) —
+plus besoin d'Alt+F4. · Les 5 styles graphiques v1.4 sont TOUS conservés
+(le client a annulé leur suppression) et fonctionnent aussi en 3D. Note
+technique : le client avait d'abord demandé la suppression réalisme/photo
+— annulé le 21/12 (« laisse les modes réalisme et photo-réalisme…
+choisir la résolution à la place »). Correctif de dev notable : attention
+au signe de l'axe — `alt` est une altitude (haut positif) alors que
+`vy` suit la convention écran (négatif = monte). Cahier détaillé :
+`docs/TACHES-v1.5.md` (T0→T5 ✔).
 
 ## ✅ v1.4.0 livrée (20/12/2026)
 **Refonte TOTALE des 5 styles graphiques** — le style n'est plus un filtre
@@ -71,7 +97,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.4.0** (refonte totale des styles + correctifs plantage — DERNIÈRE) :
+  - **v1.5.0** (course 3D + résolution réglable + bouton QUITTER — DERNIÈRE) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.0
+  - v1.4.0 (refonte totale des styles + correctifs plantage) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.4.0
   - v1.3.0 (cycle jour/nuit + 5 styles graphiques) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.3.0
@@ -88,7 +116,10 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.3** (2 exe v1.3 + LISEZMOI — DERNIÈRE) :
+- **Livrables v1.5** (2 exe v1.5 + LISEZMOI — DERNIÈRE) :
+  (dossier créé par scripts/sync_remotes.sh, version v1.5)
+- Livrables v1.4 : dossier « Dinochrono - Livrables v1.4 »
+- Livrables v1.3 (archive) :
   https://drive.google.com/drive/folders/1WYk4gs7P0LEE-6yUBVmvt2fwJXo4XVP1
 - Livrables v1.2 (archive de la version précédente) :
   https://drive.google.com/drive/folders/1-0QuH485Szq-LxOYKE2xJAhipyo_ypIr
@@ -160,7 +191,8 @@ upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
 | `eras.js` | **DONNÉES des 10 époques** : palettes, obstacles + blagues, airs, anachronismes, morts, musique, distance objectif — LE fichier à éditer pour ajouter une époque |
 | `art_eras_a.js` / `art_eras_b.js` | décors parallaxe + dessins d'obstacles par époque (`EraArt.dessine`) |
 | `entities.js` | particules, textes flottants, boules de feu, étiquettes humour, collisions pardonnantes |
-| `game.js` | cœur : machine à états, physique, saut variable, générateur d'obstacles (espacement × difficulté), pouvoirs, progression, mode infini, bot de test |
+| `game.js` | cœur : machine à états, physique, saut variable, générateur d'obstacles (espacement × difficulté), pouvoirs, progression, mode infini, bot de test — aiguille vers M3D quand `mode3d` |
+| `mode3d.js` | **v1.5 COURSE 3D** : projection perspective, piste à bandes, billboards (obstacles/items/portail/dino), caméras 1re/3e pers. (V), latéral ←/→, collisions 3D, bot 3D |
 | `ui.js` | écrans + menus 1 bouton (appui court = naviguer, maintien 0,42 s = valider), HUD, bandeaux, écran MON DINO |
 | `main.js` | boucle + entrées (ESPACE, P pause, Échap, F11, souris) |
 

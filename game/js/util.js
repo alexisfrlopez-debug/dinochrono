@@ -80,6 +80,18 @@ function styleOpt() {
   return STYLES[U.clamp(st, 0, STYLES.length - 1)];
 }
 
+/* ---------- Résolution interne (v1.5) — selon la configuration de la machine ---------- */
+const RESOLUTIONS = [
+  { nom: 'AUTO', court: 'Auto', sous: 'Plein écran natif — la définition de l\'écran' },
+  { nom: '1080p', court: '1080p', sous: 'Bonne qualité, plus léger que l\'auto sur grands écrans' },
+  { nom: '720p', court: '720p', sous: 'Image plus douce — pour les petites machines' },
+  { nom: '540p', court: '540p', sous: 'Priorité fluidité — image floue assumée' },
+];
+function resOpt() {
+  const r = (Save.data && Save.data.opts && Save.data.opts.res) | 0;
+  return RESOLUTIONS[U.clamp(r, 0, RESOLUTIONS.length - 1)];
+}
+
 /* ---------- Sauvegarde (localStorage + miroir fichier pour le mode portable) ---------- */
 const SAUVEGARDE_CLE = 'dinochrono_v1';
 
@@ -89,7 +101,7 @@ const Save = {
   def() {
     return {
       t: 0,
-      opts: { vitesse: 1.0, difficulte: 1, cycle: 0, style: 0, volume: 8, plein: true },
+      opts: { vitesse: 1.0, difficulte: 1, cycle: 0, style: 0, volume: 8, plein: true, res: 0, vue3d: 0 },
       dino: 0,
       debloque: 1,
       aventureFinie: false,
@@ -165,5 +177,8 @@ const DBG = (() => {
   if (q.has('cycle')) o.cycle = U.clamp(parseInt(q.get('cycle')) || 0, 0, 2);
   if (q.has('style')) o.style = U.clamp(parseInt(q.get('style')) || 0, 0, STYLES.length - 1);
   if (q.has('nuit')) o.nuit = U.clamp(parseFloat(q.get('nuit')) || 0, 0, 1);
+  if (q.has('res')) o.res = U.clamp(parseInt(q.get('res')) || 0, 0, RESOLUTIONS.length - 1);
+  if (q.has('mode3d')) o.mode3d = true;
+  if (q.has('vue3d')) o.vue3d = U.clamp(parseInt(q.get('vue3d')) || 0, 0, 1);
   return o;
 })();

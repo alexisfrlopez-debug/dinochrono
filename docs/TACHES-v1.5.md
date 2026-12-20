@@ -64,51 +64,51 @@ rédaction, AVANT toute implémentation.
 - [x] Rédiger `docs/TACHES-v1.5.md` (ce fichier)
 - [x] Mettre à jour `scripts/sync_remotes.sh` pour v1.5 (dossier Livrables
       v1.5, zip source v1.5.0, ce cahier)
-- [ ] Commit + `bash scripts/sync_remotes.sh git` + `miroir`
+- [x] Commit + `bash scripts/sync_remotes.sh git` + `miroir`
       (GitHub + Drive racine, AVANT toute implémentation)
 
 ### T1 — Option RÉSOLUTION dans le menu OPTIONS
-- [ ] `util.js` : const RESOLUTIONS (AUTO / 1080p / 720p / 540p), option
+- [x] `util.js` : const RESOLUTIONS (AUTO / 1080p / 720p / 540p), option
       persistée `opts.res` (défaut AUTO), DBG ?res= pour les tests
-- [ ] `game.js` `redim()` : plafonner le dpr selon la résolution choisie
+- [x] `game.js` `redim()` : plafonner le dpr selon la résolution choisie
       (hauteur de canvas interne ≤ 1080/720/540) — effet immédiat à chaud
-- [ ] `ui.js` : item RÉSOLUTION dans OPTIONS (devient 9 entrées), répétition
+- [x] `ui.js` : item RÉSOLUTION dans OPTIONS (devient 9 entrées), répétition
       au maintien, appel `Jeu.redim()` au changement
-- [ ] Test : capture 720p/540p — image plus douce mais jeu fluide ;
+- [x] Test : capture 720p/540p — image plus douce mais jeu fluide ;
       zéro pageerror ; l'option persiste en sauvegarde
 
 ### T2 — Bouton QUITTER au menu principal
-- [ ] `ui.js` : 7e entrée « QUITTER » (menu passe à 7 items + COURSE 3D en
+- [x] `ui.js` : 7e entrée « QUITTER » (menu passe à 7 items + COURSE 3D en
       T3 = 8) ; valider → sauvegarde + fermeture (NW.js d'abord)
-- [ ] Test : présence + capture ; en navigateur pur, repli élégant
+- [x] Test : présence + capture ; en navigateur pur, repli élégant
 
 ### T3 — MODE 3D pseudo-3D (le gros morceau)
-- [ ] Nouveau `game/js/mode3d.js` : projection perspective, route + piste,
+- [x] Nouveau `game/js/mode3d.js` : projection perspective, route + piste,
       billboards obstacles/items/portail, dino 3e/1re personne, physique
       partagée (saut), déplacement latéral ←/→, collisions 3D, bot de test
-- [ ] `game.js` : aiguillage mode3d (maj/rendu/demarrer/mort), champ
+- [x] `game.js` : aiguillage mode3d (maj/rendu/demarrer/mort), champ
       dino.z, redim sans écraser la position latérale
-- [ ] `main.js` : flèches ←/→ en jeu 3D (appui + relâche), touche V
-- [ ] `ui.js` : entrée COURSE 3D, intro/carte adaptée, HUD 3D (caméra,
+- [x] `main.js` : flèches ←/→ en jeu 3D (appui + relâche), touche V
+- [x] `ui.js` : entrée COURSE 3D, intro/carte adaptée, HUD 3D (caméra,
       aide), écran AIDE enrichi ; `util.js` : DBG mode3d/vue3d ; `eras.js` :
       succès pilote_3d
-- [ ] `index.html` : charge mode3d.js
+- [x] `index.html` : charge mode3d.js
 
 ### T4 — Tests
-- [ ] Zéro pageerror : 10 époques × mode 3D (bot/dieu, 20 s) + 3 styles ×
+- [x] Zéro pageerror : 10 époques × mode 3D (bot/dieu, 20 s) + 3 styles ×
       10 époques en 2D ; anti-plantage (14/14 conservés)
-- [ ] Captures : 3D 3e/1re personne (jour + nuit), menu QUITTER, 3 styles
-- [ ] Tests fonctionnels existants repassent (nav/difficulté/dinos/saut)
-- [ ] `perf.py` : FPS ≥ 50 en logiciel 720p sur le mode 3D
-- [ ] Revue visuelle des captures (route lisible, obstacles nets)
+- [x] Captures : 3D 3e/1re personne (jour + nuit), menu QUITTER, 3 styles
+- [x] Tests fonctionnels existants repassent (nav/difficulté/dinos/saut)
+- [x] `perf.py` : FPS ≥ 50 en logiciel 720p sur le mode 3D
+- [x] Revue visuelle des captures (route lisible, obstacles nets)
 
 ### T5 — Livraison v1.5.0
-- [ ] Version v1.5.0 partout (écran titre, LISEZMOI, REPRISE, NSIS,
+- [x] Version v1.5.0 partout (écran titre, LISEZMOI, REPRISE, NSIS,
       package.json)
-- [ ] Repack des 2 exe (NW.js v0.122.0 + NSIS), vérification structurelle
-- [ ] Release GitHub v1.5.0 + dossier Drive « Livrables v1.5 » + miroir
+- [x] Repack des 2 exe (NW.js v0.122.0 + NSIS), vérification structurelle
+- [x] Release GitHub v1.5.0 + dossier Drive « Livrables v1.5 » + miroir
       (bundle + source v1.5.0.zip)
-- [ ] **Sync git + drive après CHAQUE tâche (T0→T5)**
+- [x] **Sync git + drive après CHAQUE tâche (T0→T5)**
 
 ## Points d'insertion technique (mémo)
 - Styles : `util.js` STYLES l.71 · `art_styles.js` MAT l.12 + StylesArt
@@ -133,12 +133,12 @@ rédaction, AVANT toute implémentation.
 ## Statut
 | Tâche | État |
 | --- | --- |
-| T0 consignation | ✔ fait (publié sur Drive racine AVANT exécution ;périmètre révisé le 21/12 : styles conservés) |
-| T1 résolution réglable | ⏳ à faire (remplace « suppression des styles », annulée par le client) |
-| T2 bouton QUITTER | ⏳ à faire |
-| T3 mode 3D | ⏳ à faire |
-| T4 tests | ⏳ à faire |
-| T5 livraison v1.5.0 | ⏳ à faire |
+| T0 consignation | ✔ fait (cahier publié sur Drive racine AVANT exécution ; périmètre révisé le 21/12 : styles conservés) |
+| T1 résolution réglable | ✔ fait (RESOLUTIONS AUTO/1080p/720p/540p, plafond dpr dans redim, item OPTIONS index 4, effet immédiat + persistance ; tests res=720p → canvas 720) |
+| T2 bouton QUITTER | ✔ fait (8e entrée du menu, quitterJeu() : Save.save + nw.Window.close, replis App.quit/window.close ; capture validée) |
+| T3 mode 3D | ✔ fait (mode3d.js ~470 l. : projection perspective, piste à bandes, décor au bord par époque, billboards obstacles/items/portail, dino 3e pers. + museau 1re pers., flèches ←/→ + V, succès pilote_3d ; correctif axe altitude) |
+| T4 tests | ✔ fait (test_v15.py : 10 époques 3D ×12 s zéro pageerror + nuit + contrôles + résolution + succès, tout PASS ; tests existants adaptés au menu 8 entrées et repassés : nav/dinos/saut/difficulte/antiplantage/styles_v14 TOUT OK ; FPS 3D = 60/60/60 en 1080p logiciel ; revues VLM menu/options/3D/4 styles) |
+| T5 livraison v1.5.0 | ✔ fait (exe recompilés NSIS 1.5, LISEZMOI v1.5, release GitHub v1.5.0, dossier Drive « Livrables v1.5 », miroir bundle + source v1.5.0.zip) |
 
 ### Notes de reprise
 - Toujours la règle des 3 gestes : consigner (ce fichier) → implémenter →

@@ -1,0 +1,573 @@
+/* DINOCHRONO v1.5 — MODE 3D pseudo-3D : route en perspective + billboards
+   ============================================================================
+   Même simulation que le mode classique (vitesse, distance, obstacles des
+   10 époques, cycle jour/nuit, anachronismes, records partagés) mais vue
+   « de face » : projection perspective maison sur le canvas 2D — aucune
+   dépendance, rendu logiciel fluide.
+   Contrôles : ESPACE = saut (hauteur variable identique au 2D),
+   flèches ←/→ = déplacement latéral, V = caméra 1re / 3e personne.
+   Les obstacles des époques sont dessinés par leurs peintres habituels
+   (billboards) — aucun dessin à refaire, le style graphique s'applique. */
+'use strict';
+
+const M3D = {
+  FOCAL: 640,        // focale caméra (unités)
+  CAM_H: 250,        // hauteur caméra au-dessus du sol (3e personne)
+  CAM_D_3P: 420,     // recul caméra derrière le dino
+  CAM_H_1P: 165,     // hauteur d'œil (1re personne)
+  CAM_D_1P: 80,      // quasi dans la tête du dino
+  TRACK_HW: 300,     // demi-largeur de la piste (unités)
+  LARG_DINO: 72,     // demi-largeur du dino (collision latérale)
+  HAUT_DINO: 108,    // hauteur du corps du dino (unités)
+  LAT_V: 330,        // vitesse latérale (unités/s)
+  SPAWN_D: 2800,     // profondeur d'apparition des obstacles
+  FOG_D: 2400,       // début du voile de brume
+  camX: 0, u: 0, dir: 0, vue: 0,
+
+  reset() {
+    this.camX = 0; this.u = 0; this.dir = 0;
+    this.vue = U.clamp((Save.data && Save.data.opts && Save.data.opts.vue3d) | 0, 0, 1);
+  },
+
+  /* ---------- caméra ---------- */
+  camD() { return this.vue ? this.CAM_D_1P : this.CAM_D_3P; },
+  camH() {
+    const saut = Jeu.dino ? Jeu.dino.alt : 0;
+    return (this.vue ? this.CAM_H_1P : this.CAM_H) + saut * (this.vue ? .55 : .3);
+  },
+  horizon() { return Jeu.H * (this.vue ? .44 : .40); },
+  /* échelle d'un billboard à la profondeur d (pixels par unité de référence) */
+  pk(d) { return this.FOCAL / Math.max(80, d + this.camD()); },
+  /* échelle à passer aux peintres : d=0 → taille 2D exacte */
+  k3(d) { return Jeu.s * this.camD() / Math.max(80, d + this.camD()); },
+  /* projection d'un point monde (x latéral, y altitude, d profondeur) */
+  proj(x, y, d) {
+    const p = this.pk(d);
+    return { x: Jeu.W / 2 + (x - this.camX) * p, y: this.horizon() + (this.camH() - y) * p, p };
+  },
+  fog(d) { return U.clamp(1 - (d - this.FOG_D) / 900, 0, 1); },
+
+  basculerVue() {
+    this.vue = 1 - this.vue;
+    if (Save.data) { Save.data.opts.vue3d = this.vue; Save.save(); }
+    Au.clic();
+  },
+  touche(dir, enfoncee) { if (enfoncee) this.dir = dir; else if (this.dir === dir) this.dir = 0; },
+
+  /* ---------- saut (physique identique au 2D, en unités monde) ---------- */
+  espaceBas() {
+    const d = Jeu.dino;
+    d.tampon = CFG.TAMPON;
+    if (!d.auSol && d.coyote <= 0) return;
+    this.saut();
+  },
+  saut() {
+    const d = Jeu.dino, J = Jeu;
+    d.vy = CFG.SAUT; d.auSol = false; d.coyote = 0; d.maintien = 0; d.sq = -0.14;
+    Au.saut();
+    const p = this.proj(d.zw, 0, 0);
+    J.particules.poussiere(p.x, p.y, 6, J.s, '#E8DCC8');
+    if (!Save.data.succes.premier_saut) J.succes('premier_saut');
+  },
+
+  /* ================= SIMULATION ================= */
+  majPartie(dt) {
+    const J = Jeu, d = J.dino, s = J.s;
+    J.v = J.vitesseCourante();
+    const vU = J.v / s;                          // vitesse en unités monde/s
+    this.u += vU * dt;
+    J.dist += J.v * dt / (CFG.METRE * s);        // les mêmes mètres que le 2D
+    J.pts = Math.floor(J.dist) + J.bonusPts;
+
+    if (DBG.bot) this.bot(dt, vU);
+
+    // ----- physique du saut (constantes CFG partagées, en unités) -----
+    d.phase += dt * (6 + J.v / (30 * s));
+    if (d.tampon > 0 && (d.auSol || d.coyote > 0)) { this.saut(); d.tampon = 0; }
+    if (d.vy < 0 && d.maintenu && d.maintien < CFG.MAINTIEN_MAX) {
+      d.maintien += dt; d.vy += CFG.GRAVITE_MAINTENU * dt;
+      if (U.chance(dt * 16)) {
+        const p = this.proj(d.zw, d.alt + 40, 0);
+        J.particules.add({
+          x: p.x + U.rand(-28, 46) * s, y: p.y - U.rand(0, 40) * s,
+          vx: U.rand(-30, 50) * s, vy: -U.rand(120, 220) * s,
+          vie: .38, tmax: .38, taille: U.rand(4, 7) * s,
+          couleur: peauDino().corps, type: 'etoile',
+        });
+      }
+    } else d.vy += CFG.GRAVITE * dt;
+    if (d.vy > 0) d.maintenu = false;
+    /* NB : vy suit la convention écran (négatif = monte) mais alt est une
+       ALTITUDE (positif = haut) → l'axe est inversé à l'intégration */
+    d.alt -= d.vy * dt;
+    if (d.alt <= 0) {
+      if (!d.auSol && d.vy > 400) {
+        d.sq = 0.2; Au.atterrissage();
+        const p = this.proj(d.zw, 0, 0);
+        J.particules.poussiere(p.x, p.y, 8, J.s);
+      }
+      d.alt = 0; d.vy = 0; d.auSol = true; d.coyote = CFG.COYOTE;
+    } else d.auSol = false;
+    d.tampon -= dt; d.coyote -= dt;
+    d.sq = U.lerp(d.sq, 0, dt * 9);
+
+    // ----- déplacement latéral (flèches ←/→) -----
+    const bw = this.TRACK_HW - 70;
+    const avant = d.zw;
+    d.zw = U.clamp(d.zw + this.dir * this.LAT_V * dt, -bw, bw);
+    // caméra : suit le dino (3e pers. avec un léger retard, 1re pers. franche)
+    const cible = d.zw * (this.vue ? 1 : .72);
+    this.camX += (cible - this.camX) * Math.min(1, dt * (this.vue ? 10 : 6));
+
+    // ----- ambiances & pouvoirs -----
+    J.ambiance(dt);
+    if (J.pouvoir) {
+      J.pouvoir.t -= dt;
+      if (J.pouvoir.t <= 0) J.finPouvoir();
+      if (J.pouvoir && J.pouvoir.type === 'feu') {
+        J.prochainFeu -= dt;
+        if (J.prochainFeu <= 0) {
+          J.prochainFeu = 0.55;
+          // en 3D, le souffle pulvérise l'obstacle le plus proche dans la voie
+          let cible = null;
+          for (const o of J.obstacles) {
+            if (o.briser || o.d <= 0 || o.d > 900) continue;
+            if (Math.abs(o.zw - d.zw) < o.w / 2 + 40 && (!cible || o.d < cible.d)) cible = o;
+          }
+          if (cible) J.briserObstacle(cible, J.obstacles.indexOf(cible));
+          Au.bouleFeu();
+        }
+      }
+    }
+
+    // ----- apparitions -----
+    J.apparitions(dt);
+
+    // ----- obstacles : approche + collisions 3D -----
+    for (let i = J.obstacles.length - 1; i >= 0; i--) {
+      const o = J.obstacles[i];
+      o.d -= vU * dt;
+      if (o.altW) o.bobU = Math.sin(J.t * 3 + o.phase) * 10;
+      if (o.d + this.camD() < 70) { J.obstacles.splice(i, 1); continue; }
+      if (o.briser) continue;
+      const demiW = o.w / 2;
+      if (o.d < demiW * .6 + 30 && o.d > -(demiW + 12)) {
+        if (Math.abs(d.zw - o.zw) < demiW + this.LARG_DINO) {
+          const vertical = o.altW
+            ? (d.alt + this.HAUT_DINO > o.altW + 10 && d.alt < o.altW + o.h - 10)
+            : d.alt < o.h - 14;
+          if (vertical) {
+            if (J.pouvoir && J.pouvoir.type === 'licorne') {
+              const p = this.proj(o.zw, o.altW + o.h / 2, o.d);
+              J.particules.etincelle(p.x, p.y, 6, J.s, '#FFD23F');
+            } else if (J.pouvoir && J.pouvoir.type === 'cornes' && !o.altW) {
+              J.briserObstacle(o, i);
+            } else if (J.pouvoir && J.pouvoir.type === 'sablier') {
+              J.secousse = Math.max(J.secousse, .3);
+              if (!DBG.dieu) { J.mort(o); return; }
+            } else {
+              if (!DBG.dieu) { J.mort(o); return; }
+            }
+          }
+        }
+      }
+    }
+
+    // ----- items -----
+    for (let i = J.items.length - 1; i >= 0; i--) {
+      const it = J.items[i];
+      it.d -= vU * dt; it.t += dt;
+      if (it.d < -120) { J.items.splice(i, 1); continue; }
+      if (it.d < 70 && it.d > -40
+        && Math.abs(d.zw - it.zw) < 64
+        && Math.abs(d.alt + 54 - it.altW) < 96) {
+        J.donnerPouvoir(it.type);
+        J.items.splice(i, 1);
+      }
+    }
+
+    // ----- portail de fin -----
+    if (!J.infini && !J.portail && J.dist >= J.cible) {
+      J.portail = { d: 2600 };
+      Au.portail();
+      J.textes.add('LE PORTAIL !', J.W / 2, J.H * .5, J.pal.accent, 46);
+    }
+    if (J.portail) {
+      J.portail.d -= vU * dt;
+      if (J.portail.d <= 60) { J.finNiveau(); return; }
+    }
+
+    // ----- succès 3D / nuit / infini / anachronismes (partagés avec le 2D) -----
+    if (J.dist >= 800) J.succes('pilote_3d');
+    if (cycleOpt() === CYCLES[0] && DBG.nuit === undefined) {
+      if (!J.aVuNuit && J.nuit > .85) J.aVuNuit = true;
+      else if (J.aVuNuit && J.nuit < .12) { J.aVuNuit = false; J.succes('chauve_souris'); }
+    }
+    if (J.infini) {
+      const ei = Math.floor(J.dist / 2600) % ERAS.length;
+      if (ei !== J.eraIdx) {
+        J.setEre(ei); J.flashEre = 1; Au.musique(ei);
+        if (typeof UI !== 'undefined') UI.bandeau('ÉPOQUE ' + (ei + 1) + ' : ' + J.era.nom, 2.6);
+      }
+      if (J.dist >= 3000) J.succes('infini3000');
+      if (J.dist > (Save.data.infiniRecord || 0) && Math.floor(J.dist) % 500 === 0) Save.data.infiniRecord = Math.floor(J.dist);
+    }
+    if (J.anachroQueue.length && J.dist >= J.anachroQueue[0]
+      && J.t - (J.dernierBandeau || 0) > 1.4) {
+      J.dernierBandeau = J.t;
+      J.anachroQueue.shift();
+      const txt = J.era.anachros[J.anachroQueue.length % J.era.anachros.length];
+      if (typeof UI !== 'undefined') UI.bandeau(txt, 4.6);
+    }
+
+    J.particules.maj(dt);
+    J.etiquettes.maj(dt);
+    J.tempsSansSauv += dt;
+    if (J.tempsSansSauv > 6) { J.tempsSansSauv = 0; Save.save(); }
+  },
+
+  /* ---------- apparitions 3D (obstacles latéraux, items en vol) ---------- */
+  spawnObstacle() {
+    const J = Jeu, era = J.era, n = J.nuit;
+    const pNuit = n > .8 ? .78 : n > .55 ? .6 : n > .3 ? .35 : 0;
+    const airsJour = era.airs, airsNuit = era.airsNuit || [];
+    const solsJour = era.obstacles, solsNuit = era.obstaclesNuit || [];
+    const air = U.chance(J.obstacles.length > 2 ? .3 : .22) && airsJour.length;
+    let def, alt = null, altW = 0;
+    if (air) {
+      const nocturne = n > .55 && airsNuit.length > 0 && U.chance(pNuit);
+      const liste = nocturne ? airsNuit : airsJour;
+      def = U.choice(liste); alt = def.alt;
+      altW = alt === 'haut' ? CFG.HAUTEURS_AIR.haut : CFG.HAUTEURS_AIR.bas;
+    } else {
+      const nocturne = solsNuit.length > 0 && U.chance(pNuit);
+      const liste = nocturne ? solsNuit : solsJour;
+      def = U.choice(liste);
+      if (def.ana && U.chance(.5)) { const autres = liste.filter((o) => !o.ana); if (autres.length) def = U.choice(autres); }
+    }
+    const o = {
+      def, k: def.k, w: def.w, h: def.h, alt, altW,
+      d: this.SPAWN_D + U.rand(0, 220),
+      zw: U.rand(-1, 1) * (this.TRACK_HW - def.w) * .82,
+      phase: Math.random() * 6, bobU: 0, briser: false,
+    };
+    J.obstacles.push(o);
+    if (!J.vus[def.k + (alt || '')]) {
+      J.vus[def.k + (alt || '')] = true;
+      if (typeof UI !== 'undefined') {
+        UI.bandeau(def.nom + (alt === 'haut' ? ' — arrive de face : passe dessous !' : ' — ' + def.blague), 3.4);
+      }
+    }
+  },
+
+  spawnItem() {
+    const J = Jeu;
+    let type;
+    const r = Math.random();
+    // en 3D : pièces, feu, cornes, sablier (pas d'ailes ni de licorne en v1.5)
+    if (r < .5) type = 'piece';
+    else if (r < .66) type = 'feu';
+    else if (r < .84) type = 'cornes';
+    else type = 'sablier';
+    const haut = U.chance(.5);
+    const it = {
+      type,
+      d: this.SPAWN_D,
+      zw: U.rand(-.8, .8) * this.TRACK_HW * .85,
+      altW: haut ? U.rand(200, 300) : U.rand(90, 150),
+      t: Math.random() * 6,
+    };
+    for (const o of J.obstacles) {
+      if (Math.abs(o.d - it.d) < 260 && Math.abs(o.zw - it.zw) < 200) return;
+    }
+    J.items.push(it);
+  },
+
+  /* ---------- bot de test 3D (esquive + saut) ---------- */
+  bot(dt, vU) {
+    const J = Jeu, d = J.dino;
+    if (J.botAppui > 0) { J.botAppui -= dt; d.maintenu = true; if (J.botAppui <= 0) d.maintenu = false; }
+    let danger = null;
+    for (const o of J.obstacles) {
+      if (o.d < 0 || o.d > 700 || o.briser) continue;
+      if (Math.abs(o.zw - d.zw) < o.w / 2 + this.LARG_DINO + 10) {
+        if (!danger || o.d < danger.d) danger = o;
+      }
+    }
+    if (danger) {
+      this.dir = danger.zw > d.zw ? -1 : 1;   // fuir du côté opposé
+      if (!danger.altW && danger.d < 320 && d.auSol) { this.espaceBas(); J.botAppui = .22; }
+    } else this.dir = 0;
+  },
+
+  /* ================= RENDU ================= */
+  rendu(ctx) {
+    const J = Jeu, W = J.W, H = J.H, s = J.s, pal = J.pal, nuit = J.nuit;
+    const st = Save.data.opts.style | 0;
+    const hy = this.horizon();
+
+    ctx.save();
+    if (J.secousse > 0) {
+      const a = J.secousse * 12 * s;
+      ctx.translate(U.rand(-a, a), U.rand(-a, a));
+    }
+
+    // ----- ciel (peintre par style, réutilisé du 2D) -----
+    StylesArt.ciel(ctx, W, hy + 6, s, pal, st);
+    if (nuit > .06 && J.era.id !== 'neon') {
+      const n = nuit;
+      for (let i = 0; i < 46; i++) {
+        const sx = ((i * 823 + 511) % 1000) / 1000 * W;
+        const sy = Math.pow(((i * 373 + 89) % 1000) / 1000, 1.6) * hy * .9;
+        const tw = .35 + .65 * Math.abs(Math.sin(J.t * (.5 + (i % 5) * .3) + i * 2.1));
+        ctx.globalAlpha = n * tw * .9;
+        const r = (i % 7 === 0 ? 2.6 : 1.6) * s;
+        ctx.fillStyle = i % 11 === 0 ? '#FFE9B8' : '#FFFFFF';
+        ctx.fillRect(sx - r / 2, sy - r / 2, r, r);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // soleil / lune — mêmes positions relatives que le 2D
+    if (J.era.id !== 'neon') {
+      const sx = W * .74, sy = H * .17, r = 64 * s;
+      if (nuit < .97) {
+        ctx.save(); ctx.globalAlpha = 1 - nuit;
+        if (st === 4) StylesArt.soleilEnfant(ctx, sx, sy, r * .92, s, J.t);
+        else {
+          Art.glow(ctx, sx, sy, r * 2.6, pal.soleil, st >= 2 ? .3 : .45);
+          Art.circ(ctx, sx, sy, r, pal.soleil, null);
+        }
+        ctx.restore();
+      }
+      if (nuit > .03) {
+        ctx.save(); ctx.globalAlpha = nuit;
+        const mx = W * .3, my = H * .16, mr = 52 * s;
+        Art.glow(ctx, mx, my, mr * 2.4, '#DFE8FF', .3);
+        Art.circ(ctx, mx, my, mr, '#E6ECFC', null);
+        Art.circ(ctx, mx - mr * .3, my - mr * .2, mr * .22, '#C9D4EE', null);
+        Art.circ(ctx, mx + mr * .25, my + mr * .3, mr * .16, '#C9D4EE', null);
+        ctx.restore();
+      }
+    }
+    // nuages près de l'horizon (léger parallaxe avec la caméra)
+    if (J.era.id !== 'neon' && J.era.id !== 'cyberpunk') {
+      const stC = st;
+      const teinteJour = J.era.id === 'usines' ? '#E8E0D2' : '#FFFFFF';
+      let teinte = nuit > 0 ? hmix(teinteJour, '#3A4570', .72 * nuit) : teinteJour;
+      if (stC >= 2) teinte = hmix(teinte, '#C9CFDD', stC === 3 ? .5 : .35);
+      const alphaN = (J.era.id === 'usines' ? .5 : .8) * (1 - .3 * nuit);
+      for (let i = 0; i < 3; i++) {
+        const perio = W + 420 * s;
+        const base = ((i * 419 + 233) % 1000) / 1000;
+        const cx = ((base * perio) - (this.u * .12 + this.camX * .3) % perio + perio) % perio - 210 * s;
+        const cy = hy * (.45 + (i % 2) * .22);
+        const r = (40 + (i * 19) % 22) * s;
+        StylesArt.nuage(ctx, cx, cy, r, teinte, alphaN, stC);
+      }
+    }
+
+    // ----- terrain latéral + piste en perspective -----
+    const solBas = hshade(pal.sol, -.32), solHaut = hshade(pal.sol, -.16);
+    const gTer = ctx.createLinearGradient(0, hy, 0, H);
+    gTer.addColorStop(0, solHaut); gTer.addColorStop(1, solBas);
+    ctx.fillStyle = gTer;
+    ctx.fillRect(0, hy, W, H - hy);
+    // bandes de piste alternées (défilent avec la distance parcourue)
+    const L = 300, u = this.u;
+    const kMin = Math.floor((u - L) / L), kMax = Math.ceil((u + this.FOG_D + 600) / L);
+    for (let k = kMin; k <= kMax; k++) {
+      const d1 = k * L - u, d2 = d1 + L;
+      if (d2 <= 0) continue;
+      if (d1 > this.FOG_D + 500) break;
+      const a1 = this.proj(-this.TRACK_HW, 0, Math.max(0, d1)), a2 = this.proj(this.TRACK_HW, 0, Math.max(0, d1));
+      const b1 = this.proj(-this.TRACK_HW, 0, Math.max(0, d2)), b2 = this.proj(this.TRACK_HW, 0, Math.max(0, d2));
+      ctx.fillStyle = (k & 1) ? hshade(pal.sol, -.07) : pal.sol2;
+      ctx.beginPath();
+      ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y);
+      ctx.lineTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y);
+      ctx.closePath(); ctx.fill();
+    }
+    // bordures de piste (lignes qui fuient vers le point de fuite)
+    ctx.strokeStyle = pal.tache; ctx.lineWidth = Math.max(2, 3 * s); ctx.lineCap = 'round';
+    for (const cote of [-1, 1]) {
+      ctx.beginPath();
+      for (let d = 0; d <= this.FOG_D + 400; d += 220) {
+        const p = this.proj(cote * this.TRACK_HW, 0, d);
+        d ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+      }
+      ctx.globalAlpha = .85; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // ----- décor au bord de la piste (peintres d'obstacles de l'époque) -----
+    const KD = 540;
+    const k0 = Math.floor(u / KD), k1 = k0 + Math.ceil((this.FOG_D + 500) / KD);
+    for (let k = k0; k <= k1; k++) {
+      for (const cote of [-1, 1]) {
+        const hsh = (((k * 2654435761) ^ (J.eraIdx * 97) ^ (cote > 0 ? 0x9E3779B1 : 0x7BF39A21)) >>> 0);
+        if ((hsh % 10) < 3) continue;
+        const list = J.era.obstacles;
+        if (!list.length) continue;
+        const def = list[hsh % list.length];
+        const off = this.TRACK_HW + 90 + (hsh >> 8) % 360;
+        const d = k * KD - u + (hsh >> 16) % 300;
+        if (d < 60 || d > this.FOG_D + 400) continue;
+        const p = this.proj(cote * off, 0, d), sc = this.k3(d) * .92;
+        const fogA = this.fog(d);
+        if (fogA <= 0.02) continue;
+        const fn = EraArt.dessine[def.k];
+        ctx.save();
+        ctx.globalAlpha = fogA;
+        ctx.translate(p.x, p.y);
+        try {
+          if (fn) fn(ctx, def, pal, sc, J.t);
+          else Art.rr(ctx, -def.w * sc / 2, -def.h * sc, def.w * sc, def.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
+        } catch (e) {
+          if (!Jeu._dessinRate) Jeu._dessinRate = {};
+          if (!Jeu._dessinRate[def.k]) { Jeu._dessinRate[def.k] = (e && e.message) || 'err'; console.error('decor3d ' + def.k, e); }
+          Art.rr(ctx, -def.w * sc / 2, -def.h * sc, def.w * sc, def.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // ----- obstacles (billboards, tri par profondeur descendante) -----
+    const visibles = J.obstacles.filter((o) => o.d < this.FOG_D + 600 && o.d + this.camD() >= 70);
+    visibles.sort((a, b) => b.d - a.d);
+    for (const o of visibles) {
+      const A = o.altW ? o.altW + (o.bobU || 0) : 0;
+      const p = this.proj(o.zw, A, o.d);
+      const sc = this.k3(o.d);
+      const fogA = this.fog(o.d);
+      if (fogA <= 0.02) continue;
+      const fn = EraArt.dessine[o.k];
+      ctx.save();
+      ctx.globalAlpha = fogA;
+      ctx.translate(p.x, p.y);
+      if (st === 4) {   // dessin d'enfant : ça bouge comme un dessin animé
+        ctx.rotate(MAT.bruit(o.d | 0, o.zw | 0) * .028);
+      }
+      try {
+        if (fn) fn(ctx, o.def, pal, sc, J.t);
+        else Art.rr(ctx, -o.w * sc / 2, -o.h * sc, o.w * sc, o.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
+      } catch (e) {
+        if (!Jeu._dessinRate) Jeu._dessinRate = {};
+        if (!Jeu._dessinRate[o.k]) { Jeu._dessinRate[o.k] = (e && e.message) || 'err'; console.error('obst3d ' + o.k, e); }
+        Art.rr(ctx, -o.w * sc / 2, -o.h * sc, o.w * sc, o.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // ----- portail -----
+    if (J.portail) {
+      const dP = J.portail.d;
+      const p = this.proj(0, 0, dP);
+      const fogA = this.fog(dP);
+      if (fogA > 0.02) {
+        ctx.save(); ctx.globalAlpha = fogA;
+        Portail.draw(ctx, p.x, p.y, this.k3(dP) * 1.4, J.era, J.t);
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+    }
+
+    // ----- items bonus -----
+    for (const it of J.items) {
+      if (it.d > this.FOG_D + 300) continue;
+      const p = this.proj(it.zw, it.altW, it.d);
+      const fogA = this.fog(it.d);
+      if (fogA <= 0.02) continue;
+      ctx.save(); ctx.globalAlpha = fogA;
+      ctx.translate(p.x, p.y);
+      ItemsArt.bulle(ctx, it.type, this.k3(it.d), it.t);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // ----- dino -----
+    const d = J.dino;
+    if (!this.vue) {
+      /* 3e personne : billboard du dino (peau par style, nuit, inclinaison) */
+      const p = this.proj(d.zw, d.alt, 0);
+      let peau = (J.pouvoir && J.pouvoir.type === 'licorne') ? PAL_LICORNE : peauDino();
+      if (st === 1) {
+        peau = teinterPeau(peau, (v) => MAT.quant(hpop(v, .1, 1.02)));
+        peau = Object.assign({}, peau, { contour: MAT.quant(peau.contour) });
+      } else if (st === 2 || st === 3) {
+        const lum = st === 3 ? .82 : .84, desat = st === 3 ? .26 : .26;
+        peau = teinterPeau(peau, (v) => hdesat(hshade(v, lum - 1), desat));
+        peau = teinterPeau(peau, (v) => hmix(v, '#9A8A6E', st === 3 ? .07 : .13));
+      } else if (st === 4) {
+        peau = teinterPeau(peau, (v) => MAT.crayon(v));
+        peau = Object.assign({}, peau, { contour: MAT.crayon(peau.contour) });
+      }
+      if (nuit > .03) peau = teinterPeau(peau, (v) => hmix(v, '#2A3468', .4 * nuit));
+      // ombre de contact au sol (styles réalistes)
+      if (st >= 2) {
+        const pg = this.proj(d.zw, 0, 0);
+        Art.ell(ctx, pg.x, pg.y + 4 * s, 46 * s, 9 * s, 'rgba(8,10,26,' + (st === 3 ? .32 : .22) + ')', null);
+      }
+      const incline = -this.dir * 0.1 - (d.zw - this.camX) * 0.0009;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      Char.draw(ctx, s, {
+        t: J.t, forme: J.pouvoir && J.pouvoir.type === 'licorne' ? 'licorne' : 'dino',
+        skin: peau, auSol: d.auSol, phase: d.phase, squash: d.sq,
+        maintenu: d.maintenu, battement: d.battement, monter: d.monter,
+        ailes: J.pouvoir && J.pouvoir.type === 'ailes',
+        cornes: J.pouvoir && J.pouvoir.type === 'cornes',
+        feu: J.pouvoir && J.pouvoir.type === 'feu',
+        bouche: J.pouvoir && J.pouvoir.type === 'feu',
+        mort: d.mort, style: st, incline,
+      });
+      ctx.restore();
+    } else {
+      /* 1re personne : museau du dino en bas de l'écran + pattes qui pompongent */
+      const bob = Math.sin(d.phase) * 8 * s;
+      const P = peauDino();
+      ctx.save();
+      ctx.translate(W / 2, H);
+      ctx.globalAlpha = .96;
+      // museau vu de l'intérieur
+      Art.rr(ctx, -150 * s, -120 * s + bob * .3, 300 * s, 110 * s, 46 * s, P.corps, P.contour, 4 * s);
+      // narines
+      Art.ell(ctx, -46 * s, -78 * s + bob * .3, 16 * s, 20 * s, '#2A1E2E', null);
+      Art.ell(ctx, 46 * s, -78 * s + bob * .3, 16 * s, 20 * s, '#2A1E2E', null);
+      // petites pattes qui courent en bas
+      ctx.globalAlpha = .85;
+      for (const cote of [-1, 1]) {
+        const ph = d.phase + (cote > 0 ? Math.PI : 0);
+        const lv = Math.max(0, -Math.cos(ph)) * 26 * s;
+        ctx.save();
+        ctx.translate(cote * 120 * s, -14 * s);
+        ctx.rotate(cote * (Math.sin(ph) * .3 - .2));
+        Art.rr(ctx, -16 * s, -30 * s - lv, 34 * s, 32 * s + lv, 12 * s, P.corps2, P.contour, 3 * s);
+        ctx.restore();
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // ----- particules (écran), textes, étiquettes -----
+    J.particules.dessine(ctx, s);
+    J.textes.dessine(ctx, s);
+    J.etiquettes.dessine(ctx, s);
+
+    ctx.restore();  // fin secousse
+
+    // ----- brume d'horizon + voile nuit + flash (par-dessus la scène) -----
+    const brume = ctx.createLinearGradient(0, hy - 4, 0, hy + 100);
+    brume.addColorStop(0, U.hexA(pal.brume, .55));
+    brume.addColorStop(1, U.hexA(pal.brume, 0));
+    ctx.fillStyle = brume;
+    ctx.fillRect(0, hy - 4, W, 104);
+    if (nuit > .05) {
+      ctx.fillStyle = 'rgba(16,22,58,' + (.12 * nuit).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (J.flashEre > 0) {
+      ctx.fillStyle = U.hexA('#FFFFFF', J.flashEre * .8);
+      ctx.fillRect(0, 0, W, H);
+    }
+  },
+};

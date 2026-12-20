@@ -31,6 +31,7 @@ function teinterPeau(peau, fn) {
 const Jeu = {
   canvas: null, ctx: null,
   W: 0, H: 0, s: 1, gy: 0, t: 0,
+  mode3d: false,
 
   etat: 'titre',
   eraIdx: 0, era: null, pal: null, couche: null,
@@ -55,6 +56,7 @@ const Jeu = {
     this.dino = {
       x: 0, y: 0, vy: 0, auSol: true, phase: 0, sq: 0, maintien: 0,
       coyote: 0, tampon: 0, vol: false, mort: false, cligne: 0, battement: 0, monter: false,
+      zw: 0, alt: 0,   /* v1.5 : latéral + altitude du mode 3D (unités monde) */
     };
     this.redim();
     this.setEre(DBG.era || 0);
@@ -62,7 +64,7 @@ const Jeu = {
     this.dino.y = this.gy;
     if (DBG.etat) {
       this.etat = DBG.etat === 'joue' ? 'intro' : DBG.etat;
-      if (DBG.etat === 'joue') this.demarrer(DBG.era !== undefined ? DBG.era + 1 : 1, DBG.dist);
+      if (DBG.etat === 'joue') this.demarrer(DBG.era !== undefined ? DBG.era + 1 : 1, DBG.dist, DBG.mode3d);
       if (DBG.pouvoir) { setTimeout(() => { this.donnerPouvoir(DBG.pouvoir); }, 800); }
     }
   },
@@ -71,9 +73,17 @@ const Jeu = {
     /* v1.4 : photo-réalisme plafonne à 1.25 (le bloom plein écran est
        coûteux en rendu logiciel sur écrans HiDPI) — la douceur photo assume */
     const stOpt = (Save.data && Save.data.opts && (Save.data.opts.style | 0)) || 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, stOpt === 3 ? 1.25 : 1.75);
-    this.dpr = dpr;
+    let dpr = Math.min(window.devicePixelRatio || 1, stOpt === 3 ? 1.25 : 1.75);
+    /* v1.5 : option RÉSOLUTION — plafonne la définition interne du canvas
+       (1080p/720p/540p) : l'image reste étirée plein écran, mais le rendu
+       coûte moins cher — à baisser sur machine peu puissante. */
+    const res = U.clamp((Save.data && Save.data.opts && (Save.data.opts.res | 0)) || 0, 0, 3);
     const w = window.innerWidth, h = window.innerHeight;
+    if (res > 0) {
+      const maxH = [0, 1080, 720, 540][res];
+      dpr = Math.max(0.4, Math.min(dpr, maxH / h));
+    }
+    this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.canvas.style.width = w + 'px';
@@ -203,12 +213,15 @@ const Jeu = {
   },
 
   /* ---------- Lancement ---------- */
-  demarrer(niv, distDepart) {
+  demarrer(niv, distDepart, mode3d) {
+    this.mode3d = !!mode3d;
+    if (this.mode3d && typeof M3D !== 'undefined') M3D.reset();
     this.infini = niv === 'infini';
     this.niveau = this.infini ? 0 : U.clamp(niv, 1, 10);
     this.setEre(this.infini ? 0 : this.niveau - 1);
     const d = this.dino;
     d.y = this.gy; d.vy = 0; d.auSol = true; d.mort = false; d.vol = false; d.maintien = 0; d.sq = 0;
+    d.zw = 0; d.alt = 0;
     this.scrollX = 0; this.dist = distDepart || 0; this.bonusPts = 0; this.piecesRun = 0;
     this.obstacles.length = 0; this.items.length = 0; this.boules.liste.length = 0;
     this.etiquettes.liste.length = 0; this.textes.liste.length = 0;
@@ -237,7 +250,8 @@ const Jeu = {
       this.piecesRun++; Save.data.pieces++;
       const gain = this.pouvoir && this.pouvoir.type === 'licorne' ? 100 : 50;
       this.bonusPts += gain;
-      this.textes.add('+' + gain, this.dino.x + 70 * this.s, this.dino.y - 150 * this.s, '#FFD23F', 42);
+      const p = this.mode3d && typeof M3D !== 'undefined' ? M3D.proj(this.dino.zw, this.dino.alt + 90, 0) : null;
+      this.textes.add('+' + gain, p ? p.x : this.dino.x + 70 * this.s, p ? p.y : this.dino.y - 150 * this.s, '#FFD23F', 42);
       Au.piece();
       if (Save.data.pieces >= 100) this.succes('pieces100');
       return;
@@ -245,8 +259,9 @@ const Jeu = {
     const dur = ITEMS[type].duree;
     this.pouvoir = { type, t: dur, tmax: dur };
     Au.pouvoir();
-    this.particules.etincelle(this.dino.x, this.dino.y - 60 * this.s, 14, this.s, ITEMS[type].couleur);
-    this.textes.add(ITEMS[type].nom + ' !', this.dino.x + 40 * this.s, this.dino.y - 190 * this.s, ITEMS[type].couleur, 40);
+    const p = this.mode3d && typeof M3D !== 'undefined' ? M3D.proj(this.dino.zw, this.dino.alt + 120, 0) : null;
+    this.particules.etincelle(p ? p.x : this.dino.x, p ? p.y : this.dino.y - 60 * this.s, 14, this.s, ITEMS[type].couleur);
+    this.textes.add(ITEMS[type].nom + ' !', p ? p.x + 40 * this.s : this.dino.x + 40 * this.s, p ? p.y - 90 * this.s : this.dino.y - 190 * this.s, ITEMS[type].couleur, 40);
     const d = this.dino;
     if (type === 'ailes' || type === 'licorne') {
       d.vol = true; d.auSol = false;
@@ -268,6 +283,7 @@ const Jeu = {
   /* ---------- Contrôle espace ---------- */
   espaceBas() {
     if (this.etat !== 'joue') return;
+    if (this.mode3d && typeof M3D !== 'undefined') { M3D.espaceBas(); return; }
     const d = this.dino;
     if (d.vol) {
       d.vy = CFG.VOL_IMPULSION * this.s;
@@ -331,7 +347,9 @@ const Jeu = {
         this.ambiance(dt); this.particules.maj(dt);
         if (this.introT > 2.7) { this.etat = 'joue'; }
         break;
-      case 'joue': this.majPartie(dt); break;
+      case 'joue':
+        this.mode3d && typeof M3D !== 'undefined' ? M3D.majPartie(dt) : this.majPartie(dt);
+        break;
       case 'pause': break;
       case 'mort':
         this.mortT += dt; this.carteT += dt;
@@ -555,7 +573,8 @@ const Jeu = {
     // obstacles
     this.prochObst -= dt;
     if (this.prochObst <= 0 && (this.infini || !this.portail)) {
-      this.spawnObstacle();
+      if (this.mode3d && typeof M3D !== 'undefined') M3D.spawnObstacle();
+      else this.spawnObstacle();
       const diff = this.infini ? Math.min(this.dist / 4000, 1) : this.niveau / 10;
       // la difficulté choisie dilate ou resserre l'espacement entre les obstacles
       const base = (U.rand(0.62, 1.25) - diff * 0.28) * difficulte().mult;
@@ -565,7 +584,8 @@ const Jeu = {
     this.prochItem -= dt;
     if (this.prochItem <= 0) {
       this.prochItem = U.rand(4.5, 9);
-      this.spawnItem();
+      if (this.mode3d && typeof M3D !== 'undefined') M3D.spawnItem();
+      else this.spawnItem();
     }
   },
 
@@ -648,7 +668,8 @@ const Jeu = {
     Au.briser();
     this.secousse = Math.max(this.secousse, .35);
     const s = this.s;
-    const cx = o.x + o.w * s / 2, cy = o.y - o.h * s / 2;
+    const p = this.mode3d && typeof M3D !== 'undefined' ? M3D.proj(o.zw, (o.altW || 0) + o.h / 2, o.d) : null;
+    const cx = p ? p.x : o.x + o.w * s / 2, cy = p ? p.y : o.y - o.h * s / 2;
     this.particules.eclat(cx, cy, 12, s, this.pal.accent);
     this.particules.fumee(cx, cy, s);
     this.textes.add('+20', cx, cy - 30 * s, '#FFD23F', 30);
@@ -734,6 +755,12 @@ const Jeu = {
 
   /* ---------- Rendu du monde (partagé par tous les états) ---------- */
   renduMonde() {
+    /* v1.5 : mode 3D — route en perspective + billboards (M3D) */
+    if (this.mode3d && typeof M3D !== 'undefined'
+      && ['joue', 'intro', 'pause', 'mort', 'finNiveau', 'victoire'].includes(this.etat)) {
+      M3D.rendu(this.ctx);
+      return;
+    }
     const ctx = this.ctx, W = this.W, H = this.H, s = this.s, gy = this.gy;
     const nuit = this.nuit;
     const st = Save.data.opts.style | 0;

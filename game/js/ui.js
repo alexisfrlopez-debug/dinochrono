@@ -61,11 +61,13 @@ const UI = {
       const lvl = this.prochainNiveau();
       switch (this.focus) {
         case 0: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl); break;
-        case 1: this.entrer('niveaux'); break;
-        case 2: this.entrer('dinos', Save.data.dino | 0); break;
-        case 3: this.entrer('options'); break;
-        case 4: this.entrer('succes'); break;
-        case 5: this.entrer('aide'); break;
+        case 1: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl, undefined, true); break; /* COURSE 3D */
+        case 2: this.entrer('niveaux'); break;
+        case 3: this.entrer('dinos', Save.data.dino | 0); break;
+        case 4: this.entrer('options'); break;
+        case 5: this.entrer('succes'); break;
+        case 6: this.entrer('aide'); break;
+        case 7: quitterJeu(); break;
       }
       return;
     }
@@ -85,10 +87,11 @@ const UI = {
         case 1: o.difficulte = (((o.difficulte | 0) + 1) % DIFFICULTES.length + DIFFICULTES.length) % DIFFICULTES.length; Save.save(); Au.clic(); break;
         case 2: o.cycle = (((o.cycle | 0) + 1) % CYCLES.length + CYCLES.length) % CYCLES.length; Jeu.nuit = Jeu.facteurNuit(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
         case 3: o.style = (((o.style | 0) + 1) % STYLES.length + STYLES.length) % STYLES.length; Jeu.construireCouches(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
-        case 4: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
-        case 5: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
-        case 6: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
-        case 7: this.entrer('menu'); break;
+        case 4: o.res = (((o.res | 0) + 1) % RESOLUTIONS.length + RESOLUTIONS.length) % RESOLUTIONS.length; Jeu.redim(); Save.save(); Au.clic(); break;
+        case 5: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
+        case 6: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
+        case 7: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
+        case 8: this.entrer('menu'); break;
       }
       return;
     }
@@ -115,15 +118,15 @@ const UI = {
   },
 
   ligneRepetable() {
-    // appui maintenu : vitesse, difficulté, cycle, graphismes, volume
-    return Jeu.etat === 'options' && this.focus <= 4;
+    // appui maintenu : vitesse, difficulté, cycle, graphismes, résolution, volume
+    return Jeu.etat === 'options' && this.focus <= 5;
   },
 
   nbItems() {
     switch (Jeu.etat) {
-      case 'menu': return 6;
+      case 'menu': return 8;      // v1.5 : + COURSE 3D + QUITTER
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
-      case 'options': return 8;
+      case 'options': return 9;  // v1.5 : + RÉSOLUTION
       case 'niveaux': return 11;
       case 'succes': return ACH.length + 1; // succès + RETOUR
       case 'pause': return 3;
@@ -233,7 +236,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, 'APPUYE SUR  ESPACE', W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, 'pour entrer dans la brèche temporelle', W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.4 — une seule touche : ESPACE', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.5 — ESPACE : sauter (+ flèches en course 3D)', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -283,18 +286,20 @@ const UI = {
   rMenu(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.45)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'DINOCHRONO', W / 2, 76 * s, { police: F_LOGO, size: 58, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    Art.txt(ctx, 'DINOCHRONO', W / 2, 66 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
     const w = Math.min(640 * s, W * .8);
-    const h = 78, gap = 13; // hauteurs en unités (menu compact à 6 entrées)
-    const total = 6 * (h + gap) - gap;
-    const y0 = Math.max(H * .17, (H + 96 * s - total * s) / 2);
+    const h = 64, gap = 10; // v1.5 : menu compact à 8 entrées (+ COURSE 3D, + QUITTER)
+    const total = 8 * (h + gap) - gap;
+    const y0 = Math.max(H * .14, (H + 80 * s - total * s) / 2);
     const items = [
       ['JOUER', Save.data.aventureFinie ? 'Course infinie — paradoxe résolu !' : 'Tableau ' + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
+      ['COURSE 3D', 'Nouveau : la même course, vue de face — flèches + saut', '#9B7EFF'],
       ['TABLEAUX', 'Choisir une époque', '#FFB84D'],
       ['MON DINO', 'Adopter un compagnon (' + DINO_SKINS.length + ' disponibles)', peauDino().corps],
-      ['OPTIONS', 'Vitesse, difficulté, jour/nuit, graphismes…', '#7EE0FF'],
+      ['OPTIONS', 'Vitesse, difficulté, graphismes, résolution…', '#7EE0FF'],
       ['SUCCÈS', Object.keys(Save.data.succes).length + ' / ' + ACH.length + ' débloqués', '#4DE1A0'],
       ['AIDE', 'Comment jouer (et pourquoi)', '#C89BFF'],
+      ['QUITTER', 'Sauvegarder et fermer le jeu', '#FF6B6B'],
     ];
     items.forEach((it, i) => {
       this.itemMenu(ctx, s, W / 2, y0 + i * (h + gap) * s, w, i, it[0], it[1], { pastille: it[2], h });
@@ -422,14 +427,16 @@ const UI = {
     const d = DIFFICULTES[U.clamp(o.difficulte | 0, 0, DIFFICULTES.length - 1)];
     const cy = CYCLES[U.clamp(o.cycle | 0, 0, CYCLES.length - 1)];
     const st = STYLES[U.clamp(o.style | 0, 0, STYLES.length - 1)];
+    const rr = resOpt();
     this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'La vitesse du monde sous les pattes', { valeur: vitesseTxt, h: 74 });
     this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, 'DIFFICULTÉ', 'Espacement des obstacles (maintiens pour régler)', { valeur: d.nom, h: 74 });
     this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'CYCLE JOUR/NUIT', 'La nuit tombe en douceur — et change les obstacles', { valeur: cy.nom, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'GRAPHISMES', 'Cartoon, pixel art, réalisme… (maintiens pour parcourir)', { valeur: st.nom, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10', h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non', h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E', h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, 'RETOUR', '', { h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'GRAPHISMES', '5 styles : cartoon, pixel, réalisme, photo, enfant', { valeur: st.nom, h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'RÉSOLUTION', 'Auto / 1080p / 720p / 540p — à baisser si ça rame', { valeur: rr.nom, h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10', h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non', h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E', h: 74 });
+    this.itemMenu(ctx, s, W / 2, y0 + 8 * (h + gap), w, 8, 'RETOUR', '', { h: 74 });
     this.hintBas(ctx, s);
   },
 
@@ -478,10 +485,11 @@ const UI = {
     ligne('ESPACE : sauter — COURT = petit bond, LONG = grand saut', 22, '#FFD23F');
     ligne('Un seul contrôle. Les obstacles volants du haut : ne saute pas !', 23, '#FFF6E3');
     ligne('P : pause — Échap : menu (bonus, pas obligatoire)', 23, '#FFF6E3');
+    ligne('COURSE 3D : flèches ←/→ = esquiver, V = caméra 1re/3e pers.', 21, '#C9BEE0', false);
     ligne('MON DINO : 6 compagnons à adopter (menu principal)', 21, '#C9BEE0', false);
     ligne('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles', 21, '#C9BEE0', false);
-    ligne('CYCLE JOUR/NUIT : la nuit tombe en douceur — obstacles spéciaux au noir', 21, '#C9BEE0', false);
-    ligne("GRAPHISMES : cartoon, pixel art, réalisme, photo-réalisme, dessin d'enfant", 21, '#C9BEE0', false);
+    ligne('RÉSOLUTION (OPTIONS) : baisse-la si ta machine peine — gain de fluidité', 21, '#C9BEE0', false);
+    ligne('QUITTER : depuis le menu principal (plus besoin d\'Alt+F4)', 21, '#C9BEE0', false);
     yy += 8 * s;
     ligne('LES ITEMS BONUS', 28, '#7EE0FF');
     const items = [['piece', 'Pièce : +50 points'], ['ailes', 'Ailes : vole avec ESPACE (8 s)'], ['feu', 'Feu : crache des boules de feu (8 s)'],
@@ -512,14 +520,14 @@ const UI = {
     const w = Math.min(760 * s, W * .9);
     this.panneau(ctx, -w / 2, -170 * s, w, 340 * s, .9);
     if (J.infini) {
-      Art.txt(ctx, 'COURSE INFINIE', 0, -110 * s, { police: F_LOGO, size: 56, fill: '#FFD23F', lw: 10 * s, contour: '#243038', s });
-      Art.txt(ctx, 'Les époques s\'enchaînent. Bonne chance.', 0, -40 * s, { police: F_UI, size: 26, fill: '#FFF6E3', s });
+      Art.txt(ctx, J.mode3d ? 'COURSE INFINIE 3D' : 'COURSE INFINIE', 0, -110 * s, { police: F_LOGO, size: 56, fill: '#FFD23F', lw: 10 * s, contour: '#243038', s });
+      Art.txt(ctx, J.mode3d ? 'Les époques défilent vers toi. Bonne chance.' : 'Les époques s\'enchaînent. Bonne chance.', 0, -40 * s, { police: F_UI, size: 26, fill: '#FFF6E3', s });
     } else {
-      Art.txt(ctx, 'TABLEAU ' + J.niveau + ' / 10', 0, -120 * s, { police: F_UI, gras: true, size: 30, fill: '#FFE9B8', s });
+      Art.txt(ctx, J.mode3d ? 'COURSE 3D — TABLEAU ' + J.niveau + ' / 10' : 'TABLEAU ' + J.niveau + ' / 10', 0, -120 * s, { police: F_UI, gras: true, size: 30, fill: '#FFE9B8', s });
       Art.txt(ctx, J.era.nom, 0, -58 * s, { police: F_LOGO, size: 62, fill: '#FFF6E3', lw: 12 * s, contour: '#243038', s });
       Art.txt(ctx, J.era.titre + ' — ' + J.era.sous, 0, 6 * s, { police: F_UI, size: 26, fill: '#C9BEE0', s });
       Art.txt(ctx, 'Objectif : ' + U.fmt(J.cible) + ' m', 0, 64 * s, { police: F_UI, gras: true, size: 28, fill: J.pal.accent, s });
-      Art.txt(ctx, 'ESPACE pour commencer plus vite', 0, 120 * s, { police: F_UI, size: 20, fill: '#8E80A8', s });
+      Art.txt(ctx, J.mode3d ? 'ESPACE : sauter — ←/→ : esquiver — V : caméra' : 'ESPACE pour commencer plus vite', 0, 120 * s, { police: F_UI, size: 20, fill: '#8E80A8', s });
     }
     ctx.restore();
   },
@@ -558,8 +566,9 @@ const UI = {
     Art.txt(ctx, U.fmt(J.dist) + ' m', W - 30 * s, 74 * s, { police: F_LOGO, size: 42, fill: '#FFE9B8', lw: 8 * s, contour: '#243038', align: 'right', s });
     const rec = J.infini ? 'Record : ' + U.fmt(Save.data.infiniRecord) + ' m' : 'Record : ' + U.fmt(J.recordPts) + ' pts';
     Art.txt(ctx, rec, W - 30 * s, 120 * s, { police: F_UI, gras: true, size: 22, fill: 'rgba(255,246,227,0.95)', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
-    // vitesse + difficulté + style en bas à droite
-    const dTxt = 'Vitesse x' + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court;
+    // vitesse + difficulté + style + vue en bas à droite
+    const dTxt = 'Vitesse x' + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court
+      + (J.mode3d && typeof M3D !== 'undefined' ? '  ·  ' + (M3D.vue ? 'vue 1re pers.' : 'vue 3e pers.') : '');
     Art.txt(ctx, dTxt, W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
     // indicateur cycle jour/nuit (en haut à droite, sous le record)
     {
@@ -587,8 +596,12 @@ const UI = {
         ctx.strokeStyle = 'rgba(255,246,227,0.55)'; ctx.lineWidth = 3 * s; ctx.stroke();
       }
     }
-    // astuce pause
-    if (J.dist < 260) Art.txt(ctx, 'P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
+    // astuce pause / contrôles 3D
+    if (J.mode3d) {
+      if (J.dist < 360) Art.txt(ctx, '←/→ : esquiver — V : caméra — P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
+    } else {
+      if (J.dist < 260) Art.txt(ctx, 'P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
+    }
   },
 
   rVoile(ctx) {
@@ -737,4 +750,19 @@ function pleinEcran(on) {
     if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
     else if (!on && document.exitFullscreen) document.exitFullscreen();
   } catch (e) { }
+}
+
+/* v1.5 — QUITTER : sauvegarde puis fermeture propre (NW.js d'abord,
+   replis navigateur). Depuis l'entrée QUITTER du menu principal. */
+function quitterJeu() {
+  try { Au.musiqueStop(); } catch (e) { }
+  try { Au.clic(); } catch (e) { }
+  Save.save();
+  try {
+    if (window.nw && window.nw.Window) { window.nw.Window.get().close(); return; }
+  } catch (e) { }
+  try {
+    if (window.nw && window.nw.App && window.nw.App.quit) { window.nw.App.quit(); return; }
+  } catch (e) { }
+  window.close();
 }

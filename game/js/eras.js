@@ -433,5 +433,6 @@ const ACH = [
   { id: 'turbo', nom: 'Turbo Pompon', sous: 'Finir un tableau à vitesse 1,5×' },
   { id: 'furie', nom: 'Cœur de Mammouth', sous: 'Finir un tableau en difficulté FURIE' },
   { id: 'chauve_souris', nom: "Chauve-souris d'or", sous: 'Traverser une nuit complète en un seul run' },
+  { id: 'pilote_3d', nom: 'Pilote du paradoxe', sous: 'Atteindre 800 m en course 3D' },
   { id: 'infini3000', nom: 'Sans-fond temporel', sous: '3 000 m en mode infini' },
 ];

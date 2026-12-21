@@ -44,6 +44,9 @@ const Jeu = {
   prochObst: 1.4, prochItem: 4, prochainFeu: 0, prochainAmb: 0, ambType: 'feuilles',
   anachroQueue: [], ligneMort: '', mortT: 0, introT: 0, carteT: 0,
   pouvoir: null, portail: null, secousse: 0, flashEre: 0, tempsSansSauv: 0,
+  /* v1.9 : DÉLIRE GRAPHIQUE (course infinie + palettes qui changent le style)
+     et transitions PROGRESSIVES entre tableaux (course infinie) */
+  delire: false, trans: null, palettesRun: 0, prochPalette: 0, _styleAvant: undefined,
   vus: {}, botAppui: 0,
 
   init(canvas) {
@@ -64,7 +67,7 @@ const Jeu = {
     this.dino.y = this.gy;
     if (DBG.etat) {
       this.etat = DBG.etat === 'joue' ? 'intro' : DBG.etat;
-      if (DBG.etat === 'joue') this.demarrer(DBG.original ? 'original' : (DBG.era !== undefined ? DBG.era + 1 : 1), DBG.dist, DBG.mode3d);
+      if (DBG.etat === 'joue') this.demarrer(DBG.delire ? 'delire' : (DBG.original ? 'original' : (DBG.era !== undefined ? DBG.era + 1 : 1)), DBG.dist, DBG.mode3d);
       if (DBG.pouvoir) { setTimeout(() => { this.donnerPouvoir(DBG.pouvoir); }, 800); }
     }
   },
@@ -105,6 +108,40 @@ const Jeu = {
     this.construireCouches();
     this.calculerPalette(true);
     this.ambType = { prehistoire: 'feuilles', egypte: 'sable', rome: 'feuilles', moyenage: 'feuilles', farwest: 'sable', usines: 'fumee', neon: 'etoiles', ville: 'feuilles', cyberpunk: 'pluie', magique: 'etoiles' }[this.era.id] || 'feuilles';
+  },
+
+  /* v1.9 — transition PROGRESSIVE entre tableaux (course infinie, 2D et 3D).
+     Fini le flash blanc + changement sec : on garde les couches de l'ancienne
+     époque pendant ~2,6 s pendant que celles de la nouvelle fondent par-dessus
+     (cross-fade), et la palette interpole clé par clé — ciel, sol, brume,
+     décors 3D et murets glissent d'un tableau à l'autre. */
+  setEreProgressif(i) {
+    const cible = ((i % ERAS.length) + ERAS.length) % ERAS.length;
+    if (cible === this.eraIdx) return;
+    this.trans = {
+      eraIdx: this.eraIdx,
+      couche: this.couche, coucheNuit: this.coucheNuit,
+      coucheFlou: this.coucheFlou, coucheFlouNuit: this.coucheFlouNuit,
+      palJour: this.palJour,
+      murets: (typeof DECORS3D !== 'undefined' && DECORS3D.MURETS)
+        ? (DECORS3D.MURETS[this.era.id] || DECORS3D.MURETS.prehistoire) : null,
+      t: 0, duree: 2.6,
+    };
+    this.setEre(i);
+  },
+  /* avancement de la transition 0→1 (borné, avant easing) */
+  transK() { return this.trans ? U.clamp(this.trans.t / this.trans.duree, 0, 1) : 1; },
+
+  /* mélange deux palettes jour (hex par hex) pour la transition */
+  melangerPal(a, b, k) {
+    const p = {};
+    for (const cle in a) {
+      const va = a[cle];
+      const vb = (b && b[cle] !== undefined) ? b[cle] : va;
+      if (Array.isArray(va)) p[cle] = va.map((x, j) => hmix(x, Array.isArray(vb) ? vb[j] : x, k));
+      else p[cle] = hmix(va, vb, k);
+    }
+    return p;
   },
 
   /* ---------- Cycle jour/nuit (v1.3) ---------- */
@@ -154,8 +191,13 @@ const Jeu = {
       for (const cle in this.era.pal) p[cle] = nuit[cle];
       return p;
     }
-    const src = this.palJour || (this.era && this.era.pal);
-    if (!src) return null;
+    const src0 = this.palJour || (this.era && this.era.pal);
+    if (!src0) return null;
+    /* v1.9 : pendant une transition d'époque, la palette glisse de
+       l'ancienne (jour) vers la nouvelle — ciel, sol, brume, accent… */
+    const src = (this.trans && this.trans.palJour && this.trans.eraIdx !== this.eraIdx)
+      ? this.melangerPal(this.trans.palJour, this.palJour, U.easeInOut(this.transK()))
+      : src0;
     const p = {};
     for (const cle in src) {
       const v = src[cle];
@@ -211,7 +253,7 @@ const Jeu = {
   /* Palette effective = palette nue + teinte du style. */
   calculerPalette(force) {
     const st = Save.data.opts.style | 0;
-    if (!force && this._palEff && this._palN === this.nuit && this._palSt === st) { this.pal = this._palEff; return; }
+    if (!force && !this.trans && this._palEff && this._palN === this.nuit && this._palSt === st) { this.pal = this._palEff; return; }
     this._palEff = this.ajusterStyle(this.paletteNue(this.nuit), st) || this.palJour;
     this._palN = this.nuit; this._palSt = st;
     this.pal = this._palEff;
@@ -251,6 +293,11 @@ const Jeu = {
 
   /* ---------- Lancement ---------- */
   demarrer(niv, distDepart, mode3d) {
+    /* v1.9 — DÉLIRE GRAPHIQUE : la course infinie qui démarre en CARTOON
+       et change de look : les PALETTES ramassées font tourner les 6 styles
+       (cartoon → pixel → réalisme → photo → enfant → photo animé →…).
+       Le style du joueur est mis de côté au départ puis restitué à la fin. */
+    this.restaurerStyle();
     /* v1.7 — JEU ORIGINAL : le classique monochrome de 2014 (2D uniquement,
        vitesse progressive, nuit alternée toutes les 700 points, sans
        items ni étiquettes — la passe de rendu dédiée est dans main.js). */
@@ -258,7 +305,13 @@ const Jeu = {
     if (this.original) mode3d = false;
     this.mode3d = !!mode3d;
     if (this.mode3d && typeof M3D !== 'undefined') M3D.reset();
-    this.infini = niv === 'infini';
+    this.delire = (niv === 'delire');
+    this.infini = niv === 'infini' || this.delire;
+    if (this.delire) {
+      /* le run démarre TOUJOURS en cartoon, quel que soit le style choisi */
+      this._styleAvant = (Save.data.opts.style | 0);
+      Save.data.opts.style = 0;
+    }
     this.niveau = (this.infini || this.original) ? 0 : U.clamp(niv, 1, 10);
     this.setEre(this.original ? 10 : (this.infini ? 0 : this.niveau - 1));
     const d = this.dino;
@@ -269,6 +322,7 @@ const Jeu = {
     this.etiquettes.liste.length = 0; this.textes.liste.length = 0;
     this.particules.liste.length = 0;
     this.pouvoir = null; this.portail = null; this.secousse = 0;
+    this.trans = null; this.palettesRun = 0; this.prochPalette = U.rand(3.5, 6);
     this.vus = {};
     /* v1.5.1 : départ de l'horloge jour/nuit — tableau : matinée (comme
        toujours) ; course infinie : en fin de matinée du cycle resserré
@@ -291,11 +345,24 @@ const Jeu = {
     if (DBG.vitesse) Save.data.opts.vitesse = U.clamp(DBG.vitesse, .5, 1.5);
     if (DBG.difficulte !== undefined) Save.data.opts.difficulte = U.clamp(DBG.difficulte, 0, 3);
     if (DBG.accel !== undefined) Save.data.opts.accel = !!DBG.accel;
+    if (this.delire && typeof UI !== 'undefined') UI.bandeau(T('DÉLIRE GRAPHIQUE : ramasse les palettes !'), 3.6);
+  },
+
+  /* v1.9 — restitue le style graphique choisi par le joueur après un run
+     DÉLIRE GRAPHIQUE (appelé au lancement de toute autre partie, au retour
+     au menu et à la fermeture du jeu : le cartoon forcé ne "colle" jamais). */
+  restaurerStyle() {
+    if (this._styleAvant === undefined) return;
+    Save.data.opts.style = this._styleAvant;
+    this._styleAvant = undefined;
+    this.delire = false;
+    if (this.era) { this.construireCouches(); this.calculerPalette(true); }
   },
 
   /* ---------- Pouvoirs ---------- */
   donnerPouvoir(type) {
     if (!ITEMS[type]) return;
+    if (type === 'palette') { this.changerStyle(); return; }
     if (type === 'piece') {
       this.piecesRun++; Save.data.pieces++;
       const gain = this.pouvoir && this.pouvoir.type === 'licorne' ? 100 : 50;
@@ -315,10 +382,33 @@ const Jeu = {
     const d = this.dino;
     if (type === 'ailes' || type === 'licorne') {
       d.vol = true; d.auSol = false;
-      if (d.vy > 0) d.vy = -200 * this.s;
+      /* v1.9 : en 3D, le coup de vol au ramassage est en unités monde
+         (assez franc pour décoller — le 2D garde ses pixels × s) */
+      if (d.vy > 0) d.vy = this.mode3d ? -520 : -200 * this.s;
     } else { d.vol = false; }
     if (!Save.data.pouvoirs[type]) { Save.data.pouvoirs[type] = 1; this.succes(type); }
     else Save.data.pouvoirs[type]++;
+  },
+
+  /* v1.9 — DÉLIRE GRAPHIQUE : une PALETTE ramassée fait tourner le style
+     graphique ; couches re-rendues, palette recalculée, monde repeint. */
+  changerStyle() {
+    const st = (((Save.data.opts.style | 0) + 1) % STYLES.length + STYLES.length) % STYLES.length;
+    Save.data.opts.style = st;
+    this.construireCouches();
+    this.calculerPalette(true);
+    this.palettesRun = (this.palettesRun || 0) + 1;
+    Au.pouvoir();
+    const p = this.mode3d && typeof M3D !== 'undefined' ? M3D.proj(this.dino.zw, this.dino.alt + 110, 0) : null;
+    const px = p ? p.x : this.dino.x, py = p ? p.y : this.dino.y - 150 * this.s;
+    /* explosion multicolore : la palette repeint le monde sous vos yeux */
+    for (let i = 0; i < 5; i++) {
+      this.particules.etincelle(px + U.rand(-50, 50) * this.s, py + U.rand(-40, 40) * this.s, 4, this.s,
+        PAL_LICORNE.criniere[i % PAL_LICORNE.criniere.length]);
+    }
+    this.textes.add(T('STYLE : ') + STYLES[st].nom + T(' !'), px + 40 * this.s, py - 60 * this.s, '#FF7AD9', 42);
+    if (typeof UI !== 'undefined') UI.bandeau(T('STYLE : ') + STYLES[st].nom + T(' !'), 2.2);
+    if (this.palettesRun >= 6) this.succes('kaleidoscope');
   },
 
   finPouvoir() {
@@ -375,6 +465,8 @@ const Jeu = {
     this.t += dt;
     if (this.secousse > 0) this.secousse = Math.max(0, this.secousse - dt * 2.2);
     if (this.flashEre > 0) this.flashEre = Math.max(0, this.flashEre - dt * 1.6);
+    /* v1.9 : horloge de la transition progressive d'époque (2D et 3D) */
+    if (this.trans) { this.trans.t += dt; if (this.trans.t >= this.trans.duree) this.trans = null; }
 
     // horloge du cycle jour/nuit (figée en pause / mort / fin de tableau)
     if (['titre', 'menu', 'niveaux', 'dinos', 'options', 'succes', 'aide', 'obstacles', 'intro', 'joue'].includes(this.etat)) {
@@ -582,12 +674,12 @@ const Jeu = {
       else if (this.aVuNuit && this.nuit < .12) { this.aVuNuit = false; this.succes('chauve_souris'); }
     }
 
-    // mode infini : changement d'époque
+    // mode infini : changement d'époque — v1.9 : PROGRESSIF (cross-fade des
+    // couches + palette qui interpole ; plus de flash blanc sec)
     if (this.infini) {
       const ei = Math.floor(this.dist / 2600) % ERAS.length;
       if (ei !== this.eraIdx) {
-        this.setEre(ei);
-        this.flashEre = 1;
+        this.setEreProgressif(ei);
         Au.musique(ei);
         if (typeof UI !== 'undefined') UI.bandeau(T('ÉPOQUE ') + (ei + 1) + ' : ' + this.era.nom, 2.6);
       }
@@ -663,6 +755,15 @@ const Jeu = {
         else this.spawnItem();
       }
     }
+    // v1.9 : PALETTES du DÉLIRE GRAPHIQUE — le bonus qui change le style
+    if (this.delire) {
+      this.prochPalette -= dt;
+      if (this.prochPalette <= 0) {
+        this.prochPalette = U.rand(6, 11);
+        if (this.mode3d && typeof M3D !== 'undefined') M3D.spawnPalette();
+        else this.spawnPalette();
+      }
+    }
   },
 
   spawnObstacle() {
@@ -719,6 +820,21 @@ const Jeu = {
       t: Math.random() * 6,
     };
     // pas d'item dans un obstacle proche
+    for (const o of this.obstacles) {
+      if (Math.abs(o.x - it.x) < 260 * s) return;
+    }
+    this.items.push(it);
+  },
+
+  /* v1.9 — DÉLIRE GRAPHIQUE : la PALETTE, bonus qui fait tourner le style */
+  spawnPalette() {
+    const s = this.s;
+    const it = {
+      type: 'palette',
+      x: this.W + 80 * s,
+      y: this.gy - U.rand(120, 260) * s,
+      t: Math.random() * 6,
+    };
     for (const o of this.obstacles) {
       if (Math.abs(o.x - it.x) < 260 * s) return;
     }
@@ -1086,25 +1202,46 @@ const Jeu = {
   },
 
   defile(ctx, nom, parallax, yBas) {
+    /* v1.9 : pendant une transition d'époque, l'ANCIENNE époque reste
+       affichée pendant que la nouvelle FOND PAR-DESSUS (alpha croissant) —
+       le même scroll, le même parallaxe : les tableaux glissent l'un dans
+       l'autre au lieu de se remplacer d'un coup. */
+    if (this.trans) {
+      const k = U.easeInOut(this.transK());
+      this.dessineCouche(ctx, this.trans.couche, this.trans.coucheNuit,
+        this.trans.coucheFlou, this.trans.coucheFlouNuit, nom, parallax, yBas, 1);
+      if (k > .02) {
+        this.dessineCouche(ctx, this.couche, this.coucheNuit,
+          this.coucheFlou, this.coucheFlouNuit, nom, parallax, yBas, k);
+      }
+      return;
+    }
+    this.dessineCouche(ctx, this.couche, this.coucheNuit,
+      this.coucheFlou, this.coucheFlouNuit, nom, parallax, yBas, 1);
+  },
+
+  dessineCouche(ctx, couche, coucheNuit, coucheFlou, coucheFlouNuit, nom, parallax, yBas, alpha) {
     const st = Save.data.opts.style | 0;
-    const flou = st === 3 && parallax < .5 && this.coucheFlou;
-    const jour = (flou ? this.coucheFlou : this.couche)[nom];
-    const nuitC = (this.nuit > .01 && this.coucheNuit) ? (flou ? this.coucheFlouNuit : this.coucheNuit)[nom] : null;
+    const flou = st === 3 && parallax < .5 && coucheFlou;
+    if (!couche) return;
+    const jour = (flou ? coucheFlou : couche)[nom];
+    const nuitC = (this.nuit > .01 && coucheNuit) ? (flou ? coucheFlouNuit : coucheNuit)[nom] : null;
     if (!jour) return;
+    if (alpha < 1) ctx.globalAlpha = alpha;
     const tw = jour.w;
     let off = (this.scrollX * parallax) % tw;
     if (off < 0) off += tw;
     const y = yBas - jour.h;
     for (let x = -off; x < this.W; x += tw) ctx.drawImage(jour.cv, x, y);
     if (nuitC) {
-      const n = Math.min(1, this.nuit * 1.05);
+      const n = Math.min(1, this.nuit * 1.05) * alpha;
       ctx.globalAlpha = n;
       const tw2 = nuitC.w;
       let off2 = (this.scrollX * parallax) % tw2;
       if (off2 < 0) off2 += tw2;
       const y2 = yBas - nuitC.h;
       for (let x = -off2; x < this.W; x += tw2) ctx.drawImage(nuitC.cv, x, y2);
-      ctx.globalAlpha = 1;
     }
+    ctx.globalAlpha = 1;
   },
 };

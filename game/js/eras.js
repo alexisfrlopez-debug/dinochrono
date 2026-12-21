@@ -475,4 +475,6 @@ const ACH = [
   { id: 'chauve_souris', nom: "Chauve-souris d'or", sous: 'Traverser une nuit complète en un seul run' },
   { id: 'pilote_3d', nom: 'Pilote du paradoxe', sous: 'Atteindre 800 m en course 3D' },
   { id: 'infini3000', nom: 'Sans-fond temporel', sous: '3 000 m en mode infini' },
+  /* v1.9 — DÉLIRE GRAPHIQUE : le tour complet des 6 styles en un seul run */
+  { id: 'kaleidoscope', nom: 'Kaléidoscope', sous: '6 palettes ramassées dans une même course' },
 ];

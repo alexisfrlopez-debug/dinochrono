@@ -72,6 +72,20 @@ const M3D = {
   /* ---------- saut (physique identique au 2D, en unités monde) ---------- */
   espaceBas() {
     const d = Jeu.dino;
+    /* v1.9 : AILES / LICORNE enfin jouables en 3D — ESPACE fait battre
+       des ailes : chaque battement donne un coup de vol, la gravité douce
+       du vol retombe ; au sol, ESPACE redécolle aussitôt. */
+    if (d.vol) {
+      d.vy = CFG.VOL_IMPULSION;
+      d.battement++; d.monter = true;
+      Au.battement();
+      const p = this.proj(d.zw, d.alt + 50, 0);
+      Jeu.particules.add({
+        x: p.x - 20 * Jeu.s, y: p.y - 40 * Jeu.s, vx: -120 * Jeu.s, vy: 60 * Jeu.s,
+        vie: .4, tmax: .4, taille: 6 * Jeu.s, couleur: '#FFFFFF', type: 'etoile',
+      });
+      return;
+    }
     d.tampon = CFG.TAMPON;
     if (!d.auSol && d.coyote <= 0) return;
     this.saut();
@@ -98,20 +112,29 @@ const M3D = {
 
     // ----- physique du saut (constantes CFG partagées, en unités) -----
     d.phase += dt * (6 + J.v / (30 * s));
-    if (d.tampon > 0 && (d.auSol || d.coyote > 0)) { this.saut(); d.tampon = 0; }
-    if (d.vy < 0 && d.maintenu && d.maintien < CFG.MAINTIEN_MAX) {
-      d.maintien += dt; d.vy += CFG.GRAVITE_MAINTENU * dt;
-      if (U.chance(dt * 16)) {
-        const p = this.proj(d.zw, d.alt + 40, 0);
-        J.particules.add({
-          x: p.x + U.rand(-28, 46) * s, y: p.y - U.rand(0, 40) * s,
-          vx: U.rand(-30, 50) * s, vy: -U.rand(120, 220) * s,
-          vie: .38, tmax: .38, taille: U.rand(4, 7) * s,
-          couleur: peauDino().corps, type: 'etoile',
-        });
-      }
-    } else d.vy += CFG.GRAVITE * dt;
-    if (d.vy > 0) d.maintenu = false;
+    if (d.vol) {
+      /* v1.9 : VOL en 3D (ailes / licorne) — même modèle qu'en 2D :
+         gravité douce + plafond ; ESPACE = battement d'ailes. */
+      d.vy += CFG.VOL_GRAVITE * dt;
+      d.monter = false;
+      const plafond = 560;
+      if (d.alt > plafond && d.vy < 0) d.vy = 0;
+    } else {
+      if (d.tampon > 0 && (d.auSol || d.coyote > 0)) { this.saut(); d.tampon = 0; }
+      if (d.vy < 0 && d.maintenu && d.maintien < CFG.MAINTIEN_MAX) {
+        d.maintien += dt; d.vy += CFG.GRAVITE_MAINTENU * dt;
+        if (U.chance(dt * 16)) {
+          const p = this.proj(d.zw, d.alt + 40, 0);
+          J.particules.add({
+            x: p.x + U.rand(-28, 46) * s, y: p.y - U.rand(0, 40) * s,
+            vx: U.rand(-30, 50) * s, vy: -U.rand(120, 220) * s,
+            vie: .38, tmax: .38, taille: U.rand(4, 7) * s,
+            couleur: peauDino().corps, type: 'etoile',
+          });
+        }
+      } else d.vy += CFG.GRAVITE * dt;
+      if (d.vy > 0) d.maintenu = false;
+    }
     /* NB : vy suit la convention écran (négatif = monte) mais alt est une
        ALTITUDE (positif = haut) → l'axe est inversé à l'intégration */
     d.alt -= d.vy * dt;
@@ -219,9 +242,12 @@ const M3D = {
       else if (J.aVuNuit && J.nuit < .12) { J.aVuNuit = false; J.succes('chauve_souris'); }
     }
     if (J.infini) {
+      /* v1.9 : transition PROGRESSIVE d'époque (palette qui interpole,
+         murets et grands décors en fondu — cf. Jeu.setEreProgressif) */
       const ei = Math.floor(J.dist / 2600) % ERAS.length;
       if (ei !== J.eraIdx) {
-        J.setEre(ei); J.flashEre = 1; Au.musique(ei);
+        J.setEreProgressif(ei);
+        Au.musique(ei);
         if (typeof UI !== 'undefined') UI.bandeau(T('ÉPOQUE ') + (ei + 1) + ' : ' + J.era.nom, 2.6);
       }
       if (J.dist >= 3000) J.succes('infini3000');
@@ -279,17 +305,38 @@ const M3D = {
     const J = Jeu;
     let type;
     const r = Math.random();
-    // en 3D : pièces, feu, cornes, sablier (pas d'ailes ni de licorne en v1.5)
+    /* v1.9 : en 3D, TOUT le bestiaire des bonus tombe — AILES et LICORNE
+       comprises. Elles manquaient depuis la v1.5 (le vol 3D n'était pas
+       branché) : ESPACE fait maintenant battre des ailes, et la licorne
+       garde ses étincelles + pièces aimantées en 3D comme en 2D. */
     if (r < .5) type = 'piece';
-    else if (r < .66) type = 'feu';
-    else if (r < .84) type = 'cornes';
-    else type = 'sablier';
+    else if (r < .62) type = 'ailes';
+    else if (r < .74) type = 'feu';
+    else if (r < .85) type = 'cornes';
+    else if (r < .92) type = 'sablier';
+    else type = 'licorne';
     const haut = U.chance(.5);
     const it = {
       type,
       d: this.SPAWN_D,
       zw: U.rand(-.8, .8) * this.TRACK_HW * .85,
       altW: haut ? U.rand(200, 300) : U.rand(90, 150),
+      t: Math.random() * 6,
+    };
+    for (const o of J.obstacles) {
+      if (Math.abs(o.d - it.d) < 260 && Math.abs(o.zw - it.zw) < 200) return;
+    }
+    J.items.push(it);
+  },
+
+  /* v1.9 — DÉLIRE GRAPHIQUE en 3D aussi : la PALETTE qui change le style */
+  spawnPalette() {
+    const J = Jeu;
+    const it = {
+      type: 'palette',
+      d: this.SPAWN_D,
+      zw: U.rand(-.8, .8) * this.TRACK_HW * .85,
+      altW: U.rand(90, 240),
       t: Math.random() * 6,
     };
     for (const o of J.obstacles) {
@@ -325,7 +372,15 @@ const M3D = {
     const H = 44, WW = 26, L2 = 150;      // hauteur / épaisseur / segment (unités)
     const u = this.u;
     const mixN = (c) => nuit > 0 ? hmix(c, '#242C50', .62 * nuit) : c;
-    const c1 = mixN(conf.c1), c2 = mixN(conf.c2), cH = mixN(conf.haut);
+    /* v1.9 : pendant une transition d'époque, la MATIÈRE des murets glisse
+       de l'ancienne couleur vers la nouvelle (pierre → sable → bois…) */
+    let c1 = conf.c1, c2 = conf.c2, cH = conf.haut;
+    if (Jeu.trans && Jeu.trans.murets) {
+      const k = U.easeInOut(Jeu.transK());
+      const anc = Jeu.trans.murets;
+      c1 = hmix(anc.c1, c1, k); c2 = hmix(anc.c2, c2, k); cH = hmix(anc.haut, cH, k);
+    }
+    const c1M = mixN(c1), c2M = mixN(c2), cHM = mixN(cH);
     const kMin = Math.floor((u - L2) / L2), kMax = Math.ceil((u + this.FOG_D + 500) / L2);
     for (let k = kMax; k >= kMin; k--) {                // loin → près
       const d1 = k * L2 - u, d2 = d1 + L2;
@@ -333,7 +388,7 @@ const M3D = {
       const a = Math.max(0, d1), b = d2;
       const fogA = this.fog((a + b) / 2);
       if (fogA <= .02) continue;
-      const coul = (k & 1) ? c1 : c2;
+      const coul = (k & 1) ? c1M : c2M;
       for (const cote of [-1, 1]) {
         const xi = cote * this.TRACK_HW, xo = cote * (this.TRACK_HW + WW);
         const p1 = this.proj(xi, 0, a), p2 = this.proj(xi, 0, b);
@@ -347,7 +402,7 @@ const M3D = {
         ctx.closePath(); ctx.fill();
         /* dessus du muret (visible, caméra plus haute) */
         const q3 = this.proj(xo, H, b), q4 = this.proj(xo, H, a);
-        ctx.fillStyle = cH;
+        ctx.fillStyle = cHM;
         ctx.beginPath();
         ctx.moveTo(p4.x, p4.y); ctx.lineTo(p3.x, p3.y);
         ctx.lineTo(q3.x, q3.y); ctx.lineTo(q4.x, q4.y);
@@ -417,19 +472,34 @@ const M3D = {
      Les silhouettes qu'on voit en FOND dans les modes 2D — volcans,
      pyramides, châteaux, usines, mégatours… — cette fois vus DE FACE et
      posés au-delà des murets, à l'échelle pk(d) : ils GRANDISSENT à mesure
-     qu'ils se rapprochent de la caméra, puis s'estompent dans la brume. */
+     qu'ils se rapprochent de la caméra, puis s'estompent dans la brume.
+     v1.9 : pendant une transition d'époque, les silhouettes de l'ANCIENNE
+     époque s'effacent pendant que celles de la nouvelle fondent (deux
+     passes en alpha croisé — les sprites pré-rendus restant en cache). */
   dessineGrandsDecors(ctx, pal) {
     if (typeof DECORS3D === 'undefined') return;
+    if (Jeu.trans) {
+      const k = U.easeInOut(Jeu.transK());
+      this.passGrandsDecors(ctx, pal, Jeu.trans.eraIdx, 1 - k);
+      this.passGrandsDecors(ctx, pal, Jeu.eraIdx, k);
+    } else {
+      this.passGrandsDecors(ctx, pal, Jeu.eraIdx, 1);
+    }
+  },
+
+  passGrandsDecors(ctx, pal, eraIdx, alphaMul) {
+    if (alphaMul <= .02) return;
     const J = Jeu, u = this.u;
     const st = Save.data.opts.style | 0;
     const nq = Math.round(J.nuit * 12) / 12;   // nuit quantifiée (clé de cache)
+    const eraId = (ERAS[eraIdx] || J.era).id;
     const KD = 500;
     const k0 = Math.floor(u / KD), k1 = k0 + Math.ceil((this.FOG_D + 700) / KD);
     for (let k = k1; k >= k0; k--) {                     // loin → près
       for (const cote of [-1, 1]) {
-        const hsh = (((k * 2654435761) ^ (J.eraIdx * 131) ^ (cote > 0 ? 0x9E3779B1 : 0x7BF39A21)) >>> 0);
+        const hsh = (((k * 2654435761) ^ (eraIdx * 131) ^ (cote > 0 ? 0x9E3779B1 : 0x7BF39A21)) >>> 0);
         if ((hsh % 9) < 1) continue;                      // espacement irrégulier léger
-        const ent = DECORS3D.tirer(J.era.id, hsh >>> 3);
+        const ent = DECORS3D.tirer(eraId, hsh >>> 3);
         if (!ent) continue;
         /* v1.6.2 : latéralisation dépendant de la LARGEUR du sprite — un
            grand décor plus large que sa marge latérale recouvrait visuellement
@@ -454,7 +524,7 @@ const M3D = {
         const spr = DECORS3D.sprite(ent, st, nq);
         const kk = sc / spr.sc0;
         ctx.save();
-        ctx.globalAlpha = fogA;
+        ctx.globalAlpha = fogA * alphaMul;
         ctx.translate(p.x, p.y);
         try {
           const W2 = spr.cv.width, H2 = spr.cv.height;

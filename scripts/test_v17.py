@@ -78,7 +78,7 @@ with sync_playwright() as p:
     ctx, pg = nouvelle()
     pg.goto(f'{BASE}?etat=menu')
     pg.wait_for_timeout(900)
-    pg.evaluate('UI.focus = 2; UI.valider()')   # JEU ORIGINAL
+    pg.evaluate('UI.focus = 3; UI.valider()')   # JEU ORIGINAL (v1.9 : DÉLIRE GRAPHIQUE s'insère en 2)
     pg.wait_for_timeout(3200)
     r = pg.evaluate("({etat: Jeu.etat, original: Jeu.original, era: Jeu.era.id, infini: Jeu.infini, mode3d: Jeu.mode3d, nbItems: Jeu.items.length})")
     check('menu → JEU ORIGINAL : partie lancée', r['etat'] in ('intro', 'joue') and r['original'] and r['era'] == 'original' and not r['infini'] and not r['mode3d'], r)
@@ -112,10 +112,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(150)
     check('bestiaire : retour au menu (maintien)', pg.evaluate('UI.valider(); Jeu.etat') == 'menu')
     # depuis le menu : entrée 4 = OBSTACLES
-    pg.evaluate('UI.entrer("menu"); UI.focus=4; UI.valider()')
+    pg.evaluate('UI.entrer("menu"); UI.focus=5; UI.valider()')
     pg.wait_for_timeout(400)
     check('menu → OBSTACLES', pg.evaluate('Jeu.etat') == 'obstacles')
-    check('menu à 10 entrées (v1.7)', pg.evaluate('Jeu.etat="menu"; UI.nbItems()') == 10)
+    check('menu à 11 entrées (v1.9)', pg.evaluate('Jeu.etat="menu"; UI.nbItems()') == 11)
     ctx.close()
 
     # erreurs JS globales

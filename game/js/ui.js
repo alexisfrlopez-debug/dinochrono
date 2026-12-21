@@ -10,6 +10,9 @@ const UI = {
 
   /* ---------- Navigation un bouton ---------- */
   entrer(etat, focus) {
+    /* v1.9 : retour au menu = fin de course DÉLIRE GRAPHIQUE → on restitue
+       le style graphique choisi par le joueur (no-op sinon) */
+    if (etat === 'menu' && typeof Jeu !== 'undefined') Jeu.restaurerStyle();
     Jeu.etat = etat;
     this.focus = focus || 0; this.bas = false; this.maintienT = 0; this.dejaValide = false;
     Au.clic();
@@ -65,14 +68,15 @@ const UI = {
       switch (this.focus) {
         case 0: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl); break;
         case 1: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl, undefined, true); break; /* COURSE 3D */
-        case 2: Jeu.demarrer('original'); break; /* v1.7 : JEU ORIGINAL */
-        case 3: this.entrer('niveaux'); break;
-        case 4: this.entrer('obstacles'); break; /* v1.7 : BESTIAIRE */
-        case 5: this.entrer('dinos', Save.data.dino | 0); break;
-        case 6: this.entrer('options'); break;
-        case 7: this.entrer('succes'); break;
-        case 8: this.entrer('aide'); break;
-        case 9: quitterJeu(); break;
+        case 2: Jeu.demarrer('delire'); break; /* v1.9 : DÉLIRE GRAPHIQUE */
+        case 3: Jeu.demarrer('original'); break; /* v1.7 : JEU ORIGINAL */
+        case 4: this.entrer('niveaux'); break;
+        case 5: this.entrer('obstacles'); break; /* v1.7 : BESTIAIRE */
+        case 6: this.entrer('dinos', Save.data.dino | 0); break;
+        case 7: this.entrer('options'); break;
+        case 8: this.entrer('succes'); break;
+        case 9: this.entrer('aide'); break;
+        case 10: quitterJeu(); break;
       }
       return;
     }
@@ -122,7 +126,7 @@ const UI = {
     if (e === 'pause') {
       switch (this.focus) {
         case 0: Jeu.etat = 'joue'; Au.ensure(); this.bas = false; break;
-        case 1: Jeu.demarrer(Jeu.original ? 'original' : (Jeu.infini ? 'infini' : Jeu.niveau), undefined, Jeu.mode3d); break;
+        case 1: Jeu.demarrer(Jeu.original ? 'original' : (Jeu.delire ? 'delire' : (Jeu.infini ? 'infini' : Jeu.niveau)), undefined, Jeu.mode3d); break;
         case 2: Au.musiqueStop(); this.entrer('menu'); break;
       }
     }
@@ -136,7 +140,7 @@ const UI = {
 
   nbItems() {
     switch (Jeu.etat) {
-      case 'menu': return 10;     // v1.7 : + JEU ORIGINAL + OBSTACLES
+      case 'menu': return 11;     // v1.9 : + DÉLIRE GRAPHIQUE
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
       case 'options': return 11; // v1.7 : + ACCÉLÉRATION, + LANGUE
       case 'niveaux': return 11;
@@ -149,8 +153,9 @@ const UI = {
   prochainNiveau() { return U.clamp(Save.data.debloque, 1, 10); },
 
   /* v1.5.3 : rejouer conserve le mode 3D de la partie perdue ;
-     v1.7 : rejouer conserve AUSSI le JEU ORIGINAL */
-  rejouer() { Jeu.demarrer(Jeu.original ? 'original' : (Jeu.infini ? 'infini' : Jeu.niveau), undefined, Jeu.mode3d); },
+     v1.7 : rejouer conserve AUSSI le JEU ORIGINAL ;
+     v1.9 : et le DÉLIRE GRAPHIQUE */
+  rejouer() { Jeu.demarrer(Jeu.original ? 'original' : (Jeu.delire ? 'delire' : (Jeu.infini ? 'infini' : Jeu.niveau)), undefined, Jeu.mode3d); },
   niveauSuivant() {
     if (Jeu.niveau >= 10) this.entrer('menu');
     else Jeu.demarrer(Jeu.niveau + 1, undefined, Jeu.mode3d);
@@ -258,7 +263,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.8.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.9.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -312,12 +317,13 @@ const UI = {
     ctx.fillStyle = 'rgba(18,10,34,0.45)'; ctx.fillRect(0, 0, W, H);
     Art.txt(ctx, 'DINOCHRONO', W / 2, 66 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
     const w = Math.min(640 * s, W * .8);
-    const h = 64, gap = 10; // v1.7 : menu à 10 entrées (+ JEU ORIGINAL, + OBSTACLES)
-    const total = 10 * (h + gap) - gap;
-    const y0 = Math.max(H * .14, (H + 80 * s - total * s) / 2);
+    const h = 62, gap = 9; // v1.9 : menu à 11 entrées (+ DÉLIRE GRAPHIQUE)
+    const total = 11 * (h + gap) - gap;
+    const y0 = Math.max(H * .12, (H + 60 * s - total * s) / 2);
     const items = [
       [T('JOUER'), Save.data.aventureFinie ? T('Course infinie — paradoxe résolu !') : T('Tableau ') + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
       [T('COURSE 3D'), T('Nouveau : la même course, vue de face — flèches + saut'), '#9B7EFF'],
+      [T('DÉLIRE GRAPHIQUE'), T('Course infinie version cartoon — ramasse les PALETTES qui changent le style'), '#FF7AD9'],
       [T('JEU ORIGINAL'), T('Le grand classique de 2014, sans connexion ni couleurs'), '#B8BDC4'],
       [T('TABLEAUX'), T('Choisir une époque'), '#FFB84D'],
       [T('OBSTACLES'), T('Le bestiaire illustré des 10 époques'), '#FF9E6B'],
@@ -619,7 +625,9 @@ const UI = {
     ligne(T("Un seul contrôle. Les obstacles volants du haut : ne saute pas !"), 23, '#FFF6E3');
     ligne(T('P : pause — Échap : menu (bonus, pas obligatoire)'), 23, '#FFF6E3');
     ligne(T('COURSE 3D : flèches ←/→ = esquiver, V = caméra 1re/3e pers.'), 21, '#C9BEE0', false);
+    ligne(T('AILES/LICORNE en 3D : ESPACE fait battre des ailes !'), 21, '#C9BEE0', false);
     ligne(T('JEU ORIGINAL (menu) : le classique de 2014, monochrome et sans pitié'), 21, '#C9BEE0', false);
+    ligne(T('DÉLIRE GRAPHIQUE (menu) : course infinie cartoon — les palettes changent le style'), 21, '#C9BEE0', false);
     ligne(T('MON DINO : 6 compagnons à adopter (menu principal)'), 21, '#C9BEE0', false);
     ligne(T('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles'), 21, '#C9BEE0', false);
     ligne(T('RÉSOLUTION (OPTIONS) : baisse-la si ta machine peine — gain de fluidité'), 21, '#C9BEE0', false);
@@ -627,7 +635,8 @@ const UI = {
     yy += 8 * s;
     ligne(T('LES ITEMS BONUS'), 28, '#7EE0FF');
     const items = [['piece', T('Pièce : +50 points')], ['ailes', T('Ailes : vole avec ESPACE (8 s)')], ['feu', T('Feu : crache des boules de feu (8 s)')],
-    ['cornes', T('Cornes : fonce et brise les obstacles (8 s)')], ['licorne', T('Licorne : vol + invincible + pièces aimantées (10 s)')], ['sablier', T('Sablier : le temps fait une sieste (6 s)')]];
+    ['cornes', T('Cornes : fonce et brise les obstacles (8 s)')], ['licorne', T('Licorne : vol + invincible + pièces aimantées (10 s)')], ['sablier', T('Sablier : le temps fait une sieste (6 s)')],
+    ['palette', T('Palette : change le style graphique (mode DÉLIRE GRAPHIQUE)')]];
     items.forEach(([k, t]) => {
       ctx.save(); ctx.translate(W / 2 - 200 * s, yy); ctx.scale(.5, .5);
       ItemsArt.icone(ctx, k, s, J.t); ctx.restore();
@@ -692,7 +701,12 @@ const UI = {
     }
     // tableau + progression
     const milieu = W / 2;
-    Art.txt(ctx, J.original ? T('JEU ORIGINAL') : (J.infini ? T('COURSE INFINIE') : T('TABLEAU ') + J.niveau + ' - ' + J.era.nom), milieu, 42 * s, { police: F_UI, gras: true, size: 25, fill: '#FFF6E3', lw: 6 * s, contour: '#243038', s });
+    Art.txt(ctx, J.original ? T('JEU ORIGINAL') : (J.delire ? T('DÉLIRE GRAPHIQUE') : (J.infini ? T('COURSE INFINIE') : T('TABLEAU ') + J.niveau + ' - ' + J.era.nom)), milieu, 42 * s, { police: F_UI, gras: true, size: 25, fill: '#FFF6E3', lw: 6 * s, contour: '#243038', s });
+    /* v1.9 : DÉLIRE — le style courant + les palettes ramassées, en clair */
+    if (J.delire) {
+      const stTxt = T('STYLE : ') + styleOpt().court + '  ×  ' + (J.palettesRun || 0);
+      Art.txt(ctx, stTxt, W - 30 * s, 196 * s, { police: F_UI, gras: true, size: 22, fill: '#FF7AD9', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
+    }
     if (!J.infini && !J.original) {
       const bw = Math.min(430 * s, W * .4);
       const k = U.clamp(J.dist / J.cible, 0, 1);
@@ -895,6 +909,7 @@ function pleinEcran(on) {
 /* v1.5 — QUITTER : sauvegarde puis fermeture propre (NW.js d'abord,
    replis navigateur). Depuis l'entrée QUITTER du menu principal. */
 function quitterJeu() {
+  try { if (typeof Jeu !== 'undefined') Jeu.restaurerStyle(); } catch (e) { }   // v1.9 : le style du joueur ne doit jamais rester « cartoon forcé »
   try { Au.musiqueStop(); } catch (e) { }
   try { Au.clic(); } catch (e) { }
   Save.save();

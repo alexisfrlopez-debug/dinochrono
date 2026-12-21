@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.8.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.9.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,25 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.9 :
++ DÉLIRE GRAPHIQUE (nouveau mode, menu principal) — la course infinie
+  version CARTOON au départ : des PALETTES magiques apparaissent en
+  course et chaque ramassage REPEINT le monde dans le style suivant
+  — pixel art, réalisme, photo, dessin d'enfant, photo animé, puis
+  retour au cartoon. Le style choisi dans les OPTIONS est mis de
+  côté au départ et restitué à la fin de la course. Succès
+  « KALÉIDOSCOPE » : ramasser 6 palettes dans une même course.
++ BONUS 3D COMPLETS — les AILES et la LICORNE manquaient à l'appel
+  en course 3D : elles tombent désormais comme les autres bonus, et
+  ESPACE fait battre des ailes (gravité douce du vol + plafond),
+  comme en 2D.
++ TRANSITIONS PROGRESSIVES — en course infinie (2D et 3D), le
+  changement de tableau n'est plus un flash blanc sec : les décors
+  de l'ancienne époque fondent pendant que ceux de la nouvelle
+  apparaissent (~3 s), la palette (ciel, sol, brume) interpole en
+  continu, et en 3D la matière des murets et les grands décors
+  glissent d'une époque à l'autre.
 
 NOUVEAUTÉS 1.8 :
 + IMAGES 100 % LIBRES — le style « PHOTO ANIMÉ » abandonne les photos

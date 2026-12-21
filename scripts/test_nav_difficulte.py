@@ -32,13 +32,13 @@ with sync_playwright() as p:
     st = page.evaluate('Jeu.etat')
     check('titre -> menu', st == 'menu', st)
 
-    # 2. focus OPTIONS (6 taps depuis JOUER : 0→1→2→3→4→5→6 — menu v1.7+ à 10
-    #    entrées : JOUER 0, COURSE 3D 1, JEU ORIGINAL 2, TABLEAUX 3, OBSTACLES 4,
-    #    MON DINO 5, OPTIONS 6) puis hold = valider
-    for _ in range(6):
+    # 2. focus OPTIONS (7 taps depuis JOUER : 0→1→…→7 — menu v1.9 à 11 entrées :
+    #    JOUER 0, COURSE 3D 1, DÉLIRE GRAPHIQUE 2, JEU ORIGINAL 3, TABLEAUX 4,
+    #    OBSTACLES 5, MON DINO 6, OPTIONS 7) puis hold = valider
+    for _ in range(7):
         page.keyboard.press('Space'); page.wait_for_timeout(120)
     f = page.evaluate('UI.focus')
-    check('focus sur OPTIONS', f == 6, f'focus={f}')
+    check('focus sur OPTIONS', f == 7, f'focus={f}')
     page.keyboard.down('Space'); page.wait_for_timeout(600); page.keyboard.up('Space')
     page.wait_for_timeout(200)
     st = page.evaluate('Jeu.etat')

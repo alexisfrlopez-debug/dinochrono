@@ -1,6 +1,34 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.8.0 : LICENCE PolyForm Noncommercial (gratuit non commercial / payant commercial) + PHOTO ANIMÉ 100 % CC0 avec DINO ARTICULÉ stop-motion + obstacles 2D qui regardent le dino / 3D tous DE FACE + brume d'horizon en arrière-plan + bestiaire/flèches, fautes et tests corrigés.**
+**Dernière mise à jour : 21/12/2026 — v1.9.0 : MODE DÉLIRE GRAPHIQUE (course cartoon + PALETTES qui font tourner les 6 styles) + BONUS 3D COMPLETS (ailes + licorne enfin en course 3D, vol au battement d'ESPACE) + TRANSITIONS PROGRESSIVES entre tableaux en course infinie (2D et 3D).**
+
+## ✅ v1.9.0 livrée (21/12/2026)
+**Trois demandes client livrées** — (1) *DÉLIRE GRAPHIQUE* : nouveau mode du
+menu (11 entrées) — la course infinie qui **démarre en CARTOON**, avec des
+**PALETTES** bonus à ramasser qui **repeignent le monde** au style suivant
+(cartoon → pixel → réalisme → photo → enfant → photo animé → cartoon…)
+(`Jeu.demarrer('delire')`, item `palette`, `Jeu.changerStyle()`, HUD
+« STYLE : … », succès **KALÉIDOSCOPE**, i18n FR/EN complète ; le style du
+joueur est mis de côté au départ et **restitué** au menu/autre partie/QUITTER
+via `Jeu.restaurerStyle()` ; debug `?delire=1&etat=joue`). (2) *BONUS 3D* :
+les **ailes et la licorne** manquaient depuis la v1.5 (spawn exclu + vol
+non branché) — distribution 3D alignée sur la 2D (les 6 bonus tombent) et
+**vol 3D** : ESPACE = battement d'ailes (gravité douce + plafond 560 u +
+redécollage au sol). (3) *TRANSITIONS PROGRESSIVES* : en course infinie
+(2D, 3D et délire), `Jeu.setEreProgressif()` capture couches/palette/
+murets de l'ancienne époque puis fond la nouvelle pendant ~2,6 s —
+cross-fade des couches de parallaxe, palette interpolée couleur par
+couleur (ciel/sol/brume/accent), matière des murets et grands décors 3D en
+fondu, **plus de flash blanc**. Vérifs : `scripts/test_v19.py` (33 contrôles)
+**TOUS LES TESTS PASSENT** ; régression complète OK (v17, v15, dinos,
+nav_difficulte, rejouer_3d, saut, styles_v16, antiplantage 14/14,
+difficulte, verif_cycle_court — suites menu recalées sur 11 entrées) ;
+captures + revue VLM (menu 11 entrées, palette en cartoon, pixel/
+réalisme/photo animé sans glitch, cross-fade volcans+pyramides, 3D ailes
+en vol avec ombre, licorne en vol) ; FPS 1080p : délire 60, transitions
+60 (57 à vitesse 1,5), 3D 59-60. Ex : NSIS 1.9.0.0, release GitHub
+v1.9.0, dossier Drive « Livrables v1.9.0 », zip source v1.9.0, LISEZMOI
++ README à jour. Cahier : `docs/TACHES-v1.9.md`.
 
 ## ✅ v1.8.0 livrée (21/12/2026)
 **Cinq demandes client livrées** — (1) *LICENCE* : **PolyForm

@@ -474,6 +474,9 @@ const ITEMS = {
   cornes: { nom: 'Cornes de Dracosaure', couleur: '#FF5E7E', duree: 8 },
   licorne: { nom: 'Licorne Étoilée', couleur: '#C89BFF', duree: 10 },
   sablier: { nom: 'Chrono-Sieste', couleur: '#6FDCFF', duree: 6 },
+  /* v1.9 — DÉLIRE GRAPHIQUE : la palette ramassée change le style graphique
+     (bonus instantané, pas de durée : le monde est repeint à la volée) */
+  palette: { nom: 'Palette Magique', couleur: '#FF7AD9' },
 };
 
 const ItemsArt = {
@@ -538,6 +541,24 @@ const ItemsArt = {
         Art.poly(ctx, [[-9 * s, -17 * s], [9 * s, -17 * s], [-9 * s, 17 * s], [9 * s, 17 * s]], U.hexA('#6FDCFF', .35), null);
         Art.tri(ctx, 0, 2 * s, 16 * s, 12 * s, '#FFD23F', '#241D33', 2 * s);
         Art.tri(ctx, 0, -4 * s, 16 * s, -12 * s, '#FFD23F', '#241D33', 2 * s);
+        break;
+      }
+      case 'palette': {
+        /* v1.9 : la palette du peintre — planchette ovale + pâtées de
+           couleur qui tournent + coup de pinceau : impossible à manquer */
+        Art.ell(ctx, 0, 0, 22 * s, 17 * s, '#F4ECD9', '#241D33', 2.6 * s);
+        Art.ell(ctx, 10 * s, 8 * s, 6 * s, 5 * s, '#241D33', null);       // trou de pouce
+        const cols = PAL_LICORNE.criniere;
+        for (let i = 0; i < 5; i++) {
+          const a = t * 1.4 + i * Math.PI * 2 / 5;
+          Art.circ(ctx, Math.cos(a) * 11 * s - 4 * s, Math.sin(a) * 9 * s - 4 * s, 4 * s, cols[i], '#241D33', 1.6 * s);
+        }
+        /* coup de pinceau léger sous la planchette */
+        ctx.save();
+        ctx.rotate(-.35);
+        Art.rr(ctx, -20 * s, 16 * s, 26 * s, 5 * s, 2.5 * s, cols[2], null);
+        Art.rr(ctx, -14 * s, 23 * s, 18 * s, 3 * s, 1.5 * s, U.hexA(cols[4], .7), null);
+        ctx.restore();
         break;
       }
     }

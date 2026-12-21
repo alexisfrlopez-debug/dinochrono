@@ -94,6 +94,14 @@ I18N.EN = {
   'COURSE 3D': '3D RACE',
   'JEU ORIGINAL': 'ORIGINAL GAME',
   'JEU ORIGINAL (menu) : le classique de 2014, monochrome et sans pitié': 'ORIGINAL GAME (menu): the 2014 classic, monochrome and merciless',
+  'DÉLIRE GRAPHIQUE': 'STYLE ROULETTE',
+  'Course infinie version cartoon — ramasse les PALETTES qui changent le style': 'Endless run in cartoon — grab the PALETTES that switch the art style',
+  'DÉLIRE GRAPHIQUE : ramasse les palettes !': 'STYLE ROULETTE: grab the palettes!',
+  'STYLE : ': 'STYLE: ',
+  ' !': '!',
+  'AILES/LICORNE en 3D : ESPACE fait battre des ailes !': 'WINGS/UNICORN in 3D: SPACE flaps the wings!',
+  'DÉLIRE GRAPHIQUE (menu) : course infinie cartoon — les palettes changent le style': 'STYLE ROULETTE (menu): cartoon endless run — palettes switch the style',
+  'Palette : change le style graphique (mode DÉLIRE GRAPHIQUE)': 'Palette: switches the art style (STYLE ROULETTE mode)',
   'TABLEAUX': 'LEVELS',
   'OBSTACLES': 'OBSTACLES',
   'Le bestiaire illustré des 10 époques': 'The illustrated bestiary of the 10 eras',
@@ -570,6 +578,7 @@ const ITEMS_EN = {
   cornes: { nom: 'Dracosaur Horns' },
   licorne: { nom: 'Starlit Unicorn' },
   sablier: { nom: 'Chrono-Nap' },
+  palette: { nom: 'Magic Palette' },
 };
 const ACH_EN = [
   { nom: 'One small hop for a dino', sous: 'One giant leap for time' },
@@ -587,6 +596,7 @@ const ACH_EN = [
   { nom: 'Golden Bat', sous: 'Survive a full night in one run' },
   { nom: 'Paradox Pilot', sous: 'Reach 800 m in a 3D race' },
   { nom: 'Bottomless Time', sous: '3,000 m in endless mode' },
+  { nom: 'Kaleidoscope', sous: '6 palettes in one run' },
 ];
 const DIFFICULTES_EN = [
   { nom: 'STROLL', court: 'Stroll', sous: 'Obstacles far apart — perfect for sightseeing' },

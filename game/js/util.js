@@ -193,5 +193,6 @@ const DBG = (() => {
   if (q.has('lang')) o.lang = (q.get('lang') === 'en') ? 'en' : 'fr';
   if (q.has('accel')) o.accel = q.get('accel') !== '0';
   if (q.has('original')) o.original = true;
+  if (q.has('delire')) o.delire = true;   /* v1.9 : lancement direct du DÉLIRE GRAPHIQUE */
   return o;
 })();

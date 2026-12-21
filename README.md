@@ -21,6 +21,16 @@ public (**CC0**).
 - **10 tableaux** : Préhistoire, Égypte, Rome, Moyen Âge, Far West, Belle
   Vapeur, Années Néon, Époque actuelle, Néo-City 2199, Royaume magique —
   puis **Course infinie** débloquée à la fin de l'aventure.
+- **DÉLIRE GRAPHIQUE (v1.9)** : menu principal → la course infinie version
+  **cartoon**, où des **palettes magiques** à ramasser **repeignent le monde**
+  au style suivant (pixel art, réalisme, photo, dessin d'enfant, photo animé,
+  puis retour au cartoon) — le style choisi dans les OPTIONS est restitué à la
+  fin de la course. Succès « Kaléidoscope » : 6 palettes dans une même course.
+- **Bonus 3D complets (v1.9)** : **ailes** et **licorne** tombent enfin en
+  course 3D, avec le vol au battement d'ESPACE (gravité douce + plafond).
+- **Transitions progressives (v1.9)** : en course infinie (2D et 3D), les
+  tableaux se fondent l'un dans l'autre — cross-fade des décors, palette
+  (ciel, sol, brume), murets et grands décors 3D interpolés, plus de flash.
 - **JEU ORIGINAL (v1.7)** : le grand classique « offline » de 2014 jouable
   depuis le menu — désert monochrome pixelisé, accélération progressive,
   nuit alternée toutes les 700 points, record « HI » dédié.
@@ -136,6 +146,14 @@ and English** (Options > LANGUAGE).
 - **6 graphic styles** (cartoon, pixel art, realistic, photorealistic, kid's
   drawing, photo animé) and a **3D perspective race** (arrows + jump, 1st/3rd
   person camera).
+- **Style Roulette mode (v1.9)**: the endless run that starts in cartoon and
+  gets REPAINTED on the fly — grab magic palettes to cycle the six art styles;
+  success "Kaleidoscope" for 6 palettes in one run.
+- **Full 3D power-ups (v1.9)**: wings and unicorn now drop in the 3D race too,
+  with SPACE flapping flight.
+- **Progressive era transitions (v1.9)**: in endless mode (2D & 3D) the eras
+  cross-fade into one another (scenery, sky, ground, walls) instead of
+  hard-cutting with a white flash.
 - **License (v1.8)**: PolyForm Noncommercial 1.0.0 — free for any
   noncommercial use (playing, copying, sharing); commercial use requires a
   paid license from the author. The photo animé images are original CC0

@@ -147,6 +147,11 @@ pour réseaux sociaux ».
 
 ## Livraison
 
-Ex : NSIS 1.11.0.0 à recompiler (cf. `scripts/recompiler_exes_v190.sh` —
-la règle nw.dll complète > 140 Mo reste de mise), i18n FR/EN complet,
-LISEZMOI + README à jour, version v1.11.0 au titre.
+Ex : bac à sable recyclé → `scripts/recompiler_exes_v111.sh` reconstruit
+NSIS + runtime NW.js v0.122.0 (**nw.dll 333 043 200 o vérifiée**), assemble
+le jeu v1.11.0 et compile : **Installateur 162 381 455 o + Portable
+162 188 779 o** (tous deux > 140 Mo — règle v1.9 respectée), posés dans
+`download/`. Release GitHub **v1.11.0** (exes + LISEZMOI + zip source
+`git archive` + SHA-256), dossier Drive « Livrables v1.11.0 », miroir
+bundle/zip + REPRISE/TACHES Drive, i18n FR/EN complet, LISEZMOI + README
+à jour, version v1.11.0 au titre.

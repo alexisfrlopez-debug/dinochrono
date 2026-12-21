@@ -4,7 +4,7 @@
 !include "MUI2.nsh"
 
 !define NOM "Dinochrono"
-!define VERSION "1.10.0"
+!define VERSION "1.11.0"
 !define EDITEUR "Fait maison (avec un dinosaure)"
 
 Name "${NOM} ${VERSION}"
@@ -16,7 +16,7 @@ RequestExecutionLevel admin
 !define MUI_ABORTWARNING
 SetCompressor /SOLID lzma
 
-VIProductVersion 1.10.0.0
+VIProductVersion 1.11.0.0
 VIAddVersionKey "ProductName" "Dinochrono"
 VIAddVersionKey "FileDescription" "Installateur de Dinochrono"
 VIAddVersionKey "LegalCopyright" "Dinochrono - licence PolyForm Noncommercial 1.0.0 (usage non commercial ; licence commerciale : voir LICENSE)"

@@ -50,8 +50,14 @@ courantes ; v19, v17, v15 58 c., i18n, saut, difficulté, dinos, nav,
 antiplantage, cycle) ; captures `captures_v111.py` + double revue VLM
 (défauts corrigés : bulles 2 lignes, répliques boss courtes, badge
 podium, lettres panneau agrandies) ; FPS 61. Cahier :
-`docs/TACHES-v1.11.md`. Livraison exes : à recompiler (NSIS 1.11.0.0,
-règle nw.dll > 140 Mo).
+`docs/TACHES-v1.11.md`.
+**Livraison** : exes recompilés en v1.11.0 (bac à sable recyclé →
+`scripts/recompiler_exes_v111.sh` reconstruit NSIS + NW.js, **nw.dll
+333 043 200 o vérifiée**, installateur 162 381 455 o + portable
+162 188 779 o, tous deux > 140 Mo — règle respectée), release GitHub
+**v1.11.0** (exes + LISEZMOI + zip source `git archive`, SHA-256 dans
+le corps), dossier Drive « Livrables v1.11.0 », miroir bundle/zip,
+REPRISE/TACHES Drive à jour, commit + push.
 
 ## ✅ v1.10.0 livrée (22/12/2026)
 **Quatre demandes client livrées** — (1) *DÉLIRE GRAPHIQUE = 7e STYLE* :

@@ -121,6 +121,7 @@ phase_miroir() {
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.md" taches_v16  "Drive      : TACHES-v1.6.md (racine)"
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.1.md" taches_v161 "Drive      : TACHES-v1.6.1.md (racine)"
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.2.md" taches_v162 "Drive      : TACHES-v1.6.2.md (racine)"
+  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.7.md" taches_v17  "Drive      : TACHES-v1.7.md (racine)"
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.7.md" taches_v170 "Drive      : TACHES-v1.7.md (racine)"
 }
 

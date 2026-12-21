@@ -21,11 +21,26 @@ public (**CC0**).
 - **10 tableaux** : Préhistoire, Égypte, Rome, Moyen Âge, Far West, Belle
   Vapeur, Années Néon, Époque actuelle, Néo-City 2199, Royaume magique —
   puis **Course infinie** débloquée à la fin de l'aventure.
-- **DÉLIRE GRAPHIQUE (v1.9)** : menu principal → la course infinie version
-  **cartoon**, où des **palettes magiques** à ramasser **repeignent le monde**
-  au style suivant (pixel art, réalisme, photo, dessin d'enfant, photo animé,
-  puis retour au cartoon) — le style choisi dans les OPTIONS est restitué à la
+- **DÉLIRE GRAPHIQUE (v1.10)** : le 7e style du menu GRAPHISMES — valable
+  dans TOUS les modes (aventure, course infinie, course 3D). La partie
+  démarre en **cartoon** et des **palettes magiques** à ramasser **repeignent
+  le monde** au style suivant (pixel art, réalisme, photo, dessin d'enfant,
+  photo animé, puis retour au cartoon) — le style choisi est restitué à la
   fin de la course. Succès « Kaléidoscope » : 6 palettes dans une même course.
+- **Gags d'arrière-plan (v1.10)** : en course infinie seulement (2D et 3D),
+  de petites scènes humoristiques apparaissent au lointain — la météorite du
+  Chixculub, l'enlèvement de vaches par OVNI, le grand combat de cowboys et
+  d'indiens, la catapulte à vaches, le chat géant du pharaon, le rodéo de
+  licorne et 13 autres délires d'époque.
+- **Cinématique de fin (v1.10)** : la course infinie se termine — après un
+  tour complet des époques (28 600 m), le PORTAIL DE FIN apparaît : le
+  franchir déclenche la parade de tous les personnages et obstacles
+  RENCONTRÉS, dans le style choisi (en délire : un mélange de tous les
+  styles). Succès « Marathonien du temps ».
+- **Codes secrets (v1.10)** : frapper « cheat » au clavier ouvre le menu
+  caché (invincibilité, gravité lunaire, super saut, ralenti, pluie de
+  pièces, pouvoirs infinis, séance de fin) — records suspendus en cas de
+  triche.
 - **Bonus 3D complets (v1.9)** : **ailes** et **licorne** tombent enfin en
   course 3D, avec le vol au battement d'ESPACE (gravité douce + plafond).
 - **Transitions progressives (v1.9)** : en course infinie (2D et 3D), les
@@ -44,9 +59,10 @@ public (**CC0**).
 - **6 dinosaures jouables (v1.2)** : REX, PIROLETTE, BLUB, CARAMEL, MENTHE et
   NOUGAT à adopter dans Menu > MON DINO (étoile dorée sur le compagnon choisi,
   sauvegarde automatique).
-- **6 styles graphiques** : cartoon, pixel art, réalisme, photo-réalisme,
-  dessin d'enfant, photo animé (photos « digitisées » à la Mortal Kombat) —
-  et **course 3D** en perspective (flèches + saut, caméra 1re/3e personne).
+- **7 styles graphiques** : cartoon, pixel art, réalisme, photo-réalisme,
+  dessin d'enfant, photo animé (photos « digitisées » à la Mortal Kombat) et
+  délire graphique — et **course 3D** en perspective (flèches + saut,
+  caméra 1re/3e personne).
 - **Photo animé v1.8** : images **100 % originales créées pour le projet
   (CC0)** — le dinosaure photo est **articulé en stop-motion** (le même jouet
   photographié dans 5 poses de course), obstacles et décors photo
@@ -143,12 +159,24 @@ and English** (Options > LANGUAGE).
   achievements, and even the signs painted on the sprites.
 - **Bestiary (v1.7)** — Menu > OBSTACLES: every obstacle of every era, drawn
   by its own painter, with its one-line joke.
-- **6 graphic styles** (cartoon, pixel art, realistic, photorealistic, kid's
-  drawing, photo animé) and a **3D perspective race** (arrows + jump, 1st/3rd
-  person camera).
-- **Style Roulette mode (v1.9)**: the endless run that starts in cartoon and
-  gets REPAINTED on the fly — grab magic palettes to cycle the six art styles;
-  success "Kaleidoscope" for 6 palettes in one run.
+- **7 graphic styles** (cartoon, pixel art, realistic, photorealistic, kid's
+  drawing, photo animé, style roulette) and a **3D perspective race**
+  (arrows + jump, 1st/3rd person camera).
+- **Style Roulette (v1.10)**: now the 7th style in the GRAPHICS menu — works
+  in **every mode, 3D race included**. Starts in cartoon, magic palettes
+  REPAINT the world through the six styles; success "Kaleidoscope".
+- **Background gags (v1.10)**: endless mode only (2D & 3D), little humorous
+  scenes in the far background — the Chixculub meteorite, UFO cow
+  abductions, the cowboys & indians battle, the medieval cow catapult, the
+  pharaoh's giant cat, unicorn rodeo and 13 more.
+- **End cinematic (v1.10)**: the endless run now ENDS — one full lap of the
+  eras (28,600 m) spawns the FINAL PORTAL: cross it for the parade of every
+  character and obstacle you MET, in your chosen style (style roulette
+  mixes them all). Achievement "Marathon of Time".
+- **Secret codes (v1.10)**: type "cheat" on your keyboard to open the
+  hidden cheat menu (invincibility, moon gravity, super jump, slow-mo,
+  coin rain, endless powers, finale screening) — records suspended while
+  cheating.
 - **Full 3D power-ups (v1.9)**: wings and unicorn now drop in the 3D race too,
   with SPACE flapping flight.
 - **Progressive era transitions (v1.9)**: in endless mode (2D & 3D) the eras

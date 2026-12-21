@@ -105,7 +105,7 @@
      (ces modes sont hors de portée en rendu logiciel et le jeu doit
      rester fluide même sur de petites machines). */
   function postTraitement() {
-    const st = (Save.data && Save.data.opts && Save.data.opts.style) | 0;
+    const st = styleIdx();   /* v1.10 : lecture normalisée — le DÉLIRE GRAPHIQUE rend comme le cartoon */
     /* v1.7 — JEU ORIGINAL : LA passe du classique — pixelisation tiers +
        conversion en niveaux de gris + posterisation franche, agrandissement
        net. Prioritaire sur le style : l'original n'a ni couleur ni filtre. */
@@ -303,7 +303,23 @@
   }
 
   /* ---------- Entrées ---------- */
+  /* ---------- v1.10 : CODES SECRETS — tampon de frappe « cheat » ----------
+     Frapper C-H-E-A-T au clavier (n'importe où, n'importe quand) ouvre le
+     menu caché. AUCUNE lettre ne s'affiche pendant la saisie : le tampon
+     vit ici, silencieux, et les lettres n'ont d'effet nulle part ailleurs. */
+  let tamponSecret = '';
+  function taterCheats(ev) {
+    const k = (ev.key || '').toLowerCase();
+    if (!/^[a-z]$/.test(k)) return;
+    tamponSecret = (tamponSecret + k).slice(-5);
+    if (tamponSecret === 'cheat') {
+      tamponSecret = '';
+      UI.ouvrirCheats();
+    }
+  }
+
   function surToucheBas(ev) {
+    taterCheats(ev);   /* v1.10 : le mot secret passe AVANT tout le reste */
     /* v1.5 — mode 3D : flèches = déplacement latéral, V = caméra */
     if (Jeu.etat === 'joue' && Jeu.mode3d) {
       if (ev.code === 'ArrowLeft') { ev.preventDefault(); M3D.touche(-1, true); return; }

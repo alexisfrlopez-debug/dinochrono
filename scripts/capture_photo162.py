@@ -3,7 +3,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 
-B = "file:///home/z/my-project/dinochrono-repo/game/index.html"
+B = "file:///home/z/my-project/game/index.html"
 
 def run(url, out, dino=None, wait=4.0):
     with sync_playwright() as p:

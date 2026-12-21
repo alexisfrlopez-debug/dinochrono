@@ -45,9 +45,14 @@ const Jeu = {
   anachroQueue: [], ligneMort: '', mortT: 0, introT: 0, carteT: 0,
   pouvoir: null, portail: null, secousse: 0, flashEre: 0, tempsSansSauv: 0,
   /* v1.9 : DÉLIRE GRAPHIQUE (course infinie + palettes qui changent le style)
-     et transitions PROGRESSIVES entre tableaux (course infinie) */
+     et transitions PROGRESSIVES entre tableaux (course infinie) ;
+     v1.10 : obstacles/PERSONNAGES rencontrés (pour la cinématique de fin) */
   delire: false, trans: null, palettesRun: 0, prochPalette: 0, _styleAvant: undefined,
-  vus: {}, botAppui: 0,
+  vus: {}, vusList: {}, botAppui: 0,
+  /* v1.10 : distance d'un TOUR COMPLET des époques en course infinie —
+     passé ce portique, le PORTAIL DE FIN apparaît et la cinématique
+     récompense la course. */
+  FIN_DIST: 0,
 
   init(canvas) {
     this.canvas = canvas;
@@ -67,15 +72,19 @@ const Jeu = {
     this.dino.y = this.gy;
     if (DBG.etat) {
       this.etat = DBG.etat === 'joue' ? 'intro' : DBG.etat;
-      if (DBG.etat === 'joue') this.demarrer(DBG.delire ? 'delire' : (DBG.original ? 'original' : (DBG.era !== undefined ? DBG.era + 1 : 1)), DBG.dist, DBG.mode3d);
+      if (DBG.etat === 'joue') this.demarrer(DBG.delire ? 'delire' : (DBG.infini ? 'infini' : (DBG.original ? 'original' : (DBG.era !== undefined ? DBG.era + 1 : 1))), DBG.dist, DBG.mode3d);
       if (DBG.pouvoir) { setTimeout(() => { this.donnerPouvoir(DBG.pouvoir); }, 800); }
     }
+    /* v1.10 : debug ?cine=1 — saute directement dans la CINÉMATIQUE DE FIN
+       (course infinie virtuelle peuplée du bestiaire : cf. seanceFin) */
+    if (DBG.cine) { setTimeout(() => { this.seanceFin(); }, 500); }
   },
 
   redim() {
     /* v1.4 : photo-réalisme plafonne à 1.25 (le bloom plein écran est
-       coûteux en rendu logiciel sur écrans HiDPI) — la douceur photo assume */
-    const stOpt = (Save.data && Save.data.opts && (Save.data.opts.style | 0)) || 0;
+       coûteux en rendu logiciel sur écrans HiDPI) — la douceur photo assume
+       (v1.10 : lecture via styleIdx() — le DÉLIRE GRAPHIQUE rend en cartoon) */
+    const stOpt = styleIdx();
     let dpr = Math.min(window.devicePixelRatio || 1, stOpt === 3 ? 1.25 : 1.75);
     /* v1.5 : option RÉSOLUTION — plafonne la définition interne du canvas
        (1080p/720p/540p) : l'image reste étirée plein écran, mais le rendu
@@ -252,7 +261,7 @@ const Jeu = {
 
   /* Palette effective = palette nue + teinte du style. */
   calculerPalette(force) {
-    const st = Save.data.opts.style | 0;
+    const st = styleIdx();
     if (!force && !this.trans && this._palEff && this._palN === this.nuit && this._palSt === st) { this.pal = this._palEff; return; }
     this._palEff = this.ajusterStyle(this.paletteNue(this.nuit), st) || this.palJour;
     this._palN = this.nuit; this._palSt = st;
@@ -274,7 +283,7 @@ const Jeu = {
   },
 
   construireCouches() {
-    const st = Save.data.opts.style | 0;
+    const st = styleIdx();
     const pJour = this.ajusterStyle(this.paletteNue(0), st);
     const pNuit = this.ajusterStyle(this.paletteNue(1), st);
     this.couche = EraArt.construire(this.era, this.s, pJour) || this.couche;
@@ -296,6 +305,8 @@ const Jeu = {
     /* v1.9 — DÉLIRE GRAPHIQUE : la course infinie qui démarre en CARTOON
        et change de look : les PALETTES ramassées font tourner les 6 styles
        (cartoon → pixel → réalisme → photo → enfant → photo animé →…).
+       v1.10 : le DÉLIRE est désormais un STYLE (7e du menu GRAPHISMES) —
+       sélectionnable pour TOUS les modes (aventure, course infinie, 3D).
        Le style du joueur est mis de côté au départ puis restitué à la fin. */
     this.restaurerStyle();
     /* v1.7 — JEU ORIGINAL : le classique monochrome de 2014 (2D uniquement,
@@ -305,11 +316,17 @@ const Jeu = {
     if (this.original) mode3d = false;
     this.mode3d = !!mode3d;
     if (this.mode3d && typeof M3D !== 'undefined') M3D.reset();
-    this.delire = (niv === 'delire');
-    this.infini = niv === 'infini' || this.delire;
+    const stSel = (Save.data.opts.style | 0);
+    /* le DÉLIRE s'active si on a demandé le mode 'delire' (debug) OU si le
+       style GRAPHIQUE sélectionné est le 7e (DÉLIRE GRAPHIQUE) — dans tous
+       les modes sauf le JEU ORIGINAL (épuré par principe) */
+    this.delire = !this.original && (niv === 'delire' || stSel === DELIRE_IDX);
+    this.infini = niv === 'infini' || niv === 'delire';
     if (this.delire) {
-      /* le run démarre TOUJOURS en cartoon, quel que soit le style choisi */
-      this._styleAvant = (Save.data.opts.style | 0);
+      /* le run démarre TOUJOURS en cartoon, quel que soit le style choisi :
+      _styleAvant mémorise 6 (le méta-style délire) pour qu'après la course,
+      le menu GRAPHISMES reste sur DÉLIRE GRAPHIQUE */
+      this._styleAvant = stSel;
       Save.data.opts.style = 0;
     }
     this.niveau = (this.infini || this.original) ? 0 : U.clamp(niv, 1, 10);
@@ -324,6 +341,10 @@ const Jeu = {
     this.pouvoir = null; this.portail = null; this.secousse = 0;
     this.trans = null; this.palettesRun = 0; this.prochPalette = U.rand(3.5, 6);
     this.vus = {};
+    this.vusList = {};
+    /* v1.10 : le portique de fin de course infinie = un TOUR COMPLET des
+       époques (11 × 2 600 m). Codé ici car ERAS peut s'allonger. */
+    this.FIN_DIST = ERAS.length * 2600;
     /* v1.5.1 : départ de l'horloge jour/nuit — tableau : matinée (comme
        toujours) ; course infinie : en fin de matinée du cycle resserré
        (64 s), pour que le crépuscule tombe vite (≈ 8-15 s) même sur un run
@@ -350,7 +371,9 @@ const Jeu = {
 
   /* v1.9 — restitue le style graphique choisi par le joueur après un run
      DÉLIRE GRAPHIQUE (appelé au lancement de toute autre partie, au retour
-     au menu et à la fermeture du jeu : le cartoon forcé ne "colle" jamais). */
+     au menu et à la fermeture du jeu : le cartoon forcé ne "colle" jamais).
+     v1.10 : _styleAvant vaut souvent 6 (le méta-style DÉLIRE) — le menu
+     GRAPHISMES reste ainsi sur DÉLIRE GRAPHIQUE d'une partie à l'autre. */
   restaurerStyle() {
     if (this._styleAvant === undefined) return;
     Save.data.opts.style = this._styleAvant;
@@ -391,9 +414,11 @@ const Jeu = {
   },
 
   /* v1.9 — DÉLIRE GRAPHIQUE : une PALETTE ramassée fait tourner le style
-     graphique ; couches re-rendues, palette recalculée, monde repeint. */
+     graphique ; couches re-rendues, palette recalculée, monde repeint.
+     v1.10 : le cycle ne traverse QUE les 6 styles réels (le méta-style
+     DÉLIRE, index 6, n'est jamais une étape du cycle). */
   changerStyle() {
-    const st = (((Save.data.opts.style | 0) + 1) % STYLES.length + STYLES.length) % STYLES.length;
+    const st = ((((Save.data.opts.style | 0) % 6) + 1) % 6);
     Save.data.opts.style = st;
     this.construireCouches();
     this.calculerPalette(true);
@@ -439,7 +464,9 @@ const Jeu = {
 
   saut() {
     const d = this.dino;
-    d.vy = CFG.SAUT * this.s;
+    /* v1.10 code secret SUPER SAUT : impulsion ×1,5 (physique recalibrée
+       par le maintien — le plafond d'écran fait le reste) */
+    d.vy = CFG.SAUT * this.s * (CHEATS.saut ? 1.5 : 1);
     d.auSol = false; d.coyote = 0; d.maintien = 0;
     d.sq = -0.14;
     Au.saut();
@@ -451,6 +478,7 @@ const Jeu = {
 
   /* ---------- Succès ---------- */
   succes(id) {
+    if (CHEATS.triche()) return;   /* v1.10 : pas de succès en cas de triche */
     if (Save.data.succes[id]) return;
     const a = ACH.find(x => x.id === id);
     if (!a) return;
@@ -493,6 +521,10 @@ const Jeu = {
         this.mode3d && typeof M3D !== 'undefined' ? M3D.majPartie(dt) : this.majPartie(dt);
         break;
       case 'pause': break;
+      case 'cinematique':
+      /* v1.10 : cinématique de fin de course infinie — cf. majCine */
+        this.majCine(dt);
+        break;
       case 'mort':
         this.mortT += dt; this.carteT += dt;
         this.particules.maj(dt);
@@ -530,6 +562,7 @@ const Jeu = {
     }
     let v = base * rampe * o.vitesse;
     if (this.pouvoir && this.pouvoir.type === 'sablier') v *= 0.55;
+    if (CHEATS.lent) v *= 0.6;   /* v1.10 : code secret RALENTI */
     /* facteur d'accélération live (HUD) : vitesse actuelle / vitesse de départ */
     this.vRef = base * (this.original || this.infini ? 1 : 0.78) * o.vitesse;
     this.vFact = v / this.vRef;
@@ -566,7 +599,7 @@ const Jeu = {
           couleur: peauDino().corps, type: 'etoile',
         });
       }
-      else d.vy += CFG.GRAVITE * this.s * dt;
+      else d.vy += CFG.GRAVITE * this.s * dt * (CHEATS.lune ? 0.55 : 1);   /* v1.10 : GRAVITÉ LUNAIRE */
       if (d.vy > 0) d.maintenu = false;
       d.tampon -= dt; d.coyote -= dt;
       if (d.tampon > 0 && (d.auSol || d.coyote > 0)) { this.saut(); d.tampon = 0; }
@@ -594,7 +627,7 @@ const Jeu = {
 
     // pouvoirs
     if (this.pouvoir) {
-      this.pouvoir.t -= dt;
+      if (!CHEATS.infinis) this.pouvoir.t -= dt;   /* v1.10 : POUVOIRS INFINIS */
       if (this.pouvoir.t <= 0) this.finPouvoir();
       if (this.pouvoir && this.pouvoir.type === 'feu') {
         this.prochainFeu -= dt;
@@ -632,9 +665,9 @@ const Jeu = {
         } else if (this.pouvoir && this.pouvoir.type === 'sablier') {
           // le sablier ne protège pas, mais laisse une chance : petite secousse d'avertissement
           this.secousse = Math.max(this.secousse, .3);
-          if (!DBG.dieu) { this.mort(o); return; }
+          if (!DBG.dieu && !CHEATS.invincible) { this.mort(o); return; }
         } else {
-          if (!DBG.dieu) { this.mort(o); return; }
+          if (!DBG.dieu && !CHEATS.invincible) { this.mort(o); return; }
         }
       }
     }
@@ -657,15 +690,21 @@ const Jeu = {
       if (it.x < -60) this.items.splice(i, 1);
     }
 
-    // portail de fin
-    if (!this.infini && !this.portail && this.dist >= this.cible) {
+    // portail de fin — v1.10 : en COURSE INFINIE, un PORTAIL DE FIN apparaît
+    // après un TOUR COMPLET des époques : la course est « terminée » et la
+    // cinématique de fin récompense le marathon.
+    if (!this.portail && !this.original
+      && ((this.infini && this.dist >= this.FIN_DIST) || (!this.infini && this.dist >= this.cible))) {
       this.portail = { x: this.W + 150 * this.s };
       Au.portail();
-      this.textes.add(T('LE PORTAIL !'), this.W / 2, this.gy - 260 * this.s, this.pal.accent, 46);
+      this.textes.add(this.infini ? T('LE PORTAIL DE FIN !') : T('LE PORTAIL !'), this.W / 2, this.gy - 260 * this.s, this.pal.accent, 46);
     }
     if (this.portail) {
       this.portail.x -= this.v * dt;
-      if (this.portail.x <= d.x + 30 * this.s) { this.finNiveau(); return; }
+      if (this.portail.x <= d.x + 30 * this.s) {
+        if (this.infini) this.finCourseInfinie(); else this.finNiveau();
+        return;
+      }
     }
 
     // succès « Chauve-souris d'or » : traverser une nuit complète d'une traite
@@ -684,12 +723,15 @@ const Jeu = {
         if (typeof UI !== 'undefined') UI.bandeau(T('ÉPOQUE ') + (ei + 1) + ' : ' + this.era.nom, 2.6);
       }
       if (this.dist >= 3000) this.succes('infini3000');
-      if (this.dist > (Save.data.infiniRecord || 0) && Math.floor(this.dist) % 500 === 0) Save.data.infiniRecord = Math.floor(this.dist);
+      if (!CHEATS.triche() && this.dist > (Save.data.infiniRecord || 0) && Math.floor(this.dist) % 500 === 0) Save.data.infiniRecord = Math.floor(this.dist);
     }
 
-    // popups d'anachronismes (espacés d'au moins 1,4 s)
+    /* popups d'anachronismes (espacés d'au moins 1,4 s) — v1.10 : l'époque
+       JEU ORIGINAL n'en a PAS (undefined) : garde-fou, le bandeau n'a jamais
+       reçu de texte indéfini (plantage rBandeau latent au-delà de 26 km) */
     if (this.anachroQueue.length && this.dist >= this.anachroQueue[0]
-      && this.t - (this.dernierBandeau || 0) > 1.4) {
+      && this.t - (this.dernierBandeau || 0) > 1.4
+      && this.era.anachros && this.era.anachros.length) {
       this.dernierBandeau = this.t;
       this.anachroQueue.shift();
       const txt = this.era.anachros[this.anachroQueue.length % this.era.anachros.length];
@@ -754,6 +796,21 @@ const Jeu = {
         if (this.mode3d && typeof M3D !== 'undefined') M3D.spawnItem();
         else this.spawnItem();
       }
+      /* v1.10 code secret PLUIE DE PIÈCES : une pièce tombe régulièrement */
+      if (CHEATS.pluie) {
+        this.prochPluie = (this.prochPluie || 0) - dt;
+        if (this.prochPluie <= 0) {
+          this.prochPluie = 0.55;   /* pluie dense : une pièce toutes les ~0,55 s */
+          const s = this.s;
+          if (this.mode3d && typeof M3D !== 'undefined') {
+            const it = { type: 'piece', d: this.mode3d ? M3D.SPAWN_D : this.W, zw: U.rand(-.8, .8) * (this.mode3d ? M3D.TRACK_HW * .85 : 0), altW: U.rand(60, 300), t: Math.random() * 6, x: this.W + 80 * s, y: this.gy - U.rand(80, 380) * s };
+            this.items.push(it);
+          } else {
+            const it = { type: 'piece', x: this.W + 80 * s, y: this.gy - U.rand(60, 380) * s, t: Math.random() * 6 };
+            this.items.push(it);
+          }
+        }
+      }
     }
     // v1.9 : PALETTES du DÉLIRE GRAPHIQUE — le bonus qui change le style
     if (this.delire) {
@@ -800,6 +857,18 @@ const Jeu = {
       if (alt === 'haut') this.etiquettes.add(o, def.nom, T('Ne saute pas : passe dessous !'));
       else this.etiquettes.add(o, def.nom, def.blague);
     }
+    this.marquerVu(def, alt);
+  },
+
+  /* v1.10 — journal de la course : chaque obstacle rencontré est noté par
+     époque (pour la CINÉMATIQUE DE FIN : « tous les personnages et obstacles
+     rencontrés »). Partagé 2D/3D : appelé par les deux générateurs. */
+  marquerVu(def, alt) {
+    if (!def) return;
+    const k = def.k + (alt || '');
+    const lst = this.vusList[this.eraIdx] || (this.vusList[this.eraIdx] = []);
+    if (lst.some((e) => e.k === k)) return;
+    lst.push({ def, alt: alt || null });
   },
 
   spawnItem() {
@@ -876,7 +945,8 @@ const Jeu = {
     this.particules.eclat(d.x, d.y - 60 * this.s, 14, this.s, peauDino().corps);
     this.ligneMort = U.choice(this.era.morts);
     this.causeMort = o && o.def ? o.def.nom : '';
-    // record
+    // record — v1.10 : AUCUN record en cas de triche (codes secrets actifs)
+    if (CHEATS.triche()) { Save.save(); return; }
     if (this.original) {
       if (this.pts > (Save.data.originalRecord || 0)) Save.data.originalRecord = this.pts;
     } else if (this.infini) {
@@ -911,6 +981,117 @@ const Jeu = {
       this.etat = 'finNiveau';
     }
     Save.save();
+  },
+
+  /* v1.10 — FIN DE LA COURSE INFINIE : le portail de fin est franchi après
+     un TOUR COMPLET des époques. Records figés, succès « marathonien »,
+     puis CINÉMATIQUE DE FIN : la parade de tous les obstacles et personnages
+     rencontrés, dans le style graphique choisi (en DÉLIRE GRAPHIQUE, la
+     cinématique MÉLANGE un peu tous les styles). */
+  finCourseInfinie() {
+    if (!CHEATS.triche()) {
+      if (this.dist > (Save.data.infiniRecord || 0)) Save.data.infiniRecord = Math.floor(this.dist);
+      this.succes('marathonien');
+    }
+    Save.save();
+    Au.musiqueStop();
+    Au.portail();
+    this.cine = {
+      t: 0, etape: 0,
+      styleBase: (Save.data.opts.style | 0),      /* restitué à la sortie */
+      delire: this.delire,
+      infini: true, mode3d: this.mode3d,
+      dist: Math.floor(this.dist), pts: Math.floor(this.dist) + this.bonusPts,   /* v1.10 : recalculés (maj pas encore passée) */
+      palettes: this.palettesRun || 0,
+      vus: this.vusList,                          /* {eraIdx: [{def, alt}]} */
+      scroll: 0,
+    };
+    this.etat = 'cinematique';
+    this.portail = null;
+    this.obstacles.length = 0; this.items.length = 0;
+    this.particules.liste.length = 0;
+  },
+
+  /* v1.10 — avancement de la cinématique (appelé par Jeu.maj) :
+     étape 0 = carte d'ouverture (le dino franchit le portail en gloire),
+     étape 1 = la parade des époques/obstacles, étape 2 = carte MERCI.
+     En DÉLIRE GRAPHIQUE, la parade MÉLANGE un peu tous les styles : le style
+     global avance d'un cran à chaque époque traversée (post-traitement et
+     palettes suivent — le monde entier se repeint au fil du défilé). */
+  majCine(dt) {
+    const c = this.cine;
+    if (!c) { this.etat = 'menu'; return; }
+    c.t += dt;
+    c.scroll += dt * 340 * this.s;
+    if (c.etape === 0 && c.t > 3.2) { c.etape = 1; c.t = 0; c.scroll = 0; }
+    else if (c.etape === 1) {
+      const eras = this._cineEras();
+      const BW = 2.6 * 340 * this.s;
+      const iEra = U.clamp(Math.floor((c.scroll + this.W * .42) / BW), 0, eras.length - 1);
+      /* changement de vignette → musique de l'époque + style suivant (délire) */
+      if (c._iEra !== iEra) {
+        c._iEra = iEra;
+        Au.musique(eras[iEra]);
+        if (c.delire) Save.data.opts.style = (iEra + 1) % 6;
+      }
+      const duree = 2.6 * eras.length + 1.6;
+      if (c.t > duree) { c.etape = 2; c.t = 0; Au.musiqueStop(); Au.gagne(); }
+    }
+    else if (c.etape === 2 && c.t > 9) { this.quitterCine(); return; }
+    if (U.chance(dt * 6)) this.confetti();
+    this.particules.maj(dt);
+  },
+
+  /* époques traversées (dans l'ordre) pour la parade — v1.10 */
+  _cineEras() {
+    const c = this.cine || { vus: {} };
+    const lst = [];
+    for (let i = 0; i < ERAS.length; i++) {
+      if (ERAS[i].id === 'original') continue;
+      lst.push(i);
+    }
+    return lst;
+  },
+
+  /* sortie de la cinématique (fin automatique, ou ESPACE maintenu) :
+     restitue le style du joueur puis revient au menu */
+  quitterCine() {
+    if (this.cine) Save.data.opts.style = this.cine.styleBase;
+    this.cine = null;
+    if (typeof UI !== 'undefined') UI.entrer('menu');
+    else this.etat = 'menu';
+  },
+
+  /* sauter la parade → carte finale (ESPACE court pendant la cinématique) */
+  cineSkip() {
+    const c = this.cine;
+    if (!c) return;
+    if (c.etape < 2) { c.etape = 2; c.t = 0; Au.gagne(); }
+    else this.quitterCine();
+  },
+
+  /* v1.10 — code secret « SÉANCE DE FIN » : déclenche la cinématique
+     immédiatement. Rejoue la course en cours si elle est infinie ; sinon,
+     ouvre une course infinie virtuelle déjà peuplée du bestiaire (la parade
+     « de tous les personnages et obstacles » sans 28 km de course). */
+  seanceFin() {
+    const estInfinie = this.infini && ['joue', 'pause'].includes(this.etat);
+    if (!estInfinie) {
+      this.demarrer('infini', undefined, this.mode3d);
+      /* peupler le journal : 3 obstacles par époque (jour + air) */
+      for (let i = 0; i < ERAS.length; i++) {
+        const era = ERAS[i];
+        if (era.id === 'original') continue;
+        this.eraIdx = i; this.era = era;
+        const pool = (era.obstacles || []).slice(0, 3);
+        (era.airs || []).slice(0, 1).forEach((d) => { if (!pool.includes(d)) pool.push(d); });
+        for (const def of pool) this.marquerVu(def, def.alt || null);
+      }
+      this.dist = this.FIN_DIST;
+    } else {
+      this.dist = Math.max(this.dist, this.FIN_DIST);
+    }
+    this.finCourseInfinie();
   },
 
   confetti() {
@@ -949,6 +1130,9 @@ const Jeu = {
 
   /* ---------- Rendu du monde (partagé par tous les états) ---------- */
   renduMonde() {
+    /* v1.10 : la CINÉMATIQUE DE FIN peint SA PROPRE scène (parade des
+       obstacles rencontrés) — pas de monde de jeu derrière */
+    if (this.etat === 'cinematique') return;
     /* v1.5 : mode 3D — route en perspective + billboards (M3D) */
     if (this.mode3d && typeof M3D !== 'undefined'
       && ['joue', 'intro', 'pause', 'mort', 'finNiveau', 'victoire'].includes(this.etat)) {
@@ -957,7 +1141,7 @@ const Jeu = {
     }
     const ctx = this.ctx, W = this.W, H = this.H, s = this.s, gy = this.gy;
     const nuit = this.nuit;
-    const st = Save.data.opts.style | 0;
+    const st = styleIdx();
     // ciel — PEINTRE PAR STYLE (v1.4) : dégradé cartoon, bandes tramées pixel,
     // peinture atmosphérique réaliste, optique photo, aplat de feutre enfant
     StylesArt.ciel(ctx, W, gy + 4, s, this.pal, st);
@@ -1005,7 +1189,7 @@ const Jeu = {
     }
     // nuages dérivants (assombris la nuit) — sauf époques nocturnes / brume industrielle / JEU ORIGINAL
     if (this.era.id !== 'neon' && this.era.id !== 'cyberpunk' && this.era.id !== 'original') {
-      const stC = Save.data.opts.style | 0;
+      const stC = styleIdx();
       const teinteJour = this.era.id === 'usines' ? '#E8E0D2' : '#FFFFFF';
       let teinte = nuit > 0 ? hmix(teinteJour, '#3A4570', .72 * nuit) : teinteJour;
       if (stC >= 2) teinte = hmix(teinte, '#C9CFDD', stC === 3 ? .5 : .35);
@@ -1027,6 +1211,10 @@ const Jeu = {
     }
     // couches parallaxe (fondu jour→nuit par transparence, flou photo pré-calculé)
     this.defile(ctx, 'loin', 0.12, gy + 14 * s);
+    /* v1.10 : GAGS D'ARRIÈRE-PLAN — petites scènes humoristiques liées à
+       l'époque, visibles EN COURSE INFINIE uniquement (Chixculub, cowboys
+       et indiens, enlèvement de vaches… cf. gags.js) */
+    if (typeof GAGS !== 'undefined') GAGS.dessine2D(ctx, this);
     // brume entre couches
     ctx.fillStyle = U.hexA(this.pal.brume, .25);
     ctx.fillRect(0, gy - 150 * s, W, 150 * s);
@@ -1181,7 +1369,7 @@ const Jeu = {
     const s = this.s;
     /* étoiles du PHOTO ANIMÉ : sur le calque net (la posterisation 1/3 de
        l'écran effaçait ces points de 1-2 px — on ne voyait plus d'étoiles) */
-    const st5 = (Save.data && Save.data.opts && Save.data.opts.style | 0) === 5;
+    const st5 = styleIdx() === 5;
     if (st5 && this.nuit > .06 && this.era && this.era.id !== 'neon' && this.era.id !== 'original') {
       const W = this.W, n = this.nuit;
       const haut = this.mode3d && typeof M3D !== 'undefined' ? M3D.horizon() : this.gy;
@@ -1221,7 +1409,7 @@ const Jeu = {
   },
 
   dessineCouche(ctx, couche, coucheNuit, coucheFlou, coucheFlouNuit, nom, parallax, yBas, alpha) {
-    const st = Save.data.opts.style | 0;
+    const st = styleIdx();
     const flou = st === 3 && parallax < .5 && coucheFlou;
     if (!couche) return;
     const jour = (flou ? coucheFlou : couche)[nom];

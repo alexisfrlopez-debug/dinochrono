@@ -10,8 +10,9 @@
 'use strict';
 
 const MAT = {
-  /* style courant (0..4) */
-  st() { return (Save.data && Save.data.opts && Save.data.opts.style) | 0; },
+  /* style courant — v1.10 : lecture NORMALISÉE (le style DÉLIRE GRAPHIQUE,
+     index 6, est un méta-style cartoon : jamais 6 dans les matériaux) */
+  st() { return (typeof styleIdx === 'function') ? styleIdx() : ((Save.data && Save.data.opts && Save.data.opts.style) | 0); },
 
   /* ---------- transformations de couleurs (avec caches) ---------- */
   _qCache: new Map(),

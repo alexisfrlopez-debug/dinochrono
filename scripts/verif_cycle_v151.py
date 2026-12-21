@@ -4,7 +4,7 @@ Scénarios : course infinie 2D, course infinie 3D, tableau 1 (témoin, inchangé
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE = "file:///home/z/my-project/dinochrono-repo/game/index.html"
+BASE = "file:///home/z/my-project/game/index.html"
 
 def sonde(page, lancer, etiquette, duree=92.0):
     page.goto(BASE + "?cycle=0&bot=1&dieu=1")

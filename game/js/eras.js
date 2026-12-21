@@ -477,4 +477,6 @@ const ACH = [
   { id: 'infini3000', nom: 'Sans-fond temporel', sous: '3 000 m en mode infini' },
   /* v1.9 — DÉLIRE GRAPHIQUE : le tour complet des 6 styles en un seul run */
   { id: 'kaleidoscope', nom: 'Kaléidoscope', sous: '6 palettes ramassées dans une même course' },
+  /* v1.10 — fin de la course infinie : un tour complet des époques + cinématique */
+  { id: 'marathonien', nom: 'Marathonien du temps', sous: 'Terminer une course infinie complète (un tour des époques)' },
 ];

@@ -1,6 +1,46 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 — correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (nw.dll perdue entre v1.6.2 et v1.7.0 → exes v1.7-v1.9 non démarrables, remplacés partout par des exes complets ~155 Mo). Voir « Correctif v1.9.0 » ci-dessous. v1.9.0 : MODE DÉLIRE GRAPHIQUE (course cartoon + PALETTES qui font tourner les 6 styles) + BONUS 3D COMPLETS (ailes + licorne enfin en course 3D, vol au battement d'ESPACE) + TRANSITIONS PROGRESSIVES entre tableaux en course infinie (2D et 3D).**
+**Dernière mise à jour : 22/12/2026 — v1.10.0 : DÉLIRE GRAPHIQUE devient le 7e STYLE GRAPHISMES (valable partout, même en course 3D) + GAGS d'arrière-plan en course infinie (Chixculub, enlèvements de vaches, cowboys et indiens… 20 scènes, 2D et 3D) + CINÉMATIQUE DE FIN de course infinie (portail de fin à 28 600 m, parade des obstacles rencontrés, mélange de styles si délire) + CODES SECRETS (frapper « cheat » au clavier). Correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (nw.dll perdue entre v1.6.2 et v1.7.0 → exes v1.7-v1.9 non démarrables, remplacés partout par des exes complets ~155 Mo). Voir « Correctif v1.9.0 » ci-dessous.**
+
+## ✅ v1.10.0 livrée (22/12/2026)
+**Quatre demandes client livrées** — (1) *DÉLIRE GRAPHIQUE = 7e STYLE* :
+plus une entrée de menu mais un style du menu GRAPHISMES (menu principal
+retour à 10 entrées) — sélectionnable pour TOUS les modes, COURSE 3D
+comprise : la partie démarre en cartoon, les PALETTES ramassées font
+tourner les 6 styles, le style est mémorisé/restitué (`STYLES[6]`,
+`styleIdx()` normalise le rendu — jamais de 6 dans les peintres ;
+`Jeu.demarrer` active le délire si style 6 ; i18n FR/EN). (2) *GAGS
+d'ARRIÈRE-PLAN* : nouveau module `game/js/gags.js` — 20 scènes
+humoristiques (2 par époque) dessinées au lointain, visibles EN COURSE
+INFINIE uniquement (2D entre couche « loin » et brume ; 3D en billboards
+hors piste) : météorite du Chixculub + dinos horrifiés, abduction de
+vaches par OVNI, grand combat de cowboys et d'indiens, catapulte à
+vaches, chat géant du pharaon, gladiateurs arbitrés par un lion, robots
+en grève, battle de cassettes, pigeon à la baguette, trottinettes
+sauvages, drone-pizza-chat, rodéo de licorne, magicien raté… (3)
+*CINÉMATIQUE DE FIN* : la course infinie se TERMINE — après un tour
+complet des époques (`Jeu.FIN_DIST` = 28 600 m), le PORTAIL DE FIN
+apparaît (2D+3D) ; le franchir déclenche `finCourseInfinie()` : carte
+d'ouverture, LA PARADE DU TEMPS (tous les obstacles/personnages
+RENCONTRÉS — journal `Jeu.vusList` par époque — dessinés dans le style
+choisi ; en délire, `majCine` fait tourner le style à chaque vignette :
+la cinématique MÉLANGE tous les styles), carte MERCI avec les 6 dinos +
+licorne ; succès « MARATHONIEN DU TEMPS » ; ESPACE court = passer,
+maintenu = menu ; debug `?cine=1`. (4) *CODES SECRETS* : frapper
+« cheat » au clavier (tampon silencieux dans main.js) ouvre l'écran
+CODES SECRETS — 7 codes (DIEU LOCAL, GRAVITÉ LUNAIRE, SUPER SAUT,
+RALENTI, PLUIE DE PIÈCES, POUVOIRS INFINIS, SÉANCE DE FIN) ;
+`CHEATS.triche()` suspend records + succès, pastille TRICHE au HUD.
+Correctif latent : l'époque JEU ORIGINAL en course infinie (>26 km) ne
+plante plus la musique (bpm null) ni le bandeau (anachros undefined).
+Vérifs : `scripts/test_v110.py` (36 contrôles) TOUS LES TESTS PASSENT ;
+régression complète OK (v19, v17, v15, i18n, nav, dinos, rejouer_3d,
+saut, difficulté, antiplantage, styles v14/v16, cycle — suites recalées
+sur le menu 10 entrées) ; 14 captures + revue VLM (gags, cinématique,
+mélanges photo-animé confirmés, TRICHE + pluie) ; FPS 61 (infini 2D/3D,
+cinématique). Ex : NSIS 1.10.0.0, release GitHub v1.10.0, dossier Drive
+« Livrables v1.10.0 », zip source v1.10.0, LISEZMOI à jour. Cahier :
+`docs/TACHES-v1.10.md`.
 
 ## ✅ Correctif v1.9.0 du 22/12/2026 — exes v1.7→v1.9 sans runtime (nw.dll perdue)
 **Problème** : les Installateur/Portable **v1.7.0, v1.8.0 et v1.9.0 ne

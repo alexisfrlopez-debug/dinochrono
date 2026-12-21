@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.9.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.10.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,43 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.10 :
++ DÉLIRE GRAPHIQUE DEVIENT UN STYLE — le menu des GRAPHISMES (OPTIONS)
+  propose désormais un 7e style : DÉLIRE GRAPHIQUE. Sélectionné, il
+  déclenche le fameux délire dans TOUS les modes — aventure, course
+  infinie ET course 3D (nouveauté demandée) : la partie démarre en
+  cartoon et les PALETTES ramassées repeignent le monde au style
+  suivant. Le style choisi est mémorisé et restitué au menu.
++ GAGS D'ARRIÈRE-PLAN EN COURSE INFINIE — de petites scènes
+  humoristiques apparaissent au lointain, en rapport (plus ou moins)
+  avec l'époque traversée : la météorite du CHIXCULUB et les dinos
+  qui la regardent venir, l'enlèvement de VACHES par OVNI (et la
+  tentative peu concluante sur un T-Rex), le grand combat de
+  COWBOYS et d'INDIENS du Far West, la catapulte à vaches du Moyen
+  Âge, le chat géant du pharaon, les gladiateurs arbitrés par un
+  lion, les robots en grève, la battle de cassettes des années néon,
+  le pigeon à la baguette, le troupeau de trottinettes sauvages, la
+  livraison par drone avec chat clandestin, le rodéo de licorne et
+  le magicien qui rate son sort. Visibles UNIQUEMENT en course
+  infinie (2D et 3D) — elles ne polluent ni les tableaux ni le
+  JEU ORIGINAL.
++ CINÉMATIQUE DE FIN — la course infinie a désormais une fin :
+  après un TOUR COMPLET des époques (28 600 m), le PORTAIL DE FIN
+  apparaît ; le franchir déclenche la cinématique : le dino passe
+  la porte en gloire, puis LA PARADE DU TEMPS défile — tous les
+  obstacles et personnages RENCONTRÉS, époque par époque, dans le
+  style graphique choisi — avant la carte MERCI avec les 6 dinos et
+  la licorne. En DÉLIRE GRAPHIQUE, la cinématique MÉLANGE un peu
+  tous les styles au fil du défilé. Succès « MARATHONIEN DU TEMPS ».
++ CODES SECRETS — frappez « cheat » au clavier (sans que rien ne
+  s'affiche pendant la saisie) pour ouvrir le menu caché : DIEU
+  LOCAL (invincible), GRAVITÉ LUNAIRE, SUPER SAUT, RALENTI, PLUIE
+  DE PIÈCES, POUVOIRS INFINIS et SÉANCE DE FIN (déclenche la
+  cinématique tout de suite). Tant qu'un code est actif, la partie
+  est marquée TRICHE : records et succès suspendus.
++ Correctif : l'époque « JEU ORIGINAL » traversée en course infinie
+  ne fait plus planter le bandeau d'anachronisme ni la musique.
 
 NOUVEAUTÉS 1.9 :
 + DÉLIRE GRAPHIQUE (nouveau mode, menu principal) — la course infinie

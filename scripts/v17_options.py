@@ -2,7 +2,7 @@
 """v1.7 — remplace le bloc rOptions (11 entrées, +ACCÉLÉRATION) et le dTxt HUD."""
 import io
 
-P = '/home/z/my-project/dinochrono-repo/game/js/ui.js'
+P = '/home/z/my-project/game/js/ui.js'
 src = io.open(P, encoding='utf-8').read()
 
 DEBUT = "    Art.txt(ctx, T('OPTIONS'), W / 2, 64 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });"

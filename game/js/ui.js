@@ -1,12 +1,26 @@
 /* DINOCHRONO — interface : écrans, menus à un bouton, HUD, bandeaux, cartes */
 'use strict';
 
+/* v1.10 — CODES SECRETS : libellés du menu caché (ouvert en frappant
+   « cheat » au clavier). Les toggles vivent dans CHEATS (util.js) :
+   tant qu'un code est actif, records et succès sont suspendus. */
+const CHEATS_LIB = [
+  { k: 'invincible', nom: 'DIEU LOCAL', sous: 'Aucune collision ne tue (les pouvoirs licorne/cornes gardent leurs effets)' },
+  { k: 'lune', nom: 'GRAVITÉ LUNAIRE', sous: 'Le grand saut du petit dino des étoiles' },
+  { k: 'saut', nom: 'SUPER SAUT', sous: 'Impulsion ×1,5 — vérifie le plafond avec ta tête' },
+  { k: 'lent', nom: 'RALENTI', sous: 'Le monde à ×0,6 — pour admirer les anachronismes' },
+  { k: 'pluie', nom: 'PLUIE DE PIÈCES', sous: 'Une pièce tombe toutes les ~1 s (non comptabilisée)' },
+  { k: 'infinis', nom: 'POUVOIRS INFINIS', sous: 'Ailes, feu, cornes… ne s\'épuisent plus' },
+  { k: 'seance', nom: 'SÉANCE DE FIN', sous: 'Déclenche la cinématique de fin tout de suite (course infinie)' },
+];
+
 const UI = {
   focus: 0, bas: false, maintienT: 0, dejaValide: false, repeteT: 0,
   zones: [], toasts: [],
   bandeauTxt: '', bandeauT: 0, bandeauTmax: 0,
   accueilT: 0,
   ongBestiaire: 0,   // v1.7 : époque affichée dans le BESTIAIRE
+  _retourCheats: 'menu',   // v1.10 : état d'où le menu des codes secrets a été ouvert
 
   /* ---------- Navigation un bouton ---------- */
   entrer(etat, focus) {
@@ -23,6 +37,7 @@ const UI = {
     if (e === 'titre') { Au.ensure(); this.entrer('menu'); return; }
     if (e === 'intro') { Jeu.introT = 99; return; }
     if (e === 'joue') return; // géré par Jeu
+    if (e === 'cinematique') return;   /* v1.10 : tap = passer (via tap()) */
     if (e === 'mort' && Jeu.mortT < 0.9) return;
     this.bas = true; this.maintienT = 0; this.dejaValide = false; this.repeteT = 0;
   },
@@ -52,6 +67,7 @@ const UI = {
     if (e === 'finNiveau') { this.niveauSuivant(); return; }
     if (e === 'victoire') { Jeu.demarrer('infini', undefined, Jeu.mode3d); return; }
     if (e === 'aide' || e === 'succes') { this.entrer('menu'); return; }
+    if (e === 'cinematique') { Jeu.cineSkip(); return; }   /* v1.10 : passer la cinématique */
     /* v1.7 BESTIAIRE : un petit tap d'ESPACE fait défiler les époques */
     if (e === 'obstacles') { this.ongBestiaire = (this.ongBestiaire + 1) % 10; Au.clic(); return; }
     const n = this.nbItems();
@@ -68,15 +84,16 @@ const UI = {
       switch (this.focus) {
         case 0: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl); break;
         case 1: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl, undefined, true); break; /* COURSE 3D */
-        case 2: Jeu.demarrer('delire'); break; /* v1.9 : DÉLIRE GRAPHIQUE */
-        case 3: Jeu.demarrer('original'); break; /* v1.7 : JEU ORIGINAL */
-        case 4: this.entrer('niveaux'); break;
-        case 5: this.entrer('obstacles'); break; /* v1.7 : BESTIAIRE */
-        case 6: this.entrer('dinos', Save.data.dino | 0); break;
-        case 7: this.entrer('options'); break;
-        case 8: this.entrer('succes'); break;
-        case 9: this.entrer('aide'); break;
-        case 10: quitterJeu(); break;
+        case 2: Jeu.demarrer('original'); break; /* v1.7 : JEU ORIGINAL */
+        case 3: this.entrer('niveaux'); break;
+        case 4: this.entrer('obstacles'); break; /* v1.7 : BESTIAIRE */
+        case 5: this.entrer('dinos', Save.data.dino | 0); break;
+        case 6: this.entrer('options'); break;
+        case 7: this.entrer('succes'); break;
+        case 8: this.entrer('aide'); break;
+        case 9: quitterJeu(); break;
+        /* v1.10 : le DÉLIRE GRAPHIQUE n'est plus une entrée du menu — c'est
+           le 7e style du menu GRAPHISMES (OPTIONS), valable partout */
       }
       return;
     }
@@ -108,6 +125,17 @@ const UI = {
       }
       return;
     }
+    if (e === 'cheats') {
+      /* v1.10 : CODES SECRETS — basculer un code, ou revenir d'où l'on vient */
+      if (this.focus >= CHEATS_LIB.length) { this.fermerCheats(); return; }
+      const c = CHEATS_LIB[this.focus];
+      CHEATS[c.k] = !CHEATS[c.k];
+      Au.pouvoir();
+      if (c.k === 'seance') { CHEATS[c.k] = false; this.fermerCheats(); Jeu.seanceFin(); return; }
+      if (CHEATS[c.k]) this.bandeau(T('Code activé : records et succès en pause !'), 2.2);
+      return;
+    }
+    if (e === 'cinematique') { Jeu.quitterCine(); return; }   /* v1.10 : ESPACE maintenu = sortir */
     if (e === 'niveaux') {
       if (this.focus >= 10) {
         if (Save.data.aventureFinie) Jeu.demarrer('infini');
@@ -126,7 +154,7 @@ const UI = {
     if (e === 'pause') {
       switch (this.focus) {
         case 0: Jeu.etat = 'joue'; Au.ensure(); this.bas = false; break;
-        case 1: Jeu.demarrer(Jeu.original ? 'original' : (Jeu.delire ? 'delire' : (Jeu.infini ? 'infini' : Jeu.niveau)), undefined, Jeu.mode3d); break;
+        case 1: Jeu.demarrer(Jeu.original ? 'original' : (Jeu.delire && Jeu.infini ? 'delire' : (Jeu.infini ? 'infini' : Jeu.niveau)), undefined, Jeu.mode3d); break;
         case 2: Au.musiqueStop(); this.entrer('menu'); break;
       }
     }
@@ -135,17 +163,20 @@ const UI = {
   ligneRepetable() {
     // appui maintenu : vitesse, difficulté, cycle, graphismes, résolution, volume
     // (l'ACCÉLÉRATION v1.7 est un bouton on/off : pas de répétition)
+    // v1.10 : codes secrets — on peut enchaîner les bascules d'un coup de molette
+    if (Jeu.etat === 'cheats') return true;
     return Jeu.etat === 'options' && this.focus <= 6 && this.focus !== 1;
   },
 
   nbItems() {
     switch (Jeu.etat) {
-      case 'menu': return 11;     // v1.9 : + DÉLIRE GRAPHIQUE
+      case 'menu': return 10;     // v1.10 : retour à 10 entrées (le DÉLIRE est un STYLE désormais)
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
       case 'options': return 11; // v1.7 : + ACCÉLÉRATION, + LANGUE
       case 'niveaux': return 11;
       case 'succes': return ACH.length + 1; // succès + RETOUR
       case 'pause': return 3;
+      case 'cheats': return CHEATS_LIB.length + 1;   // v1.10 : codes + RETOUR
     }
     return 0;
   },
@@ -154,8 +185,10 @@ const UI = {
 
   /* v1.5.3 : rejouer conserve le mode 3D de la partie perdue ;
      v1.7 : rejouer conserve AUSSI le JEU ORIGINAL ;
-     v1.9 : et le DÉLIRE GRAPHIQUE */
-  rejouer() { Jeu.demarrer(Jeu.original ? 'original' : (Jeu.delire ? 'delire' : (Jeu.infini ? 'infini' : Jeu.niveau)), undefined, Jeu.mode3d); },
+     v1.10 : le DÉLIRE GRAPHIQUE — style désormais — se réactive de lui-même
+     (restauré par demarrer) ; le lancement debug 'delire' est explicitement
+     relancé comme course infinie délire pour conserver le comportement. */
+  rejouer() { Jeu.demarrer(Jeu.original ? 'original' : (Jeu.delire && Jeu.infini ? 'delire' : (Jeu.infini ? 'infini' : Jeu.niveau)), undefined, Jeu.mode3d); },
   niveauSuivant() {
     if (Jeu.niveau >= 10) this.entrer('menu');
     else Jeu.demarrer(Jeu.niveau + 1, undefined, Jeu.mode3d);
@@ -183,7 +216,7 @@ const UI = {
       const n = 11;
       this.focus = (this.focus + (dir > 0 ? 1 : n - 1)) % n;
       Au.clic();
-    } else if (['menu', 'options', 'dinos', 'succes', 'pause'].includes(Jeu.etat)) {
+    } else if (['menu', 'options', 'dinos', 'succes', 'pause', 'cheats'].includes(Jeu.etat)) {
       const n = this.nbItems();
       this.focus = (this.focus + (dir > 0 ? 1 : n - 1)) % n;
       Au.clic();
@@ -198,7 +231,27 @@ const UI = {
     const e = Jeu.etat;
     if (e === 'joue') { Jeu.etat = 'pause'; this.focus = 0; return; }
     if (e === 'pause') { Jeu.etat = 'joue'; return; }
+    if (e === 'cheats') { this.fermerCheats(); return; }   /* v1.10 */
+    if (e === 'cinematique') { Jeu.quitterCine(); return; }   /* v1.10 */
     if (['menu', 'options', 'dinos', 'niveaux', 'succes', 'aide', 'obstacles'].includes(e)) this.entrer('menu');
+  },
+
+  /* ---------- v1.10 : CODES SECRETS — ouverture/fermeture ----------
+     Le menu s'ouvre en frappant « cheat » au clavier (main.js tâte les
+     touches) : si une partie est en cours, elle passe d'abord en PAUSE. */
+  ouvrirCheats() {
+    if (Jeu.etat === 'cheats') return;
+    this._retourCheats = (Jeu.etat === 'joue') ? 'pause' : Jeu.etat;
+    if (Jeu.etat === 'joue') Jeu.etat = 'pause';
+    Jeu.etat = 'cheats';
+    this.focus = 0; this.bas = false; this.maintienT = 0; this.dejaValide = false;
+    Au.pouvoir();
+    this.bandeau(T('CODES SECRETS : ici, on ne juge pas.'), 2.6);
+  },
+  fermerCheats() {
+    const e = this._retourCheats || 'menu';
+    if (e === 'pause') { Jeu.etat = 'pause'; this.focus = 0; Au.clic(); }
+    else this.entrer(e === 'cheats' ? 'menu' : e);
   },
 
   /* ---------- Bandeaux & toasts ---------- */
@@ -237,6 +290,8 @@ const UI = {
     else if (e === 'options') this.rOptions(ctx, s);
     else if (e === 'succes') this.rSucces(ctx, s);
     else if (e === 'aide') this.rAide(ctx, s);
+    else if (e === 'cheats') this.rCheats(ctx, s);         /* v1.10 */
+    else if (e === 'cinematique') this.rCinematique(ctx, s); /* v1.10 */
     else if (e === 'intro') this.rIntro(ctx, s);
     else if (e === 'joue') this.rHUD(ctx, s);
     else if (e === 'pause') { this.rVoile(ctx); this.rPause(ctx, s); }
@@ -263,7 +318,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.9.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.10.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -317,18 +372,17 @@ const UI = {
     ctx.fillStyle = 'rgba(18,10,34,0.45)'; ctx.fillRect(0, 0, W, H);
     Art.txt(ctx, 'DINOCHRONO', W / 2, 66 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
     const w = Math.min(640 * s, W * .8);
-    const h = 62, gap = 9; // v1.9 : menu à 11 entrées (+ DÉLIRE GRAPHIQUE)
-    const total = 11 * (h + gap) - gap;
+    const h = 62, gap = 9; // v1.10 : retour à 10 entrées (le DÉLIRE est dans GRAPHISMES)
+    const total = 10 * (h + gap) - gap;
     const y0 = Math.max(H * .12, (H + 60 * s - total * s) / 2);
     const items = [
       [T('JOUER'), Save.data.aventureFinie ? T('Course infinie — paradoxe résolu !') : T('Tableau ') + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
-      [T('COURSE 3D'), T('Nouveau : la même course, vue de face — flèches + saut'), '#9B7EFF'],
-      [T('DÉLIRE GRAPHIQUE'), T('Course infinie version cartoon — ramasse les PALETTES qui changent le style'), '#FF7AD9'],
+      [T('COURSE 3D'), T('La même course, vue de face — flèches + saut'), '#9B7EFF'],
       [T('JEU ORIGINAL'), T('Le grand classique de 2014, sans connexion ni couleurs'), '#B8BDC4'],
       [T('TABLEAUX'), T('Choisir une époque'), '#FFB84D'],
       [T('OBSTACLES'), T('Le bestiaire illustré des 10 époques'), '#FF9E6B'],
       [T('MON DINO'), T('Adopter un compagnon (') + DINO_SKINS.length + T(' disponibles)'), peauDino().corps],
-      [T('OPTIONS'), T('Vitesse, difficulté, graphismes, résolution…'), '#7EE0FF'],
+      [T('OPTIONS'), T('Vitesse, difficulté, 7 styles graphiques, résolution…'), '#7EE0FF'],
       [T('SUCCÈS'), Object.keys(Save.data.succes).length + ' / ' + ACH.length + T(' débloqués'), '#4DE1A0'],
       [T('AIDE'), T('Comment jouer (et pourquoi)'), '#C89BFF'],
       [T('QUITTER'), T('Sauvegarder et fermer le jeu'), '#FF6B6B'],
@@ -524,11 +578,12 @@ const UI = {
       // dino qui court sur place
       /* v1.6.2 PHOTO ANIMÉ : l'« acteur filmé » teinté par la peau du dino —
          en jeu comme au menu, c'est le MÊME jouet T-Rex (avant, le menu
-         montrait le dino vectoriel alors que le jeu jouait la photo). */
+         montrait le dino vectoriel alors que le jeu jouait la photo).
+         v1.10 : lecture normalisée (le DÉLIRE GRAPHIQUE rend en cartoon). */
       ctx.save();
       ctx.translate(cxA + cwA / 2, cyA + chA - 44 * s);
       ctx.scale(.78, .78);
-      if ((Save.data.opts.style | 0) === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dino0) {
+      if (styleIdx() === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dino0) {
         Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
       } else {
         Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
@@ -569,7 +624,7 @@ const UI = {
     this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, T('ACCÉLÉRATION PROGRESSIVE'), T("Comme le jeu original : ça s'emballe en courant"), { valeur: o.accel ? T('Oui') : T('Non'), h: 64 });
     this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, T('DIFFICULTÉ'), T('Espacement des obstacles (maintiens pour régler)'), { valeur: d.nom, h: 64 });
     this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, T('CYCLE JOUR/NUIT'), T('La nuit tombe en douceur — et change les obstacles'), { valeur: cy.nom, h: 64 });
-    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, T('GRAPHISMES'), T('6 styles : cartoon, pixel, réalisme, photo, enfant, photo animé'), { valeur: st.nom, h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, T('GRAPHISMES'), T('7 styles : cartoon, pixel, réalisme, photo, enfant, photo animé, délire graphique'), { valeur: st.nom, h: 64 });
     this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, T('RÉSOLUTION'), T('Auto / 1080p / 720p / 540p — à baisser si ça rame'), { valeur: rr.nom, h: 64 });
     this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, T('VOLUME'), T('Musique et effets (maintiens pour régler)'), { valeur: o.volume + '/10', h: 64 });
     this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, T('LANGUE'), T('Le jeu parle français ou anglais'), { valeur: langueTxt, h: 64 });
@@ -627,7 +682,8 @@ const UI = {
     ligne(T('COURSE 3D : flèches ←/→ = esquiver, V = caméra 1re/3e pers.'), 21, '#C9BEE0', false);
     ligne(T('AILES/LICORNE en 3D : ESPACE fait battre des ailes !'), 21, '#C9BEE0', false);
     ligne(T('JEU ORIGINAL (menu) : le classique de 2014, monochrome et sans pitié'), 21, '#C9BEE0', false);
-    ligne(T('DÉLIRE GRAPHIQUE (menu) : course infinie cartoon — les palettes changent le style'), 21, '#C9BEE0', false);
+    ligne(T('DÉLIRE GRAPHIQUE (OPTIONS → GRAPHISMES) : les palettes changent le style — partout, même en 3D'), 21, '#C9BEE0', false);
+    ligne(T('COURSE INFINIE : un tour complet des époques ouvre le PORTAIL DE FIN et sa cinématique'), 21, '#C9BEE0', false);
     ligne(T('MON DINO : 6 compagnons à adopter (menu principal)'), 21, '#C9BEE0', false);
     ligne(T('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles'), 21, '#C9BEE0', false);
     ligne(T('RÉSOLUTION (OPTIONS) : baisse-la si ta machine peine — gain de fluidité'), 21, '#C9BEE0', false);
@@ -701,11 +757,16 @@ const UI = {
     }
     // tableau + progression
     const milieu = W / 2;
-    Art.txt(ctx, J.original ? T('JEU ORIGINAL') : (J.delire ? T('DÉLIRE GRAPHIQUE') : (J.infini ? T('COURSE INFINIE') : T('TABLEAU ') + J.niveau + ' - ' + J.era.nom)), milieu, 42 * s, { police: F_UI, gras: true, size: 25, fill: '#FFF6E3', lw: 6 * s, contour: '#243038', s });
+    Art.txt(ctx, J.original ? T('JEU ORIGINAL') : (J.delire ? (J.infini ? T('DÉLIRE GRAPHIQUE') : T('DÉLIRE — TABLEAU ') + J.niveau) : (J.infini ? T('COURSE INFINIE') : T('TABLEAU ') + J.niveau + ' - ' + J.era.nom)), milieu, 42 * s, { police: F_UI, gras: true, size: 25, fill: '#FFF6E3', lw: 6 * s, contour: '#243038', s });
     /* v1.9 : DÉLIRE — le style courant + les palettes ramassées, en clair */
     if (J.delire) {
       const stTxt = T('STYLE : ') + styleOpt().court + '  ×  ' + (J.palettesRun || 0);
       Art.txt(ctx, stTxt, W - 30 * s, 196 * s, { police: F_UI, gras: true, size: 22, fill: '#FF7AD9', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
+    }
+    /* v1.10 : CODES SECRETS actifs → pastille TRICHE (records suspendus) */
+    if (typeof CHEATS !== 'undefined' && CHEATS.triche()) {
+      Art.rr(ctx, milieu - 92 * s, 92 * s, 184 * s, 38 * s, 10 * s, 'rgba(255,90,110,0.92)', '#FFD23F', 3 * s);
+      Art.txt(ctx, T('TRICHE'), milieu, 111 * s, { police: F_LOGO, size: 22, fill: '#FFFFFF', lw: 4 * s, contour: '#7A2030', s });
     }
     if (!J.infini && !J.original) {
       const bw = Math.min(430 * s, W * .4);
@@ -839,10 +900,184 @@ const UI = {
       [T('ESPACE court : course infinie'), T('ESPACE maintenu : menu')]);
   },
 
+  /* ---------- v1.10 : CODES SECRETS — le menu caché ---------- */
+  rCheats(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    this.rVoile(ctx);
+    Art.txt(ctx, T('CODES SECRETS'), W / 2, 64 * s, { police: F_LOGO, size: 50, fill: '#FF7AD9', lw: 11 * s, contour: '#241D33', s });
+    Art.txt(ctx, T('(on ne juge pas. enfin, si, un peu.)'), W / 2, 108 * s, { police: F_UI, size: 20, fill: '#C9BEE0', s });
+    const w = Math.min(760 * s, W * .9);
+    const y0 = 140 * s, h = 62 * s, gap = 7 * s;
+    CHEATS_LIB.forEach((c, i) => {
+      const actif = this.focus === i;
+      const on = !!CHEATS[c.k];
+      const y = y0 + i * (h + gap);
+      Art.rr(ctx, W / 2 - w / 2, y, w, h, 16 * s, actif ? 'rgba(46,32,72,.95)' : 'rgba(26,18,46,.85)', actif ? J.pal.accent : '#3A2E58', actif ? 4.5 : 3);
+      Art.txt(ctx, T(c.nom), W / 2 - w / 2 + 34 * s, y + h * .38, { police: F_LOGO, size: 24, fill: actif ? '#FFF6E3' : '#C9BEE0', align: 'left', s });
+      Art.txt(ctx, T(c.sous), W / 2 - w / 2 + 34 * s, y + h * .72, { police: F_UI, size: 16, fill: '#B8A8D0', align: 'left', s });
+      /* valeur ON/OFF à droite (SÉANCE DE FIN : un bouton immédiat, pas un état) */
+      if (c.k === 'seance') {
+        Art.txt(ctx, T('LANCER !'), W / 2 + w / 2 - 34 * s, y + h / 2, { police: F_LOGO, size: 26, fill: '#FFD23F', align: 'right', s });
+      } else {
+        Art.rr(ctx, W / 2 + w / 2 - 120 * s, y + h / 2 - 16 * s, 96 * s, 32 * s, 16 * s, on ? '#4DE1A0' : '#3A2E58', on ? '#1E7A4A' : '#241D33', 3 * s);
+        Art.circ(ctx, W / 2 + w / 2 - 120 * s + (on ? 64 : 32) * s, y + h / 2, 12 * s, on ? '#FFFFFF' : '#8E80A8', null);
+        Art.txt(ctx, on ? T('ON') : T('OFF'), W / 2 + w / 2 - 130 * s, y + h / 2, { police: F_UI, gras: true, size: 16, fill: on ? '#4DE1A0' : '#8E80A8', align: 'right', s });
+      }
+      if (actif) {
+        const p = this.bas && !this.dejaValide ? U.clamp(this.maintienT / .42, 0, 1) : (this.bas ? 1 : 0);
+        if (p > 0) Art.rr(ctx, W / 2 - w / 2 + 10 * s, y + h - 8 * s, (w - 20 * s) * p, 6 * s, 3 * s, '#FFD23F', null);
+      }
+      this.zones.push({ x: W / 2 - w / 2, y, w, h, idx: i, action: 'valider' });
+    });
+    /* RETOUR + avertissement records */
+    const ry = y0 + CHEATS_LIB.length * (h + gap) + 8 * s;
+    this.itemMenu(ctx, s, W / 2, ry, 430 * s, CHEATS_LIB.length, T('RETOUR'), '', { h: 54 });
+    Art.txt(ctx, T('Tant qu\'un code est actif : records et succès suspendus — la pastille TRICHE veille'), W / 2, ry + 76 * s, { police: F_UI, size: 17, fill: 'rgba(255,155,175,0.9)', s });
+    this.hintBas(ctx, s);
+  },
+
+  /* ---------- v1.10 : CINÉMATIQUE DE FIN de la course infinie ----------
+     Étape 0 : le dino franchit le PORTAIL DE FIN en gloire.
+     Étape 1 : la PARADE — pour chaque époque traversée, les obstacles et
+       personnages RENCONTRÉS défilent (journal Jeu.vusList), dessinés par
+       leurs peintres dans le style graphique choisi. En DÉLIRE GRAPHIQUE,
+       le style change à chaque vignette : la cinématique MÉLANGE un peu
+       tous les styles (post-traitement compris).
+     Étape 2 : carte MERCI — les 6 dinosaures défilent à leur tour.
+     ESPACE court : passer — ESPACE maintenu : retour au menu. */
+  rCinematique(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    const c = J.cine;
+    if (!c) return;
+    const gy = H * .8;
+    const eras = J._cineEras();
+    const st = styleIdx();
+    const pal = J.ajusterStyle((J.era && J.era.pal) || ERAS[0].pal, st) || J.pal;
+
+    if (c.etape === 0) {
+      /* — ouverture : portail de fin, dino qui le franchit — */
+      StylesArt.ciel(ctx, W, gy + 4, s, pal, st);
+      StylesArt.sol(ctx, W, H, s, gy, pal, st);
+      const k = U.clamp(c.t / 3.2, 0, 1);
+      const px = W / 2 - 260 * s + k * 520 * s;   /* le dino court vers le portail */
+      Portail.draw(ctx, W / 2 + 140 * s, gy, s, J.era, J.t);
+      ctx.save();
+      ctx.translate(Math.min(px, W / 2 + 60 * s), gy);
+      Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
+      ctx.restore();
+      const a = U.clamp((3.2 - c.t) / .6, 0, 1) * U.clamp(c.t * 3, 0, 1);
+      ctx.save(); ctx.globalAlpha = a;
+      Art.txt(ctx, T('COURSE INFINIE TERMINÉE !'), W / 2, H * .3, { police: F_LOGO, size: 62, fill: '#FFD23F', lw: 12 * s, contour: '#241D33', s });
+      Art.txt(ctx, T('Un tour complet des époques — ') + U.fmt(c.dist) + T(' m'), W / 2, H * .3 + 62 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', s });
+      Art.txt(ctx, T('Le temps tient à te féliciter. Fais-le mariner.'), W / 2, H * .3 + 104 * s, { police: F_UI, size: 21, fill: '#FFF6E3', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', s });
+      ctx.restore();
+      J.particules.dessine(ctx, s);
+      return;
+    }
+
+    if (c.etape === 1) {
+      /* — la parade des époques/obstacles rencontrés — */
+      StylesArt.ciel(ctx, W, gy + 4, s, pal, st);
+      StylesArt.sol(ctx, W, H, s, gy, pal, st);
+      /* bande de sol défilante (repère de vitesse) */
+      ctx.fillStyle = U.hexA(pal.tache, .8);
+      const bw = 160 * s;
+      let off = (c.scroll * .8) % bw;
+      for (let x = -off; x < W; x += bw) Art.ell(ctx, x + bw / 2, gy + 6 * s, 26 * s, 5 * s, pal.tache, null);
+      /* le dino « mene le défilé », en place à gauche */
+      ctx.save();
+      ctx.translate(W * .16, gy);
+      Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
+      ctx.restore();
+      /* vignettes : une par époque, largeur fixe, défilement continu */
+      const BW = 2.6 * 340 * s;   /* = durée d'une époque × vitesse du défilé */
+      eras.forEach((ei, i) => {
+        const cx = W * .58 + i * BW - c.scroll;
+        if (cx < -BW || cx > W + BW) return;   /* hors écran */
+        const era = ERAS[ei];
+        const epal = J.ajusterStyle(era.pal, st) || era.pal;
+        /* panneau nom de l'époque */
+        const entr = Math.min(1, Math.max(0, (W + BW * .4 - cx) / (BW * .5)));
+        ctx.save();
+        ctx.globalAlpha = entr;
+        Art.rr(ctx, cx - 210 * s, gy - 300 * s, 420 * s, 58 * s, 16 * s, 'rgba(20,14,38,0.85)', epal.accent, 3.5 * s);
+        Art.txt(ctx, (i + 1) + ' · ' + era.nom, cx, gy - 271 * s, { police: F_LOGO, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.7)', s });
+        /* obstacles rencontrés dans cette époque (journal de course) */
+        const vus = (c.vus && c.vus[ei]) || [];
+        const lst = vus.length ? vus : (era.obstacles || []).slice(0, 2).map((d) => ({ def: d, alt: null }));
+        const nb = Math.min(4, lst.length);
+        const esp = 150 * s;
+        for (let j = 0; j < nb; j++) {
+          const e = lst[j];
+          const ox = cx - ((nb - 1) * esp) / 2 + j * esp;
+          const sc = .8;
+          const fn = EraArt.dessine[e.def.k];
+          ctx.save();
+          ctx.translate(ox, gy + 2 * s);
+          ctx.scale(sc, sc);
+          try {
+            if (fn) {
+              /* ils regardent le dino, comme en jeu (miroir des profils) */
+              if (EraArt.profilDroite && EraArt.profilDroite.has(e.def.k)) ctx.scale(-1, 1);
+              fn(ctx, e.def, epal, s, J.t);
+            } else Art.rr(ctx, -e.def.w * s / 2, -e.def.h * s, e.def.w * s, e.def.h * s, 8 * s, epal.accent, '#241D33', 3 * s);
+          } catch (err) { /* filet : un peintre défaillant ne brise pas la parade */ }
+          ctx.restore();
+          /* petit nom sous chaque figurant */
+          if (j < 3) Art.txt(ctx, e.def.nom, ox, gy + 34 * s, { police: F_UI, gras: true, size: 15, fill: 'rgba(255,246,227,0.85)', s });
+        }
+        ctx.restore();
+      });
+      /* compteur époque (banière du haut) */
+      const iEra = U.clamp(Math.floor((c.scroll + W * .42) / BW), 0, eras.length - 1);
+      const era = ERAS[eras[iEra]];
+      Art.txt(ctx, T('LA PARADE DU TEMPS — ') + era.nom, W / 2, 46 * s, { police: F_LOGO, size: 34, fill: '#FFD23F', lw: 8 * s, contour: '#241D33', s });
+      Art.txt(ctx, T('ESPACE court : passer'), W / 2, H - 30 * s, { police: F_UI, size: 18, fill: 'rgba(255,246,227,0.7)', s });
+      J.particules.dessine(ctx, s);
+      return;
+    }
+
+    /* — étape 2 : carte MERCI + les 6 dinos + la licorne — */
+    StylesArt.ciel(ctx, W, gy + 4, s, pal, st);
+    StylesArt.sol(ctx, W, H, s, gy, pal, st);
+    const pop = U.back(U.clamp(c.t * 1.6, 0, 1));
+    ctx.save(); ctx.translate(W / 2, H * .42); ctx.scale(pop, pop); ctx.translate(-W / 2, -H * .42);
+    this.panneau(ctx, W / 2 - 460 * s, H * .18, 920 * s, 330 * s, .92);
+    Art.txt(ctx, T('MERCI D\'AVOIR COURU !'), W / 2, H * .18 + 90 * s, { police: F_LOGO, size: 60, fill: '#FFD23F', lw: 12 * s, contour: '#241D33', s });
+    Art.txt(ctx, T('Distance : ') + U.fmt(c.dist) + T(' m') + '  ·  ' + T('Points : ') + U.fmt(c.pts)
+      + (c.palettes ? '  ·  ' + T('Palettes : ') + c.palettes : ''), W / 2, H * .18 + 160 * s, { police: F_UI, gras: true, size: 26, fill: '#FFF6E3', s });
+    Art.txt(ctx, c.delire ? T('Le délire graphique te salue — les styles se sont donné la peine.') : T('Le continuum temporel te salue, champion des époques.'), W / 2, H * .18 + 205 * s, { police: F_UI, size: 21, fill: '#C9BEE0', s });
+    ctx.restore();
+    /* les 6 dinos + la licorne traversent l'écran EN FILE, sans empilement */
+    const n = DINO_SKINS.length + 1;
+    const vitesseD = 330 * s;   /* la licorne entre avant la 4e s de la carte */
+    const espD = 170 * s;
+    for (let i = 0; i < n; i++) {
+      const entree = U.clamp((c.t - .4 - i * .12) * 2, 0, 1);
+      const dx = W + 140 * s + i * espD - c.t * vitesseD;
+      if (dx < -140 * s) continue;   /* déjà sorti à gauche */
+      ctx.save();
+      ctx.globalAlpha = entree;
+      ctx.translate(dx, gy);
+      ctx.scale(.9, .9);
+      if (i === n - 1) Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 8, forme: 'licorne', skin: PAL_LICORNE, style: st });
+      else Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 8 + i * 1.1, skin: DINO_SKINS[i], style: st });
+      ctx.restore();
+    }
+    J.particules.dessine(ctx, s);
+    const sortie = U.clamp((9 - c.t) / 1.2, 0, 1);
+    if (sortie < 1) {
+      ctx.fillStyle = 'rgba(18,10,34,' + ((1 - sortie) * .9) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    Art.txt(ctx, T('ESPACE court : rejouer la parade — ESPACE maintenu : menu'), W / 2, H - 30 * s, { police: F_UI, size: 18, fill: 'rgba(255,246,227,' + sortie.toFixed(2) + ')', s });
+  },
+
   /* ---------- Bandeau anachronisme ---------- */
   rBandeau(ctx, s) {
     if (this.bandeauT <= 0) return;
     if (Jeu.etat !== 'joue' && Jeu.etat !== 'intro') return; // pas au-dessus des cartes de fin
+    if (Jeu.etat === 'cinematique') return;   /* v1.10 : cinématique propre */
     const J = Jeu, W = J.W;
     const k = this.bandeauT;
     const entree = U.clamp((this.bandeauTmax - k) * 4, 0, 1);
@@ -877,6 +1112,7 @@ const UI = {
   /* ---------- Toast succès ---------- */
   rToasts(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
+    if (J.etat === 'cinematique') return;   /* v1.10 : cinématique propre — les toasts n'y débordent plus */
     let yy = H - 215 * s;
     for (let i = this.toasts.length - 1; i >= 0; i--) {
       const t = this.toasts[i];

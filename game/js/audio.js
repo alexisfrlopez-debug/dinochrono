@@ -80,6 +80,9 @@ const Au = {
 
   musique(ereIdx) {
     if (!this.ensure()) return;
+    /* v1.10 : l'époque JEU ORIGINAL n'a pas de musique (null) — la boucle
+       du séquenceur ne doit jamais tomber sur un thème inexistant */
+    if (!(ERAS[ereIdx] && ERAS[ereIdx].musique)) { this.musiqueStop(); return; }
     this._ere = ereIdx; this._pas = 0;
     if (this._actif) return;
     this._actif = true;
@@ -95,7 +98,8 @@ const Au = {
   _ordonnancer() {
     if (!Save.data) return;
     if (Save.data.opts.volume === 0) return; // muet : ne rien planifier
-    const m = ERAS[this._ere].musique;
+    const m = ERAS[this._ere] && ERAS[this._ere].musique;
+    if (!m) return;   /* v1.10 : époque sans thème (JEU ORIGINAL) : silence */
     const dureePas = 60 / m.bpm / 4;
     while (this._prochaineNote < this.ctx.currentTime + 0.18) {
       const p = this._pas % 16;

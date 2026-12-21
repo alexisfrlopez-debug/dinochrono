@@ -1,7 +1,105 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.7.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.10.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
+partager sont GRATUITS pour tout usage non commercial (particuliers,
+famille, écoles, associations, événements gratuits). Tout usage
+commercial (revente, intégration dans un produit ou service,
+promotion par une entreprise...) exige d'abord une licence payante
+auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
+du style « photo animé » sont des créations originales du projet,
+dédiées au domaine public (CC0). Texte complet de la licence : fichier
+LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.10 :
++ DÉLIRE GRAPHIQUE DEVIENT UN STYLE — le menu des GRAPHISMES (OPTIONS)
+  propose désormais un 7e style : DÉLIRE GRAPHIQUE. Sélectionné, il
+  déclenche le fameux délire dans TOUS les modes — aventure, course
+  infinie ET course 3D (nouveauté demandée) : la partie démarre en
+  cartoon et les PALETTES ramassées repeignent le monde au style
+  suivant. Le style choisi est mémorisé et restitué au menu.
++ GAGS D'ARRIÈRE-PLAN EN COURSE INFINIE — de petites scènes
+  humoristiques apparaissent au lointain, en rapport (plus ou moins)
+  avec l'époque traversée : la météorite du CHIXCULUB et les dinos
+  qui la regardent venir, l'enlèvement de VACHES par OVNI (et la
+  tentative peu concluante sur un T-Rex), le grand combat de
+  COWBOYS et d'INDIENS du Far West, la catapulte à vaches du Moyen
+  Âge, le chat géant du pharaon, les gladiateurs arbitrés par un
+  lion, les robots en grève, la battle de cassettes des années néon,
+  le pigeon à la baguette, le troupeau de trottinettes sauvages, la
+  livraison par drone avec chat clandestin, le rodéo de licorne et
+  le magicien qui rate son sort. Visibles UNIQUEMENT en course
+  infinie (2D et 3D) — elles ne polluent ni les tableaux ni le
+  JEU ORIGINAL.
++ CINÉMATIQUE DE FIN — la course infinie a désormais une fin :
+  après un TOUR COMPLET des époques (28 600 m), le PORTAIL DE FIN
+  apparaît ; le franchir déclenche la cinématique : le dino passe
+  la porte en gloire, puis LA PARADE DU TEMPS défile — tous les
+  obstacles et personnages RENCONTRÉS, époque par époque, dans le
+  style graphique choisi — avant la carte MERCI avec les 6 dinos et
+  la licorne. En DÉLIRE GRAPHIQUE, la cinématique MÉLANGE un peu
+  tous les styles au fil du défilé. Succès « MARATHONIEN DU TEMPS ».
++ CODES SECRETS — frappez « cheat » au clavier (sans que rien ne
+  s'affiche pendant la saisie) pour ouvrir le menu caché : DIEU
+  LOCAL (invincible), GRAVITÉ LUNAIRE, SUPER SAUT, RALENTI, PLUIE
+  DE PIÈCES, POUVOIRS INFINIS et SÉANCE DE FIN (déclenche la
+  cinématique tout de suite). Tant qu'un code est actif, la partie
+  est marquée TRICHE : records et succès suspendus.
++ Correctif : l'époque « JEU ORIGINAL » traversée en course infinie
+  ne fait plus planter le bandeau d'anachronisme ni la musique.
+
+NOUVEAUTÉS 1.9 :
++ DÉLIRE GRAPHIQUE (nouveau mode, menu principal) — la course infinie
+  version CARTOON au départ : des PALETTES magiques apparaissent en
+  course et chaque ramassage REPEINT le monde dans le style suivant
+  — pixel art, réalisme, photo, dessin d'enfant, photo animé, puis
+  retour au cartoon. Le style choisi dans les OPTIONS est mis de
+  côté au départ et restitué à la fin de la course. Succès
+  « KALÉIDOSCOPE » : ramasser 6 palettes dans une même course.
++ BONUS 3D COMPLETS — les AILES et la LICORNE manquaient à l'appel
+  en course 3D : elles tombent désormais comme les autres bonus, et
+  ESPACE fait battre des ailes (gravité douce du vol + plafond),
+  comme en 2D.
++ TRANSITIONS PROGRESSIVES — en course infinie (2D et 3D), le
+  changement de tableau n'est plus un flash blanc sec : les décors
+  de l'ancienne époque fondent pendant que ceux de la nouvelle
+  apparaissent (~3 s), la palette (ciel, sol, brume) interpole en
+  continu, et en 3D la matière des murets et les grands décors
+  glissent d'une époque à l'autre.
+
+NOUVEAUTÉS 1.8 :
++ IMAGES 100 % LIBRES — le style « PHOTO ANIMÉ » abandonne les photos
+  récupérées sur internet au profit d'images créées pour le projet et
+  dédiées au domaine public (CC0) : jeu, famille et dépôt public
+  juridiquement sereins. En prime, le dinosaure photo est désormais
+  ARTICULÉ EN STOP-MOTION : le même jouet T-Rex photographié dans
+  cinq poses de course (les membres changent réellement de position
+  d'une frame à l'autre), pose d'envol pour les sauts et pose
+  « épuisée » pour la chute finale. La course 3D a ses poses vues
+  de dos. Le teintage des 6 peaux (REX, PIROULETTE, BLUB, CARAMEL,
+  MENTHE, NOUGAT) suit chaque frame.
++ OBSTACLES PHOTO ÉTENDUS — cactus, rocher et crâne, mais aussi
+  palmier, colonne, obélisque, tonneau, caisse, amphore, champignon
+  et ptérodactyle (profil en 2D, DE FACE en course 3D) : le style
+  photo habille désormais les objets emblématiques de toutes les
+  époques, pour une ambiance vraiment différente des autres styles.
++ ORIENTATION DES OBSTACLES — en 2D, les obstacles « de profil »
+  (lion, dragon, vautour, pigeon, voiture, licorne, raptores
+  nocturnes, scorpions...) REGARDENT désormais le dinosaure, au lieu
+  de lui tourner le dos ; les obstacles « de face » ne bougent pas.
+  En course 3D, chaque obstacle de profil (char romain, lion, aigle,
+  javelot...) reçoit son portrait DE FACE face à la caméra.
++ COURSE 3D — la brume d'horizon passe EN ARRIÈRE-PLAN : elle voile
+  le fond et la piste au loin, mais ne recouvre plus les obstacles
+  proches (fini l'effet « brouillard » en plein écran).
++ BESTIAIRE — les flèches de changement d'époque pointent enfin
+  dans le bon sens (◀ époque précédente, ▶ époque suivante).
++ CORRECTIFS — le rat urbain nocturne s'affiche correctement (son
+  dessinateur était mal branché), orthographe revue (APPUIE SUR
+  ESPACE, ADOPTE TON DINO, Vitesse ×...), et l'installation copie
+  désormais la LICENCE et le LISEZMOI à côté du jeu.
 
 NOUVEAUTÉS 1.7 :
 + LANGUE — tout le jeu parle FRANÇAIS ou ANGLAIS (Menu >

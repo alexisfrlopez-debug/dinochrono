@@ -78,16 +78,19 @@ with sync_playwright() as p:
     check('RESTITUTION : retour au menu → style du joueur (4) restauré', r['style'] == 4 and r['avant'] is None and r['delire'] is False, r)
     ctx.close()
 
-    # 1e. entrée du menu (11 entrées) : DÉLIRE GRAPHIQUE à l'index 2, lancement OK
+    # 1e. v1.10 : le DÉLIRE n'est PLUS une entrée du menu — c'est le 7e STYLE
+    #     GRAPHISMES : sélectionné, il déclenche le délire dans n'importe quel mode
     ctx, pg = nouvelle()
-    pg.goto(f'{BASE}?etat=menu&style=2')
+    pg.goto(f'{BASE}?etat=menu&style=6')
     pg.wait_for_timeout(700)
-    r = pg.evaluate("({n: UI.nbItems(), cible: UI.valider.toString().includes(\"'delire'\")})")
-    check('MENU : 11 entrées (v1.9)', r['n'] == 11, r)
-    pg.evaluate("UI.focus = 2; UI.valider()")
+    r = pg.evaluate("({n: UI.nbItems(), stLen: STYLES.length})")
+    check('MENU : 10 entrées (v1.10 — le DÉLIRE n\'est plus au menu)', r['n'] == 10, r)
+    r2 = pg.evaluate("STYLES[6].nom")
+    check('STYLES : 7 styles au total, le 7e = DÉLIRE GRAPHIQUE', r['stLen'] == 7 and r2 == 'DÉLIRE GRAPHIQUE', r['stLen'])
+    pg.evaluate("UI.focus = 0; UI.valider()")   # JOUER (aventure) avec style délire
     pg.wait_for_timeout(900)
-    r = pg.evaluate("({delire: Jeu.delire, style: Save.data.opts.style|0})")
-    check('MENU : entrée 2 = DÉLIRE GRAPHIQUE → partie lancée en cartoon', r['delire'] is True and r['style'] == 0, r)
+    r = pg.evaluate("({delire: Jeu.delire, style: Save.data.opts.style|0, avant: Jeu._styleAvant, infini: Jeu.infini})")
+    check('STYLE DÉLIRE : JOUER (aventure) → délire actif, départ cartoon, style mémorisé 6', r['delire'] is True and r['style'] == 0 and r['avant'] == 6 and r['infini'] is False, r)
     ctx.close()
 
     # 1f. rejouer après une mort en DÉLIRE → le délire est conservé
@@ -101,8 +104,8 @@ with sync_playwright() as p:
     check('DÉLIRE : mort réelle atteinte', r['mort'] == 'mort', r)
     pg.evaluate("UI.rejouer()")
     pg.wait_for_timeout(600)
-    r = pg.evaluate("({delire: Jeu.delire, style: Save.data.opts.style|0})")
-    check('REJOUER : le DÉLIRE GRAPHIQUE est conservé (en cartoon)', r['delire'] is True and r['style'] == 0, r)
+    r = pg.evaluate("({delire: Jeu.delire, style: Save.data.opts.style|0, infini: Jeu.infini})")
+    check('REJOUER : le DÉLIRE GRAPHIQUE est conservé (style 6 → délire relancé en cartoon)', r['delire'] is True and r['style'] == 0, r)
     ctx.close()
 
     # 1g. les autres modes ne laissent pas le style forcé (JOUER normal → style du joueur)

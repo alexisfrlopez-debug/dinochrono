@@ -83,10 +83,20 @@ const STYLES = [
   { nom: 'PHOTO-RÉALISME', court: 'Photo-réal.', sous: 'Profondeur de champ, bloom lumineux et grain' },
   { nom: "DESSIN D'ENFANT", court: "Dessin d'enfant", sous: 'Feutres, papier granuleux et tracés qui tremblent' },
   { nom: 'PHOTO ANIMÉ', court: 'Photo animé', sous: 'Photos découpées et digitisées, façon Mortal Kombat' },
+  { nom: 'DÉLIRE GRAPHIQUE', court: 'Délire graphique', sous: 'Palettes bonus qui font tourner les 6 styles en pleine course' },
 ];
+const DELIRE_IDX = 6;   /* index du style DÉLIRE GRAPHIQUE dans STYLES */
 function styleOpt() {
   const st = (Save.data && Save.data.opts && Save.data.opts.style) | 0;
   return STYLES[U.clamp(st, 0, STYLES.length - 1)];
+}
+/* v1.10 — style EFFECTIF pour le RENDU : le DÉLIRE GRAPHIQUE (index 6) est
+   un méta-style « cartoon + palettes » — il rend exactement comme le cartoon.
+   Toute lecture graphique passe par ici (palette, matériaux, post-traitement,
+   photos…) : jamais de style 6 dans les peintres. */
+function styleIdx() {
+  const st = (Save.data && Save.data.opts && Save.data.opts.style) | 0;
+  return (st === DELIRE_IDX) ? 0 : U.clamp(st, 0, 5);
 }
 
 /* ---------- Résolution interne (v1.5) — selon la configuration de la machine ---------- */
@@ -194,5 +204,24 @@ const DBG = (() => {
   if (q.has('accel')) o.accel = q.get('accel') !== '0';
   if (q.has('original')) o.original = true;
   if (q.has('delire')) o.delire = true;   /* v1.9 : lancement direct du DÉLIRE GRAPHIQUE */
+  if (q.has('infini')) o.infini = true;   /* v1.10 : lancement direct de la COURSE INFINIE */
+  if (q.has('cine')) o.cine = true;       /* v1.10 : cinématique de fin (test/debug) */
   return o;
 })();
+
+/* ---------- v1.10 : CODES SECRETS (menu caché « cheat ») ----------
+   Toggles de session (jamais sauvegardés). Tant qu'un code est actif, la
+   partie est marquée « TRICHE » : records et succès sont désactivés. */
+const CHEATS = {
+  invincible: false,   // DIEU : aucune collision ne tue
+  lune: false,         // gravité lunaire
+  saut: false,         // super saut
+  lent: false,         // ralenti ×0,6
+  pluie: false,         // pluie de pièces
+  infinis: false,      // pouvoirs inépuisables
+  triche() {
+    for (const k of ['invincible', 'lune', 'saut', 'lent', 'pluie', 'infinis'])
+      if (this[k]) return true;
+    return false;
+  },
+};

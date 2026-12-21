@@ -92,7 +92,8 @@ const M3D = {
   },
   saut() {
     const d = Jeu.dino, J = Jeu;
-    d.vy = CFG.SAUT; d.auSol = false; d.coyote = 0; d.maintien = 0; d.sq = -0.14;
+    /* v1.10 code secret SUPER SAUT (idem 2D, en unités monde) */
+    d.vy = CFG.SAUT * (CHEATS.saut ? 1.5 : 1); d.auSol = false; d.coyote = 0; d.maintien = 0; d.sq = -0.14;
     Au.saut();
     const p = this.proj(d.zw, 0, 0);
     J.particules.poussiere(p.x, p.y, 6, J.s, '#E8DCC8');
@@ -132,7 +133,7 @@ const M3D = {
             couleur: peauDino().corps, type: 'etoile',
           });
         }
-      } else d.vy += CFG.GRAVITE * dt;
+      } else d.vy += CFG.GRAVITE * dt * (CHEATS.lune ? 0.55 : 1);   /* v1.10 : GRAVITÉ LUNAIRE */
       if (d.vy > 0) d.maintenu = false;
     }
     /* NB : vy suit la convention écran (négatif = monte) mais alt est une
@@ -160,7 +161,7 @@ const M3D = {
     // ----- ambiances & pouvoirs -----
     J.ambiance(dt);
     if (J.pouvoir) {
-      J.pouvoir.t -= dt;
+      if (!CHEATS.infinis) J.pouvoir.t -= dt;   /* v1.10 : POUVOIRS INFINIS */
       if (J.pouvoir.t <= 0) J.finPouvoir();
       if (J.pouvoir && J.pouvoir.type === 'feu') {
         J.prochainFeu -= dt;
@@ -202,9 +203,9 @@ const M3D = {
               J.briserObstacle(o, i);
             } else if (J.pouvoir && J.pouvoir.type === 'sablier') {
               J.secousse = Math.max(J.secousse, .3);
-              if (!DBG.dieu) { J.mort(o); return; }
+              if (!DBG.dieu && !CHEATS.invincible) { J.mort(o); return; }
             } else {
-              if (!DBG.dieu) { J.mort(o); return; }
+              if (!DBG.dieu && !CHEATS.invincible) { J.mort(o); return; }
             }
           }
         }
@@ -225,14 +226,20 @@ const M3D = {
     }
 
     // ----- portail de fin -----
-    if (!J.infini && !J.portail && J.dist >= J.cible) {
+    /* v1.10 : en course infinie 3D, le PORTAIL DE FIN apparaît après un TOUR
+       COMPLET des époques — comme en 2D (cf. Jeu.FIN_DIST) */
+    if (!J.portail && !J.original
+      && ((J.infini && J.dist >= J.FIN_DIST) || (!J.infini && J.dist >= J.cible))) {
       J.portail = { d: 2600 };
       Au.portail();
       J.textes.add(T('LE PORTAIL !'), J.W / 2, J.H * .5, J.pal.accent, 46);
     }
     if (J.portail) {
       J.portail.d -= vU * dt;
-      if (J.portail.d <= 60) { J.finNiveau(); return; }
+      if (J.portail.d <= 60) {
+        if (J.infini) J.finCourseInfinie(); else J.finNiveau();
+        return;
+      }
     }
 
     // ----- succès 3D / nuit / infini / anachronismes (partagés avec le 2D) -----
@@ -254,7 +261,8 @@ const M3D = {
       if (J.dist > (Save.data.infiniRecord || 0) && Math.floor(J.dist) % 500 === 0) Save.data.infiniRecord = Math.floor(J.dist);
     }
     if (J.anachroQueue.length && J.dist >= J.anachroQueue[0]
-      && J.t - (J.dernierBandeau || 0) > 1.4) {
+      && J.t - (J.dernierBandeau || 0) > 1.4
+      && J.era.anachros && J.era.anachros.length) {   /* v1.10 : garde-fou (époque sans anachronismes) */
       J.dernierBandeau = J.t;
       J.anachroQueue.shift();
       const txt = J.era.anachros[J.anachroQueue.length % J.era.anachros.length];
@@ -299,6 +307,7 @@ const M3D = {
         UI.bandeau(def.nom + (alt === 'haut' ? T(' — arrive de face : passe dessous !') : T(' — ') + def.blague), 3.4);
       }
     }
+    J.marquerVu(def, alt);   /* v1.10 : journal de la course (cinématique de fin) */
   },
 
   spawnItem() {
@@ -490,7 +499,7 @@ const M3D = {
   passGrandsDecors(ctx, pal, eraIdx, alphaMul) {
     if (alphaMul <= .02) return;
     const J = Jeu, u = this.u;
-    const st = Save.data.opts.style | 0;
+    const st = styleIdx();
     const nq = Math.round(J.nuit * 12) / 12;   // nuit quantifiée (clé de cache)
     const eraId = (ERAS[eraIdx] || J.era).id;
     const KD = 500;
@@ -544,7 +553,7 @@ const M3D = {
   /* ================= RENDU ================= */
   rendu(ctx) {
     const J = Jeu, W = J.W, H = J.H, s = J.s, pal = J.pal, nuit = J.nuit;
-    const st = Save.data.opts.style | 0;
+    const st = styleIdx();
     const hy = this.horizon();
 
     ctx.save();
@@ -652,6 +661,9 @@ const M3D = {
        des murets — et les obstacles de jeu restent strictement SUR la piste. ----- */
     this.dessineMurets(ctx, pal, nuit);
     this.dessineGrandsDecors(ctx, pal);
+    /* v1.10 : GAGS D'ARRIÈRE-PLAN (course infinie uniquement) — mêmes
+       silhouettes humoristiques que le 2D, en billboards hors piste */
+    if (typeof GAGS !== 'undefined') GAGS.dessine3D(ctx, this);
 
     // ----- obstacles (billboards, tri par profondeur descendante) -----
     /* v1.5.2 : ceux qui ONT DÉPASSÉ le dino (d<0, entre caméra et dino)

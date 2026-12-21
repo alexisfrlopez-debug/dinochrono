@@ -2,7 +2,7 @@
 """v1.7 — met à jour LISEZMOI.txt (repo + build/)."""
 import io
 
-P = '/home/z/my-project/dinochrono-repo/LISEZMOI.txt'
+P = '/home/z/my-project/LISEZMOI.txt'
 s = io.open(P, encoding='utf-8').read()
 
 s = s.replace(
@@ -69,5 +69,5 @@ s = s.replace('4) GRAPHISMES (refondus en v1.4) — cinq rendus VRAIMENT',
               '4) GRAPHISMES (refondus en v1.4, 6 styles en v1.6) — rendus VRAIMENT')
 
 io.open(P, 'w', encoding='utf-8').write(s)
-io.open('/home/z/my-project/dinochrono-repo/build/LISEZMOI.txt', 'w', encoding='utf-8').write(s)
+io.open('/home/z/my-project/build/LISEZMOI.txt', 'w', encoding='utf-8').write(s)
 print('LISEZMOI.txt à jour (repo + build/)')

@@ -40,7 +40,8 @@ CHANGEMENTS=0
 
 # ---- dépendances Python (le bac à sable peut être recyclé) ---------------
 python3 -c 'import googleapiclient, google.oauth2' 2>/dev/null || \
-  pip install --user -q google-api-python-client google-auth >/dev/null 2>&1
+  pip install --user -q google-api-python-client google-auth >/dev/null 2>&1 || \
+  pip install -q google-api-python-client google-auth >/dev/null 2>&1
 
 # ---- état (JSON plat) -----------------------------------------------------
 etat_get() {

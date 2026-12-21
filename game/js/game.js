@@ -377,14 +377,14 @@ const Jeu = {
     if (this.flashEre > 0) this.flashEre = Math.max(0, this.flashEre - dt * 1.6);
 
     // horloge du cycle jour/nuit (figée en pause / mort / fin de tableau)
-    if (['titre', 'menu', 'niveaux', 'dinos', 'options', 'succes', 'aide', 'intro', 'joue'].includes(this.etat)) {
+    if (['titre', 'menu', 'niveaux', 'dinos', 'options', 'succes', 'aide', 'obstacles', 'intro', 'joue'].includes(this.etat)) {
       this.cycleT += dt;
       this.nuit = this.facteurNuit();
       this.calculerPalette(false);
     }
 
     switch (this.etat) {
-      case 'titre': case 'menu': case 'niveaux': case 'dinos': case 'options': case 'succes': case 'aide':
+      case 'titre': case 'menu': case 'niveaux': case 'dinos': case 'options': case 'succes': case 'aide': case 'obstacles':
         this.scrollX += 80 * this.s * dt;
         this.dino.phase += dt * 9;
         this.dino.y = this.gy; this.dino.auSol = true;

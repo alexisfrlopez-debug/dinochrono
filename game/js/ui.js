@@ -6,6 +6,7 @@ const UI = {
   zones: [], toasts: [],
   bandeauTxt: '', bandeauT: 0, bandeauTmax: 0,
   accueilT: 0,
+  ongBestiaire: 0,   // v1.7 : époque affichée dans le BESTIAIRE
 
   /* ---------- Navigation un bouton ---------- */
   entrer(etat, focus) {
@@ -48,6 +49,8 @@ const UI = {
     if (e === 'finNiveau') { this.niveauSuivant(); return; }
     if (e === 'victoire') { Jeu.demarrer('infini', undefined, Jeu.mode3d); return; }
     if (e === 'aide' || e === 'succes') { this.entrer('menu'); return; }
+    /* v1.7 BESTIAIRE : un petit tap d'ESPACE fait défiler les époques */
+    if (e === 'obstacles') { this.ongBestiaire = (this.ongBestiaire + 1) % 10; Au.clic(); return; }
     const n = this.nbItems();
     if (n > 0) { this.focus = (this.focus + 1) % n; Au.clic(); }
   },
@@ -64,11 +67,12 @@ const UI = {
         case 1: Jeu.demarrer(Save.data.aventureFinie ? 'infini' : lvl, undefined, true); break; /* COURSE 3D */
         case 2: Jeu.demarrer('original'); break; /* v1.7 : JEU ORIGINAL */
         case 3: this.entrer('niveaux'); break;
-        case 4: this.entrer('dinos', Save.data.dino | 0); break;
-        case 5: this.entrer('options'); break;
-        case 6: this.entrer('succes'); break;
-        case 7: this.entrer('aide'); break;
-        case 8: quitterJeu(); break;
+        case 4: this.entrer('obstacles'); break; /* v1.7 : BESTIAIRE */
+        case 5: this.entrer('dinos', Save.data.dino | 0); break;
+        case 6: this.entrer('options'); break;
+        case 7: this.entrer('succes'); break;
+        case 8: this.entrer('aide'); break;
+        case 9: quitterJeu(); break;
       }
       return;
     }
@@ -113,6 +117,8 @@ const UI = {
     }
     if (e === 'succes') { this.entrer('menu'); return; }
     if (e === 'aide') { this.entrer('menu'); return; }
+    /* v1.7 BESTIAIRE : le maintien (ou le bouton RETOUR) ramène au menu */
+    if (e === 'obstacles') { this.entrer('menu'); return; }
     if (e === 'pause') {
       switch (this.focus) {
         case 0: Jeu.etat = 'joue'; Au.ensure(); this.bas = false; break;
@@ -130,7 +136,7 @@ const UI = {
 
   nbItems() {
     switch (Jeu.etat) {
-      case 'menu': return 9;      // v1.7 : + JEU ORIGINAL
+      case 'menu': return 10;     // v1.7 : + JEU ORIGINAL + OBSTACLES
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
       case 'options': return 11; // v1.7 : + ACCÉLÉRATION, + LANGUE
       case 'niveaux': return 11;
@@ -159,6 +165,9 @@ const UI = {
       if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
         if (z.action === 'valider') { this.focus = z.idx; this.valider(); }
         else if (z.action === 'tap') { this.focus = z.idx || 0; this.tap(); }
+        /* v1.7 BESTIAIRE : flèches ◀/▶ de changement d'époque */
+        else if (z.action === 'eraPrev') { this.ongBestiaire = (this.ongBestiaire + 9) % 10; Au.clic(); }
+        else if (z.action === 'eraNext') { this.ongBestiaire = (this.ongBestiaire + 1) % 10; Au.clic(); }
         return;
       }
     }
@@ -173,6 +182,10 @@ const UI = {
       const n = this.nbItems();
       this.focus = (this.focus + (dir > 0 ? 1 : n - 1)) % n;
       Au.clic();
+    } else if (Jeu.etat === 'obstacles') {
+      /* v1.7 BESTIAIRE : ←/→ change d'époque */
+      this.ongBestiaire = (this.ongBestiaire + (dir > 0 ? 1 : 9)) % 10;
+      Au.clic();
     }
   },
 
@@ -180,7 +193,7 @@ const UI = {
     const e = Jeu.etat;
     if (e === 'joue') { Jeu.etat = 'pause'; this.focus = 0; return; }
     if (e === 'pause') { Jeu.etat = 'joue'; return; }
-    if (['menu', 'options', 'dinos', 'niveaux', 'succes', 'aide'].includes(e)) this.entrer('menu');
+    if (['menu', 'options', 'dinos', 'niveaux', 'succes', 'aide', 'obstacles'].includes(e)) this.entrer('menu');
   },
 
   /* ---------- Bandeaux & toasts ---------- */
@@ -214,6 +227,7 @@ const UI = {
     if (e === 'titre') this.rTitre(ctx, s);
     else if (e === 'menu') this.rMenu(ctx, s);
     else if (e === 'niveaux') this.rNiveaux(ctx, s);
+    else if (e === 'obstacles') this.rObstacles(ctx, s);
     else if (e === 'dinos') this.rDinos(ctx, s);
     else if (e === 'options') this.rOptions(ctx, s);
     else if (e === 'succes') this.rSucces(ctx, s);
@@ -298,14 +312,15 @@ const UI = {
     ctx.fillStyle = 'rgba(18,10,34,0.45)'; ctx.fillRect(0, 0, W, H);
     Art.txt(ctx, 'DINOCHRONO', W / 2, 66 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
     const w = Math.min(640 * s, W * .8);
-    const h = 64, gap = 10; // v1.7 : menu à 9 entrées (+ JEU ORIGINAL)
-    const total = 9 * (h + gap) - gap;
+    const h = 64, gap = 10; // v1.7 : menu à 10 entrées (+ JEU ORIGINAL, + OBSTACLES)
+    const total = 10 * (h + gap) - gap;
     const y0 = Math.max(H * .14, (H + 80 * s - total * s) / 2);
     const items = [
       [T('JOUER'), Save.data.aventureFinie ? T('Course infinie — paradoxe résolu !') : T('Tableau ') + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
       [T('COURSE 3D'), T('Nouveau : la même course, vue de face — flèches + saut'), '#9B7EFF'],
       [T('JEU ORIGINAL'), T('Le grand classique de 2014, sans connexion ni couleurs'), '#B8BDC4'],
       [T('TABLEAUX'), T('Choisir une époque'), '#FFB84D'],
+      [T('OBSTACLES'), T('Le bestiaire illustré des 10 époques'), '#FF9E6B'],
       [T('MON DINO'), T('Adopter un compagnon (') + DINO_SKINS.length + T(' disponibles)'), peauDino().corps],
       [T('OPTIONS'), T('Vitesse, difficulté, graphismes, résolution…'), '#7EE0FF'],
       [T('SUCCÈS'), Object.keys(Save.data.succes).length + ' / ' + ACH.length + T(' débloqués'), '#4DE1A0'],
@@ -379,6 +394,100 @@ const UI = {
       this.zones.push({ x: cx, y: cy, w: cw, h: ch, idx: 10, action: 'valider' });
     }
     this.hintBas(ctx, s);
+  },
+
+  /* ---------- v1.7 : BESTIAIRE — la rubrique OBSTACLES ----------
+     Chaque époque expose ses obstacles (sol, airs, population nocturne),
+     chacun dessiné par SON propre peintre et accompagné de sa blague. */
+  bestiaire(i) {
+    const era = ERAS[i];
+    const lst = [];
+    (era.obstacles || []).forEach(d => lst.push({ def: d, nuit: false, air: false }));
+    (era.airs || []).forEach(d => lst.push({ def: d, nuit: false, air: true }));
+    (era.obstaclesNuit || []).forEach(d => lst.push({ def: d, nuit: true, air: false }));
+    (era.airsNuit || []).forEach(d => lst.push({ def: d, nuit: true, air: true }));
+    return lst;
+  },
+
+  rObstacles(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    ctx.fillStyle = 'rgba(18,10,34,0.62)'; ctx.fillRect(0, 0, W, H);
+    const i = U.clamp(this.ongBestiaire | 0, 0, 9);
+    const era = ERAS[i];
+    Art.txt(ctx, T('LE BESTIAIRE DU TEMPS'), W / 2, 60 * s, { police: F_LOGO, size: 48, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
+    // bandeau de l'époque courante + flèches ◀ ▶
+    const bw = Math.min(620 * s, W * .72);
+    const bx = W / 2 - bw / 2, by = 92 * s;
+    Art.rr(ctx, bx, by, bw, 62 * s, 16 * s, 'rgba(46,32,72,0.92)', J.pal.accent, 4 * s);
+    Art.txt(ctx, (i + 1) + ' · ' + era.nom + ' — ' + era.titre, W / 2, by + 22 * s, { police: F_UI, gras: true, size: 21, fill: '#FFF6E3', s });
+    Art.txt(ctx, era.sous, W / 2, by + 44 * s, { police: F_UI, size: 15, fill: '#B8A8D0', s });
+    const flecheOng = (ax, dir) => {
+      Art.poly(ctx, [[ax + dir * 15 * s, by + 18 * s], [ax + dir * 15 * s, by + 44 * s], [ax - dir * 9 * s, by + 31 * s]], '#FFE9B8', '#241D33', 2.5 * s);
+      this.zones.push({ x: ax - 34 * s, y: by, w: 68 * s, h: 62 * s, idx: 0, action: dir < 0 ? 'eraPrev' : 'eraNext' });
+    };
+    flecheOng(bx + 46 * s, -1);
+    flecheOng(bx + bw - 46 * s, 1);
+    // cartes 2 colonnes — v1.7 : grille élargie (900 unités) pour laisser
+    // respirer nom + blague, vignettes et badges
+    const lst = this.bestiaire(i);
+    const w = Math.min(900 * s, W * .94);
+    const cw = w / 2 - 10 * s, ch = 100 * s, gap = 12 * s;
+    const x0 = W / 2 - w / 2, y0 = 170 * s;
+    lst.forEach((en, j) => {
+      const cx = x0 + (j % 2) * (cw + 20 * s), cy = y0 + Math.floor(j / 2) * (ch + gap);
+      const def = en.def;
+      Art.rr(ctx, cx, cy, cw, ch, 14 * s, en.nuit ? 'rgba(26,22,50,0.92)' : 'rgba(26,18,46,0.85)', en.nuit ? '#6E5AC8' : '#3A2E58', 3);
+      // vignette : peintre de l'obstacle, mis à l'échelle par ctx.scale —
+      // tout suit uniformément (enseignes comprises), filet de sécurité inclus
+      const fn = EraArt.dessine[def.k];
+      const k = Math.min(76 / def.w, 54 / def.h);
+      ctx.save();
+      ctx.translate(cx + 58 * s, cy + ch - 15 * s);
+      ctx.scale(k, k);
+      try {
+        if (fn) fn(ctx, def, era.pal, s, J.t);
+        else Art.rr(ctx, -14 * s, -28 * s, 28 * s, 28 * s, 6 * s, era.pal.accent, '#241D33', 3 * s);
+      } catch (e) {
+        Art.rr(ctx, -14 * s, -28 * s, 28 * s, 28 * s, 6 * s, era.pal.accent, '#241D33', 3 * s);
+      }
+      ctx.restore();
+      // badges NUIT / AIR — coin haut-droit, le nom rétrécit pour les éviter
+      let bx2 = cx + cw - 10 * s;
+      if (en.nuit) {
+        Art.rr(ctx, bx2 - 56 * s, cy + 8 * s, 50 * s, 22 * s, 6 * s, '#6E5AC8', null);
+        Art.txt(ctx, T('NUIT'), bx2 - 31 * s, cy + 19 * s, { police: F_UI, gras: true, size: 12, fill: '#FFFFFF', s });
+        bx2 -= 62 * s;
+      }
+      if (en.air) {
+        Art.rr(ctx, bx2 - 44 * s, cy + 8 * s, 38 * s, 22 * s, 6 * s, '#3D8FDF', null);
+        Art.txt(ctx, T('AIR'), bx2 - 25 * s, cy + 19 * s, { police: F_UI, gras: true, size: 12, fill: '#FFFFFF', s });
+        bx2 -= 50 * s;
+      }
+      // nom (rétréci puis tronqué si vraiment long) + blague (2 lignes max)
+      const maxNom = (bx2 - 8 * s) - (cx + 108 * s);
+      let nfs = 19;
+      while (nfs > 12 && Art.mesure(ctx, def.nom, nfs, s, true, F_UI) > maxNom) nfs--;
+      let nom = def.nom;
+      if (Art.mesure(ctx, nom, nfs, s, true, F_UI) > maxNom) nom = nom.slice(0, Math.max(10, nom.length - 2)) + '…';
+      Art.txt(ctx, nom, cx + 108 * s, cy + 26 * s, { police: F_UI, gras: true, size: nfs, fill: '#FFF6E3', align: 'left', s });
+      const maxW = cw - 122 * s;
+      let fs = 15;
+      while (fs > 10 && Art.mesure(ctx, def.blague, fs, s, true, F_UI) > maxW * 2.1) fs--;
+      const mots = def.blague.split(' ');
+      let l1 = '';
+      for (const m of mots) {
+        const essai = (l1 + ' ' + m).trim();
+        if (Art.mesure(ctx, essai, fs, s, true, F_UI) > maxW) break;
+        l1 = essai;
+      }
+      const reste = def.blague.slice(l1.length).trim();
+      Art.txt(ctx, l1, cx + 108 * s, cy + 54 * s, { police: F_UI, gras: true, size: fs, fill: '#B8A8D0', align: 'left', s });
+      if (reste) Art.txt(ctx, reste.slice(0, 60), cx + 108 * s, cy + 74 * s, { police: F_UI, gras: true, size: fs, fill: '#B8A8D0', align: 'left', s });
+    });
+    // RETOUR + aide de navigation
+    const rows = Math.ceil(lst.length / 2);
+    this.itemMenu(ctx, s, W / 2, Math.min(y0 + rows * (ch + gap) + 10 * s, H - 60 * s), 430 * s, 0, T('RETOUR'), '', { h: 54 });
+    Art.txt(ctx, T("ESPACE : époque suivante   —   ←/→ : changer d'époque"), W / 2, H - 22 * s, { police: F_UI, size: 17, fill: 'rgba(255,246,227,0.7)', s });
   },
 
   /* ---------- Choix du dinosaure ---------- */

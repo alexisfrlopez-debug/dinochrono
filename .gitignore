@@ -22,3 +22,5 @@ build/app_nw/
 build/*.zip
 build/*.exe
 build/*.git
+build/app_nw
+tools/nsis

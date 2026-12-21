@@ -1,0 +1,31 @@
+GitHub     : poussé a68bc0e0 (main + étiquettes)
+Traceback (most recent call last):
+  File "/home/z/my-project/dinochrono-repo/scripts/drive_upload_utilisateur.py", line 19, in <module>
+    from google.auth.transport.requests import Request
+ModuleNotFoundError: No module named 'google'
+Miroir     : bundle : ÉCHEC d'envoi (retenté au prochain passage)
+Traceback (most recent call last):
+  File "/home/z/my-project/dinochrono-repo/scripts/drive_upload_utilisateur.py", line 19, in <module>
+    from google.auth.transport.requests import Request
+ModuleNotFoundError: No module named 'google'
+Miroir     : zip source : ÉCHEC d'envoi (retenté au prochain passage)
+Traceback (most recent call last):
+  File "/home/z/my-project/dinochrono-repo/scripts/drive_upload_utilisateur.py", line 19, in <module>
+    from google.auth.transport.requests import Request
+ModuleNotFoundError: No module named 'google'
+Drive      : REPRISE.md (racine) : ÉCHEC d'envoi (retenté au prochain passage)
+Drive      : TACHES-v1.3.md (racine) : inchangé
+Drive      : TACHES-v1.4.md (racine) : inchangé
+Drive      : TACHES-v1.5.md (racine) : inchangé
+Drive      : TACHES-v1.6.md (racine) : inchangé
+Drive      : TACHES-v1.6.1.md (racine) : inchangé
+Traceback (most recent call last):
+  File "/home/z/my-project/dinochrono-repo/scripts/drive_upload_utilisateur.py", line 19, in <module>
+    from google.auth.transport.requests import Request
+ModuleNotFoundError: No module named 'google'
+Drive      : TACHES-v1.6.2.md (racine) : ÉCHEC d'envoi (retenté au prochain passage)
+Traceback (most recent call last):
+  File "/home/z/my-project/dinochrono-repo/scripts/drive_test.py", line 8, in <module>
+    from google.oauth2 import service_account
+ModuleNotFoundError: No module named 'google'
+Livrables  : ÉCHEC, dossier « Dinochrono - Livrables v1.6.2 » introuvable

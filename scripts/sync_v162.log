@@ -1,0 +1,6 @@
+GitHub     : ÉCHEC de push
+To https://github.com/alexisfrlopez-debug/dinochrono.git
+   f34cce3..a68bc0e  main -> main
+ ! [rejected]        v1.6.2 -> v1.6.2 (already exists)
+error: failed to push some refs to 'https://github.com/alexisfrlopez-debug/dinochrono.git'
+hint: Updates were rejected because the tag already exists in the remote.

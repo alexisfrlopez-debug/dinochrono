@@ -1,6 +1,44 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.6.1 : murets + grands décors hors piste en course 3D ; correctifs PHOTO ANIMÉ (dino de dos en 3D, nuit lisible, écritures nettes).**
+**Dernière mise à jour : 21/12/2026 — v1.6.2 : course 3D — décors hors piste densifiés + cause racine des « obstacles sur les murets » corrigée (modulo signé) ; PHOTO ANIMÉ — contours automatiques sur toutes les polices + le MÊME dino photo teinté au menu et en jeu ; cron de sauvegarde supprimé → sauvegarde systématique après CHAQUE tâche (règle du client).**
+
+## ✅ v1.6.2 livrée (21/12/2026)
+**SAUVEGARDE SYSTÉMATIQUE** — le cron de contrôle quotidien a été SUPPRIMÉ
+(demande client : « il faut une sauvegarde systématique après chaque tâche,
+sinon on risque de tout perdre au prochain recyclage du bac ») : la
+synchronisation GitHub + Drive suit IMMÉDIATEMENT chaque tâche via
+`scripts/sync_remotes.sh` (idempotent), plus rien ne dépend d'un passage
+programmé. (Le dépôt bac à sable `dinochrono-repo/`, perdu au recyclage, a
+été RESTAURÉ intégralement depuis le bundle miroir Drive — historique
+complet + étiquettes — puis origin re-pointé sur GitHub.) **COURSE 3D —
+obstacles hors piste (CAUSE RACINE)** : le hash de placement est calculé
+`>>> 0` (≥ 2³¹) puis décalé avec `>>` SIGNÉ → modulo NÉGATIF → sprites de
+décor posés SUR les murets, voire DANS la piste (« obstacles mal placés »
+du client). Correctif : décalages non signés `>>>` (tirage/marge/profondeur).
+**3D — zones de décor refondues** : (1) le « décor au bord » qui réutilisait
+les PEINTRES D'OBSTACLES (cactus/rochers/anachronismes juste derrière les
+murets — visuellement identiques aux obstacles de jeu) est SUPPRIMÉ ; (2)
+les grands décors DECORS3D sont DENSIFIÉS (rangs 760→500 u, trous 28→11 %,
+latéralisation dépendant de la largeur `off = 300+26+w/2+marge`) → empreinte
+au sol intégralement au-delà du muret (vérifié géométriquement : zéro
+conflit sur 3 époques) et zones peuplées près des murets comme au loin,
+toujours à l'échelle pk(d) (grandissent à l'approche). **PHOTO ANIMÉ —
+textes lisibles** : `Art.txt` ajoute en style 5 un CONTOUR automatique
+(`max(3·s, 0,16·taille)`) à tout texte sans épaisseur explicite — menus,
+HUD, valeurs, sous-titres, noms des dinos (lw:0 = toujours « aucun
+contour »). **PHOTO ANIMÉ — même dino au menu qu'en jeu** : le sprite photo
+est TEINTÉ par la peau choisie (`Photos.dinoTeinte` : multiplication couleur
+éclaircie + re-masquage silhouette, teinte quantifiée en cache, profil ET
+dos) — le menu « ADOPTES TON DINO », le jeu 2D et la course 3D (vue de dos)
+affichent exactement le MÊME jouet teinté (pouvoir licorne → teinte
+PAL_LICORNE ; nuit suivie). Vérifs : sonde géométrique `verif_decors3d.py`
+(zéro conflit), captures VLM (3D préhistoire/Far West : murets + décors
+denses + AUCUN obstacle-décor hors piste ; menu 6 teintes distinctes ;
+dino bleu identique en jeu 2D/3D ; options/HUD lisibles avec contours ; nuit
+profonde sans régression), suites test_rejouer_3d + test_styles_v16 +
+test_v15 + test_dinos TOUT OK, FPS 1080p 3D : cartoon 60 / photo animé 60.
+Ex : exes NSIS 1.6.2.0, release GitHub v1.6.2, dossier Drive « Livrables
+v1.6.2 », zip source v1.6.2, LISEZMOI/REPRISE/TACHES-v1.6.2 à jour.
 
 ## ✅ v1.6.1 livrée (21/12/2026)
 **COURSE 3D plus incarnée** — (1) *murets* : la piste est délimitée du décor
@@ -181,14 +219,24 @@ Le script est idempotent (n'envoie que ce qui a changé ; empreintes dans
    « Dinochrono - Livrables vX ».
 
 Chaque nouvelle version étiquetée reçoit aussi une **release GitHub** avec les
-exe et leurs empreintes SHA-256. Un contrôle automatique quotidien (21 h,
-Europe/Paris) relance le script et n'agit que si des changements sont détectés.
+exe et leurs empreintes SHA-256.
+
+**v1.6.2 : PLUS AUCUN CRON.** L'ancien contrôle automatique quotidien (21 h)
+a été supprimé à la demande du client — la sauvegarde est SYSTÉMATIQUE,
+immédiate après CHAQUE tâche, et rien ne dépend plus d'un passage programmé.
+Si le bac à sable est recyclé et que `dinochrono-repo/` manque : le
+restaurer depuis le bundle miroir (`git clone
+download/dinochrono-miroir.git dinochrono-repo` — historique complet +
+étiquettes), puis `git remote set-url origin
+https://github.com/alexisfrlopez-debug/dinochrono.git`.
 
 ## Où tout se trouve
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.6.1 (murets + grands décors hors piste en 3D ; correctifs PHOTO ANIMÉ — DERNIÈRE)** :
+  - **v1.6.2 (3D : cause racine des obstacles sur les murets corrigée + zones de décor densifiées ; PHOTO ANIMÉ : contours des polices + même dino photo teinté menu/jeu — DERNIÈRE)** :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.2
+  - v1.6.1 (murets + grands décors hors piste en 3D ; correctifs PHOTO ANIMÉ) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.1
   - v1.6.0 (6e style graphique « PHOTO ANIMÉ » + correctif installateur) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.0
@@ -215,7 +263,9 @@ Europe/Paris) relance le script et n'agit que si des changements sont détectés
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.6.1** (2 exe v1.6.1 + LISEZMOI — DERNIÈRE) : dossier
+- **Livrables v1.6.2** (2 exe v1.6.2 + LISEZMOI — DERNIÈRE) : dossier
+  « Dinochrono - Livrables v1.6.2 » à la racine du dossier projet Drive
+- **Livrables v1.6.1** (archive) : dossier
   « Dinochrono - Livrables v1.6.1 » à la racine du dossier projet Drive
 - **Livrables v1.6.0** (archive) :
   https://drive.google.com/drive/folders/1C6YF5AQS7VbyZHZXzBsm5FOIaGO4kTBx

@@ -1,7 +1,22 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.6.1 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.6.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+NOUVEAUTÉS 1.6.2 :
++ COURSE 3D — les zones de décor hors piste ne contiennent
+  plus QUE les décors de fond des tableaux 2D, plus nombreux
+  et plus proches des murets (volcans, pyramides, mesas…), et
+  les « obstacles » qui apparaissaient SUR les murets ou en
+  dehors de la piste ont disparu (cause corrigée à la racine) :
+  les obstacles de jeu restent strictement SUR la piste.
++ PHOTO ANIMÉ — tous les textes (menus, options, HUD, noms des
+  dinosaures) reçoivent un CONTOUR sombre automatique : plus
+  rien d'illisible sur la photo-texture. Et le dinosaure
+  photographié est désormais TEINTÉ par la peau choisie : le
+  menu « MON DINO » et le jeu montrent exactement le MÊME
+  dinosaure (vert, rose, bleu, orange, menthe ou violet), en
+  2D comme en 3D (vu de dos).
 
 NOUVEAUTÉS 1.6.1 :
 + COURSE 3D — la piste est désormais délimitée du décor par des

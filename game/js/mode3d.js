@@ -423,17 +423,26 @@ const M3D = {
     const J = Jeu, u = this.u;
     const st = Save.data.opts.style | 0;
     const nq = Math.round(J.nuit * 12) / 12;   // nuit quantifiée (clé de cache)
-    const KD = 760;
+    const KD = 500;
     const k0 = Math.floor(u / KD), k1 = k0 + Math.ceil((this.FOG_D + 700) / KD);
     for (let k = k1; k >= k0; k--) {                     // loin → près
       for (const cote of [-1, 1]) {
         const hsh = (((k * 2654435761) ^ (J.eraIdx * 131) ^ (cote > 0 ? 0x9E3779B1 : 0x7BF39A21)) >>> 0);
-        if ((hsh % 7) < 2) continue;                      // espacement irrégulier
-        const ent = DECORS3D.tirer(J.era.id, hsh >> 3);
+        if ((hsh % 9) < 1) continue;                      // espacement irrégulier léger
+        const ent = DECORS3D.tirer(J.era.id, hsh >>> 3);
         if (!ent) continue;
-        const off = this.TRACK_HW + (ent.g ? 300 + (hsh >> 8) % 560 : 150 + (hsh >> 8) % 240);
-        const d = k * KD - u + (hsh >> 16) % 260;
-        if (d < 80 || d > this.FOG_D + 600) continue;
+        /* v1.6.2 : latéralisation dépendant de la LARGEUR du sprite — un
+           grand décor plus large que sa marge latérale recouvrait visuellement
+           la piste et les murets (mesas, volcans). L'empreinte au sol du
+           billboard reste intégralement AU-DELÀ du muret (26 d'épaisseur),
+           avec un souffle plus grand pour les marqueurs de loin. */
+        /* (hsh >>> … et pas >> : hsh ≥ 2³¹, un décalage SIGNÉ rend le modulo
+           NÉGATIF — c'était la cause racine des décors/« obstacles » posés SUR
+           les murets, voire à l'intérieur de la piste !) */
+        const marge = ent.g ? 60 + (hsh >>> 8) % 420 : 40 + (hsh >>> 8) % 220;
+        const off = this.TRACK_HW + 26 + ent.w / 2 + marge;
+        const d = k * KD - u + (hsh >>> 16) % 200;
+        if (d < 60 || d > this.FOG_D + 600) continue;
         const p = this.proj(cote * off, 0, d);
         const sc = this.pk(d) * .9;
         const fogA = this.fog(d);
@@ -551,47 +560,14 @@ const M3D = {
       ctx.lineTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y);
       ctx.closePath(); ctx.fill();
     }
-    /* ----- v1.6.1 : MURETS + GRANDS DÉCORS (remplacent les simples
-       lignes de bordure) : la piste est délimitée, et hors piste on
-       retrouve les décors de fond des modes 2D, vus de face. ----- */
+    /* ----- v1.6.2 : MURETS + DÉCORS hors piste. Les obstacles-décor au bord
+       de piste (sprites de cactus/rochers posés juste derrière les murets :
+       on les prenait pour des obstacles de jeu mal placés) sont SUPPRIMÉS :
+       désormais les zones de décor ne contiennent QUE les silhouettes des
+       fonds 2D (volcans, pyramides, châteaux…), plus denses et plus proches
+       des murets — et les obstacles de jeu restent strictement SUR la piste. ----- */
     this.dessineMurets(ctx, pal, nuit);
     this.dessineGrandsDecors(ctx, pal);
-
-    /* ----- décor au bord de la piste (peintres d'obstacles de l'époque) ----- */
-    const KD = 540;
-    const k0 = Math.floor(u / KD), k1 = k0 + Math.ceil((this.FOG_D + 500) / KD);
-    for (let k = k0; k <= k1; k++) {
-      for (const cote of [-1, 1]) {
-        const hsh = (((k * 2654435761) ^ (J.eraIdx * 97) ^ (cote > 0 ? 0x9E3779B1 : 0x7BF39A21)) >>> 0);
-        if ((hsh % 10) < 3) continue;
-        const list = J.era.obstacles;
-        if (!list.length) continue;
-        const def = list[hsh % list.length];
-        const off = this.TRACK_HW + 90 + (hsh >> 8) % 360;
-        const d = k * KD - u + (hsh >> 16) % 300;
-        if (d < 60 || d > this.FOG_D + 400) continue;
-        const p = this.proj(cote * off, 0, d), sc = this.pk(d) * .92;
-        const fogA = this.fog(d);
-        if (fogA <= 0.02) continue;
-        const fn = EraArt.dessine[def.k];
-        /* v1.6 PHOTO ANIMÉ : cactus/rocher du bord de route en vraie photo */
-        const photoD = (st === 5 && typeof Photos !== 'undefined' && Photos.ok) ? Photos.obst(def.k) : null;
-        ctx.save();
-        ctx.globalAlpha = fogA;
-        ctx.translate(p.x, p.y);
-        try {
-          if (photoD) Photos.boite(ctx, photoD.im, def.w, def.h, sc, photoD);
-          else if (fn) fn(ctx, def, pal, sc, J.t);
-          else Art.rr(ctx, -def.w * sc / 2, -def.h * sc, def.w * sc, def.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
-        } catch (e) {
-          if (!Jeu._dessinRate) Jeu._dessinRate = {};
-          if (!Jeu._dessinRate[def.k]) { Jeu._dessinRate[def.k] = (e && e.message) || 'err'; console.error('decor3d ' + def.k, e); }
-          Art.rr(ctx, -def.w * sc / 2, -def.h * sc, def.w * sc, def.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
-        }
-        ctx.restore();
-        ctx.globalAlpha = 1;
-      }
-    }
 
     // ----- obstacles (billboards, tri par profondeur descendante) -----
     /* v1.5.2 : ceux qui ONT DÉPASSÉ le dino (d<0, entre caméra et dino)
@@ -692,7 +668,7 @@ const M3D = {
         Photos.dinoDessineDos(ctx, this.pk(0) * 1.12, {
           t: J.t, auSol: d.auSol, phase: d.phase, squash: d.sq,
           monter: d.monter, feu: J.pouvoir && J.pouvoir.type === 'feu',
-          mort: d.mort, incline,
+          mort: d.mort, incline, skin: peau,
         });
       } else {
       /* v1.5.2 — vue DE DOS + échelle de perspective vraie (pk(0)) : le

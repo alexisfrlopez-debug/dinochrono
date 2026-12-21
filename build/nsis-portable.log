@@ -1,0 +1,18 @@
+Processing script file: "portable.nsi" (UTF8)
+
+Processed 1 file, writing output (x86-unicode):
+
+Output: "/home/z/my-project/dinochrono-repo/build/Dinochrono-Portable.exe"
+Install: 0 pages (0 bytes), 1 section (4120 bytes), 519 instructions (14532 bytes), 538 strings (17552 bytes), 1 language table (162 bytes).
+Datablock optimizer saved 71117 KiB (~12.5%).
+
+Using lzma (compress whole) compression.
+
+EXE header size:              179200 / 121344 bytes
+Install code:                          (34646 bytes)
+Install data:                          (508119061 bytes)
+Compressed data:           158768791 / 508153707 bytes
+CRC (0xAE7BE548):                  4 / 4 bytes
+
+Total size:                158947995 / 508275055 bytes (31.2%)
+PORTABLE_EXIT=0

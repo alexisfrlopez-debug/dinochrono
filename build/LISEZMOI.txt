@@ -1,7 +1,69 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.6.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+NOUVEAUTÉS 1.6.2 :
++ COURSE 3D — les zones de décor hors piste ne contiennent
+  plus QUE les décors de fond des tableaux 2D, plus nombreux
+  et plus proches des murets (volcans, pyramides, mesas…), et
+  les « obstacles » qui apparaissaient SUR les murets ou en
+  dehors de la piste ont disparu (cause corrigée à la racine) :
+  les obstacles de jeu restent strictement SUR la piste.
++ PHOTO ANIMÉ — tous les textes (menus, options, HUD, noms des
+  dinosaures) reçoivent un CONTOUR sombre automatique : plus
+  rien d'illisible sur la photo-texture. Et le dinosaure
+  photographié est désormais TEINTÉ par la peau choisie : le
+  menu « MON DINO » et le jeu montrent exactement le MÊME
+  dinosaure (vert, rose, bleu, orange, menthe ou violet), en
+  2D comme en 3D (vu de dos).
+
+NOUVEAUTÉS 1.6.1 :
++ COURSE 3D — la piste est désormais délimitée du décor par des
+  MURETS (matériau selon l'époque : pierre, bois, métal, barrière,
+  néon, bonbon) et hors piste s'élèvent les GRANDS DÉCORS des
+  fonds 2D, vus de face : volcans, pyramides, colisée, châteaux
+  forts, mesas, usines, tours néon, mégatours… Ils GRANDISSENT à
+  mesure qu'ils approchent de la caméra puis s'estompent dans la
+  brume — tous les styles graphiques s'appliquent.
++ PHOTO ANIMÉ — le dinosaure est enfin vu DE DOS en course 3D
+  (nouveau sprite photo arrière), le ciel nocturne s'assombrit
+  franchement (jour et nuit bien distincts, étoiles visibles,
+  lune), et les écritures du monde (points bonus, étiquettes
+  humour) sont dessinées NETTES : la posterisation ne les rendait
+  plus lisibles.
+
+NOUVEAUTÉS 1.6 :
++ 6e STYLE GRAPHIQUE « PHOTO ANIMÉ » (Menu > OPTIONS > GRAPHISMES) :
+  des VRAIES photos découpées sur internet et « digitisées » à la
+  Mortal Kombat (acteurs filmés, palette limitée, scanlines de
+  borne d'arcade) : le dinosaure devient un jouet T-Rex photo, le
+  cactus et le rocher sont de vraies photos, le ciel, les nuages,
+  le sable et les textures de pierre aussi. Animation façon frames
+  limitées (course saccadée 4 frames, pose de saut, chute au sol
+  à la mort). Fonctionne partout : les 10 époques, la course 3D,
+  le cycle jour/nuit, et les autres styles restent inchangés.
+
+CORRECTIFS 1.5.3 :
++ COURSE 3D — après une défaite, la nouvelle partie
+  repartait en 2D au lieu de rester en 3D. Désormais le
+  mode 3D est conservé dans toutes les relances de la
+  même partie : rejouer après une mort, recommencer
+  depuis la pause, tableau suivant après un portail, et
+  passage à la course infinie après la victoire.
+
+CORRECTIFS 1.5.2 :
++ COURSE 3D — à la 3e personne, le dinosaure est désormais
+  vu DE DOS (comme une vraie caméra de poursuite), et les
+  obstacles suivent la perspective exacte de la route :
+  on les voit arriver de loin, ils grandissent à mesure
+  qu'ils se rapprochent et défilent devant la caméra
+  une fois dépassés. Beaucoup plus lisible en 1re
+  personne aussi.
++ COURSE INFINIE — le cycle jour/nuit est resserré
+  (64 s au lieu de 96 s) et démarre plus proche du
+  crépuscule : la nuit tombe dès les premières secondes
+  du run, au lieu d'après ~28 s de survie.
 
 NOUVEAUTÉS 1.5 :
 + COURSE 3D — un tout nouveau mode de jeu en pseudo-3D :

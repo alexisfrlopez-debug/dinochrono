@@ -257,7 +257,9 @@ const UI = {
       Art.circ(ctx, x + 40 * s, y + h / 2, 10 * s, 'rgba(255,255,255,0.35)', null);
     }
     const tx = opts.pastille ? x + 92 * s : x + 34 * s;
-    Art.txt(ctx, label, tx, y + h / 2 - (sous ? 12 * s : 0), { police: F_LOGO, size: 34, fill: actif ? '#FFF6E3' : '#C9BEE0', align: 'left', lw: 0, s });
+    /* (v1.6.2 : plus de lw:0 — le label hérite du contour automatique du
+       PHOTO ANIMÉ ; dans les autres styles, aucun contour dessiné) */
+    Art.txt(ctx, label, tx, y + h / 2 - (sous ? 12 * s : 0), { police: F_LOGO, size: 34, fill: actif ? '#FFF6E3' : '#C9BEE0', align: 'left', s });
     if (sous) Art.txt(ctx, sous, tx, y + h / 2 + 22 * s, { police: F_UI, size: 21, fill: actif ? '#FFE9B8' : '#B8A8D0', align: 'left', s });
     // valeur à droite (pour les options)
     if (opts.valeur !== undefined) {
@@ -395,10 +397,17 @@ const UI = {
       // petit sol dans la carte
       Art.rr(ctx, cxA + 18 * s, cyA + chA - 46 * s, cwA - 36 * s, 8 * s, 4 * s, U.hexA(dk.corps, .35), null);
       // dino qui court sur place
+      /* v1.6.2 PHOTO ANIMÉ : l'« acteur filmé » teinté par la peau du dino —
+         en jeu comme au menu, c'est le MÊME jouet T-Rex (avant, le menu
+         montrait le dino vectoriel alors que le jeu jouait la photo). */
       ctx.save();
       ctx.translate(cxA + cwA / 2, cyA + chA - 44 * s);
       ctx.scale(.78, .78);
-      Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
+      if ((Save.data.opts.style | 0) === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dino) {
+        Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
+      } else {
+        Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
+      }
       ctx.restore();
       // nom
       Art.txt(ctx, dk.nom, cxA + cwA / 2, cyA + chA - 22 * s, { police: F_LOGO, size: 25, fill: actif ? '#FFF6E3' : '#C9BEE0', s });

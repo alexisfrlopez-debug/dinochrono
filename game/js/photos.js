@@ -46,6 +46,40 @@ const Photos = {
     setTimeout(testeur, 60);
   },
 
+  /* ---------- v1.6.2 : dino photo TEINTÉ PAR LA PEAU CHOISIE ----------
+     Toujours le même jouet T-Rex photographié, mais passé en multiplication
+     par une version éclaircie de la couleur de peau : REX reste vert, BLUB
+     devient bleu lagune, CARAMEL doré… — le menu « ADOPTES TON DINO » et le
+     jeu affichent ENFIN le même dinosaure. La teinte (nuit comprise) est
+     quantifiée et mise en cache : une poignée de canvases par partie. */
+  _quantTeinte(c) {
+    if (!c || c[0] !== '#' || c.length !== 7) return '' + c;
+    const q = [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) / 24) * 24);
+    return '#' + q.map((v) => Math.min(255, v).toString(16).padStart(2, '0')).join('');
+  },
+  dinoTeinte(peau, dos) {
+    const base = dos ? this.img.dinoDos : this.img.dino;
+    if (!base) return null;
+    const c = (peau && peau.corps) ? peau.corps : '#FFFFFF';
+    const cle = (dos ? 'DD|' : 'D|') + this._quantTeinte(c);
+    let cv = this._tex.get(cle);
+    if (cv) return cv;
+    if (this._tex.size > 24) this._tex.clear();      // garde-fou mémoire
+    cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height;
+    const c2 = cv.getContext('2d');
+    c2.drawImage(base, 0, 0);
+    /* teinte en multiplication (couleur éclaircie pour ne pas écraser les
+       valeurs de la photo), puis re-masquage à la silhouette d'origine */
+    c2.globalCompositeOperation = 'multiply';
+    c2.fillStyle = hmix(c, '#FFFFFF', .30);
+    c2.fillRect(0, 0, cv.width, cv.height);
+    c2.globalCompositeOperation = 'destination-in';
+    c2.drawImage(base, 0, 0);
+    c2.globalCompositeOperation = 'source-over';
+    this._tex.set(cle, cv);
+    return cv;
+  },
+
   /* ---------- obstacles couverts par un sprite photo ---------- */
   obst(k) {
     if (!this.ok) return null;
@@ -74,7 +108,7 @@ const Photos = {
      raide (4 frames de tangage re-tirées à cadence fixe, pose de saut, pose
      de mort basculée). ctx : déjà translaté aux pieds du dino. */
   dinoDessine(ctx, s, o) {
-    const im = this.img.dino;
+    const im = (o.skin && this.img.dino) ? (this.dinoTeinte(o.skin) || this.img.dino) : this.img.dino;
     if (!im) return false;
     const t = o.t || 0;
     const H = 112 * s;
@@ -106,7 +140,7 @@ const Photos = {
      Animation « saccadée » identique à dinoDessine : tangage 4 frames,
      pose de saut, pose de mort basculée. ctx : déjà translaté aux pieds. */
   dinoDessineDos(ctx, s, o) {
-    const im = this.img.dinoDos;
+    const im = (o.skin && this.img.dinoDos) ? (this.dinoTeinte(o.skin, true) || this.img.dinoDos) : this.img.dinoDos;
     if (!im) return false;
     const t = o.t || 0;
     const H = 112 * s;

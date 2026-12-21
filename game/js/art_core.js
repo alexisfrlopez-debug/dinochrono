@@ -97,10 +97,17 @@ const Art = {
     ctx.font = `${opt.gras ? '700 ' : ''}${fs}px ${opt.police || F_UI}`;
     ctx.textAlign = opt.align || 'center';
     ctx.textBaseline = opt.baseline || 'middle';
-    if (opt.lw) {
+    /* v1.6.2 PHOTO ANIMÉ : CONTOUR AUTOMATIQUE — la photo-texture plein cadre
+       rendait illisibles les textes dessinés sans contour (menus, HUD, noms
+       des dinos, valeurs d'options…). En style 5, tout Art.txt sans épaisseur
+       de contour explicite (lw undefined — lw:0 reste « aucun contour »)
+       reçoit un liseré sombre calibré sur la taille de police. */
+    const lwPx = opt.lw !== undefined ? opt.lw * s
+      : (typeof MAT !== 'undefined' && MAT.st() === 5 ? Math.max(3 * s, fs * .16) : 0);
+    if (lwPx > 0) {
       ctx.lineJoin = 'round';
       ctx.strokeStyle = opt.contour || '#241D33';
-      ctx.lineWidth = opt.lw * s;
+      ctx.lineWidth = lwPx;
       ctx.strokeText(str, x, y);
     }
     if (opt.fill) { ctx.fillStyle = opt.fill; ctx.fillText(str, x, y); }

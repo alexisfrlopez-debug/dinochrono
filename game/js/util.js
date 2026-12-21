@@ -12,8 +12,16 @@ const U = {
   easeIn: (t) => t * t * t,
   easeInOut: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
   back: (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
-  fmt: (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
-  fmt1: (n) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ','),
+  fmt: (n) => {
+    const s = Math.round(n).toString();
+    /* v1.7 : séparateurs selon la langue — fine espace FR, virgule EN */
+    const sep = (typeof I18N !== 'undefined' && I18N.langue === 'en') ? ',' : ' ';
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  },
+  fmt1: (n) => {
+    const v = (Math.round(n * 10) / 10).toFixed(1);
+    return (typeof I18N !== 'undefined' && I18N.langue === 'en') ? v : v.replace('.', ',');
+  },
   hex2rgb: (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)],
   hexA: (hex, a) => { const c = U.hex2rgb(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; },
   shade: (hex, f) => {
@@ -102,7 +110,7 @@ const Save = {
   def() {
     return {
       t: 0,
-      opts: { vitesse: 1.0, difficulte: 1, cycle: 0, style: 0, volume: 8, plein: true, res: 0, vue3d: 0 },
+      opts: { vitesse: 1.0, difficulte: 1, cycle: 0, style: 0, volume: 8, plein: true, res: 0, vue3d: 0, langue: 'fr', accel: false },
       dino: 0,
       debloque: 1,
       aventureFinie: false,
@@ -181,5 +189,8 @@ const DBG = (() => {
   if (q.has('res')) o.res = U.clamp(parseInt(q.get('res')) || 0, 0, RESOLUTIONS.length - 1);
   if (q.has('mode3d')) o.mode3d = true;
   if (q.has('vue3d')) o.vue3d = U.clamp(parseInt(q.get('vue3d')) || 0, 0, 1);
+  if (q.has('lang')) o.lang = (q.get('lang') === 'en') ? 'en' : 'fr';
+  if (q.has('accel')) o.accel = q.get('accel') !== '0';
+  if (q.has('original')) o.original = true;
   return o;
 })();

@@ -205,7 +205,7 @@ const M3D = {
     if (!J.infini && !J.portail && J.dist >= J.cible) {
       J.portail = { d: 2600 };
       Au.portail();
-      J.textes.add('LE PORTAIL !', J.W / 2, J.H * .5, J.pal.accent, 46);
+      J.textes.add(T('LE PORTAIL !'), J.W / 2, J.H * .5, J.pal.accent, 46);
     }
     if (J.portail) {
       J.portail.d -= vU * dt;
@@ -222,7 +222,7 @@ const M3D = {
       const ei = Math.floor(J.dist / 2600) % ERAS.length;
       if (ei !== J.eraIdx) {
         J.setEre(ei); J.flashEre = 1; Au.musique(ei);
-        if (typeof UI !== 'undefined') UI.bandeau('ÉPOQUE ' + (ei + 1) + ' : ' + J.era.nom, 2.6);
+        if (typeof UI !== 'undefined') UI.bandeau(T('ÉPOQUE ') + (ei + 1) + ' : ' + J.era.nom, 2.6);
       }
       if (J.dist >= 3000) J.succes('infini3000');
       if (J.dist > (Save.data.infiniRecord || 0) && Math.floor(J.dist) % 500 === 0) Save.data.infiniRecord = Math.floor(J.dist);
@@ -270,7 +270,7 @@ const M3D = {
     if (!J.vus[def.k + (alt || '')]) {
       J.vus[def.k + (alt || '')] = true;
       if (typeof UI !== 'undefined') {
-        UI.bandeau(def.nom + (alt === 'haut' ? ' — arrive de face : passe dessous !' : ' — ' + def.blague), 3.4);
+        UI.bandeau(def.nom + (alt === 'haut' ? T(' — arrive de face : passe dessous !') : T(' — ') + def.blague), 3.4);
       }
     }
   },

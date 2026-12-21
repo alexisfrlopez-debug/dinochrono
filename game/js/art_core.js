@@ -571,7 +571,7 @@ const Logo = {
   },
   sousTitre(ctx, cx, y, s, t, accent) {
     const pulse = 1 + Math.sin(t * 2) * .015;
-    Art.txt(ctx, 'LE PARADOXE TEMPOREL DU DINOSAURE', cx, y, {
+    Art.txt(ctx, T('LE PARADOXE TEMPOREL DU DINOSAURE'), cx, y, {
       police: F_UI, gras: true, size: 30 * pulse, fill: '#FFE9B8',
       lw: 8 * s, contour: '#243038', s
     });

@@ -34,8 +34,8 @@ PeintresEpoques.prehistoire = {
     Art.rr(ctx, -40, -58, 80, 16, 3, '#C9B08A', '#4A3347', 2);
     Art.rr(ctx, -4, -44, 8, 44, 2, '#8A6A4A', '#4A3347', 2);
     Art.rr(ctx, -34, -100, 68, 46, 5, '#FFB84D', '#4A3347', 2.5);
-    Art.txt(ctx, 'CHANTIER', 0, -82, { size: 15, fill: '#4A3347', gras: true, s: 1 });
-    Art.txt(ctx, 'T. REX', 0, -66, { size: 14, fill: '#4A3347', gras: true, s: 1 });
+    Art.txt(ctx, T('CHANTIER'), 0, -82, { size: 15, fill: '#4A3347', gras: true, s: 1 });
+    Art.txt(ctx, T('T. REX'), 0, -66, { size: 14, fill: '#4A3347', gras: true, s: 1 });
     ctx.restore();
   },
   mi(ctx, pal, s) {
@@ -138,7 +138,7 @@ PeintresEpoques.egypte = {
     Art.rr(ctx, -46, -60, 92, 60, 8, '#E8D9B0', '#5B4423', 3);
     for (let i = 0; i < 5; i++) Art.line(ctx, -32, -50 + i * 10, 32, -50 + i * 10, '#B89E6A', 3);
     Art.rr(ctx, -52, -68, 104, 10, 4, '#C9AE7A', '#5B4423', 3);
-    Art.txt(ctx, 'CLIM', 0, -30, { size: 15, fill: '#5B4423', gras: true, s: 1 });
+    Art.txt(ctx, T('CLIM'), 0, -30, { size: 15, fill: '#5B4423', gras: true, s: 1 });
     ctx.restore();
   },
   sol(ctx, pal, s) {
@@ -203,7 +203,7 @@ PeintresEpoques.rome = {
     ctx.fillStyle = '#C2D4DE';
     Art.ell(ctx, 0, -84, 18, 14, '#C2D4DE', '#4A3A28', 3); // toge
     Art.circ(ctx, 0, -114, 4, '#4A3A28', null); // œil
-    Art.txt(ctx, 'MAGISTRAT', 0, -46, { size: 11, fill: '#3A2E1E', gras: true, s: 1 });
+    Art.txt(ctx, T('MAGISTRAT'), 0, -46, { size: 11, fill: '#3A2E1E', gras: true, s: 1 });
     ctx.restore();
   },
   sol(ctx, pal, s) {
@@ -380,7 +380,7 @@ const DessinsObstaclesA = {
     }
     Art.rr(ctx, w * .2, -h * .74, w * .18, h * .28, 3 * s, '#4A5A6E', n, 2.4 * s);
     Art.circ(ctx, 0, -h * .2, w * .12, '#FFDD55', n, 2.6 * s);
-    Art.txt(ctx, 'SODA', 0, -h * .06, { size: 15 * s / s, fill: '#FFFFFF', gras: true, s: 1, police: F_UI });
+    Art.txt(ctx, T('SODA'), 0, -h * .06, { size: 15 * s / s, fill: '#FFFFFF', gras: true, s: 1, police: F_UI });
     Art.rr(ctx, -w * .4, -h * .18, w * .8, 6 * s, 3 * s, '#C93A3A', null);
   },
   borne_wifi(ctx, o, pal, s, t) {
@@ -462,8 +462,8 @@ const DessinsObstaclesA = {
     Art.poly(ctx, [[-w * .5, 0], [0, -h * .8], [w * .5, 0]], '#E0AC66', n, 3.4 * s);
     Art.poly(ctx, [[0, -h * .8], [w * .5, 0], [w * .12, 0]], '#D0954E', null);
     Art.rr(ctx, -w * .36, -h * .96, w * .72, h * .2, 4 * s, '#FFF6E3', n, 2.6 * s);
-    Art.txt(ctx, 'À SAISIR', 0, -h * .86, { size: 21, fill: '#C0392B', gras: true, s: 1 });
-    Art.txt(ctx, '3 pièces', 0, -h * .68, { size: 14, fill: '#5B4423', s: 1 });
+    Art.txt(ctx, T('À SAISIR'), 0, -h * .86, { size: 21, fill: '#C0392B', gras: true, s: 1 });
+    Art.txt(ctx, T('3 pièces'), 0, -h * .68, { size: 14, fill: '#5B4423', s: 1 });
   },
   ibis(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -507,7 +507,7 @@ const DessinsObstaclesA = {
     Art.ell(ctx, 0, -h * .46, w * .44, h * .46, '#C97B3D', n, 3.2 * s);
     Art.rr(ctx, -w * .18, -h * .96, w * .36, h * .24, 4 * s, '#B8672E', n, 2.8 * s);
     Art.rr(ctx, -w * .44, -h * .5, w * .88, h * .14, 2 * s, '#C0392B', null);
-    Art.txt(ctx, 'SPQR', 0, -h * .43, { size: 11, fill: '#FFE9B8', gras: true, s: 1 });
+    Art.txt(ctx, T('SPQR'), 0, -h * .43, { size: 11, fill: '#FFE9B8', gras: true, s: 1 });
   },
   char(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -548,8 +548,8 @@ const DessinsObstaclesA = {
     for (const rx of [-w * .28, w * .28]) { Art.circ(ctx, rx, -h * .1, h * .1, '#4A3A28', n, 3 * s); Art.circ(ctx, rx, -h * .1, h * .04, '#E8D9B0', null); }
     // auvent
     for (let i = 0; i < 5; i++) Art.rr(ctx, -w * .5 + i * w * .2, -h * .92, w * .2, h * .14, 0, i % 2 ? '#C93A3A' : '#FFF6E3', n, 2 * s);
-    Art.txt(ctx, 'PIZZA', 0, -h * .58, { size: 26, fill: '#FFF6E3', gras: true, s: 1 });
-    Art.txt(ctx, 'Caminus', 0, -h * .38, { size: 13, fill: '#5B4423', s: 1 });
+    Art.txt(ctx, T('PIZZA'), 0, -h * .58, { size: 26, fill: '#FFF6E3', gras: true, s: 1 });
+    Art.txt(ctx, T('Caminus'), 0, -h * .38, { size: 13, fill: '#5B4423', s: 1 });
     // pizza au bout
     Art.circ(ctx, -w * .34, -h * .96, 12 * s, '#E8A94D', n, 2.4 * s);
     Art.circ(ctx, -w * .38, -h * 1, 2.6 * s, '#E85A5A', null);
@@ -632,7 +632,7 @@ const DessinsObstaclesA = {
     Art.rr(ctx, -w * .32, -h * .78, w * .64, h * .34, 3 * s, '#5B4423', n, 3 * s);
     for (let i = 0; i < 3; i++) Art.line(ctx, -w * .24 + i * w * .24, -h * .78, -w * .24 + i * w * .24, -h * .44, '#C9B08A', 3 * s);
     Art.rr(ctx, -w * .3, -h * .34, w * .6, h * .18, 3 * s, '#FFF6E3', n, 2.6 * s);
-    Art.txt(ctx, 'FERMÉ', 0, -h * .25, { size: 16, fill: '#C0392B', gras: true, s: 1 });
+    Art.txt(ctx, T('FERMÉ'), 0, -h * .25, { size: 16, fill: '#C0392B', gras: true, s: 1 });
   },
   dragon(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = '#2A3A26', c = '#5FAF4E';
@@ -640,7 +640,7 @@ const DessinsObstaclesA = {
     Art.circ(ctx, w * .3, -h * .72, h * .2, c, n, 3.6 * s);
     Art.poly(ctx, [[w * .42, -h * .74], [w * .6, -h * .66], [w * .42, -h * .58]], '#D14E2E', n, 2.4 * s);
     Art.eye(ctx, w * .34, -h * .78, 3.6 * s, { blinde: true });
-    Art.txt(ctx, 'Z', -w * .34, -h * .9, { size: 20, fill: '#FFFFFF', gras: true, lw: 4, s: 1 });
+    Art.txt(ctx, T('Z'), -w * .34, -h * .9, { size: 20, fill: '#FFFFFF', gras: true, lw: 4, s: 1 });
     Art.ell(ctx, -w * .42, -h * .34, w * .2, h * .12, '#3E7A34', n, 3 * s); // queue
     for (const cx of [-w * .12, w * .1]) Art.tri(ctx, cx, -h * .92, w * .1, h * .14, '#E8A94D', n, 2 * s);
     for (const cx of [-w * .24, w * .18]) Art.ell(ctx, cx, -h * .56, 14 * s, 8 * s, '#FFB84D', n, 2.4 * s); // ventre doré
@@ -709,7 +709,7 @@ const DessinsObstaclesA = {
     Art.line(ctx, w * .1, -h * .9, w * .34, -h * .9, '#5B4423', 3.4 * s);
     Art.line(ctx, w * .1, -h * .76, w * .34, -h * .76, '#5B4423', 3.4 * s);
     Art.rr(ctx, -w * .44, -h * .66, w * .88, h * .14, 3 * s, '#E8B84D', '#5B4423', 2 * s);
-    Art.txt(ctx, 'SALOON', 0, -h * .59, { size: 14, fill: '#5B4423', gras: true, s: 1 });
+    Art.txt(ctx, T('SALOON'), 0, -h * .59, { size: 14, fill: '#5B4423', gras: true, s: 1 });
   },
   vautour(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour, c = '#5B4423';

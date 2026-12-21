@@ -76,7 +76,7 @@ const UI = {
         Save.data.dino = this.focus;
         Save.save();
         Au.pouvoir();
-        this.bandeau(DINO_SKINS[this.focus].nom + ' est de la partie !', 2.4);
+        this.bandeau(DINO_SKINS[this.focus].nom + T(' est de la partie !'), 2.4);
       } else this.entrer('menu');
       return;
     }
@@ -89,20 +89,22 @@ const UI = {
         case 3: o.style = (((o.style | 0) + 1) % STYLES.length + STYLES.length) % STYLES.length; Jeu.construireCouches(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
         case 4: o.res = (((o.res | 0) + 1) % RESOLUTIONS.length + RESOLUTIONS.length) % RESOLUTIONS.length; Jeu.redim(); Save.save(); Au.clic(); break;
         case 5: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
-        case 6: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
-        case 7: Save.effacer(); this.bandeau('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.', 3.4); Au.clic(); break;
-        case 8: this.entrer('menu'); break;
+        /* v1.7 : LANGUE — FR ↔ EN : tout suit (menus, bestiaire, enseignes) */
+        case 6: o.langue = (o.langue === 'en') ? 'fr' : 'en'; I18N.set(o.langue); Save.save(); Au.clic(); break;
+        case 7: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
+        case 8: Save.effacer(); this.bandeau(T('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.'), 3.4); Au.clic(); break;
+        case 9: this.entrer('menu'); break;
       }
       return;
     }
     if (e === 'niveaux') {
       if (this.focus >= 10) {
         if (Save.data.aventureFinie) Jeu.demarrer('infini');
-        else { this.bandeau('Termine d\'abord l\'aventure, explorateur du temps !', 2.6); Au.clic(); }
+        else { this.bandeau(T("Termine d'abord l'aventure, explorateur du temps !"), 2.6); Au.clic(); }
       } else {
         const n = this.focus + 1;
         if (n <= Save.data.debloque) Jeu.demarrer(n);
-        else { this.bandeau('Ce tableau est encore dans la brume temporelle…', 2.6); Au.clic(); }
+        else { this.bandeau(T('Ce tableau est encore dans la brume temporelle…'), 2.6); Au.clic(); }
       }
       return;
     }
@@ -126,7 +128,7 @@ const UI = {
     switch (Jeu.etat) {
       case 'menu': return 8;      // v1.5 : + COURSE 3D + QUITTER
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
-      case 'options': return 9;  // v1.5 : + RÉSOLUTION
+      case 'options': return 10; // v1.7 : + LANGUE
       case 'niveaux': return 11;
       case 'succes': return ACH.length + 1; // succès + RETOUR
       case 'pause': return 3;
@@ -235,9 +237,9 @@ const UI = {
     Logo.sousTitre(ctx, W / 2, cy + taille * 0.72, s, J.t);
     // dino qui court déjà dans le décor
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
-    Art.txt(ctx, 'APPUYE SUR  ESPACE', W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
-    Art.txt(ctx, 'pour entrer dans la brèche temporelle', W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.6.1 — ESPACE : sauter (+ flèches en course 3D)', W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, T('APPUYE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
+    Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
+    Art.txt(ctx, 'v1.7.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -283,7 +285,7 @@ const UI = {
 
   hintBas(ctx, s) {
     const J = Jeu;
-    Art.txt(ctx, 'ESPACE : choisir un item   —   ESPACE MAINTENU : valider', J.W / 2, J.H - 36 * s, { police: F_UI, size: 21, fill: 'rgba(255,246,227,0.8)', s });
+    Art.txt(ctx, T('ESPACE : choisir un item   —   ESPACE MAINTENU : valider'), J.W / 2, J.H - 36 * s, { police: F_UI, size: 21, fill: 'rgba(255,246,227,0.8)', s });
   },
 
   rMenu(ctx, s) {
@@ -295,14 +297,14 @@ const UI = {
     const total = 8 * (h + gap) - gap;
     const y0 = Math.max(H * .14, (H + 80 * s - total * s) / 2);
     const items = [
-      ['JOUER', Save.data.aventureFinie ? 'Course infinie — paradoxe résolu !' : 'Tableau ' + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
-      ['COURSE 3D', 'Nouveau : la même course, vue de face — flèches + saut', '#9B7EFF'],
-      ['TABLEAUX', 'Choisir une époque', '#FFB84D'],
-      ['MON DINO', 'Adopter un compagnon (' + DINO_SKINS.length + ' disponibles)', peauDino().corps],
-      ['OPTIONS', 'Vitesse, difficulté, graphismes, résolution…', '#7EE0FF'],
-      ['SUCCÈS', Object.keys(Save.data.succes).length + ' / ' + ACH.length + ' débloqués', '#4DE1A0'],
-      ['AIDE', 'Comment jouer (et pourquoi)', '#C89BFF'],
-      ['QUITTER', 'Sauvegarder et fermer le jeu', '#FF6B6B'],
+      [T('JOUER'), Save.data.aventureFinie ? T('Course infinie — paradoxe résolu !') : T('Tableau ') + this.prochainNiveau() + ' : ' + ERAS[this.prochainNiveau() - 1].nom, '#FF5E7E'],
+      [T('COURSE 3D'), T('Nouveau : la même course, vue de face — flèches + saut'), '#9B7EFF'],
+      [T('TABLEAUX'), T('Choisir une époque'), '#FFB84D'],
+      [T('MON DINO'), T('Adopter un compagnon (') + DINO_SKINS.length + T(' disponibles)'), peauDino().corps],
+      [T('OPTIONS'), T('Vitesse, difficulté, graphismes, résolution…'), '#7EE0FF'],
+      [T('SUCCÈS'), Object.keys(Save.data.succes).length + ' / ' + ACH.length + T(' débloqués'), '#4DE1A0'],
+      [T('AIDE'), T('Comment jouer (et pourquoi)'), '#C89BFF'],
+      [T('QUITTER'), T('Sauvegarder et fermer le jeu'), '#FF6B6B'],
     ];
     items.forEach((it, i) => {
       this.itemMenu(ctx, s, W / 2, y0 + i * (h + gap) * s, w, i, it[0], it[1], { pastille: it[2], h });
@@ -314,7 +316,7 @@ const UI = {
   rNiveaux(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.55)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'LES 10 TABLEAUX DU TEMPS', W / 2, 80 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
+    Art.txt(ctx, T('LES 10 TABLEAUX DU TEMPS'), W / 2, 80 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
     const cols = 5;
     const gapx = 18 * s, gapy = 26 * s;
     const cw = Math.min(230 * s, (W - 60 * s - (cols - 1) * gapx) / cols), ch = 150 * s;
@@ -335,7 +337,7 @@ const UI = {
       Art.txt(ctx, era.nomCourt || era.nom, cx + cw / 2 - 8 * s, cy + 8 * s + ch * .16, { police: F_UI, gras: true, size: 17, fill: '#241D33', align: 'center', s });
       Art.txt(ctx, String(i + 1), cx + cw / 2, cy + ch * .62, { police: F_LOGO, size: 46, fill: ouvert ? '#FFF6E3' : '#6E6088', s });
       const b = Save.data.best[i + 1];
-      Art.txt(ctx, b ? 'Record : ' + U.fmt(b.pts) : 'Non visité', cx + cw / 2, cy + ch - 20 * s, { police: F_UI, size: 16, fill: b ? '#FFE9B8' : '#C9BEE0', s });
+      Art.txt(ctx, b ? T('Record : ') + U.fmt(b.pts) : T('Non visité'), cx + cw / 2, cy + ch - 20 * s, { police: F_UI, size: 16, fill: b ? '#FFE9B8' : '#C9BEE0', s });
       if (!ouvert) {
         ctx.globalAlpha = .92;
         Art.circ(ctx, cx + cw / 2, cy + ch * .62, 24 * s, '#3A2E58', '#241D33', 3 * s);
@@ -361,9 +363,9 @@ const UI = {
       const g2 = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
       PAL_LICORNE.criniere.forEach((c, k) => g2.addColorStop(k / 4, c));
       Art.rr(ctx, cx + 8 * s, cy + 8 * s, cw - 16 * s, ch * .32, 12 * s, g2, '#241D33', 2.5 * s);
-      Art.txt(ctx, 'MODE', cx + cw / 2, cy + 8 * s + ch * .16, { police: F_UI, gras: true, size: 17, fill: '#FFFFFF', lw: 3 * s, contour: '#241D33', s });
-      Art.txt(ctx, 'INFINI', cx + cw / 2, cy + ch * .62, { police: F_LOGO, size: 40, fill: ouvert ? '#FFF6E3' : '#6E6088', s });
-      Art.txt(ctx, ouvert ? 'Record : ' + U.fmt(Save.data.infiniRecord) + ' m' : 'Fini l\'aventure !', cx + cw / 2, cy + ch - 20 * s, { police: F_UI, size: 16, fill: ouvert ? '#FFE9B8' : '#C9BEE0', s });
+      Art.txt(ctx, T('MODE'), cx + cw / 2, cy + 8 * s + ch * .16, { police: F_UI, gras: true, size: 17, fill: '#FFFFFF', lw: 3 * s, contour: '#241D33', s });
+      Art.txt(ctx, T('INFINI'), cx + cw / 2, cy + ch * .62, { police: F_LOGO, size: 40, fill: ouvert ? '#FFF6E3' : '#6E6088', s });
+      Art.txt(ctx, ouvert ? T('Record : ') + U.fmt(Save.data.infiniRecord) + T(' m') : T("Fini l'aventure !"), cx + cw / 2, cy + ch - 20 * s, { police: F_UI, size: 16, fill: ouvert ? '#FFE9B8' : '#C9BEE0', s });
       if (actif) {
         const p = this.bas && !this.dejaValide ? U.clamp(this.maintienT / .42, 0, 1) : (this.bas ? 1 : 0);
         Art.rr(ctx, cx + 10 * s, cy + ch - 7 * s, (cw - 20 * s) * p, 6 * s, 3 * s, '#FFD23F', null);
@@ -377,7 +379,7 @@ const UI = {
   rDinos(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.55)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'ADOPTES TON DINO', W / 2, 78 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
+    Art.txt(ctx, T('ADOPTES TON DINO'), W / 2, 78 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
     const cols = 3;
     const gapx = 22 * s, gapy = 16 * s;
     const cw = Math.min(258 * s, (W - 60 * s - (cols - 1) * gapx) / cols), ch = 196 * s;
@@ -421,7 +423,7 @@ const UI = {
       const dk = DINO_SKINS[this.focus];
       Art.txt(ctx, dk.sous, W / 2, sousY, { police: F_UI, gras: true, size: 23, fill: '#FFE9B8', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', s });
     }
-    this.itemMenu(ctx, s, W / 2, sousY + 30 * s, Math.min(430 * s, W * .6), DINO_SKINS.length, 'RETOUR', '', { h: 62 });
+    this.itemMenu(ctx, s, W / 2, sousY + 30 * s, Math.min(430 * s, W * .6), DINO_SKINS.length, T('RETOUR'), '', { h: 62 });
     this.hintBas(ctx, s);
   },
 
@@ -430,23 +432,26 @@ const UI = {
     const J = Jeu, W = J.W, H = J.H;
     const o = Save.data.opts;
     ctx.fillStyle = 'rgba(18,10,34,0.5)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'OPTIONS', W / 2, 70 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    Art.txt(ctx, T('OPTIONS'), W / 2, 64 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    /* v1.7 : 10 entrées (+ LANGUE) — rangées resserrées h=70/gap=9 */
     const w = Math.min(700 * s, W * .84);
-    const y0 = H * .155, h = 74 * s, gap = 11 * s;
-    const vitesseTxt = 'x' + U.fmt1(o.vitesse) + (o.vitesse <= 0.8 ? '  balade' : o.vitesse >= 1.3 ? '  turbo !' : '');
+    const y0 = H * .15, h = 70 * s, gap = 9 * s;
+    const vitesseTxt = 'x' + U.fmt1(o.vitesse) + (o.vitesse <= 0.8 ? T('  balade') : o.vitesse >= 1.3 ? T('  turbo !') : '');
     const d = DIFFICULTES[U.clamp(o.difficulte | 0, 0, DIFFICULTES.length - 1)];
     const cy = CYCLES[U.clamp(o.cycle | 0, 0, CYCLES.length - 1)];
     const st = STYLES[U.clamp(o.style | 0, 0, STYLES.length - 1)];
     const rr = resOpt();
-    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'VITESSE DE DÉFILEMENT', 'La vitesse du monde sous les pattes', { valeur: vitesseTxt, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, 'DIFFICULTÉ', 'Espacement des obstacles (maintiens pour régler)', { valeur: d.nom, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'CYCLE JOUR/NUIT', 'La nuit tombe en douceur — et change les obstacles', { valeur: cy.nom, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, 'GRAPHISMES', '6 styles : cartoon, pixel, réalisme, photo, enfant, photo animé', { valeur: st.nom, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, 'RÉSOLUTION', 'Auto / 1080p / 720p / 540p — à baisser si ça rame', { valeur: rr.nom, h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, 'VOLUME', 'Musique et effets (maintiens pour régler)', { valeur: o.volume + '/10', h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, 'PLEIN ÉCRAN', 'Immersion maximale', { valeur: o.plein ? 'Oui' : 'Non', h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, 'AMNÉSIE TEMPORELLE', 'Effacer records, pièces et succès', { pastille: '#FF5E7E', h: 74 });
-    this.itemMenu(ctx, s, W / 2, y0 + 8 * (h + gap), w, 8, 'RETOUR', '', { h: 74 });
+    const langueTxt = (o.langue === 'en') ? T('ENGLISH') : T('FRANÇAIS');
+    this.itemMenu(ctx, s, W / 2, y0, w, 0, T('VITESSE DE DÉFILEMENT'), T('La vitesse du monde sous les pattes'), { valeur: vitesseTxt, h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, T('DIFFICULTÉ'), T('Espacement des obstacles (maintiens pour régler)'), { valeur: d.nom, h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, T('CYCLE JOUR/NUIT'), T('La nuit tombe en douceur — et change les obstacles'), { valeur: cy.nom, h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, T('GRAPHISMES'), T('6 styles : cartoon, pixel, réalisme, photo, enfant, photo animé'), { valeur: st.nom, h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, T('RÉSOLUTION'), T('Auto / 1080p / 720p / 540p — à baisser si ça rame'), { valeur: rr.nom, h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, T('VOLUME'), T('Musique et effets (maintiens pour régler)'), { valeur: o.volume + '/10', h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, T('LANGUE'), T('Le jeu parle français ou anglais'), { valeur: langueTxt, h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, T('PLEIN ÉCRAN'), T('Immersion maximale'), { valeur: o.plein ? T('Oui') : T('Non'), h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 8 * (h + gap), w, 8, T('AMNÉSIE TEMPORELLE'), T('Effacer records, pièces et succès'), { pastille: '#FF5E7E', h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0 + 9 * (h + gap), w, 9, T('RETOUR'), '', { h: 70 });
     this.hintBas(ctx, s);
   },
 
@@ -454,7 +459,7 @@ const UI = {
   rSucces(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.6)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'SUCCÈS', W / 2, 86 * s, { police: F_LOGO, size: 58, fill: '#FFD23F', lw: 12 * s, contour: '#243038', s });
+    Art.txt(ctx, T('SUCCÈS'), W / 2, 86 * s, { police: F_LOGO, size: 58, fill: '#FFD23F', lw: 12 * s, contour: '#243038', s });
     const w = Math.min(720 * s, W * .86);
     const rows = Math.ceil(ACH.length / 2), cols2 = 2;
     const cw = w / 2 - 10 * s, ch = 86 * s;
@@ -470,11 +475,11 @@ const UI = {
       Art.circ(ctx, cx + 36 * s, cy + ch / 2, 24 * s, eu ? '#4DE1A0' : '#3A2E58', eu ? '#1E7A4A' : '#241D33', 3 * s);
       if (eu) Art.poly(ctx, [[cx + 26 * s, cy + ch / 2], [cx + 34 * s, cy + ch / 2 + 9 * s], [cx + 48 * s, cy + ch / 2 - 10 * s]], '#1E4A2E', null, 5 * s);
       else Art.txt(ctx, '?', cx + 36 * s, cy + ch / 2 + 1, { police: F_LOGO, size: 28, fill: '#6E6088', s });
-      Art.txt(ctx, eu ? a.nom : '???', cx + 72 * s, cy + ch / 2 - 13 * s, { police: F_UI, gras: true, size: 23, fill: eu ? '#FFF6E3' : '#8E80A8', align: 'left', s });
-      Art.txt(ctx, eu ? a.sous : 'Succès mystérieux', cx + 72 * s, cy + ch / 2 + 16 * s, { police: F_UI, size: 18, fill: '#8E80A8', align: 'left', s });
+      Art.txt(ctx, eu ? a.nom : T('???'), cx + 72 * s, cy + ch / 2 - 13 * s, { police: F_UI, gras: true, size: 23, fill: eu ? '#FFF6E3' : '#8E80A8', align: 'left', s });
+      Art.txt(ctx, eu ? a.sous : T('Succès mystérieux'), cx + 72 * s, cy + ch / 2 + 16 * s, { police: F_UI, size: 18, fill: '#8E80A8', align: 'left', s });
       if (actif) Art.rr(ctx, cx + 6 * s, cy + ch - 6 * s, cw - 12 * s, 4 * s, 2 * s, '#FFD23F', null);
     }
-    this.itemMenu(ctx, s, W / 2, y0 + rows * (ch + 12 * s) + 30 * s, w, ACH.length, 'RETOUR', '', {});
+    this.itemMenu(ctx, s, W / 2, y0 + rows * (ch + 12 * s) + 30 * s, w, ACH.length, T('RETOUR'), '', {});
     this.hintBas(ctx, s);
   },
 
@@ -482,7 +487,7 @@ const UI = {
   rAide(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.6)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, 'COMMENT JOUER', W / 2, 80 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    Art.txt(ctx, T('COMMENT JOUER'), W / 2, 80 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
     const w = Math.min(780 * s, W * .9), x = W / 2 - w / 2, y = H * .13;
     const hPan = H * .73;
     this.panneau(ctx, x, y, w, hPan, .8);
@@ -492,18 +497,18 @@ const UI = {
       Art.txt(ctx, t, tx === undefined ? W / 2 : tx, yy, { police: F_UI, gras: gras !== false, size: taille, fill: couleur, s, align: tx === undefined ? 'center' : 'left' });
       yy += dy;
     };
-    ligne('ESPACE : sauter — COURT = petit bond, LONG = grand saut', 22, '#FFD23F');
-    ligne('Un seul contrôle. Les obstacles volants du haut : ne saute pas !', 23, '#FFF6E3');
-    ligne('P : pause — Échap : menu (bonus, pas obligatoire)', 23, '#FFF6E3');
-    ligne('COURSE 3D : flèches ←/→ = esquiver, V = caméra 1re/3e pers.', 21, '#C9BEE0', false);
-    ligne('MON DINO : 6 compagnons à adopter (menu principal)', 21, '#C9BEE0', false);
-    ligne('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles', 21, '#C9BEE0', false);
-    ligne('RÉSOLUTION (OPTIONS) : baisse-la si ta machine peine — gain de fluidité', 21, '#C9BEE0', false);
-    ligne('QUITTER : depuis le menu principal (plus besoin d\'Alt+F4)', 21, '#C9BEE0', false);
+    ligne(T('ESPACE : sauter — COURT = petit bond, LONG = grand saut'), 22, '#FFD23F');
+    ligne(T("Un seul contrôle. Les obstacles volants du haut : ne saute pas !"), 23, '#FFF6E3');
+    ligne(T('P : pause — Échap : menu (bonus, pas obligatoire)'), 23, '#FFF6E3');
+    ligne(T('COURSE 3D : flèches ←/→ = esquiver, V = caméra 1re/3e pers.'), 21, '#C9BEE0', false);
+    ligne(T('MON DINO : 6 compagnons à adopter (menu principal)'), 21, '#C9BEE0', false);
+    ligne(T('OPTIONS : la DIFFICULTÉ espace plus ou moins les obstacles'), 21, '#C9BEE0', false);
+    ligne(T('RÉSOLUTION (OPTIONS) : baisse-la si ta machine peine — gain de fluidité'), 21, '#C9BEE0', false);
+    ligne(T('QUITTER : depuis le menu principal (plus besoin d\'Alt+F4)'), 21, '#C9BEE0', false);
     yy += 8 * s;
-    ligne('LES ITEMS BONUS', 28, '#7EE0FF');
-    const items = [['piece', 'Pièce : +50 points'], ['ailes', 'Ailes : vole avec ESPACE (8 s)'], ['feu', 'Feu : crache des boules de feu (8 s)'],
-    ['cornes', 'Cornes : fonce et brise les obstacles (8 s)'], ['licorne', 'Licorne : vol + invincible + pièces aimantées (10 s)'], ['sablier', 'Sablier : le temps fait une sieste (6 s)']];
+    ligne(T('LES ITEMS BONUS'), 28, '#7EE0FF');
+    const items = [['piece', T('Pièce : +50 points')], ['ailes', T('Ailes : vole avec ESPACE (8 s)')], ['feu', T('Feu : crache des boules de feu (8 s)')],
+    ['cornes', T('Cornes : fonce et brise les obstacles (8 s)')], ['licorne', T('Licorne : vol + invincible + pièces aimantées (10 s)')], ['sablier', T('Sablier : le temps fait une sieste (6 s)')]];
     items.forEach(([k, t]) => {
       ctx.save(); ctx.translate(W / 2 - 200 * s, yy); ctx.scale(.5, .5);
       ItemsArt.icone(ctx, k, s, J.t); ctx.restore();
@@ -511,10 +516,10 @@ const UI = {
       yy += 40 * s;
     });
     yy += 6 * s;
-    ligne('Avance d\'époque en époque jusqu\'au Royaume des Licornes,', 21, '#C9BEE0', false);
-    ligne('puis défie la Course Infinie. Anachronismes garantis.', 21, '#C9BEE0', false);
-    ligne('Polices : Luckiest Guy & Baloo 2 (OFL, Google Fonts)', 18, '#9E90B8', false);
-    this.itemMenu(ctx, s, W / 2, Math.min(y + hPan + 16 * s, H - 70 * s), 420 * s, 0, 'RETOUR', '', {});
+    ligne(T('Avance d\'époque en époque jusqu\'au Royaume des Licornes,'), 21, '#C9BEE0', false);
+    ligne(T('puis défie la Course Infinie. Anachronismes garantis.'), 21, '#C9BEE0', false);
+    ligne(T('Polices : Luckiest Guy & Baloo 2 (OFL, Google Fonts)'), 18, '#9E90B8', false);
+    this.itemMenu(ctx, s, W / 2, Math.min(y + hPan + 16 * s, H - 70 * s), 420 * s, 0, T('RETOUR'), '', {});
   },
 
   /* ---------- Intro de niveau ---------- */
@@ -546,7 +551,7 @@ const UI = {
   rHUD(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     // points (gauche)
-    Art.txt(ctx, 'POINTS', 30 * s, 34 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.65)', align: 'left', s });
+    Art.txt(ctx, T('POINTS'), 30 * s, 34 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.65)', align: 'left', s });
     Art.txt(ctx, U.fmt(J.pts), 30 * s, 74 * s, { police: F_LOGO, size: 50, fill: '#FFF6E3', lw: 9 * s, contour: '#243038', align: 'left', s });
     // pièces
     ctx.save(); ctx.translate(46 * s, 122 * s); ctx.scale(.62, .62); ItemsArt.icone(ctx, 'piece', s, J.t); ctx.restore();
@@ -563,7 +568,7 @@ const UI = {
     }
     // tableau + progression
     const milieu = W / 2;
-    Art.txt(ctx, J.infini ? 'COURSE INFINIE' : 'TABLEAU ' + J.niveau + ' - ' + J.era.nom, milieu, 42 * s, { police: F_UI, gras: true, size: 25, fill: '#FFF6E3', lw: 6 * s, contour: '#243038', s });
+    Art.txt(ctx, J.infini ? T('COURSE INFINIE') : T('TABLEAU ') + J.niveau + ' - ' + J.era.nom, milieu, 42 * s, { police: F_UI, gras: true, size: 25, fill: '#FFF6E3', lw: 6 * s, contour: '#243038', s });
     if (!J.infini) {
       const bw = Math.min(430 * s, W * .4);
       const k = U.clamp(J.dist / J.cible, 0, 1);
@@ -572,13 +577,13 @@ const UI = {
       Art.circ(ctx, milieu - bw / 2 + (bw - 4 * s) * k, 69.5 * s, 11 * s, '#FFF6E3', '#241D33', 3 * s);
     }
     // distance + record (droite)
-    Art.txt(ctx, 'DISTANCE', W - 30 * s, 34 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.65)', align: 'right', s });
-    Art.txt(ctx, U.fmt(J.dist) + ' m', W - 30 * s, 74 * s, { police: F_LOGO, size: 42, fill: '#FFE9B8', lw: 8 * s, contour: '#243038', align: 'right', s });
-    const rec = J.infini ? 'Record : ' + U.fmt(Save.data.infiniRecord) + ' m' : 'Record : ' + U.fmt(J.recordPts) + ' pts';
+    Art.txt(ctx, T('DISTANCE'), W - 30 * s, 34 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.65)', align: 'right', s });
+    Art.txt(ctx, U.fmt(J.dist) + T(' m'), W - 30 * s, 74 * s, { police: F_LOGO, size: 42, fill: '#FFE9B8', lw: 8 * s, contour: '#243038', align: 'right', s });
+    const rec = J.infini ? T('Record : ') + U.fmt(Save.data.infiniRecord) + T(' m') : T('Record : ') + U.fmt(J.recordPts) + T(' pts');
     Art.txt(ctx, rec, W - 30 * s, 120 * s, { police: F_UI, gras: true, size: 22, fill: 'rgba(255,246,227,0.95)', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
     // vitesse + difficulté + style + vue en bas à droite
-    const dTxt = 'Vitesse x' + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court
-      + (J.mode3d && typeof M3D !== 'undefined' ? '  ·  ' + (M3D.vue ? 'vue 1re pers.' : 'vue 3e pers.') : '');
+    const dTxt = T('Vitesse x') + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court
+      + (J.mode3d && typeof M3D !== 'undefined' ? '  ·  ' + (M3D.vue ? T('vue 1re pers.') : T('vue 3e pers.')) : '');
     Art.txt(ctx, dTxt, W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
     // indicateur cycle jour/nuit (en haut à droite, sous le record)
     {
@@ -608,9 +613,9 @@ const UI = {
     }
     // astuce pause / contrôles 3D
     if (J.mode3d) {
-      if (J.dist < 360) Art.txt(ctx, '←/→ : esquiver — V : caméra — P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
+      if (J.dist < 360) Art.txt(ctx, T('←/→ : esquiver — V : caméra — P : pause'), 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
     } else {
-      if (J.dist < 260) Art.txt(ctx, 'P : pause', 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
+      if (J.dist < 260) Art.txt(ctx, T('P : pause'), 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'left', s });
     }
   },
 
@@ -622,13 +627,13 @@ const UI = {
   /* ---------- Pause ---------- */
   rPause(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
-    Art.txt(ctx, 'PAUSE TEMPORELLE', W / 2, H * .22, { police: F_LOGO, size: 56, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
-    Art.txt(ctx, '(le temps attend. il a l\'habitude.)', W / 2, H * .22 + 54 * s, { police: F_UI, size: 23, fill: '#C9BEE0', s });
+    Art.txt(ctx, T('PAUSE TEMPORELLE'), W / 2, H * .22, { police: F_LOGO, size: 56, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    Art.txt(ctx, T("(le temps attend. il a l'habitude.)"), W / 2, H * .22 + 54 * s, { police: F_UI, size: 23, fill: '#C9BEE0', s });
     const w = Math.min(520 * s, W * .8);
     const y0 = H * .36, h = 92 * s, gap = 18 * s;
-    this.itemMenu(ctx, s, W / 2, y0, w, 0, 'REPRENDRE', 'On continue l\'aventure', { pastille: '#4DE1A0' });
-    this.itemMenu(ctx, s, W / 2, y0 + h + gap, w, 1, 'RECOMMENCER', J.infini ? 'Nouvelle course infinie' : 'Rejouer le tableau ' + J.niveau, { pastille: '#FFB84D' });
-    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, 'MENU', 'Retour au grand menu', { pastille: '#FF5E7E' });
+    this.itemMenu(ctx, s, W / 2, y0, w, 0, T('REPRENDRE'), T("On continue l'aventure"), { pastille: '#4DE1A0' });
+    this.itemMenu(ctx, s, W / 2, y0 + h + gap, w, 1, T('RECOMMENCER'), J.infini ? T('Nouvelle course infinie') : T('Rejouer le tableau ') + J.niveau, { pastille: '#FFB84D' });
+    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, T('MENU'), T('Retour au grand menu'), { pastille: '#FF5E7E' });
     this.hintBas(ctx, s);
   },
 
@@ -664,35 +669,35 @@ const UI = {
     if (J.mortT < 0.85) return;
     this.rVoile(ctx);
     const lignes = [
-      [J.causeMort ? 'Cause : ' + J.causeMort : '', '#FF9BB0'],
+      [J.causeMort ? T('Cause : ') + J.causeMort : '', '#FF9BB0'],
       ['« ' + J.ligneMort + ' »', '#C9BEE0'],
-      ['Distance : ' + U.fmt(J.dist) + ' m — Points : ' + U.fmt(J.pts), '#FFF6E3'],
+      [T('Distance : ') + U.fmt(J.dist) + T(' m') + T(' — Points : ') + U.fmt(J.pts), '#FFF6E3'],
     ];
-    this.carte(ctx, s, 'OH NON !', null, lignes, ['ESPACE court : rejouer', 'ESPACE maintenu : menu']);
+    this.carte(ctx, s, T('OH NON !'), null, lignes, [T('ESPACE court : rejouer'), T('ESPACE maintenu : menu')]);
   },
 
   rFinNiveau(ctx, s) {
     const J = Jeu;
     this.rVoile(ctx);
     const lignes = [
-      ['Distance : ' + U.fmt(J.dist) + ' m', '#FFF6E3'],
-      ['Points : ' + U.fmt(J.pts) + '  (bonus portail +100)', '#FFD23F'],
-      ['Prochain arrêt : ' + (J.niveau < 10 ? ERAS[J.niveau].nom : '???'), '#C9BEE0'],
+      [T('Distance : ') + U.fmt(J.dist) + T(' m'), '#FFF6E3'],
+      [T('Points : ') + U.fmt(J.pts) + T('  (bonus portail +100)'), '#FFD23F'],
+      [T('Prochain arrêt : ') + (J.niveau < 10 ? ERAS[J.niveau].nom : '???'), '#C9BEE0'],
     ];
-    this.carte(ctx, s, 'PORTAIL ATTEINT !', 'Tableau ' + J.niveau + ' terminé', lignes,
-      ['ESPACE court : suivant', 'ESPACE maintenu : menu']);
+    this.carte(ctx, s, T('PORTAIL ATTEINT !'), T('Tableau ') + J.niveau + T(' terminé'), lignes,
+      [T('ESPACE court : suivant'), T('ESPACE maintenu : menu')]);
   },
 
   rVictoire(ctx, s) {
     const J = Jeu;
     this.rVoile(ctx);
     const lignes = [
-      ['Les 10 époques ont été traversées sans perdre', '#FFF6E3'],
-      ['la licence de voyageur temporel. Impressionnant.', '#FFF6E3'],
-      ['Anachronismes collectés : trop pour compter.', '#FFD23F'],
+      [T('Les 10 époques ont été traversées sans perdre'), '#FFF6E3'],
+      [T('la licence de voyageur temporel. Impressionnant.'), '#FFF6E3'],
+      [T('Anachronismes collectés : trop pour compter.'), '#FFD23F'],
     ];
-    this.carte(ctx, s, 'PARADOXE RÉSOLU !', 'Aventure terminée', lignes,
-      ['ESPACE court : course infinie', 'ESPACE maintenu : menu']);
+    this.carte(ctx, s, T('PARADOXE RÉSOLU !'), T('Aventure terminée'), lignes,
+      [T('ESPACE court : course infinie'), T('ESPACE maintenu : menu')]);
   },
 
   /* ---------- Bandeau anachronisme ---------- */
@@ -713,7 +718,7 @@ const UI = {
     Art.rr(ctx, x, y, w, h, 18 * s, 'rgba(255,246,227,0.96)', J.pal ? J.pal.contour : '#241D33', 4 * s);
     // chip
     Art.rr(ctx, x + 16 * s, y + 14 * s, 150 * s, 30 * s, 8 * s, (J.pal && J.pal.accent) || '#FF5E7E', null);
-    Art.txt(ctx, 'ANACHRONISME', x + 91 * s, y + 29 * s, { police: F_UI, gras: true, size: 17, fill: '#FFFFFF', s });
+    Art.txt(ctx, T('ANACHRONISME'), x + 91 * s, y + 29 * s, { police: F_UI, gras: true, size: 17, fill: '#FFFFFF', s });
     // texte (2 lignes max)
     const txt = this.bandeauTxt;
     const fs = 20;
@@ -741,7 +746,7 @@ const UI = {
       const w = 460 * s;
       Art.rr(ctx, W / 2 - w / 2, yy - 30 * s, w, 64 * s, 14 * s, 'rgba(30,74,46,0.95)', '#4DE1A0', 3.5 * s);
       Art.star(ctx, W / 2 - w / 2 + 34 * s, yy + 2 * s, 14 * s, J.t, '#FFD23F', null);
-      Art.txt(ctx, 'SUCCÈS : ' + t.a.nom, W / 2 + 20 * s, yy - 8 * s, { police: F_UI, gras: true, size: 21, fill: '#FFFFFF', s });
+      Art.txt(ctx, T('SUCCÈS : ') + t.a.nom, W / 2 + 20 * s, yy - 8 * s, { police: F_UI, gras: true, size: 21, fill: '#FFFFFF', s });
       Art.txt(ctx, t.a.sous, W / 2 + 20 * s, yy + 16 * s, { police: F_UI, size: 17, fill: '#B8E8C9', s });
       ctx.restore();
       yy -= 78 * s;

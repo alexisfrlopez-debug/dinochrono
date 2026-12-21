@@ -29,7 +29,7 @@ PeintresEpoques.usines = {
     Art.nuage(ctx, -30, 0, 46, '#C9B08A', 1);
     ctx.strokeStyle = '#6E5B3E'; ctx.lineWidth = 4;
     ctx.strokeRect(-46, -14, 92, 30);
-    Art.txt(ctx, 'CLOUD', 0, 1, { size: 16, fill: '#6E5B3E', gras: true, s: 1 });
+    Art.txt(ctx, T('CLOUD'), 0, 1, { size: 16, fill: '#6E5B3E', gras: true, s: 1 });
     ctx.restore();
     // lampe à gaz
     const lampe = (x) => {
@@ -98,7 +98,7 @@ PeintresEpoques.neon = {
     Art.rr(ctx, -22, -34, 44, 44, 3, '#C9D9E8', '#120A2E', 3);
     Art.rr(ctx, -18, 4, 36, 28, 2, '#8A8AAE', '#120A2E', 3);
     Art.rr(ctx, -30, -30, 12, 8, 1, '#120A2E', null);
-    Art.txt(ctx, 'SAUVEGARDE', 0, -22, { size: 8, fill: '#120A2E', gras: true, s: 1 });
+    Art.txt(ctx, T('SAUVEGARDE'), 0, -22, { size: 8, fill: '#120A2E', gras: true, s: 1 });
     ctx.restore();
   },
   sol(ctx, pal, s) {
@@ -136,7 +136,7 @@ PeintresEpoques.ville = {
     Art.rr(ctx, -70, -110, 140, 110, 6, '#8A9EAF', '#3A3A42', 4);
     Art.rr(ctx, -58, -100, 116, 60, 4, '#C9D9E8', '#3A3A42', 3);
     Art.rr(ctx, -40, -30, 80, 24, 3, '#1A1A24', '#3A3A42', 2.5);
-    Art.txt(ctx, 'Bus : 2087', 0, -18, { size: 13, fill: '#FFDD55', gras: true, s: 1 });
+    Art.txt(ctx, T('Bus : 2087'), 0, -18, { size: 13, fill: '#FFDD55', gras: true, s: 1 });
     Art.rr(ctx, -70, -124, 140, 16, 4, '#E74C3C', '#3A3A42', 3);
     ctx.restore();
     // bouche d'incendie
@@ -183,8 +183,8 @@ PeintresEpoques.cyberpunk = {
     Art.rr(ctx, -60, -160, 120, 160, 6, '#12263E', '#081226', 4);
     const gl = ctx.createLinearGradient(0, -160, 0, 0); gl.addColorStop(0, U.hexA('#FF00AA', .4)); gl.addColorStop(1, U.hexA('#00D9FF', .25));
     Art.rr(ctx, -52, -152, 104, 144, 4, gl, '#081226', 3);
-    Art.txt(ctx, 'COLISÉE', 0, -120, { size: 18, fill: '#FFDD55', gras: true, s: 1 });
-    Art.txt(ctx, 'départ 2199', 0, -96, { size: 12, fill: '#FFFFFF', s: 1 });
+    Art.txt(ctx, T('COLISÉE'), 0, -120, { size: 18, fill: '#FFDD55', gras: true, s: 1 });
+    Art.txt(ctx, T('départ 2199'), 0, -96, { size: 12, fill: '#FFFFFF', s: 1 });
     for (let i = 0; i < 5; i++) Art.line(ctx, -44, -80 + i * 8, 44, -80 + i * 8, U.hexA('#00D9FF', .35), 2);
     ctx.restore();
   },
@@ -271,7 +271,7 @@ const DessinsObstaclesB = {
     ctx.strokeStyle = n; ctx.lineWidth = 3 * s;
     ctx.beginPath(); ctx.moveTo(-w / 2, -h); ctx.lineTo(w / 2, 0); ctx.moveTo(w / 2, -h); ctx.lineTo(-w / 2, 0); ctx.stroke();
     Art.rr(ctx, -w * .3, -h * .6, w * .6, h * .22, 3 * s, '#FFF6E3', n, 2.4 * s);
-    Art.txt(ctx, 'FRAGILE', 0, -h * .49, { size: 12, fill: '#C0392B', gras: true, s: 1 });
+    Art.txt(ctx, T('FRAGILE'), 0, -h * .49, { size: 12, fill: '#C0392B', gras: true, s: 1 });
   },
   barricade(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -283,7 +283,7 @@ const DessinsObstaclesB = {
     for (let i = 0; i < 4; i++)
       Art.rr(ctx, -w / 2 + i * w * .25, -h * .82 + (i % 2) * h * .28, w * .25, h * .28, 0, i % 2 ? '#E8B84D' : '#3A3A42', n, 2.6 * s);
     Art.rr(ctx, -w * .32, -h * 1.12, w * .64, h * .3, 3 * s, '#FFF6E3', n, 2.6 * s);
-    Art.txt(ctx, '1874', 0, -h * .97, { size: 13, fill: '#5B4423', gras: true, s: 1 });
+    Art.txt(ctx, T('1874'), 0, -h * .97, { size: 13, fill: '#5B4423', gras: true, s: 1 });
   },
   tuyau(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -316,7 +316,7 @@ const DessinsObstaclesB = {
     Art.line(ctx, -w * .3, -h * .55, -w * .5, -h * .3, n, 3 * s); // cornillon
     Art.circ(ctx, -w * .52, -h * .28, w * .08, '#B8945B', n, 2.4 * s);
     if ((t * 3) % 2 < 1) Art.circ(ctx, w * .3, -h * 1.02, 6 * s, U.hexA('#E8E4D9', .8), null);
-    Art.txt(ctx, 'Télé-Vapeur', 0, -h * .08, { size: 11, fill: '#5B4423', s: 1 });
+    Art.txt(ctx, T('Télé-Vapeur'), 0, -h * .08, { size: 11, fill: '#5B4423', s: 1 });
   },
   engrenage(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -337,7 +337,7 @@ const DessinsObstaclesB = {
     ctx.strokeStyle = n; ctx.lineWidth = 2 * s; ctx.stroke();
     Art.rr(ctx, -w * .3, -h * .58, w * .6, h * .58, 3 * s, '#C9A468', n, 2.8 * s);
     Art.line(ctx, -w * .3, -h * .3, w * .3, -h * .3, '#8A6A3A', 2.6 * s);
-    Art.txt(ctx, 'POSTE', 0, -h * .3, { size: 10, fill: '#5B4423', s: 1 });
+    Art.txt(ctx, T('POSTE'), 0, -h * .3, { size: 10, fill: '#5B4423', s: 1 });
   },
 
   /* ANNÉES NÉON */
@@ -354,7 +354,7 @@ const DessinsObstaclesB = {
     Art.line(ctx, -w * .2, -h * .34, -w * .02, -h * .34, '#FF3FA4', 4 * s); // manette
     Art.circ(ctx, -w * .26, -h * .34, 6 * s, '#FF3FA4', n, 2.4 * s);
     Art.rr(ctx, -w * .48, -h * .08, w * .96, h * .08, 4 * s, '#00E9FF', null);
-    Art.txt(ctx, 'DINO RUN', 0, -h * .36, { size: 12, fill: '#00E9FF', gras: true, s: 1 });
+    Art.txt(ctx, T('DINO RUN'), 0, -h * .36, { size: 12, fill: '#00E9FF', gras: true, s: 1 });
   },
   cassette(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = '#120A2E';
@@ -364,7 +364,7 @@ const DessinsObstaclesB = {
     Art.circ(ctx, -w * .18, -h * .55, rr2, '#120A2E', null);
     Art.circ(ctx, w * .18, -h * .55, rr2, '#120A2E', null);
     Art.rr(ctx, -w * .3, -h * .26, w * .6, h * .12, 3 * s, '#FF3FA4', n, 2.4 * s);
-    Art.txt(ctx, 'MIX ÉTÉ 87', 0, -h * .2, { size: 11, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('MIX ÉTÉ 87'), 0, -h * .2, { size: 11, fill: '#FFFFFF', gras: true, s: 1 });
     Art.rr(ctx, -w * .42, -h * .92, w * .84, h * .08, 2 * s, '#4A3A8A', null);
   },
   synthe(ctx, o, pal, s, t) {
@@ -388,7 +388,7 @@ const DessinsObstaclesB = {
     Art.circ(ctx, w * .26, -h * .52, h * .26, '#4A3A6E', n, 2.8 * s);
     Art.circ(ctx, w * .26, -h * .52, h * .1, '#FF3FA4', null);
     Art.rr(ctx, -w * .2, -h * .84, w * .4, h * .14, 3 * s, '#0A0A1E', n, 2.4 * s);
-    Art.txt(ctx, 'BASS MAX', 0, -h * .77, { size: 11, fill: '#00E9FF', gras: true, s: 1 });
+    Art.txt(ctx, T('BASS MAX'), 0, -h * .77, { size: 11, fill: '#00E9FF', gras: true, s: 1 });
     for (let i = 0; i < 3; i++) Art.circ(ctx, -w * .44 + i * w * .09, -h * .16, 3.4 * s, '#FF3FA4', null);
     Art.line(ctx, -w * .5, -h * 1.05, w * .5, -h * 1.05, '#8A8AAE', 3 * s); // antenne
   },
@@ -396,11 +396,11 @@ const DessinsObstaclesB = {
     const w = o.w * s, h = o.h * s, n = '#120A2E';
     Art.rr(ctx, -w * .42, -h * .82, w * .84, h * .5, 16 * s, '#C9C9D9', n, 3.4 * s);
     Art.rr(ctx, -w * .34, -h * .72, w * .68, h * .3, 10 * s, '#0A0A1E', n, 2.8 * s);
-    Art.txt(ctx, '1987', 0, -h * .57, { size: 15, fill: '#00E9FF', gras: true, s: 1 });
+    Art.txt(ctx, T('1987'), 0, -h * .57, { size: 15, fill: '#00E9FF', gras: true, s: 1 });
     Art.line(ctx, -w * .42, -h * .7, -w * .7, -h * .3, '#8A8AAE', 3 * s);
     Art.line(ctx, w * .42, -h * .7, w * .7, -h * .3, '#8A8AAE', 3 * s);
     Art.circ(ctx, 0, -h * .92, w * .08, '#FF3FA4', n, 2.4 * s);
-    Art.txt(ctx, 'VR', 0, -h * .18, { size: 13, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('VR'), 0, -h * .18, { size: 13, fill: '#FFFFFF', gras: true, s: 1 });
   },
   drone_radio(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = '#120A2E';
@@ -447,7 +447,7 @@ const DessinsObstaclesB = {
     Art.glow(ctx, w * .52, -h * .7, 26 * s, '#FFE98A', .5);
     // petit écran morse anachronique
     Art.circ(ctx, 0, -h * .5, w * .14, '#5E8E9E', n, 2.4 * s);
-    Art.txt(ctx, '· · ·', 0, -h * .5, { size: 10, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('· · ·'), 0, -h * .5, { size: 10, fill: '#FFFFFF', gras: true, s: 1 });
   },
   food_truck(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = '#3A3A42';
@@ -456,8 +456,8 @@ const DessinsObstaclesB = {
     for (const rx of [-w * .28, w * .28]) { Art.circ(ctx, rx, -h * .1, h * .1, '#3A3A42', n, 3 * s); Art.circ(ctx, rx, -h * .1, h * .035, '#C9C9C9', null); }
     Art.rr(ctx, -w * .34, -h * .84, w * .3, h * .34, 4 * s, '#BDE3F5', n, 2.8 * s);
     for (let i = 0; i < 4; i++) Art.rr(ctx, -w * .48 + i * w * .24, -h * 1.08, w * .24, h * .14, 0, i % 2 ? '#E85A5A' : '#FFF6E3', n, 2 * s);
-    Art.txt(ctx, 'WRAPS', w * .16, -h * .5, { size: 15, fill: '#FFF6E3', gras: true, s: 1 });
-    Art.txt(ctx, 'du Futur', w * .16, -h * .34, { size: 11, fill: '#FFE9B8', s: 1 });
+    Art.txt(ctx, T('WRAPS'), w * .16, -h * .5, { size: 15, fill: '#FFF6E3', gras: true, s: 1 });
+    Art.txt(ctx, T('du Futur'), w * .16, -h * .34, { size: 11, fill: '#FFE9B8', s: 1 });
   },
   poubelle(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = '#3A3A42';
@@ -465,7 +465,7 @@ const DessinsObstaclesB = {
     for (let i = 0; i < 3; i++) Art.line(ctx, -w * .42 + 8 * s, -h * .7 + i * h * .26, w * .42 - 8 * s, -h * .7 + i * h * .26, n, 3 * s);
     Art.ell(ctx, 0, -h * .82, w * .5, h * .1, '#4A7A8A', n, 3 * s);
     Art.rr(ctx, -w * .1, -h * .96, w * .2, h * .12, 2 * s, '#4A7A8A', n, 2.4 * s);
-    Art.txt(ctx, 'TRI', 0, -h * .4, { size: 12, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('TRI'), 0, -h * .4, { size: 12, fill: '#FFFFFF', gras: true, s: 1 });
   },
   station_velo(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = '#3A3A42';
@@ -477,9 +477,9 @@ const DessinsObstaclesB = {
     ctx.beginPath(); ctx.arc(22, 10, 14, 0, 7); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-22, 10); ctx.lineTo(-4, -14); ctx.lineTo(12, -12); ctx.lineTo(22, 10); ctx.moveTo(-4, -14); ctx.lineTo(10, -16); ctx.stroke();
     Art.line(ctx, 8, -18, 14, -30, '#E85A5A', 4);
-    Art.txt(ctx, 'plus de roues…', 34, 14, { size: 10, fill: '#5E5E66', s: 1, align: 'left' });
+    Art.txt(ctx, T('plus de roues…'), 34, 14, { size: 10, fill: '#5E5E66', s: 1, align: 'left' });
     ctx.restore();
-    Art.txt(ctx, 'VÉLIB\'', -w * .3, -h * .6, { size: 11, fill: '#1A1A24', gras: true, s: 1 });
+    Art.txt(ctx, T('VÉLIB\''), -w * .3, -h * .6, { size: 11, fill: '#1A1A24', gras: true, s: 1 });
   },
   pigeon(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = '#3A3A42', c = '#8A94A8';
@@ -510,7 +510,7 @@ const DessinsObstaclesB = {
     Art.eye(ctx, 0, -h * .39, 4 * s, { vx: .3 });
     Art.rr(ctx, -w * .24, -h * .24, w * .48, h * .5, 4 * s, '#C96A3D', n, 2.6 * s);
     Art.line(ctx, -w * .24, -h * .04, w * .24, -h * .04, '#8A4A26', 2.6 * s);
-    Art.txt(ctx, 'COLIS', 0, -h * .14, { size: 10, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('COLIS'), 0, -h * .14, { size: 10, fill: '#FFFFFF', gras: true, s: 1 });
   },
 
   /* FUTUR */
@@ -524,7 +524,7 @@ const DessinsObstaclesB = {
     Art.circ(ctx, w * .14, -h * .96, 3 * s, '#FF00AA', null);
     // badge humeur
     Art.rr(ctx, -w * .14, -h * .62, w * .28, h * .16, 3 * s, '#0A1428', n, 2 * s);
-    Art.txt(ctx, 'GRRR', 0, -h * .54, { size: 10, fill: '#00D9FF', gras: true, s: 1 });
+    Art.txt(ctx, T('GRRR'), 0, -h * .54, { size: 10, fill: '#00D9FF', gras: true, s: 1 });
     Art.rr(ctx, -w * .3, -h * .3, w * .6, h * .22, 6 * s, '#16345A', n, 3 * s);
     for (const rx of [-w * .22, w * .22]) { Art.circ(ctx, rx, -h * .1, h * .1, '#0A1428', n, 2.8 * s); Art.circ(ctx, rx, -h * .1, h * .04, '#00D9FF', null); }
     Art.line(ctx, 0, -h * .82, 0, -h * 1.24, n, 3 * s);
@@ -540,7 +540,7 @@ const DessinsObstaclesB = {
     gl.addColorStop(0, U.hexA('#FF00AA', .55)); gl.addColorStop(1, U.hexA('#00D9FF', .3));
     Art.rr(ctx, -w * .38, -h, w * .76, h, 4 * s, gl, '#081226', 2.4 * s);
     for (let i = 0; i < 5; i++) Art.line(ctx, -w * .34, -h * .2 - i * h * .2 + ((t * 30 * s) % (h * .2)), w * .34, -h * .2 - i * h * .2 + ((t * 30 * s) % (h * .2)), U.hexA('#FFFFFF', .35), 2 * s);
-    Art.txt(ctx, 'ACCÈS NIÉ', 0, -h * .5, { size: 12, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('ACCÈS NIÉ'), 0, -h * .5, { size: 12, fill: '#FFFFFF', gras: true, s: 1 });
   },
   capsule(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -554,11 +554,11 @@ const DessinsObstaclesB = {
   distributeur2061(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;   /* LIGNE MANQUANTE en v1.3 → plantage époque 9 (v1.4-T1) */
     Art.rr(ctx, -w * .38, -h * .88, w * .76, h * .56, 6 * s, '#0A1428', n, 3 * s);
-    Art.txt(ctx, 'SODA 2199', 0, -h * .78, { size: 12, fill: '#00D9FF', gras: true, s: 1 });
+    Art.txt(ctx, T('SODA 2199'), 0, -h * .78, { size: 12, fill: '#00D9FF', gras: true, s: 1 });
     for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++)
       Art.rr(ctx, -w * .3 + c * w * .32, -h * .64 + r * h * .2, w * .24, h * .15, 3 * s, ['#FF00AA', '#00D9FF'][(r + c) % 2], null);
     Art.rr(ctx, -w * .3, -h * .22, w * .6, h * .14, 3 * s, '#FF00AA', n, 2.4 * s);
-    Art.txt(ctx, 'BTC REFUSÉ', 0, -h * .15, { size: 10, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('BTC REFUSÉ'), 0, -h * .15, { size: 10, fill: '#FFFFFF', gras: true, s: 1 });
   },
   caesar_holo(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -577,7 +577,7 @@ const DessinsObstaclesB = {
     for (let i = 0; i < 3; i++) Art.line(ctx, -w * .26, -h * .32 - i * h * .16, w * .26, -h * .32 - i * h * .16, U.hexA('#00D9FF', .4), 2 * s);
     // lauriers
     for (const cx of [-1, 1]) Art.circ(ctx, cx * w * .1, -h * .95, w * .05, '#4DE1A0', null);
-    Art.txt(ctx, 'VENI', 0, -h * .07, { size: 10, fill: '#FFDD55', gras: true, s: 1 });
+    Art.txt(ctx, T('VENI'), 0, -h * .07, { size: 10, fill: '#FFDD55', gras: true, s: 1 });
   },
   drone_surveillance(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -590,7 +590,7 @@ const DessinsObstaclesB = {
       /* rayon d'hélice CLAMPÉ : ne doit jamais devenir négatif (plantage v1.3) */
       Art.ell(ctx, cx * 1.2, -h * .08, w * .18, Math.max(.8 * s, 2.6 * s + bat * s), U.hexA('#00D9FF', .9), null);
     }
-    Art.txt(ctx, '8/20', w * .26, -h * .7, { size: 9, fill: '#FF00AA', gras: true, s: 1, align: 'left' });
+    Art.txt(ctx, T('8/20'), w * .26, -h * .7, { size: 9, fill: '#FF00AA', gras: true, s: 1, align: 'left' });
   },
   voiture_volante(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour, c = '#FF00AA';
@@ -602,7 +602,7 @@ const DessinsObstaclesB = {
     Art.glow(ctx, 0, -h * .08, 30 * s, '#00D9FF', .5);
     Art.ell(ctx, 0, -h * .12, w * .3, h * .1, U.hexA('#00D9FF', .5), null);
     Art.circ(ctx, -w * .44, -h * .34, 4.4 * s, '#FFF6E3', n, 2 * s);
-    Art.txt(ctx, 'PERMIS ?', w * .05, -h * .34, { size: 9, fill: '#FFFFFF', gras: true, s: 1 });
+    Art.txt(ctx, T('PERMIS ?'), w * .05, -h * .34, { size: 9, fill: '#FFFFFF', gras: true, s: 1 });
   },
 
   /* ROYAUME MAGIQUE */
@@ -651,7 +651,7 @@ const DessinsObstaclesB = {
     const cols = ['#FF5E7E', '#FFB84D', '#FFE14D', '#4DE1A0', '#5EB1FF'];
     for (let i = 0; i < 5; i++) Art.rr(ctx, -w * .38 + i * w * .16, -h * .72, w * .16, h * .18, 0, cols[i], n, 2.4 * s);
     Art.rr(ctx, -w * .3, -h, w * .6, h * .2, 4 * s, '#FFF6E3', n, 2.8 * s);
-    Art.txt(ctx, 'PÉAGE MAGIQUE', 0, -h * .9, { size: 10, fill: '#5B3A82', gras: true, s: 1 });
+    Art.txt(ctx, T('PÉAGE MAGIQUE'), 0, -h * .9, { size: 10, fill: '#5B3A82', gras: true, s: 1 });
     Art.circ(ctx, -w * .36, -h * .62, 7 * s, '#FF5E7E', n, 2.4 * s);
     Art.circ(ctx, w * .36, -h * .62, 7 * s, '#5EB1FF', n, 2.4 * s);
   },

@@ -216,6 +216,11 @@
     } catch (e) { }
 
     Save.load();
+    /* v1.7 : langue (OPTIONS → LANGUE, debug ?lang=en) — appliquée AVANT
+       la première construction des couches pour traduire aussi les enseignes
+       pré-rendues des décors. */
+    if (DBG.lang) Save.data.opts.langue = DBG.lang;
+    I18N.set(Save.data.opts.langue || 'fr', true);
     /* v1.5 : nouveaux réglages (résolution, vue 3D) — valeurs par défaut si
        la sauvegarde date d'avant, + surcharges de debug */
     if (DBG.res !== undefined) Save.data.opts.res = U.clamp(DBG.res, 0, RESOLUTIONS.length - 1);

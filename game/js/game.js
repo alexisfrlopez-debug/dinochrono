@@ -521,7 +521,7 @@ const Jeu = {
     if (!this.infini && !this.portail && this.dist >= this.cible) {
       this.portail = { x: this.W + 150 * this.s };
       Au.portail();
-      this.textes.add('LE PORTAIL !', this.W / 2, this.gy - 260 * this.s, this.pal.accent, 46);
+      this.textes.add(T('LE PORTAIL !'), this.W / 2, this.gy - 260 * this.s, this.pal.accent, 46);
     }
     if (this.portail) {
       this.portail.x -= this.v * dt;
@@ -541,7 +541,7 @@ const Jeu = {
         this.setEre(ei);
         this.flashEre = 1;
         Au.musique(ei);
-        if (typeof UI !== 'undefined') UI.bandeau('ÉPOQUE ' + (ei + 1) + ' : ' + this.era.nom, 2.6);
+        if (typeof UI !== 'undefined') UI.bandeau(T('ÉPOQUE ') + (ei + 1) + ' : ' + this.era.nom, 2.6);
       }
       if (this.dist >= 3000) this.succes('infini3000');
       if (this.dist > (Save.data.infiniRecord || 0) && Math.floor(this.dist) % 500 === 0) Save.data.infiniRecord = Math.floor(this.dist);
@@ -643,7 +643,7 @@ const Jeu = {
     this.obstacles.push(o);
     if (!this.vus[def.k + (alt || '')]) {
       this.vus[def.k + (alt || '')] = true;
-      if (alt === 'haut') this.etiquettes.add(o, def.nom, 'Ne saute pas : passe dessous !');
+      if (alt === 'haut') this.etiquettes.add(o, def.nom, T('Ne saute pas : passe dessous !'));
       else this.etiquettes.add(o, def.nom, def.blague);
     }
   },

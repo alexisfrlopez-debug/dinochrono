@@ -1,6 +1,38 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.6.2 : course 3D — décors hors piste densifiés + cause racine des « obstacles sur les murets » corrigée (modulo signé) ; PHOTO ANIMÉ — contours automatiques sur toutes les polices + le MÊME dino photo teinté au menu et en jeu ; cron de sauvegarde supprimé → sauvegarde systématique après CHAQUE tâche (règle du client).**
+**Dernière mise à jour : 21/12/2026 — v1.7.0 : FR/EN complet (option LANGUE) + ACCÉLÉRATION PROGRESSIVE (comme l'original) + JEU ORIGINAL (le classique 2014 monochrome jouable au menu) + rubrique OBSTACLES (bestiaire illustré avec les blagues).**
+
+## ✅ v1.7.0 livrée (21/12/2026)
+**Quatre demandes client livrées** — (1) *LANGUE FR/EN* : nouveau module
+`game/js/i18n.js` — `T("clé FR")` pour les chaînes en ligne (~330 clés :
+menus, HUD, aide, cartes, enseignes peintes SODA/FERMÉ/SALOON…, logo) +
+MUTATION EN PLACE des données (ERAS, DINO_SKINS, ITEMS, ACH, DIFFICULTES,
+CYCLES, STYLES, RESOLUTIONS) via tables EN structurées ; option LANGUE dans
+OPTIONS (11 entrées), `Save.opts.langue`, `?lang=en` ; formats numériques
+localisés ; reconstruction des couches pré-rendues à la bascule. (2)
+*ACCÉLÉRATION PROGRESSIVE* : option on/off, rampe 0,78→×1,5 jusqu'au portail
+(×1,49 en infini), facteur live « accél. ×N » au HUD, mesurée 1.48 vs 1.14
+à 1 200 m. (3) *JEU ORIGINAL* : 11e ère dédiée (désert monochrome 2014) +
+passe de rendu prioritaire pixelisé/gris (60 FPS à charge égale), vitesse
+progressive 340→660 px/s, nuit alternée toutes les 700 points, sans items
+ni étiquettes, record HI `originalRecord`, GAME OVER authentique, conservé
+en rejouant. (4) *OBSTACLES / LE BESTIAIRE DU TEMPS* : une carte par
+obstacle (sol/air/nuit) avec vignette du peintre lui-même (ctx.scale
+uniforme, enseignes comprises), nom + blague, badges AIR/NUIT, navigation
+◀▶/ESPACE entre les 10 époques, grille élargie. Menu principal à 10
+entrées. Vérifs : `scripts/test_v17.py` TOUS LES TESTS PASSENT (i18n,
+accélération mesurée, original de bout en bout, bestiaire ×10), test_v15 +
+test_nav_difficulte + test_dinos TOUT OK (attentes adaptées aux nouveaux
+index), captures + revue VLM sans défaut (2 itérations sur le bestiaire :
+grille élargie + ctx.scale), FPS 1080p : original 60 (55 en pleine action),
+bestiaire 60, cartoon 60. Le dépôt `dinochrono-repo/` avait de nouveau été
+perdu au recyclage du bac → RESTAURÉ une seconde fois depuis le bundle
+miroir Drive (git clone + origin GitHub) ; l'ancienne copie de travail
+`dinochrono/` (v1.6.2 périmée) a été SUPPRIMÉE : dinochrono-repo/ est LA
+référence (game/ du bac reste une copie de travail synchronisée).
+Ex : NSIS 1.7.0.0, release GitHub v1.7.0, dossier Drive « Livrables
+v1.7.0 », zip source v1.7.0, LISEZMOI + README (bilingue, prêt pour un
+dépôt public) à jour. Cahier : `docs/TACHES-v1.7.md`.
 
 ## ✅ v1.6.2 livrée (21/12/2026)
 **SAUVEGARDE SYSTÉMATIQUE** — le cron de contrôle quotidien a été SUPPRIMÉ

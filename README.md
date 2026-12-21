@@ -4,6 +4,8 @@ Jeu **Windows autonome** (10/11 ×64, aucune dépendance à installer) inspiré 
 dinosaure de Chrome, en version enrichie : une seule touche, 10 époques
 décalées, des pouvoirs absurdes et beaucoup d'humour.
 
+**/ English summary at the bottom of this file.**
+
 ## Fonctionnalités
 - **Une seule touche : ESPACE** (saut à hauteur variable : appui court = petit
   bond, appui long = grand saut — étincelles de charge pendant le maintien ;
@@ -12,19 +14,35 @@ décalées, des pouvoirs absurdes et beaucoup d'humour.
 - **10 tableaux** : Préhistoire, Égypte, Rome, Moyen Âge, Far West, Belle
   Vapeur, Années Néon, Époque actuelle, Néo-City 2199, Royaume magique —
   puis **Course infinie** débloquée à la fin de l'aventure.
+- **JEU ORIGINAL (v1.7)** : le grand classique « offline » de 2014 jouable
+  depuis le menu — désert monochrome pixelisé, accélération progressive,
+  nuit alternée toutes les 700 points, record « HI » dédié.
+- **Accélération progressive (v1.7)** — option « comme le jeu original » :
+  la vitesse grimpe sans arrêt jusqu'au portail (jusqu'à ×1,5).
+- **Bilingue FR / EN (v1.7)** : Menu > OPTIONS > LANGUE — menus, HUD, blagues,
+  morts, succès et jusqu'aux enseignes peintes sur les obstacles.
+- **Bestiaire illustré (v1.7)** : Menu > OBSTACLES — chaque époque expose ses
+  obstacles (sol, volants, nocturnes) avec leur portrait dessiné et leur
+  petite blague.
 - **6 dinosaures jouables (v1.2)** : REX, PIROLETTE, BLUB, CARAMEL, MENTHE et
   NOUGAT à adopter dans Menu > MON DINO (étoile dorée sur le compagnon choisi,
   sauvegarde automatique).
+- **6 styles graphiques** : cartoon, pixel art, réalisme, photo-réalisme,
+  dessin d'enfant, photo animé (photos « digitisées » à la Mortal Kombat) —
+  et **course 3D** en perspective (flèches + saut, caméra 1re/3e personne).
+- **Cycle jour/nuit** progressif : la nuit tombe, la faune change (momies,
+  fantômes, raptores nocturnes…), 96 s par cycle — ou jour/nuit fixes.
 - **Pouvoirs bonus** : pièces (+50/+100), ailes de Pégasaure (vol, 8 s),
   souffle de Pyro-Rex (boules de feu, 8 s), cornes de Dracosaure (brise les
   obstacles, 8 s), transformation en licorne volante (vol + invincible +
   pièces aimantées, 10 s), Chrono-Sieste (temps ralenti, 6 s).
 - **Humour & anachronismes** : bandeaux « anachronisme détecté », obstacles
-  étiquetés à leur première rencontre, morts et faux faits historiques, 13 succès.
-- **Difficulté réglable (v1.1)** : BALADE / NORMAL / SPORTIF / FURIE — pilote directement
+  étiquetés à leur première rencontre, morts et faux faits historiques, 15 succès.
+- **Difficulté réglable** : BALADE / NORMAL / SPORTIF / FURIE — pilote directement
   l'espacement entre les obstacles (de ~1,8 s à ~0,6 s d'intervalle).
-- **Réglages sauvegardés** : vitesse de défilement ×0,5 → ×1,5,
-  volume, plein écran, remise à zéro. Records par tableau + mode infini + pièces.
+- **Réglages sauvegardés** : vitesse de défilement ×0,5 → ×1,5, accélération,
+  difficulté, cycle, style, résolution (AUTO/1080p/720p/540p), langue, volume,
+  plein écran, remise à zéro. Records par tableau + infini + original + pièces.
 - **Technique** : 100 % dessin vectoriel au canvas (aucune image externe),
   musiques et bruitages 100 % synthétisés en WebAudio (un thème par époque),
   60 FPS en 1080p, sauvegarde localStorage + `sauvegarde.json` à côté de
@@ -32,7 +50,7 @@ décalées, des pouvoirs absurdes et beaucoup d'humour.
 
 ## Structure
 ```
-├── game/               # le jeu : index.html + js/ (9 modules) + assets/ (polices)
+├── game/               # le jeu : index.html + js/ (10 modules) + assets/ (polices, photos)
 ├── build/              # packaging : setup-env.sh, compiler.sh, *.nsi, icônes, licence
 ├── scripts/            # tests navigateur (shot.py, perf.py, test_*.py) + outils Drive + sync_remotes.sh
 ├── tools/makensis.sh    # wrapper NSIS local (aucun sudo requis)
@@ -60,10 +78,12 @@ qui a changé. Chaque étiquette vX.Y.0 reçoit une release GitHub avec les exe.
 ```bash
 python3 scripts/shot.py --url "file://$PWD/game/index.html" --out /tmp/t.png
 python3 scripts/perf.py "file://$PWD/game/index.html?etat=joue&era=6&bot=1&dieu=1"   # FPS
+python3 scripts/test_v17.py   # suite fonctionnelle v1.7 (doit finir par TOUS LES TESTS PASSENT)
 ```
-Paramètres d'URL : `?era=0..9` · `?etat=titre|menu|niveaux|options|succes|aide` ·
-`?bot=1` (autopilote) · `?dieu=1` (invincible) ·
-`?pouvoir=licorne|feu|ailes|cornes|sablier` · `?dist=2000` · `?vitesse=1.5`
+Paramètres d'URL : `?era=0..9` · `?etat=titre|menu|niveaux|options|succes|aide|obstacles` ·
+`?lang=fr|en` · `?original=1` (jeu original) · `?accel=1` · `?bot=1` (autopilote) ·
+`?dieu=1` (invincible) · `?pouvoir=licorne|feu|ailes|cornes|sablier` ·
+`?dist=2000` · `?vitesse=1.5`
 
 ## Crédits & licences
 Runtime [NW.js v0.122.0](https://nwjs.io) (Chromium/Node.js, MIT/BSD) —
@@ -72,3 +92,39 @@ installateur [NSIS](https://nsis.sourceforge.io) — polices
 [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (Google Fonts, SIL OFL).
 Tous les faits historiques présentés dans le jeu sont rigoureusement faux.
 En cas de doute : sautez.
+
+---
+
+# 🦖 DINOCHRONO — The dinosaur time paradox (English summary)
+
+**DINOCHRONO** is a standalone Windows game (10/11 x64, zero dependencies)
+inspired by the Chrome offline dinosaur, heavily upgraded: one key, ten
+whimsical eras, absurd power-ups, and a lot of jokes. **It speaks both French
+and English** (Options > LANGUAGE).
+
+- **One key: SPACE** — variable-height jump (tap = hop, hold = big jump),
+  one-button menus (tap = browse, hold 0.42 s = confirm).
+- **10 levels** — Prehistory, Egypt, Rome, Middle Ages, Far West, Steam Age,
+  Neon Years, Present Day, Neo-City 2199, Magic Kingdom — then the unlockable
+  **Endless Run**.
+- **ORIGINAL GAME (v1.7)** — the 2014 classic itself, from the main menu:
+  monochrome pixelated desert, progressive speed, night inversion every 700
+  points, authentic GAME OVER, dedicated HI score.
+- **Progressive acceleration (v1.7)** — an option that makes the run speed up
+  the whole way to the portal, just like the original.
+- **FR / EN at the flip of a switch** — menus, HUD, obstacle jokes, deaths,
+  achievements, and even the signs painted on the sprites.
+- **Bestiary (v1.7)** — Menu > OBSTACLES: every obstacle of every era, drawn
+  by its own painter, with its one-line joke.
+- **6 graphic styles** (cartoon, pixel art, realistic, photorealistic, kid's
+  drawing, photo animé) and a **3D perspective race** (arrows + jump, 1st/3rd
+  person camera).
+- **Day/night cycle** with a whole nocturnal bestiary, **6 adoptable
+  dinosaurs**, power-ups (wings, fire breath, horns, unicorn transformation,
+  time-freeze), 4 difficulty levels, and saved records for everything.
+
+**Build** (Linux, no sudo): `bash build/setup-env.sh && bash build/compiler.sh`
+→ portable + installer exes. **Test in a browser**:
+`python3 scripts/shot.py --url "file://$PWD/game/index.html?lang=en&etat=menu"`.
+
+All historical facts in this game are rigorously false. When in doubt: jump.

@@ -737,6 +737,372 @@ PeintresEpoques.original = {
   },
 };
 
+/* ---------- v1.8 : DE FACE — obstacles présentés face caméra (course 3D) ----------
+   Le bestiaire DE PROFIL garde son charme en 2D, mais en course 3D les
+   obstacles arrivent DROIT SUR LE JOUEUR : chaque obstacle « de profil »
+   reçoit ici son portrait DE FACE. M3D cherche d'abord dessineFace[o.k],
+   puis retombe sur le peintre habituel (les obstacles déjà symétriques —
+   cactus, colonnes, machines, drones, chauve-souris… — n'ont pas doublon).
+   Même convention : (ctx, o, pal, s, t), origine au pied-centre, o.w/o.h. */
+const DessinsObstaclesFace = {
+  /* — PRÉHISTOIRE — */
+  ptero(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, c = '#8A5CC9', n = pal.contour;
+    const bat = Math.sin(t * 9) * .5;
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .1, -h * .55); ctx.rotate(cote * bat * .3);
+      Art.poly(ctx, [[0, 0], [cote * w * .54, -h * .62], [cote * w * .5, h * .05]], U.shade('#8A5CC9', .25), n, 3 * s);
+      ctx.restore();
+    }
+    Art.ell(ctx, 0, -h * .5, w * .17, h * .3, c, n, 3 * s);
+    Art.circ(ctx, 0, -h * .74, h * .17, c, n, 3 * s);
+    Art.eye(ctx, -w * .08, -h * .76, 3.4 * s, { vx: .3 });
+    Art.eye(ctx, w * .08, -h * .76, 3.4 * s, { vx: .3 });
+    Art.poly(ctx, [[-w * .06, -h * .66], [w * .06, -h * .66], [0, -h * .52]], '#E8A94D', n, 2 * s);
+  },
+  /* — ÉGYPTE — */
+  ibis(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour;
+    const bat = Math.sin(t * 8) * .6;
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .12, -h * .5); ctx.rotate(cote * bat * .3);
+      Art.poly(ctx, [[0, 0], [cote * w * .48, -h * .6], [cote * w * .44, h * .05]], '#E0D5C0', n, 2.6 * s);
+      ctx.restore();
+    }
+    Art.ell(ctx, 0, -h * .48, w * .24, h * .3, '#F5F0E0', n, 3 * s);
+    Art.circ(ctx, 0, -h * .74, h * .2, '#F5F0E0', n, 2.8 * s);
+    Art.eye(ctx, -w * .08, -h * .76, 3 * s, { vx: .3 });
+    Art.eye(ctx, w * .08, -h * .76, 3 * s, { vx: .3 });
+    /* bec courbé pointé vers le bas (vers la caméra) */
+    ctx.beginPath(); ctx.moveTo(-w * .05, -h * .68);
+    ctx.quadraticCurveTo(0, -h * .46, w * .1, -h * .4);
+    ctx.strokeStyle = '#E8A94D'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round'; ctx.stroke();
+  },
+  scarabee(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour;
+    Art.ell(ctx, 0, -h * .5, w * .4, h * .42, '#3FA3C9', n, 3.2 * s);
+    Art.line(ctx, 0, -h * .88, 0, -h * .12, n, 2.4 * s);
+    Art.circ(ctx, 0, -h * .78, h * .14, '#2E8BAF', n, 2.6 * s);
+    Art.eye(ctx, -w * .07, -h * .8, 3 * s, { vx: .3 });
+    Art.eye(ctx, w * .07, -h * .8, 3 * s, { vx: .3 });
+    /* antennes + pattes latérales qui courent */
+    for (const cote of [-1, 1]) {
+      Art.line(ctx, cote * w * .05, -h * .82, cote * w * .22, -h * 1.0, '#2E8BAF', 2.4 * s);
+      ctx.save(); ctx.translate(cote * w * .38, -h * .4); ctx.rotate(cote * Math.sin(t * 22) * .3);
+      Art.ell(ctx, 0, 0, w * .14, h * .09, U.hexA('#D8F5FF', .85), n, 2 * s);
+      ctx.restore();
+    }
+  },
+  /* — ROME — */
+  lion(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour;
+    /* crinière de face */
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 9;
+      Art.tri(ctx, Math.cos(a) * w * .3, -h * .62 + Math.sin(a) * w * .3, w * .16, w * .2, '#C9862E', null);
+    }
+    Art.circ(ctx, 0, -h * .62, w * .3, '#E0A84D', n, 3 * s);
+    Art.eye(ctx, -w * .12, -h * .66, 4.6 * s, { vx: .3 });
+    Art.eye(ctx, w * .12, -h * .66, 4.6 * s, { vx: .3 });
+    /* museau + bouche */
+    Art.ell(ctx, 0, -h * .5, w * .16, h * .1, '#F0D9A0', n, 2.6 * s);
+    Art.circ(ctx, -w * .05, -h * .5, 1.8 * s, '#241D33', null);
+    Art.circ(ctx, w * .05, -h * .5, 1.8 * s, '#241D33', null);
+    ctx.beginPath(); ctx.arc(0, -h * .44, w * .07, .2, 2.9); ctx.strokeStyle = '#241D33'; ctx.lineWidth = 2.4 * s; ctx.stroke();
+    /* poils d'oreilles + pattes avant posées */
+    Art.poly(ctx, [[-w * .26, -h * .78], [-w * .4, -h * .96], [-w * .12, -h * .86]], '#C9862E', n, 2 * s);
+    Art.poly(ctx, [[w * .26, -h * .78], [w * .4, -h * .96], [w * .12, -h * .86]], '#C9862E', n, 2 * s);
+    Art.rr(ctx, -w * .24, -h * .26, w * .18, h * .26, 6 * s, '#D0954E', n, 2.8 * s);
+    Art.rr(ctx, w * .06, -h * .26, w * .18, h * .26, 6 * s, '#D0954E', n, 2.8 * s);
+  },
+  aigle(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour;
+    const bat = Math.sin(t * 7) * .5;
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .1, -h * .5); ctx.rotate(cote * bat * .25);
+      Art.poly(ctx, [[0, 0], [cote * w * .5, -h * .7], [cote * w * .44, -h * .1]], cote < 0 ? '#8A7454' : '#9E8A68', n, 3 * s);
+      ctx.restore();
+    }
+    Art.ell(ctx, 0, -h * .46, w * .18, h * .3, '#B89A6A', n, 3 * s);
+    Art.circ(ctx, 0, -h * .68, h * .16, '#F5F0E0', n, 2.8 * s);
+    Art.eye(ctx, -w * .07, -h * .7, 3 * s, { vx: .3 });
+    Art.eye(ctx, w * .07, -h * .7, 3 * s, { vx: .3 });
+    Art.poly(ctx, [[-w * .07, -h * .62], [w * .07, -h * .62], [0, -h * .48]], '#E8A94D', n, 2 * s);
+  },
+  javelot(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s;
+    /* le javelot pointe DROIT SUR LA CAMÉRA : on voit le talon et la
+       pointe qui arrive, avec ses lignes de vitesse */
+    ctx.save(); ctx.rotate(Math.sin(t * 3) * .06);
+    Art.rr(ctx, -w * .07, -h * .9, w * .14, h * .62, w * .07, '#8A6A4A', '#4A3A28', 2.6 * s);
+    Art.poly(ctx, [[-w * .26, -h * .28], [w * .26, -h * .28], [0, -h * .04]], '#C9C9C9', '#4A3A28', 2.6 * s);
+    Art.circ(ctx, 0, -h * .5, w * .07, '#4A3A28', null);
+    ctx.restore();
+    ctx.strokeStyle = U.hexA('#FFFFFF', .55); ctx.lineWidth = 3 * s;
+    for (let i = 0; i < 3; i++) {
+      const a = i * 2.1;
+      Art.line(ctx, Math.cos(a) * w * .5, -h * .55 + Math.sin(a) * h * .4, Math.cos(a) * w * .9, -h * .55 + Math.sin(a) * h * .75, U.hexA('#FFFFFF', .55), 3 * s);
+    }
+  },
+  char(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour;
+    /* le cheval arrive EN PREMIER, droit sur la caméra */
+    Art.ell(ctx, 0, -h * .78, w * .16, h * .12, '#8A6A4A', n, 3 * s);   // poitrail
+    Art.rr(ctx, -w * .09, -h * 1.0, w * .18, h * .26, 5 * s, '#8A6A4A', n, 2.8 * s); // encolure
+    Art.ell(ctx, 0, -h * 1.06, w * .1, h * .07, '#8A6A4A', n, 2.8 * s); // chanfrein
+    Art.eye(ctx, -w * .06, -h * 1.06, 2.6 * s, { vx: .3 });
+    Art.eye(ctx, w * .06, -h * 1.06, 2.6 * s, { vx: .3 });
+    Art.line(ctx, -w * .06, -h * 1.12, w * .06, -h * 1.12, '#241D33', 2.4 * s); // toupet
+    Art.poly(ctx, [[-w * .1, -h * .92], [-w * .18, -h * 1.18], [-w * .04, -h * .96]], '#6E4A26', n, 2 * s); // crinière
+    Art.poly(ctx, [[w * .1, -h * .92], [w * .18, -h * 1.18], [w * .04, -h * .96]], '#6E4A26', n, 2 * s);
+    /* panneau avant du char + flèches décoratives */
+    Art.rr(ctx, -w * .34, -h * .52, w * .68, h * .26, 4 * s, '#B84D2E', n, 3 * s);
+    for (let i = 0; i < 4; i++) Art.line(ctx, -w * .26 + i * w * .13, -h * .48, -w * .2 + i * w * .13, -h * .3, '#E8C37E', 2.4 * s);
+    /* roues qui débordent des deux côtés */
+    for (const rx of [-w * .4, w * .4]) {
+      Art.circ(ctx, rx, -h * .13, h * .13, '#8A6A4A', n, 3 * s);
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; Art.line(ctx, rx, -h * .13, rx + Math.cos(a) * h * .13, -h * .13 + Math.sin(a) * h * .13, '#6E4A26', 2 * s); }
+      Art.circ(ctx, rx, -h * .13, h * .05, '#6E4A26', null);
+    }
+  },
+  /* — MOYEN ÂGE — */
+  dragon(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = '#2A3A26', c = '#5FAF4E';
+    const bat = Math.sin(t * 6) * .3;
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .14, -h * .58); ctx.rotate(cote * bat * .2);
+      Art.poly(ctx, [[0, 0], [cote * w * .5, -h * .5], [cote * w * .42, h * .08]], '#3E7A34', n, 3 * s);
+      ctx.restore();
+    }
+    Art.ell(ctx, 0, -h * .5, w * .3, h * .34, c, n, 3.4 * s);
+    /* tête de face, yeux CLOS (télétravail) */
+    Art.circ(ctx, 0, -h * .78, w * .2, c, n, 3 * s);
+    Art.eye(ctx, -w * .1, -h * .8, 3.4 * s, { blinde: true });
+    Art.eye(ctx, w * .1, -h * .8, 3.4 * s, { blinde: true });
+    for (const cx of [-w * .16, w * .16]) Art.poly(ctx, [[cx, -h * .92], [cx * 1.3, -h * 1.08], [cx * .55, -h * .94]], '#E8A94D', n, 2 * s); // cornes
+    Art.poly(ctx, [[-w * .08, -h * .7], [w * .08, -h * .7], [0, -h * .6]], '#D14E2E', n, 2 * s);
+    Art.txt(ctx, T('Z'), 0, -h * 1.12, { size: 20, fill: '#FFFFFF', gras: true, lw: 4, s: 1 });
+    Art.ell(ctx, 0, -h * .2, w * .16, h * .1, '#FFB84D', n, 2.4 * s);   // ventre doré
+  },
+  botte(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour, c = '#C96A3D';
+    /* vue de face : la tige + l'embout qui pointe vers la caméra */
+    Art.rr(ctx, -w * .2, -h * .96, w * .4, h * .6, 8 * s, c, n, 3.4 * s);
+    Art.rr(ctx, -w * .26, -h * 1.02, w * .52, h * .12, 5 * s, '#8A4A26', n, 3 * s);
+    /* embout (talon + pointe vers le spectateur) */
+    Art.ell(ctx, 0, -h * .3, w * .26, h * .18, c, n, 3.2 * s);
+    Art.ell(ctx, 0, -h * .16, w * .22, h * .1, '#8A4A26', n, 2.8 * s);  // semelle
+    for (let i = 0; i < 3; i++) Art.ell(ctx, 0, -h * .62 + i * h * .1, w * .2, h * .03, '#E0A060', null);
+    Art.circ(ctx, -w * .09, -h * .74, 3 * s, '#8A4A26', null);
+  },
+  /* — FAR WEST — */
+  vautour(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour, c = '#5B4423';
+    const bat = Math.sin(t * 5) * .4;
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .1, -h * .5); ctx.rotate(cote * bat * .25);
+      Art.poly(ctx, [[0, 0], [cote * w * .5, -h * .62], [cote * w * .44, h * .02]], '#3A2E1E', n, 2.8 * s);
+      ctx.restore();
+    }
+    Art.ell(ctx, 0, -h * .46, w * .2, h * .3, c, n, 3 * s);
+    /* tête rose plongée vers la caméra */
+    Art.circ(ctx, 0, -h * .7, h * .14, '#E8A94D', n, 2.6 * s);
+    Art.eye(ctx, -w * .06, -h * .72, 3 * s, { vx: .3 });
+    Art.eye(ctx, w * .06, -h * .72, 3 * s, { vx: .3 });
+    Art.poly(ctx, [[-w * .05, -h * .64], [w * .05, -h * .64], [0, -h * .54]], '#C96A3D', n, 2 * s);
+    /* collier de plumes */
+    Art.ell(ctx, 0, -h * .58, w * .12, h * .06, '#E8E4D9', n, 2 * s);
+  },
+  /* — ÉPOQUE ACTUELLE — */
+  voiture(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = '#3A3A42', c = '#E85A5A';
+    Art.rr(ctx, -w * .3, -h * .52, w * .6, h * .5, 10 * s, c, n, 3.4 * s);
+    Art.rr(ctx, -w * .2, -h * .88, w * .4, h * .4, 12 * s, U.shade(c, .15), n, 3 * s);
+    /* pare-brise + calandre + deux phares */
+    Art.rr(ctx, -w * .16, -h * .82, w * .32, h * .3, 8 * s, '#BDE3F5', n, 2.6 * s);
+    Art.rr(ctx, -w * .26, -h * .5, w * .52, h * .16, 4 * s, '#C9C9C9', n, 2.4 * s);
+    for (const rx of [-w * .26, w * .26]) { Art.circ(ctx, rx, -h * .3, w * .07, '#FFF6E3', n, 2.4 * s); Art.glow(ctx, rx, -h * .3, 14 * s, '#FFE98A', .4); }
+    for (const rx of [-w * .18, w * .18]) { Art.circ(ctx, rx, -h * .08, h * .12, '#3A3A42', n, 3 * s); Art.circ(ctx, rx, -h * .08, h * .05, '#C9C9C9', null); }
+  },
+  pigeon(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = '#3A3A42', c = '#8A94A8';
+    const bat = Math.sin(t * 9) * .5;
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .1, -h * .48); ctx.rotate(cote * bat * .2);
+      Art.poly(ctx, [[0, 0], [cote * w * .5, -h * .66], [cote * w * .44, h * .04]], U.shade(c, .15), n, 2.6 * s);
+      ctx.restore();
+    }
+    Art.ell(ctx, 0, -h * .44, w * .2, h * .26, c, n, 3 * s);
+    Art.circ(ctx, 0, -h * .64, h * .15, c, n, 2.8 * s);
+    /* lunettes rondes + attaché-case + nœud papillon */
+    Art.circ(ctx, -w * .08, -h * .66, 4.4 * s, null, n, 2 * s);
+    Art.circ(ctx, w * .08, -h * .66, 4.4 * s, null, n, 2 * s);
+    Art.line(ctx, -w * .04, -h * .66, w * .04, -h * .66, n, 1.8 * s);
+    Art.rr(ctx, -w * .12, -h * .34, w * .24, h * .16, 2 * s, '#6E4A26', n, 2.2 * s);
+    Art.tri(ctx, 0, -h * .5, w * .1, h * .08, '#E85A5A', n, 1.6 * s);
+  },
+  /* — ROYAUME MAGIQUE — */
+  nuage_mouton(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = pal.contour;
+    Art.nuage(ctx, 0, -h * .52, w * .46, '#FFFFFF', 1);
+    /* face de mouton au centre du nuage */
+    Art.circ(ctx, 0, -h * .56, h * .18, '#FDF6FF', n, 3 * s);
+    for (const cote of [-1, 1]) Art.ell(ctx, cote * w * .16, -h * .62, w * .09, h * .07, '#E8C9A8', n, 2.2 * s);
+    Art.eye(ctx, -w * .07, -h * .58, 3.6 * s, { vx: .3 });
+    Art.eye(ctx, w * .07, -h * .58, 3.6 * s, { vx: .3 });
+    Art.circ(ctx, -w * .02, -h * .48, 1.6 * s, '#B85C7A', null);
+    Art.circ(ctx, w * .02, -h * .48, 1.6 * s, '#B85C7A', null);
+    Art.line(ctx, -w * .18, -h * .2, -w * .18, 0, '#E8C9A8', 4.4 * s);
+    Art.line(ctx, w * .18, -h * .2, w * .18, 0, '#E8C9A8', 4.4 * s);
+  },
+  licorne_concurrente(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, n = '#5B3A82', c = '#FDF6FF';
+    const bat = Math.sin(t * 8) * .4;
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .12, -h * .46); ctx.rotate(cote * bat * .18);
+      Art.poly(ctx, [[0, 0], [cote * w * .46, -h * .5], [cote * w * .4, h * .06]], '#FFFFFF', n, 2.8 * s);
+      ctx.restore();
+    }
+    Art.ell(ctx, 0, -h * .44, w * .26, h * .26, c, n, 3 * s);
+    /* tête de face : corne au milieu, crinière arc-en-ciel, valise tenue */
+    Art.circ(ctx, 0, -h * .66, h * .18, c, n, 2.8 * s);
+    Art.tri(ctx, 0, -h * .9, w * .1, h * .22, '#FFD23F', n, 2 * s);
+    const cols = PAL_LICORNE.criniere;
+    for (const cote of [-1, 1]) for (let i = 0; i < 4; i++)
+      Art.ell(ctx, cote * (w * .12 + i * w * .04), -h * .74 + i * h * .05, 4.4 * s, 7 * s, cols[i], null);
+    Art.eye(ctx, -w * .07, -h * .68, 3.6 * s, { vx: .3 });
+    Art.eye(ctx, w * .07, -h * .68, 3.6 * s, { vx: .3 });
+    Art.rr(ctx, -w * .3, -h * .3, w * .14, h * .12, 2 * s, '#FFB84D', n, 2 * s);
+  },
+  momie(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, c = '#E8E0C8', n = pal.contour;
+    const bal = Math.sin(t * 2.2) * .12;
+    ctx.save(); ctx.rotate(bal * .4);
+    /* corps bandé de face, bras tendus VERS LA CAMÉRA (zombie qui avance) */
+    Art.rr(ctx, -w * .34, -h * .92, w * .68, h * .92, w * .3, c, n, 3 * s);
+    ctx.strokeStyle = '#C9BC9E'; ctx.lineWidth = 3.4 * s;
+    for (let i = 0; i < 7; i++) {
+      const y = -h * .88 + i * h * .12;
+      ctx.beginPath(); ctx.moveTo(-w * .34, y);
+      ctx.quadraticCurveTo(0, y - h * .05, w * .34, y - h * .08); ctx.stroke();
+    }
+    for (const cote of [-1, 1]) {
+      ctx.save(); ctx.translate(cote * w * .26, -h * .72); ctx.rotate(cote * (.5 + bal));
+      Art.rr(ctx, -w * .07, 0, w * .14, h * .34, w * .07, c, n, 2.6 * s);
+      ctx.restore();
+    }
+    /* un œil qui perce les bandelettes + gemme ambrée */
+    Art.glow(ctx, 0, -h * .78, 9 * s, '#8AFFE0', .85);
+    Art.circ(ctx, 0, -h * .78, 3.6 * s, '#8AFFE0', null);
+    Art.circ(ctx, -w * .16, -h * .8, 2.4 * s, '#8AFFE0', null);
+    ctx.restore();
+  },
+  /* — NOCTURNES DE PROFIL — */
+  raptor_nuit(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, c = o.c || '#2C3A5E', c2 = o.c2 || '#222E4E', n = pal.contour;
+    const pas = Math.sin(t * 11);
+    /* silhouette qui court droit sur la caméra */
+    Art.ell(ctx, 0, -h * .55, w * .3, h * .34, c, n, 3 * s);
+    Art.circ(ctx, 0, -h * .8, w * .17, c, n, 2.8 * s);
+    /* gueule grande ouverte (on la voit de face) */
+    Art.poly(ctx, [[-w * .14, -h * .74], [w * .14, -h * .74], [0, -h * .58]], '#1A2340', n, 2 * s);
+    for (let i = 0; i < 4; i++) Art.poly(ctx, [[-w * .1 + i * w * .07, -h * .73], [-w * .06 + i * w * .07, -h * .64], [-w * .08 + i * w * .07, -h * .72]], '#FFFFFF', null, 1 * s);
+    /* yeux luisants + pattes qui foulent */
+    Art.glow(ctx, -w * .1, -h * .86, 9 * s, '#FFE14D', .8);
+    Art.circ(ctx, -w * .1, -h * .86, 3.2 * s, '#FFE14D', null);
+    Art.glow(ctx, w * .1, -h * .86, 9 * s, '#FFE14D', .8);
+    Art.circ(ctx, w * .1, -h * .86, 3.2 * s, '#FFE14D', null);
+    for (const cote of [-1, 1]) {
+      const av = pas * cote;
+      ctx.save(); ctx.translate(cote * w * .16, -h * .3); ctx.rotate(av * .3);
+      Art.line(ctx, 0, 0, 0, h * .28 - Math.abs(av) * h * .06, c2, 6 * s);
+      ctx.restore();
+    }
+    for (const cote of [-1, 1]) Art.line(ctx, cote * w * .2, -h * .62, cote * w * .34, -h * .48, c2, 4 * s);
+  },
+  scorpion_nuit(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, c = '#3A2E52', c2 = '#2C2242', n = pal.contour;
+    /* queue dressée au-dessus, dard en plein ciel */
+    ctx.save();
+    ctx.strokeStyle = c2; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -h * .4);
+    ctx.quadraticCurveTo(-w * .04, -h * .85, 0, -h * 1.1); ctx.stroke();
+    ctx.restore();
+    Art.glow(ctx, 0, -h * 1.12, 10 * s, '#FF7E5E', .85);
+    Art.circ(ctx, 0, -h * 1.12, 4.4 * s, '#FF7E5E', null);
+    /* corps segmenté + PINCES des deux côtés */
+    Art.ell(ctx, 0, -h * .42, w * .3, h * .3, c, n, 2.8 * s);
+    Art.ell(ctx, 0, -h * .6, w * .16, h * .12, c, n, 2.6 * s);
+    for (const cote of [-1, 1]) {
+      Art.line(ctx, cote * w * .2, -h * .42, cote * w * .36, -h * .32, c2, 4 * s);
+      Art.ell(ctx, cote * w * .42, -h * .3, w * .13, h * .1, c2, n, 2.2 * s);
+      Art.ell(ctx, cote * w * .54, -h * .38, w * .07, h * .06, c2, n, 1.8 * s);
+    }
+    /* yeux + pattes */
+    Art.glow(ctx, -w * .07, -h * .62, 6 * s, '#FFE14D', .7);
+    Art.circ(ctx, -w * .07, -h * .62, 2.4 * s, '#FFE14D', null);
+    Art.glow(ctx, w * .07, -h * .62, 6 * s, '#FFE14D', .7);
+    Art.circ(ctx, w * .07, -h * .62, 2.4 * s, '#FFE14D', null);
+    for (let i = 0; i < 3; i++)
+      for (const cote of [-1, 1]) Art.line(ctx, cote * (w * .1 + i * w * .06), -h * .2, cote * (w * .24 + i * w * .1), 0, c2, 3 * s);
+  },
+  loup_nuit(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, c = o.c || '#3A4258', c2 = o.c2 || '#2C3346', n = pal.contour;
+    /* assis, gueule levée vers le ciel (vue de face) */
+    Art.ell(ctx, 0, -h * .3, w * .26, h * .3, c, n, 3 * s);
+    Art.rr(ctx, -w * .2, -h * .6, w * .4, h * .4, w * .12, c, n, 2.8 * s);
+    /* tête pointée vers le haut + museau */
+    Art.poly(ctx, [[-w * .13, -h * .66], [0, -h * 1.04], [w * .13, -h * .66]], c, n, 2.6 * s);
+    Art.ell(ctx, 0, -h * .92, w * .08, h * .1, c, n, 2.4 * s);
+    Art.poly(ctx, [[0, -h * 1.0], [0, -h * 1.14], [w * .04, -h * 1.02]], c, n, 2 * s);
+    /* oreilles + yeux luisants */
+    for (const cote of [-1, 1]) Art.poly(ctx, [[cote * w * .1, -h * .7], [cote * w * .14, -h * .96], [cote * w * .04, -h * .74]], c, n, 2 * s);
+    Art.glow(ctx, -w * .07, -h * .74, 8 * s, '#FFE14D', .85);
+    Art.circ(ctx, -w * .07, -h * .74, 3 * s, '#FFE14D', null);
+    Art.glow(ctx, w * .07, -h * .74, 8 * s, '#FFE14D', .85);
+    Art.circ(ctx, w * .07, -h * .74, 3 * s, '#FFE14D', null);
+    /* gueule entrouverte + pattes avant */
+    Art.poly(ctx, [[-w * .06, -h * .92], [w * .06, -h * .92], [0, -h * .82]], c2, null, 1.6 * s);
+    Art.line(ctx, -w * .1, -h * .3, -w * .08, 0, c2, 5 * s);
+    Art.line(ctx, w * .1, -h * .3, w * .08, 0, c2, 5 * s);
+    Art.poly(ctx, [[-w * .26, -h * .18], [-w * .4, -h * .34], [-w * .22, -h * .1]], c2, n, 2.6 * s);  // queue
+  },
+  coyote(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, c = '#8A745A', c2 = '#6E5C46', n = pal.contour;
+    Art.ell(ctx, 0, -h * .3, w * .24, h * .28, c, n, 2.8 * s);
+    Art.rr(ctx, -w * .18, -h * .56, w * .36, h * .36, w * .1, c, n, 2.6 * s);
+    /* museau levé, gueule ouverte vers la lune */
+    Art.poly(ctx, [[-w * .12, -h * .62], [0, -h * .96], [w * .12, -h * .62]], c, n, 2.6 * s);
+    Art.ell(ctx, 0, -h * .84, w * .07, h * .09, c, n, 2.2 * s);
+    Art.poly(ctx, [[-w * .05, -h * .9], [w * .05, -h * .9], [0, -h * .78]], c2, null, 1.6 * s);
+    for (const cote of [-1, 1]) Art.poly(ctx, [[cote * w * .09, -h * .66], [cote * w * .12, -h * .88], [cote * w * .03, -h * .7]], c, n, 2 * s);
+    Art.glow(ctx, -w * .06, -h * .68, 8 * s, '#FFE14D', .85);
+    Art.circ(ctx, -w * .06, -h * .68, 3 * s, '#FFE14D', null);
+    Art.glow(ctx, w * .06, -h * .68, 8 * s, '#FFE14D', .85);
+    Art.circ(ctx, w * .06, -h * .68, 3 * s, '#FFE14D', null);
+    Art.line(ctx, -w * .09, -h * .28, -w * .07, 0, c2, 4.6 * s);
+    Art.line(ctx, w * .09, -h * .28, w * .07, 0, c2, 4.6 * s);
+    Art.poly(ctx, [[-w * .24, -h * .16], [-w * .38, -h * .4], [-w * .2, -h * .06]], c2, n, 2.6 * s);  // queue touffue
+  },
+  rat_nuit(ctx, o, pal, s, t) {
+    const w = o.w * s, h = o.h * s, c = '#4E4458', c2 = '#3E3648', n = pal.contour;
+    Art.ell(ctx, 0, -h * .32, w * .3, h * .28, c, n, 2.8 * s);
+    /* tête de face : grandes oreilles + museau vers la caméra */
+    for (const cote of [-1, 1]) Art.circ(ctx, cote * w * .16, -h * .68, w * .13, c2, n, 2.2 * s);
+    Art.ell(ctx, 0, -h * .5, w * .18, h * .16, c, n, 2.6 * s);
+    Art.circ(ctx, 0, -h * .4, w * .08, c2, n, 2 * s);
+    Art.eye(ctx, -w * .07, -h * .54, 3 * s, { vx: .3 });
+    Art.eye(ctx, w * .07, -h * .54, 3 * s, { vx: .3 });
+    /* moustaches des deux côtés + pattes */
+    for (const cote of [-1, 1]) {
+      Art.line(ctx, cote * w * .1, -h * .42, cote * w * .34, -h * .46, 'rgba(255,255,255,.55)', 1.4 * s);
+      Art.line(ctx, cote * w * .1, -h * .38, cote * w * .34, -h * .3, 'rgba(255,255,255,.55)', 1.4 * s);
+    }
+    for (let i = 0; i < 3; i++) for (const cote of [-1, 1])
+      Art.line(ctx, cote * (w * .08 + i * w * .08), -h * .1, cote * (w * .16 + i * w * .08), 0, c2, 3 * s);
+  },
+};
+
 /* ---------- Assemblage : fabrique de couches + table de dessins ---------- */
 const EraArt = {
   tuile(w, h, fn) {
@@ -756,4 +1122,19 @@ const EraArt = {
     return { loin, mi, sol };
   },
   dessine: Object.assign({}, DessinsObstaclesA, DessinsObstaclesB, DessinsObstaclesNuit),
+  /* v1.8 — DE FACE (course 3D) : portrait frontal prioritaire pour chaque
+     obstacle de profil ; les autres retombent sur leur peintre habituel. */
+  dessineFace: Object.assign({}, DessinsObstaclesFace),
+  /* v1.8 — 2D : obstacles DE PROFIL dessinés regardant vers la DROITE
+     (le dos au dinosaure, qui court à gauche de l'écran). Le jeu applique
+     un miroir horizontal aux clés ci-dessous pour qu'ils REGARDENT le dino.
+     Les obstacles « de face » (symétriques) ne sont pas listés : aucun
+     changement pour eux. Le char de Rome est déjà inversé (cheval devant,
+     à gauche) : il n'est pas dans la table. */
+  profilDroite: new Set([
+    'ptero', 'ibis', 'scarabee', 'lion', 'aigle', 'javelot', 'dragon',
+    'botte', 'vautour', 'voiture', 'pigeon', 'nuage_mouton',
+    'licorne_concurrente', 'raptor_nuit', 'scorpion_nuit', 'momie',
+    'loup_nuit', 'coyote', 'rat_nuit',
+  ]),
 };

@@ -560,6 +560,20 @@ const M3D = {
       ctx.lineTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y);
       ctx.closePath(); ctx.fill();
     }
+    // ----- v1.8 : BRUME D'HORIZON EN ARRIÈRE-PLAN -----
+    /* Dessinée juste après la piste et AVANT murets/décors/obstacles :
+     autrefois plaquée en dernier plan sur TOUTE la scène, elle « brouillardait »
+    aussi les obstacles proches (bandes de brume en plein écran). Désormais
+    elle voile le fond (ciel + piste au loin) et reste DERRIÈRE chaque
+    billboard : plus d'effet brouillard au premier plan. */
+    {
+      const brume = ctx.createLinearGradient(0, hy - 4, 0, hy + 100);
+      brume.addColorStop(0, U.hexA(pal.brume, .55));
+      brume.addColorStop(1, U.hexA(pal.brume, 0));
+      ctx.fillStyle = brume;
+      ctx.fillRect(0, hy - 4, W, 104);
+    }
+
     /* ----- v1.6.2 : MURETS + DÉCORS hors piste. Les obstacles-décor au bord
        de piste (sprites de cactus/rochers posés juste derrière les murets :
        on les prenait pour des obstacles de jeu mal placés) sont SUPPRIMÉS :
@@ -587,9 +601,9 @@ const M3D = {
       ctx.globalAlpha = fogA * (o.altW ? .35 : .62);
       Art.ell(ctx, pg.x, pg.y + 4 * this.pk(o.d), o.w * sc * (o.altW ? .45 : .62), o.w * sc * (o.altW ? .13 : .18), 'rgba(8,10,26,.6)', null);
       ctx.restore();
-      const fn = EraArt.dessine[o.k];
+      const fn = (EraArt.dessineFace && EraArt.dessineFace[o.k]) || EraArt.dessine[o.k];
       /* v1.6 PHOTO ANIMÉ : obstacles photo en billboards aussi */
-      const photo = (st === 5 && typeof Photos !== 'undefined' && Photos.ok) ? Photos.obst(o.k) : null;
+      const photo = (st === 5 && typeof Photos !== 'undefined' && Photos.ok) ? Photos.obst(o.k, true) : null;
       ctx.save();
       ctx.globalAlpha = fogA;
       ctx.translate(p.x, p.y);
@@ -664,7 +678,7 @@ const M3D = {
       /* v1.6.1 PHOTO ANIMÉ : l'acteur filmé vu DE DOS en 3D (sprite arrière
          dédié) ; sans sprite arrière, repli vectoriel drawDos (jamais le
          sprite de profil qui faisait face au mauvais sens). */
-      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dinoDos) {
+      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dinodos0) {
         Photos.dinoDessineDos(ctx, this.pk(0) * 1.12, {
           t: J.t, auSol: d.auSol, phase: d.phase, squash: d.sq,
           monter: d.monter, feu: J.pouvoir && J.pouvoir.type === 'feu',
@@ -724,12 +738,7 @@ const M3D = {
 
     ctx.restore();  // fin secousse
 
-    // ----- brume d'horizon + voile nuit + flash (par-dessus la scène) -----
-    const brume = ctx.createLinearGradient(0, hy - 4, 0, hy + 100);
-    brume.addColorStop(0, U.hexA(pal.brume, .55));
-    brume.addColorStop(1, U.hexA(pal.brume, 0));
-    ctx.fillStyle = brume;
-    ctx.fillRect(0, hy - 4, W, 104);
+    // ----- voile nuit + flash (effets plein écran, par-dessus la scène) -----
     if (nuit > .05) {
       /* v1.6.1 : voile nocturne renforcé en PHOTO ANIMÉ (le ciel photo
          clair sinon masquait la différence jour/nuit) */

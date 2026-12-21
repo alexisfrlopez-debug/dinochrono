@@ -256,9 +256,9 @@ const UI = {
     Logo.sousTitre(ctx, W / 2, cy + taille * 0.72, s, J.t);
     // dino qui court déjà dans le décor
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
-    Art.txt(ctx, T('APPUYE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
+    Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.7.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.8.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -422,7 +422,7 @@ const UI = {
     Art.txt(ctx, (i + 1) + ' · ' + era.nom + ' — ' + era.titre, W / 2, by + 22 * s, { police: F_UI, gras: true, size: 21, fill: '#FFF6E3', s });
     Art.txt(ctx, era.sous, W / 2, by + 44 * s, { police: F_UI, size: 15, fill: '#B8A8D0', s });
     const flecheOng = (ax, dir) => {
-      Art.poly(ctx, [[ax + dir * 15 * s, by + 18 * s], [ax + dir * 15 * s, by + 44 * s], [ax - dir * 9 * s, by + 31 * s]], '#FFE9B8', '#241D33', 2.5 * s);
+      Art.poly(ctx, [[ax - dir * 15 * s, by + 18 * s], [ax - dir * 15 * s, by + 44 * s], [ax + dir * 9 * s, by + 31 * s]], '#FFE9B8', '#241D33', 2.5 * s);
       this.zones.push({ x: ax - 34 * s, y: by, w: 68 * s, h: 62 * s, idx: 0, action: dir < 0 ? 'eraPrev' : 'eraNext' });
     };
     flecheOng(bx + 46 * s, -1);
@@ -443,7 +443,9 @@ const UI = {
       const k = Math.min(76 / def.w, 54 / def.h);
       ctx.save();
       ctx.translate(cx + 58 * s, cy + ch - 15 * s);
-      ctx.scale(k, k);
+      /* v1.8 : même orientation qu'en jeu — les profils regardent le dino */
+      const flip = EraArt.profilDroite && EraArt.profilDroite.has(def.k);
+      ctx.scale(flip ? -k : k, k);
       try {
         if (fn) fn(ctx, def, era.pal, s, J.t);
         else Art.rr(ctx, -14 * s, -28 * s, 28 * s, 28 * s, 6 * s, era.pal.accent, '#241D33', 3 * s);
@@ -494,7 +496,7 @@ const UI = {
   rDinos(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     ctx.fillStyle = 'rgba(18,10,34,0.55)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, T('ADOPTES TON DINO'), W / 2, 78 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
+    Art.txt(ctx, T('ADOPTE TON DINO'), W / 2, 78 * s, { police: F_LOGO, size: 54, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
     const cols = 3;
     const gapx = 22 * s, gapy = 16 * s;
     const cw = Math.min(258 * s, (W - 60 * s - (cols - 1) * gapx) / cols), ch = 196 * s;
@@ -520,7 +522,7 @@ const UI = {
       ctx.save();
       ctx.translate(cxA + cwA / 2, cyA + chA - 44 * s);
       ctx.scale(.78, .78);
-      if ((Save.data.opts.style | 0) === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dino) {
+      if ((Save.data.opts.style | 0) === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dino0) {
         Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
       } else {
         Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
@@ -705,7 +707,7 @@ const UI = {
       : J.infini ? T('Record : ') + U.fmt(Save.data.infiniRecord) + T(' m') : T('Record : ') + U.fmt(J.recordPts) + T(' pts');
     Art.txt(ctx, rec, W - 30 * s, 120 * s, { police: F_UI, gras: true, size: 22, fill: 'rgba(255,246,227,0.95)', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
     // vitesse + difficulté + style + vue en bas à droite
-    const dTxt = T('Vitesse x') + U.fmt1(Save.data.opts.vitesse) + ((Save.data.opts.accel || J.original) && J.vFact ? '  ·  ' + T('accél. ×') + U.fmt1(J.vFact) : '') + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court
+    const dTxt = T('Vitesse ×') + U.fmt1(Save.data.opts.vitesse) + ((Save.data.opts.accel || J.original) && J.vFact ? '  ·  ' + T('accél. ×') + U.fmt1(J.vFact) : '') + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court
       + (J.mode3d && typeof M3D !== 'undefined' ? '  ·  ' + (M3D.vue ? T('vue 1re pers.') : T('vue 3e pers.')) : '');
     Art.txt(ctx, dTxt, W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
     // indicateur cycle jour/nuit (en haut à droite, sous le record)

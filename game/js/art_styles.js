@@ -225,13 +225,19 @@ const TraitementTuiles = {
     const cv = tuile.cv, c = cv.getContext('2d');
     const W2 = cv.width, H2 = cv.height;
     if (st === 1) {                        // PIXEL : rampe 6 niveaux sur tout le décor
-      const im = c.getImageData(0, 0, W2, H2), d = im.data;
-      for (let i = 0; i < d.length; i += 4) {
-        d[i] = Math.min(255, Math.round(d[i] / 51) * 51);
-        d[i + 1] = Math.min(255, Math.round(d[i + 1] / 51) * 51);
-        d[i + 2] = Math.min(255, Math.round(d[i + 2] / 51) * 51);
-      }
-      c.putImageData(im, 0, 0);
+      /* v1.8 : la tuile peut contenir des textures photo (canvas « tainted »
+         en navigation file:// si les images sont déjà chargées) — la passe
+         pixel est protégée : sans elle, la couche garde ses couleurs franches,
+         le jeu ne doit JAMAIS planter à la construction. */
+      try {
+        const im = c.getImageData(0, 0, W2, H2), d = im.data;
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = Math.min(255, Math.round(d[i] / 51) * 51);
+          d[i + 1] = Math.min(255, Math.round(d[i + 1] / 51) * 51);
+          d[i + 2] = Math.min(255, Math.round(d[i + 2] / 51) * 51);
+        }
+        c.putImageData(im, 0, 0);
+      } catch (e) { }
       return tuile;
     }
     if (st === 2 || st === 3) {           // RÉALISME / PHOTO : profondeur atmosphérique
@@ -248,13 +254,16 @@ const TraitementTuiles = {
       return tuile;
     }
     if (st === 5) {                       // PHOTO ANIMÉ : posterisation + grain photo
-      const im = c.getImageData(0, 0, W2, H2), d = im.data;
-      for (let i = 0; i < d.length; i += 4) {
-        d[i] = Math.round(d[i] / 51) * 51;
-        d[i + 1] = Math.round(d[i + 1] / 51) * 51;
-        d[i + 2] = Math.round(d[i + 2] / 51) * 51;
-      }
-      c.putImageData(im, 0, 0);
+      /* v1.8 : protégée (canvas potentiellement tainted — voir note st 1) */
+      try {
+        const im = c.getImageData(0, 0, W2, H2), d = im.data;
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = Math.round(d[i] / 51) * 51;
+          d[i + 1] = Math.round(d[i + 1] / 51) * 51;
+          d[i + 2] = Math.round(d[i + 2] / 51) * 51;
+        }
+        c.putImageData(im, 0, 0);
+      } catch (e) { }
       c.globalAlpha = .13;
       c.fillStyle = c.createPattern(StylesArt.grain(), 'repeat');
       c.fillRect(0, 0, W2, H2);
@@ -262,6 +271,8 @@ const TraitementTuiles = {
       return tuile;
     }
     if (st === 4) {                       // ENFANT : RECOLORAGE feutres + gribouillis
+      /* v1.8 : protégée (canvas potentiellement tainted — voir note st 1) */
+      try {
       const im = c.getImageData(0, 0, W2, H2), d = im.data;
       for (let i = 0; i < d.length; i += 4) {
         if (!d[i + 3]) continue;
@@ -270,6 +281,7 @@ const TraitementTuiles = {
         d[i] = cr[0]; d[i + 1] = cr[1]; d[i + 2] = cr[2];
       }
       c.putImageData(im, 0, 0);
+      } catch (e) { }
       c.globalAlpha = .17;
       c.fillStyle = c.createPattern(StylesArt.griffonne(), 'repeat');
       c.fillRect(0, 0, W2, H2);

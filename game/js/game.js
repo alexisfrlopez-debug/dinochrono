@@ -943,7 +943,13 @@ const Jeu = {
         /* filet de sécurité (v1.4-T1) : un dessin d'obstacle défaillant
            ne doit JAMAIS tuer la boucle de rendu — bloc générique en secours */
         if (photo) Photos.boite(ctx, photo.im, o.w, o.h, s, photo);
-        else if (fn) fn(ctx, o.def, this.pal, s, this.t);
+        else if (fn) {
+          /* v1.8 : les obstacles DE PROFIL regardent désormais le DINOSAURE
+             (miroir horizontal — les obstacles « de face » sont symétriques
+             et ne sont pas dans la table : aucun changement pour eux) */
+          if (EraArt.profilDroite && EraArt.profilDroite.has(o.k)) ctx.scale(-1, 1);
+          fn(ctx, o.def, this.pal, s, this.t);
+        }
         else Art.rr(ctx, -o.w * s / 2, -o.h * s, o.w * s, o.h * s, 8 * s, this.pal.accent, '#241D33', 3 * s);
       } catch (e) {
         if (!Jeu._dessinRate) Jeu._dessinRate = {};

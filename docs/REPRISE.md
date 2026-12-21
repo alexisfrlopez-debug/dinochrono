@@ -1,6 +1,53 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.7.0 : FR/EN complet (option LANGUE) + ACCÉLÉRATION PROGRESSIVE (comme l'original) + JEU ORIGINAL (le classique 2014 monochrome jouable au menu) + rubrique OBSTACLES (bestiaire illustré avec les blagues).**
+**Dernière mise à jour : 21/12/2026 — v1.8.0 : LICENCE PolyForm Noncommercial (gratuit non commercial / payant commercial) + PHOTO ANIMÉ 100 % CC0 avec DINO ARTICULÉ stop-motion + obstacles 2D qui regardent le dino / 3D tous DE FACE + brume d'horizon en arrière-plan + bestiaire/flèches, fautes et tests corrigés.**
+
+## ✅ v1.8.0 livrée (21/12/2026)
+**Cinq demandes client livrées** — (1) *LICENCE* : **PolyForm
+Noncommercial 1.0.0** (`LICENSE` racine — ni MIT ni GPLv3 ne garantissent
+rémunération ; la PolyForm-NC laisse tout usage NON commercial libre et
+gratuit — jouer, copier, modifier, partager — et soumet l'usage
+commercial à une licence payante). `build/licence.txt` (page EULA NSIS) =
+intro humoristique + résumé + texte intégral ; les 2 `.nsi` installent
+licence.txt/LICENSE/LISEZMOI.txt à côté du jeu ; README FR/EN à jour.
+(2) *PHOTO ANIMÉ 100 % CC0* : TOUTES les images remplacées par des
+**créations originales générées pour le projet** (scripts
+`photos_cc0_*.sh` + pipeline `photos_mk_v3.py` → `game/assets/photos/`,
+~4,3 Mo) — zéro photo d'internet, dépôt public juridiquement serein.
+**Dino ARTICULÉ en stop-motion** : le même jouet photographié dans 5
+poses (3 foulées + envol + épuisé ; `photos.js` `CYCLE` [0,1,2,1] cadencé
+sur la phase), 3 poses de dos pour la 3D ; teinte « gélatine colorée »
+(désat + multiply + screen) par frame et par peau. Obstacles photo
+ÉTENDUS (cactus, rocher, crâne, palmier, colonne, tonneau, caisse,
+amphore, champignon, ptérodactyle profil 2D / DE FACE 3D) + ciel, sable,
+pierre, nuages. PERF : sprites pré-rétaillés à ~360 px → photo 2D
+mesurée 60 FPS en 1080p. (3) *ORIENTATION* : table `EraArt.profilDroite`
+(19 obstacles « de profil » — ptero, lion, dragon, vautour, voiture,
+pigeon, licorne, raptores/scorpions/loups/coyotes/rats nocturnes…) →
+miroir horizontal en 2D : ils REGARDENT le dino (bestiaire compris) ;
+les « de face » ne bougent pas. En 3D, bloc `DessinsObstaclesFace`
+(20 peintres dans `art_eras_b.js`) : `M3D` cherche `dessineFace[o.k]`
+en priorité → **tous les obstacles arrivent DE FACE**. (4) *3D brume* :
+la bande d'horizon, jadis plaquée EN DERNIER sur toute la scène, est
+dessinée juste après la piste et AVANT murets/décors/obstacles
+(`mode3d.js`) — elle voile le fond, plus d'effet brouillard au premier
+plan. (5) *CORRECTIFS* : flèches du bestiaire (triangle construit
+inversé → ◀/▶ au bon sens) ; coquilles (« APPUIE SUR ESPACE »,
+« ADOPTE TON DINO », « Vitesse × ») avec clés i18n ; **rat nocturne
+sans peintre** (clé `rat_ville` ≠ `rat_nuit` → bloc générique) corrigé ;
+**`TraitementTuiles.appliquer` non protégé** (SecurityError canvas
+tainted en file:// si les textures photo sont prêtes avant la
+construction des couches → écran figé au démarrage) blindé try/catch ;
+tests `test_dinos`/`test_nav_difficulte`/`test_v15` recalés sur le menu
+10 entrées. Vérifs : suites du dépôt TOUT OK (v17, v15, dinos,
+nav_difficulte, rejouer_3d, saut, styles_v14, styles_v16,
+antiplantage, difficulte) ; captures + revue VLM (bestiaire ◀/▶ +
+vignettes regardant à gauche ; lion/dragon/vautour face au dino en 2D ;
+char/lion/aigle DE FACE en 3D avec brume derrière ; photo jour/nuit,
+MON DINO teintes, original monochrome) sans défaut ; FPS 1080p : photo
+2D 60, photo 3D 60, cartoon 60. Ex : NSIS 1.8.0.0, release GitHub
+v1.8.0, dossier Drive « Livrables v1.8.0 », zip source v1.8.0, LISEZMOI
++ README à jour. Cahier : `docs/TACHES-v1.8.md`.
 
 ## ✅ v1.7.0 livrée (21/12/2026)
 **Quatre demandes client livrées** — (1) *LANGUE FR/EN* : nouveau module

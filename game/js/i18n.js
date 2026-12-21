@@ -86,7 +86,7 @@ function T(str) { return I18N.t(str); }
 /* ===================== PHRASES (clé = français) ===================== */
 I18N.EN = {
   /* — Titre / menus — */
-  'APPUYE SUR  ESPACE': 'PRESS  SPACE',
+  'APPUIE SUR  ESPACE': 'PRESS  SPACE',
   'pour entrer dans la brèche temporelle': 'to enter the time breach',
   'ESPACE : choisir un item   —   ESPACE MAINTENU : valider': 'SPACE: pick an item   —   HOLD SPACE: confirm',
   'ESPACE : sauter (+ flèches en course 3D)': 'SPACE: jump (arrows in 3D race)',
@@ -129,7 +129,7 @@ I18N.EN = {
   'Ce tableau est encore dans la brume temporelle…': 'This level is still wrapped in temporal fog…',
 
   /* — Dinosaures — */
-  'ADOPTES TON DINO': 'ADOPT YOUR DINO',
+  'ADOPTE TON DINO': 'ADOPT YOUR DINO',
   'RETOUR': 'BACK',
 
   /* — Options — */
@@ -197,7 +197,7 @@ I18N.EN = {
   'POINTS': 'POINTS',
   'DISTANCE': 'DISTANCE',
   ' pts': ' pts',
-  'Vitesse x': 'Speed x',
+  'Vitesse ×': 'Speed ×',
   ' · ': ' · ',
   'vue 1re pers.': '1st-person cam',
   'vue 3e pers.': '3rd-person cam',

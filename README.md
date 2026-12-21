@@ -41,6 +41,37 @@ public (**CC0**).
   caché (invincibilité, gravité lunaire, super saut, ralenti, pluie de
   pièces, pouvoirs infinis, séance de fin) — records suspendus en cas de
   triche.
+- **Cinématique de défaite (v1.11)** : à la mort, LA PARADE DES VAINQUEURS —
+  le tueur en tête puis les derniers obstacles rencontrés défilent devant le
+  dino étalé, chacun avec SA bulle moqueuse. Courte (~5 s), skippable
+  (ESPACE court ou clic), en 2D comme en 3D ; en délire graphique, chaque
+  figurant est peint dans un style différent. Pas en JEU ORIGINAL (épuré).
+- **Gags nocturnes exclusifs (v1.11)** : la nuit tombée, le lointain change
+  de voisins — raptors au coin du feu, momies en pyjama-party, louve qui
+  lit aux louveteaux, loups-garous aux cartes, saloon des fantômes,
+  l'opéra des chats de gouttière, le chat hacker sous sa pluie de code…
+  et les scènes partagées de toutes époques : la LIVRAISON DE NUIT par
+  chauves-souris (colis sous le ventre, lampe frontale) et le CONVOI
+  d'OVNIS (la nuit, ils sont plus nombreux — c'est statistique).
+- **Mots cachés & codes bonus (v1.11)** : des mots sont PEINTS sur des
+  panneaux de bois au lointain de la course infinie (« GRRR » en
+  préhistoire, « SPHINX » en Égypte, « CHAT » au Far West…). Les voir
+  passer les marque TROUVÉS (sauvegarde définitive) et déverrouille leur
+  CODE DÉCO dans le menu caché : GROSSE TÊTE, LUNETTES DE SOLEIL,
+  CHAPEREAU MELON, DINO GÉANT / MINUS, BOÎTE DE NUIT (teinte qui tourne).
+  Codes purement cosmétiques : records et succès restent valides.
+  Succès « Lecteur du lointain » (les 6 mots).
+- **Boss de fin d'époque (v1.11)** : 260 m avant chaque frontière d'époque
+  (course infinie, 2D et 3D), un GARDIEN couronné se dresse — version
+  géante d'un obstacle DÉJÀ rencontré (journal de course) — et PARADE avec
+  des répliques personnalisées : il cite les obstacles croisés et leur
+  nombre. Lui survivre paie (+75 points, pluie d'étincelles, succès
+  « Gardien d'époque »).
+- **Partage de record (v1.11)** : en fin de course infinie (écran de mort ou
+  carte MERCI), la touche **S** génère la CARTE RÉCAPITULATIVE — carré PNG
+  1080 : distance, points, pièces, style graphique, dino (coiffé s'il le
+  faut), badge RECORD PERSONNEL — téléchargée d'un clic (ou posée dans
+  `captures/` sous NW.js). Prête pour les réseaux sociaux.
 - **Bonus 3D complets (v1.9)** : **ailes** et **licorne** tombent enfin en
   course 3D, avec le vol au battement d'ESPACE (gravité douce + plafond).
 - **Transitions progressives (v1.9)** : en course infinie (2D et 3D), les

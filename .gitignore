@@ -38,3 +38,8 @@ build/*.log.tmp
 build/compilation-terminee.flag
 build/upload-*.log
 build/release-*.log
+
+# Bruit du bac à sable racine (suite)
+tool-results/
+download/
+db/

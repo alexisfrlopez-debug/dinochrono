@@ -12,7 +12,28 @@ const CHEATS_LIB = [
   { k: 'pluie', nom: 'PLUIE DE PIÈCES', sous: 'Une pièce tombe toutes les ~1 s (non comptabilisée)' },
   { k: 'infinis', nom: 'POUVOIRS INFINIS', sous: 'Ailes, feu, cornes… ne s\'épuisent plus' },
   { k: 'seance', nom: 'SÉANCE DE FIN', sous: 'Déclenche la cinématique de fin tout de suite (course infinie)' },
+  /* v1.11 — CODES DÉCO : déverrouillés en trouvant les MOTS CACHÉS peints
+     dans les décors (course infinie) — purement cosmétiques : records et
+     succès restent valides (ils ne figurent pas dans CHEATS.triche()). */
+  { k: 'tete', nom: 'GROSSE TÊTE', sous: 'Cerveau surdimensionné (argument massue)', mot: 'GRRR', ere: 'prehistoire', deco: true },
+  { k: 'lunettes', nom: 'LUNETTES DE SOLEIL', sous: 'Le look « holiday » du coureur temporel', mot: 'SPHINX', ere: 'egypte', deco: true },
+  { k: 'chapeau', nom: 'CHAPEREAU MELON', sous: 'Dignement coiffé, même en chute', mot: 'CHAT', ere: 'farwest', deco: true },
+  { k: 'geant', nom: 'DINO GÉANT', sous: '×1,35 visuel — la boîte de collision ne suit pas (lâche)', mot: 'DRAGON', ere: 'moyenage', deco: true },
+  { k: 'minus', nom: 'DINO MINUS', sous: '×0,7 visuel — la boîte de collision non plus (franc)', mot: 'ROBOT', ere: 'usines', deco: true },
+  { k: 'disco', nom: 'BOÎTE DE NUIT', sous: 'Le monde passe en piste de danse, teinte qui tourne', mot: 'BOUM', ere: 'neon', deco: true },
 ];
+
+/* v1.11 — MOQUERIES de la cinématique de défaite : chaque obstacle parleur
+   reçoit SA réplique (nom injecté) ; tueur = réplique spéciale. */
+const MOQUERIES = [
+  (n) => '« ' + n + T(' : tu m\'as vu arriver, quand même ? »'),
+  (n) => '« ' + n + T(' : c\'est LUI, le grand coureur du temps ? »'),
+  (n) => '« ' + n + T(' : il a raté SON PROPRE saut. »'),
+  (n) => '« ' + n + T(' : même pas mal. Enfin si, un peu. »'),
+  (n) => '« ' + n + T(' : on te l\'avait dit ! »'),
+  (n) => '« ' + n + T(' : réessaye… non, reste couché. »'),
+];
+const MOQUERIE_TUEUR = (n) => '« ' + n + T(' : hé oui, c\'est moi. »');
 
 const UI = {
   focus: 0, bas: false, maintienT: 0, dejaValide: false, repeteT: 0,
@@ -63,7 +84,15 @@ const UI = {
 
   tap() {
     const e = Jeu.etat;
-    if (e === 'mort') { this.rejouer(); return; }
+    if (e === 'mort') {
+      /* v1.11 : pendant la mini-parade moqueuse, un tap court = PASSER
+         la parade (elle est plus courte que la cinématique de fin, mais
+         on n'enferme personne) — puis la carte OH NON ! s'affiche. */
+      if (Jeu.defaiteCine && !Jeu.defaiteCine.fini && Jeu.mortT < Jeu.defaiteCine.duree) {
+        Jeu.defaiteCine.fini = true; Au.clic(); return;
+      }
+      this.rejouer(); return;
+    }
     if (e === 'finNiveau') { this.niveauSuivant(); return; }
     if (e === 'victoire') { Jeu.demarrer('infini', undefined, Jeu.mode3d); return; }
     if (e === 'aide' || e === 'succes') { this.entrer('menu'); return; }
@@ -129,6 +158,15 @@ const UI = {
       /* v1.10 : CODES SECRETS — basculer un code, ou revenir d'où l'on vient */
       if (this.focus >= CHEATS_LIB.length) { this.fermerCheats(); return; }
       const c = CHEATS_LIB[this.focus];
+      /* v1.11 : CODE DÉCO vérouillé — le MOT CACHÉ d'abord (peint dans le
+         décor de l'époque indiquée ; pas de mode d'emploi du mot, il faut
+         EXPLORER le lointain en course infinie) */
+      if (c.deco && !((Save.data.mots || {})[c.mot])) {
+        const era = ERAS.find((er2) => er2.id === c.ere);
+        this.bandeau(T('CODE VÉROUILLÉ — un mot est peint dans le décor de ') + (era ? era.nom : '?') + T('… (course infinie : regarde le lointain)'), 4);
+        Au.clic();
+        return;
+      }
       CHEATS[c.k] = !CHEATS[c.k];
       Au.pouvoir();
       if (c.k === 'seance') { CHEATS[c.k] = false; this.fermerCheats(); Jeu.seanceFin(); return; }
@@ -318,7 +356,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.10.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.11.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -365,6 +403,13 @@ const UI = {
   hintBas(ctx, s) {
     const J = Jeu;
     Art.txt(ctx, T('ESPACE : choisir un item   —   ESPACE MAINTENU : valider'), J.W / 2, J.H - 36 * s, { police: F_UI, size: 21, fill: 'rgba(255,246,227,0.8)', s });
+  },
+
+  /* v1.11 : rappel PARTAGE sur l'écran de mort de la course infinie —
+     la carte récapitulative (distance + style + dino) se tape en S */
+  hintPartage(ctx, s) {
+    const J = Jeu;
+    Art.txt(ctx, T('S : carte de partage — distance + style + dino, prête pour les réseaux'), J.W / 2, J.H - 66 * s, { police: F_UI, gras: true, size: 20, fill: 'rgba(126,224,255,0.95)', lw: 4 * s, contour: 'rgba(20,14,38,0.6)', s });
   },
 
   rMenu(ctx, s) {
@@ -867,6 +912,12 @@ const UI = {
   rMort(ctx, s) {
     const J = Jeu;
     if (J.mortT < 0.85) return;
+    /* v1.11 : d'abord la MINI-PARADE MOQUEUSE (courte, skippable) —
+       cf. rParadeDefaite ; la carte OH NON ! n'arrive qu'après. */
+    if (J.defaiteCine && !J.defaiteCine.fini && J.mortT < J.defaiteCine.duree) {
+      this.rParadeDefaite(ctx, s);
+      return;
+    }
     this.rVoile(ctx);
     const lignes = [
       [J.causeMort ? T('Cause : ') + J.causeMort : '', '#FF9BB0'],
@@ -874,6 +925,95 @@ const UI = {
       [T('Distance : ') + U.fmt(J.dist) + T(' m') + T(' — Points : ') + U.fmt(J.pts), '#FFF6E3'],
     ];
     this.carte(ctx, s, J.original ? T('GAME OVER') : T('OH NON !'), null, lignes, [T('ESPACE court : rejouer'), T('ESPACE maintenu : menu')]);
+    /* v1.11 : en course infinie, S (ou clic PARTAGER) génère la carte de
+       partage récapitulative (distance + style + dino) — cf. partage.js */
+    if (J.infini && !J.original && typeof Partage !== 'undefined') this.hintPartage(ctx, s);
+  },
+
+  /* ---------- v1.11 : CINÉMATIQUE DE DÉFAITE — la mini-parade ----------
+     « Les obstacles se moquent de toi » : le tueur en tête, puis les
+     derniers rencontrés de l'époque, défilent devant le dino étalé, chacun
+     avec SA bulle moqueuse. Courte (~5 s), skippable (ESPACE court / clic).
+     En DÉLIRE GRAPHIQUE, chaque figurant est peint dans un style différent :
+     la défaite aussi mélange un peu tous les styles. */
+  rParadeDefaite(ctx, s) {
+    const J = Jeu, W = J.W, H = J.H;
+    const c = J.defaiteCine;
+    if (!c) return;
+    const era = ERAS[c.eraIdx] || J.era;
+    const st = styleIdx();
+    const pal = J.ajusterStyle(era.pal, st) || J.pal;
+    const gy = H * .8;
+    /* fond : ciel + sol de l'époque, assombris par le voile de défaite */
+    StylesArt.ciel(ctx, W, gy + 4, s, pal, st);
+    StylesArt.sol(ctx, W, H, s, gy, pal, st);
+    ctx.fillStyle = 'rgba(12,8,26,0.45)'; ctx.fillRect(0, 0, W, H);
+    /* le dino étalé à gauche (yeux en croix, petit nuage de honte) */
+    ctx.save();
+    ctx.translate(W * .15, gy);
+    const peauD = (J.pouvoir && J.pouvoir.type === 'licorne') ? PAL_LICORNE : peauDino();
+    Char.draw(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st });
+    ctx.restore();
+    const tueur = c.liste[0];
+    if (tueur) {
+      Art.txt(ctx, T('HA HA'), W * .15 + 60 * s, gy - 190 * s + Math.sin(J.t * 4) * 6 * s,
+        { police: F_LOGO, size: 26, fill: 'rgba(255,255,255,0.75)', lw: 4 * s, contour: 'rgba(36,29,51,0.8)', s });
+    }
+    /* le défilé : le tueur ouvre, les autres suivent, tous face au dino */
+    const n = c.liste.length;
+    const esp = Math.max(150 * s, (W - W * .34) / Math.max(1, n - 1));
+    const dureeAvance = c.duree - 0.8;
+    const vx = (W + 320 * s + (n - 1) * esp - W * .1) / dureeAvance;
+    for (let j = 0; j < n; j++) {
+      const e = c.liste[j];
+      const x = W + 160 * s + j * esp - vx * Math.max(0, J.mortT - 0.35);
+      if (x < -220 * s || x > W + 320 * s) continue;
+      const bob = Math.sin(J.t * 6 + j * 1.7) * 5 * s;   /* fière marche */
+      const stj = c.delire ? (j % 6) : st;                 /* mélange délire */
+      const palj = (stj !== st) ? (J.ajusterStyle(era.pal, stj) || era.pal) : pal;
+      const fn = EraArt.dessine[e.def.k];
+      ctx.save();
+      ctx.translate(x, gy + bob);
+      ctx.scale(.78, .78);
+      try {
+        if (fn) {
+          /* ils regardent le perdant, comme en jeu */
+          if (EraArt.profilDroite && EraArt.profilDroite.has(e.def.k)) ctx.scale(-1, 1);
+          fn(ctx, e.def, palj, s, J.t);
+        } else Art.rr(ctx, -e.def.w * s / 2, -e.def.h * s, e.def.w * s, e.def.h * s, 8 * s, palj.accent, '#241D33', 3 * s);
+      } catch (err) { /* filet : la parade ne meurt jamais avec un peintre */ }
+      ctx.restore();
+      /* bulle moqueuse au-dessus du figurant présent à l'écran — le texte
+         est REPLIÉ SUR DEUX LIGNES : la moquerie tient toujours entière */
+      if (x > 190 * s && x < W - 150 * s) {
+        const by = gy - 208 * s - Math.min(e.def.h, 110) * s;
+        const bw = Math.min(470 * s, W * .44);
+        ctx.save();
+        ctx.font = `700 ${15.5 * s}px ${F_UI}`;
+        const mots = e.moquerie.split(' ');
+        let l1 = '', l2 = '';
+        for (const m2 of mots) {
+          const test = (l1 + ' ' + m2).trim();
+          if (!l1 || ctx.measureText(test).width < bw - 36 * s) l1 = test;
+          else l2 = (l2 + ' ' + m2).trim();
+        }
+        ctx.globalAlpha = U.clamp((W - x) / (140 * s), 0, 1) * U.clamp((x - W * .1) / (140 * s), 0, 1);
+        Art.rr(ctx, x - bw / 2, by - 34 * s, bw, (l2 ? 80 : 58) * s, 12 * s, 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
+        Art.poly(ctx, [[x - 9 * s, by + 24 * s], [x + 9 * s, by + 24 * s], [x, by + 38 * s]], 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
+        Art.txt(ctx, l1, x, by - 15 * s, { police: F_UI, gras: true, size: 15.5, fill: '#241D33', align: 'center', s });
+        if (l2) Art.txt(ctx, l2, x, by + 7 * s, { police: F_UI, gras: true, size: 15.5, fill: '#241D33', align: 'center', s });
+        ctx.restore();
+      }
+    }
+    /* titre + consigne */
+    const a = U.clamp(J.mortT * 3, 0, 1) * U.clamp((c.duree - J.mortT) / .5, 0, 1);
+    ctx.save(); ctx.globalAlpha = a;
+    Art.txt(ctx, T('LA PARADE DES VAINQUEURS'), W / 2, 62 * s, { police: F_LOGO, size: 44, fill: '#FF9BB0', lw: 9 * s, contour: '#241D33', s });
+    Art.txt(ctx, T('(les obstacles se moquent de toi. ils ont le temps.)'), W / 2, 112 * s, { police: F_UI, size: 20, fill: '#FFF6E3', s });
+    Art.txt(ctx, T('ESPACE court : passer'), W / 2, H - 30 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.8)', s });
+    ctx.restore();
+    /* clic n'importe où = passer aussi */
+    this.zones.push({ x: 0, y: 0, w: W, h: H, idx: 0, action: 'tap' });
   },
 
   rFinNiveau(ctx, s) {
@@ -900,24 +1040,45 @@ const UI = {
       [T('ESPACE court : course infinie'), T('ESPACE maintenu : menu')]);
   },
 
-  /* ---------- v1.10 : CODES SECRETS — le menu caché ---------- */
+  /* ---------- v1.10 : CODES SECRETS — le menu caché ----------
+     v1.11 : + les CODES DÉCO (GROSSE TÊTE, LUNETTES…), déverrouillés en
+     trouvant les mots cachés peints dans les décors — vérouillés sinon
+     (cadenas + époque à explorer) ; une fois trouvés : bascules libres,
+     records et succès INTACTS (codes purement décoratifs). */
   rCheats(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
     this.rVoile(ctx);
-    Art.txt(ctx, T('CODES SECRETS'), W / 2, 64 * s, { police: F_LOGO, size: 50, fill: '#FF7AD9', lw: 11 * s, contour: '#241D33', s });
-    Art.txt(ctx, T('(on ne juge pas. enfin, si, un peu.)'), W / 2, 108 * s, { police: F_UI, size: 20, fill: '#C9BEE0', s });
+    Art.txt(ctx, T('CODES SECRETS'), W / 2, 44 * s, { police: F_LOGO, size: 44, fill: '#FF7AD9', lw: 10 * s, contour: '#241D33', s });
+    Art.txt(ctx, T('(on ne juge pas. enfin, si, un peu.)'), W / 2, 84 * s, { police: F_UI, size: 18, fill: '#C9BEE0', s });
     const w = Math.min(760 * s, W * .9);
-    const y0 = 140 * s, h = 62 * s, gap = 7 * s;
+    const compact = CHEATS_LIB.length > 8;   /* v1.11 : 13 codes → rangées compactes */
+    const y0 = compact ? 102 * s : 140 * s, h = (compact ? 50 : 62) * s, gap = (compact ? 6 : 7) * s;
     CHEATS_LIB.forEach((c, i) => {
       const actif = this.focus === i;
       const on = !!CHEATS[c.k];
+      const debloque = !c.deco || !!(Save.data.mots && Save.data.mots[c.mot]);
+      const era = c.ere ? ERAS.find((er2) => er2.id === c.ere) : null;
       const y = y0 + i * (h + gap);
-      Art.rr(ctx, W / 2 - w / 2, y, w, h, 16 * s, actif ? 'rgba(46,32,72,.95)' : 'rgba(26,18,46,.85)', actif ? J.pal.accent : '#3A2E58', actif ? 4.5 : 3);
-      Art.txt(ctx, T(c.nom), W / 2 - w / 2 + 34 * s, y + h * .38, { police: F_LOGO, size: 24, fill: actif ? '#FFF6E3' : '#C9BEE0', align: 'left', s });
-      Art.txt(ctx, T(c.sous), W / 2 - w / 2 + 34 * s, y + h * .72, { police: F_UI, size: 16, fill: '#B8A8D0', align: 'left', s });
-      /* valeur ON/OFF à droite (SÉANCE DE FIN : un bouton immédiat, pas un état) */
+      Art.rr(ctx, W / 2 - w / 2, y, w, h, 16 * s,
+        actif ? 'rgba(46,32,72,.95)' : (debloque ? 'rgba(26,18,46,.85)' : 'rgba(18,12,32,.7)'),
+        actif ? J.pal.accent : (debloque ? '#3A2E58' : '#2A2038'), actif ? 4.5 : 2.5);
+      Art.txt(ctx, T(c.nom), W / 2 - w / 2 + 34 * s, y + h * .38,
+        { police: F_LOGO, size: compact ? 21 : 24, fill: debloque ? (actif ? '#FFF6E3' : '#C9BEE0') : '#6E6088', align: 'left', s });
+      /* sous-titre : la blague du code… ou l'INDICE du mot caché */
+      const sous = debloque ? T(c.sous) : (T('MOT CACHÉ — à lire dans le décor de ') + (era ? era.nom : '?'));
+      Art.txt(ctx, sous, W / 2 - w / 2 + 34 * s, y + h * .74,
+        { police: F_UI, size: compact ? 14 : 16, fill: debloque ? '#B8A8D0' : '#8E80A8', align: 'left', s });
+      /* valeur à droite : bascule, bouton immédiat… ou CADENAS */
       if (c.k === 'seance') {
         Art.txt(ctx, T('LANCER !'), W / 2 + w / 2 - 34 * s, y + h / 2, { police: F_LOGO, size: 26, fill: '#FFD23F', align: 'right', s });
+      } else if (!debloque) {
+        const lx = W / 2 + w / 2 - 90 * s, ly = y + h / 2;
+        /* petit cadenas : l'exploration paiera */
+        ctx.strokeStyle = '#8E80A8'; ctx.lineWidth = 2.6 * s;
+        ctx.beginPath(); ctx.arc(lx + 8 * s, ly - 6 * s, 7 * s, Math.PI, 0); ctx.stroke();
+        Art.rr(ctx, lx - 2 * s, ly - 6 * s, 20 * s, 18 * s, 4 * s, '#3A2E58', '#8E80A8', 2.6 * s);
+        Art.circ(ctx, lx + 8 * s, ly + 2 * s, 2.4 * s, '#8E80A8', null);
+        Art.txt(ctx, T('vérouillé'), W / 2 + w / 2 - 120 * s, y + h / 2, { police: F_UI, gras: true, size: 14, fill: '#8E80A8', align: 'right', s });
       } else {
         Art.rr(ctx, W / 2 + w / 2 - 120 * s, y + h / 2 - 16 * s, 96 * s, 32 * s, 16 * s, on ? '#4DE1A0' : '#3A2E58', on ? '#1E7A4A' : '#241D33', 3 * s);
         Art.circ(ctx, W / 2 + w / 2 - 120 * s + (on ? 64 : 32) * s, y + h / 2, 12 * s, on ? '#FFFFFF' : '#8E80A8', null);
@@ -929,10 +1090,12 @@ const UI = {
       }
       this.zones.push({ x: W / 2 - w / 2, y, w, h, idx: i, action: 'valider' });
     });
-    /* RETOUR + avertissement records */
+    /* RETOUR + avertissements (records + exploration) */
     const ry = y0 + CHEATS_LIB.length * (h + gap) + 8 * s;
     this.itemMenu(ctx, s, W / 2, ry, 430 * s, CHEATS_LIB.length, T('RETOUR'), '', { h: 54 });
-    Art.txt(ctx, T('Tant qu\'un code est actif : records et succès suspendus — la pastille TRICHE veille'), W / 2, ry + 76 * s, { police: F_UI, size: 17, fill: 'rgba(255,155,175,0.9)', s });
+    const trouves = Object.keys(Save.data.mots || {}).length;
+    Art.txt(ctx, T('Tant qu\'un code est actif : records et succès suspendus — la pastille TRICHE veille'), W / 2, ry + 76 * s, { police: F_UI, size: 15, fill: 'rgba(255,155,175,0.9)', s });
+    Art.txt(ctx, T('Mots cachés trouvés : ') + trouves + ' / ' + (typeof MOTS !== 'undefined' ? MOTS.length : 6) + T(' — les codes déco ne touchent ni records ni succès'), W / 2, ry + 98 * s, { police: F_UI, size: 15, fill: 'rgba(126,224,255,0.9)', s });
     this.hintBas(ctx, s);
   },
 
@@ -1070,6 +1233,9 @@ const UI = {
       ctx.fillStyle = 'rgba(18,10,34,' + ((1 - sortie) * .9) + ')';
       ctx.fillRect(0, 0, W, H);
     }
+    /* v1.11 : la carte de partage se tape en S (réseaux sociaux, gloire) */
+    if (typeof Partage !== 'undefined' && sortie > .2)
+      Art.txt(ctx, T('S : carte de partage — poste ta course'), W / 2, H - 56 * s, { police: F_UI, gras: true, size: 18, fill: 'rgba(126,224,255,0.9)', s });
     Art.txt(ctx, T('ESPACE court : rejouer la parade — ESPACE maintenu : menu'), W / 2, H - 30 * s, { police: F_UI, size: 18, fill: 'rgba(255,246,227,' + sortie.toFixed(2) + ')', s });
   },
 

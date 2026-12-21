@@ -130,6 +130,7 @@ const Save = {
       pieces: 0,
       pouvoirs: { ailes: 0, feu: 0, cornes: 0, licorne: 0, sablier: 0 },
       succes: {},
+      mots: {},   /* v1.11 : mots cachés trouvés (déverrouillent les codes déco) */
     };
   },
 
@@ -165,6 +166,7 @@ const Save = {
     this.data.pouvoirs = Object.assign(this.def().pouvoirs, (d && d.pouvoirs) || {});
     this.data.succes = (d && d.succes) || {};
     this.data.best = (d && d.best) || {};
+    this.data.mots = (d && d.mots) || {};   /* v1.11 : mots cachés trouvés */
     return this.data;
   },
 
@@ -219,6 +221,15 @@ const CHEATS = {
   lent: false,         // ralenti ×0,6
   pluie: false,         // pluie de pièces
   infinis: false,      // pouvoirs inépuisables
+  /* v1.11 : CODES DÉCO — déverrouillés par les MOTS CACHÉS peints dans
+     les décors (Save.data.mots, cf. secrets.js). Purement cosmétiques :
+     ils ne figurent PAS dans triche() — records et succès restent valides. */
+  tete: false,         // GROSSE TÊTE : la tête du dino gonfle
+  lunettes: false,     // LUNETTES DE SOLEIL posées sur l'œil
+  chapeau: false,      // CHAPEREAU MELON entre les épis
+  geant: false,        // DINO GÉANT (dessin ×1,35, boîte inchangée)
+  minus: false,        // DINO MINUS (dessin ×0,7, boîte inchangée)
+  disco: false,        // BOÎTE DE NUIT : teinte qui tourne sur le monde
   triche() {
     for (const k of ['invincible', 'lune', 'saut', 'lent', 'pluie', 'infinis'])
       if (this[k]) return true;

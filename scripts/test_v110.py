@@ -194,7 +194,7 @@ with sync_playwright() as p:
         pg.keyboard.press(l)
     pg.wait_for_timeout(400)
     r = pg.evaluate("({etat: Jeu.etat, n: UI.nbItems()})")
-    check('CHEATS : « cheat » au clavier ouvre le menu caché (7 codes + RETOUR)', r['etat'] == 'cheats' and r['n'] == 8, r)
+    check('CHEATS : « cheat » au clavier ouvre le menu caché (13 codes + RETOUR — v1.11 : + 6 codes déco)', r['etat'] == 'cheats' and r['n'] == 14, r)
     # 4b. DIEU LOCAL : bascule ON → invincible, TRICHE affichée
     pg.evaluate("UI.valider()")
     pg.wait_for_timeout(200)
@@ -262,7 +262,7 @@ with sync_playwright() as p:
     ctx, pg = nouvelle()
     pg.goto(f'{BASE}?lang=en&etat=menu')
     pg.wait_for_timeout(1500)
-    r = pg.evaluate("({st7: STYLES[6].nom, n7: STYLES.length, cine: T('COURSE INFINIE TERMINÉE !'), cheats: T('CODES SECRETS'), marathonien: ACH[ACH.length-1].nom})")
+    r = pg.evaluate("({st7: STYLES[6].nom, n7: STYLES.length, cine: T('COURSE INFINIE TERMINÉE !'), cheats: T('CODES SECRETS'), marathonien: ACH[ACH.length-3].nom})")
     check('i18n EN : le style 7 est traduit (STYLE ROULETTE)', r['st7'] == 'STYLE ROULETTE' and r['n7'] == 7, r)
     check('i18n EN : écrans v1.10 traduits (cine + cheats + succès)', r['cine'] == 'ENDLESS RUN COMPLETE!' and r['cheats'] == 'SECRET CODES' and 'Marathon' in r['marathonien'], r)
     ctx.close()

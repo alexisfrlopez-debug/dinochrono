@@ -1,6 +1,57 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 — v1.10.0 : DÉLIRE GRAPHIQUE devient le 7e STYLE GRAPHISMES (valable partout, même en course 3D) + GAGS d'arrière-plan en course infinie (Chixculub, enlèvements de vaches, cowboys et indiens… 20 scènes, 2D et 3D) + CINÉMATIQUE DE FIN de course infinie (portail de fin à 28 600 m, parade des obstacles rencontrés, mélange de styles si délire) + CODES SECRETS (frapper « cheat » au clavier). Correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (nw.dll perdue entre v1.6.2 et v1.7.0 → exes v1.7-v1.9 non démarrables, remplacés partout par des exes complets ~155 Mo). Voir « Correctif v1.9.0 » ci-dessous.**
+**Dernière mise à jour : 22/12/2026 — v1.11.0 : CINÉMATIQUE DE DÉFAITE (mini-parade « les obstacles se moquent de toi », courte et skippable, 2D/3D, mélange de styles si délire) + GAGS NOCTURNES EXCLUSIFS (10 scènes d'époque + livraison de nuit par chauves-souris + convoi d'OVNIS) + MOTS CACHÉS peints dans les décors (« GRRR », « SPHINX », « CHAT »…) qui DÉVERROUILLENT 6 CODES DÉCO (grosse tête, lunettes, chapeau melon, dino géant/minus, boîte de nuit — records intacts) + BOSS DE FIN D'ÉPOQUE couronné dont les parades citent le journal vusList + PARTAGE DE RECORD (touche S : carte récapitulative PNG 1080, distance + style + dino). Voir « v1.11.0 » ci-dessous. Correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (nw.dll perdue entre v1.6.2 et v1.7.0 → exes v1.7-v1.9 non démarrables, remplacés partout par des exes complets ~155 Mo). Voir « Correctif v1.9.0 » ci-dessous.**
+
+## ✅ v1.11.0 livrée (22/12/2026)
+**Cinq demandes client livrées (« go tout ça »)** — (1) *CINÉMATIQUE DE
+DÉFAITE* : `Jeu.mort()` construit `Jeu.defaiteCine` (tueur en tête +
+derniers rencontrés du journal `vusList`, chacun avec SA moquerie tirée des
+`MOQUERIES` de ui.js) ; rendu `UI.rParadeDefaite` — dino étalé à gauche,
+défilé face au perdant, bulles moqueuses REPLIÉES SUR 2 LIGNES (mesure
+de texte) ; ~5,4 s, skippable (tap court/clic → carte OH NON !) ; en
+DÉLIRE chaque figurant est peint dans un style différent ; jamais en JEU
+ORIGINAL ni à la fin glorieuse. (2) *GAGS NOCTURNES* : `GAGS.nuit` (10
+scènes d'époque : raptors au coin du feu, momies en pyjama-party, louve qui
+lit, loups-garous aux cartes, saloon des fantômes, robots en recharge,
+bornathon nocturne, opéra des chats, chat hacker, goblins au clair de
+lune) + `GAGS.nuitPartage` (livraison de nuit par CHAUVES-SOURIS à colis,
+CONVOI D'OVNIS) ; sélection par `GAGS._liste(rang, J)` dès `nuit > 0,5`
+(scènes de jour remplacées, non re-assombries via `_alpha`) ; sondes
+`_dbgNuit2d/3d`. (3) *MOTS CACHÉS* : nouveau module `game/js/secrets.js`
+— 6 mots peints sur panneaux de bois au lointain de la course infinie
+(GRRR/SPHINX/CHAT/DRAGON/ROBOT/BOUM, un par époque, pose ~toutes les 500 m
+tant que non trouvé, parallaxe 0,2 en 2D / billboard en 3D) ; passer devant
+= TROUVÉ (`Save.data.mots`, bandeau + étincelles) → DÉVERROUILLE le CODE
+DÉCO correspondant du menu « cheat » (cadenas sinon, hint d'époque) :
+GROSSE TÊTE (tête ×1,5 dans Char.draw), LUNETTES, CHAPEREAU MELON (2D+dos
+3D), DINO GÉANT/MINUS (échelle du dessin uniquement, boîte inchangée),
+BOÎTE DE NUIT (teinte qui tourne, main.js) — codes purement cosmétiques,
+ABSENTS de `CHEATS.triche()` (records/succès intacts, vérifié par test) ;
+succès « LECTEUR DU LOINTAIN » (6 mots). (4) *BOSS DE FIN D'ÉPOQUE* :
+nouveau module `game/js/boss.js` — à 260 m de chaque frontière (infinie,
+une fois/run/époque, jamais original/tableau), un GARDIEN couronné :
+version GÉANTE du dernier obstacle RENCONTRÉ (`vusList`), 2D géant qui
+approche / 3D billboard posé sur la frontière (d = reste×10 u) ; PARADES
+personnalisées par le journal (`BOSS._parades` : cite 2 noms croisés,
+leur nombre, réplique d'époque `BOSS_LINES`) ; survivre = +75 pts +
+succès « GARDIEN D'ÉPOQUE » (jamais sous triche). (5) *PARTAGE DE
+RECORD* : nouveau module `game/js/partage.js` — touche **S** sur l'écran
+de mort (infini) ou la carte MERCI de la cinématique : CARTE PNG carré
+1080 (logo, époque, DISTANCE 150 px, points·pièces, dino avec codes déco,
+badge RECORD PERSONNEL en podium, pied STYLE·DINO·mots·version) — NW.js :
+`captures/` à côté de l'exe ; navigateur : téléchargement ;
+`Partage.carteDataURL()` pour les tests. Sauvegarde : `Save.data.mots`
+(+ def/load). Succès +2 (19) : lexique, boss. i18n FR/EN complet.
+Vérifs : `scripts/test_v111.py` **44 contrôles TOUS LES TESTS PASSENT** ;
+régression complète OK (v110 36 c. recalé codes 14 entrées + marathonien
+index -3 ; rejouer_3d recalé 1er tap = skip parade ; styles_v16 réparé
+chemin obsolète + dino photo = canvas v1.8 + navigation OPTIONS/GRAPHISMES
+courantes ; v19, v17, v15 58 c., i18n, saut, difficulté, dinos, nav,
+antiplantage, cycle) ; captures `captures_v111.py` + double revue VLM
+(défauts corrigés : bulles 2 lignes, répliques boss courtes, badge
+podium, lettres panneau agrandies) ; FPS 61. Cahier :
+`docs/TACHES-v1.11.md`. Livraison exes : à recompiler (NSIS 1.11.0.0,
+règle nw.dll > 140 Mo).
 
 ## ✅ v1.10.0 livrée (22/12/2026)
 **Quatre demandes client livrées** — (1) *DÉLIRE GRAPHIQUE = 7e STYLE* :
@@ -527,6 +578,10 @@ upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
 | `art_eras_a.js` / `art_eras_b.js` | décors parallaxe + dessins d'obstacles par époque (`EraArt.dessine`) |
 | `entities.js` | particules, textes flottants, boules de feu, étiquettes humour, collisions pardonnantes |
 | `game.js` | cœur : machine à états, physique, saut variable, générateur d'obstacles (espacement × difficulté), pouvoirs, progression, mode infini, bot de test — aiguille vers M3D quand `mode3d` |
+| `gags.js` | v1.10 **GAGS d'arrière-plan** (course infinie, 2D+3D) + v1.11 **GAGS NOCTURNES** (`GAGS.nuit`, 10 scènes d'époque + `nuitPartage` : livraison de chauves-souris, convoi d'OVNIS — sélection `_liste` dès `nuit > 0,5`) |
+| `secrets.js` | v1.11 **MOTS CACHÉS** : 6 panneaux peints au lointain de la course infinie → débloquent les 6 CODES DÉCO du menu « cheat » (pose/détection 2D+3D, `Save.data.mots`) |
+| `boss.js` | v1.11 **BOSS DE FIN D'ÉPOQUE** : gardien couronné géant (dernier `vusList`) à 260 m de chaque frontière — parades personnalisées par le journal, survie = +75 + succès |
+| `partage.js` | v1.11 **PARTAGE DE RECORD** : touche S en fin de course infinie → carte PNG 1080 (distance + style + dino) — téléchargement navigateur / `captures/` NW.js |
 | `mode3d.js` | **v1.5 COURSE 3D** : projection perspective, piste à bandes, billboards (obstacles/items/portail/dino), caméras 1re/3e pers. (V), latéral ←/→, collisions 3D, bot 3D |
 | `ui.js` | écrans + menus 1 bouton (appui court = naviguer, maintien 0,42 s = valider), HUD, bandeaux, écran MON DINO |
 | `main.js` | boucle + entrées (ESPACE, P pause, Échap, F11, souris) |
@@ -549,8 +604,9 @@ upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
 4. `ui.js` : adapter `rNiveaux` si plus de 10 cartes (grille 5 colonnes).
 
 ## Idées de suite (non faites)
-Époques pirates / océan / espace · boss de fin d'époque · deuxième joueur ·
-thèmes de couleur · traduction EN · mise à jour automatique.
+Époques pirates / océan / espace · deuxième joueur ·
+thèmes de couleur · mise à jour automatique.
+(boss de fin d'époque et traduction EN : FAITS — v1.11 / v1.7)
 
 ## Confidentialité
 Jeton GitHub, clé de service Drive et secret OAuth vivent dans

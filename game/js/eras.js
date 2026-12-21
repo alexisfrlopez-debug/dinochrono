@@ -479,4 +479,7 @@ const ACH = [
   { id: 'kaleidoscope', nom: 'Kaléidoscope', sous: '6 palettes ramassées dans une même course' },
   /* v1.10 — fin de la course infinie : un tour complet des époques + cinématique */
   { id: 'marathonien', nom: 'Marathonien du temps', sous: 'Terminer une course infinie complète (un tour des époques)' },
+  /* v1.11 — mots cachés & boss de fin d'époque */
+  { id: 'lexique', nom: 'Lecteur du lointain', sous: 'Trouver les 6 mots cachés peints dans les décors' },
+  { id: 'boss', nom: 'Gardien d\'époque', sous: 'Croiser un boss de fin d\'époque (et lui survivre)' },
 ];

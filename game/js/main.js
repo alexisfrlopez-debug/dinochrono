@@ -99,6 +99,32 @@
     return g;
   }
 
+  /* ---------- v1.11 CODE DÉCO — BOÎTE DE NUIT (mot « BOUM ») ----------
+     Teinte qui tourne sur le monde, deux passages décalés d'un demi-tour
+     (la piste danse) ; uniquement des fillRect source-over : aucun mode
+     compositing coûteux, le rendu logiciel tient la cadence. Le HUD,
+     dessiné APRÈS, reste sobre et lisible. */
+  function _hsl2rgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    return [(r + m) * 255 | 0, (g + m) * 255 | 0, (b + m) * 255 | 0];
+  }
+  function laverDisco(ctx) {
+    const W = Jeu.W, H = Jeu.H;
+    const h = (Jeu.t * 55) % 360;
+    const c1 = _hsl2rgb(h, .85, .55);
+    ctx.fillStyle = 'rgba(' + c1[0] + ',' + c1[1] + ',' + c1[2] + ',0.16)';
+    ctx.fillRect(0, 0, W, H);
+    const c2 = _hsl2rgb((h + 180) % 360, .85, .5);
+    ctx.fillStyle = 'rgba(' + c2[0] + ',' + c2[1] + ',' + c2[2] + ',0.1)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
   /* ---------- post-traitement par style graphique (v1.3) ----------
      Uniquement des opérations source-over / lighter et blits simples :
      aucun ctx.filter, aucun multiply/overlay/soft-light plein écran
@@ -292,6 +318,8 @@
     Jeu.renduMonde();
     postTraitement();
     ctx.setTransform(Jeu.dpr, 0, 0, Jeu.dpr, 0, 0);
+    /* v1.11 CODE DÉCO — BOÎTE DE NUIT : la teinte qui tourne (mot « BOUM ») */
+    if (typeof CHEATS !== 'undefined' && CHEATS.disco && !Jeu.original) laverDisco(ctx);
     /* v1.6.1 : écritures du monde (textes flottants, étiquettes) sur le
        calque net — APRÈS le post-traitement, AVANT l'interface : lisibles
        dans tous les styles, PHOTO ANIMÉ (posterisation + scanlines) compris */
@@ -347,6 +375,18 @@
     if (ev.code === 'Enter') {
       ev.preventDefault();
       if (Jeu.etat !== 'joue') { UI.dejaValide = true; UI.valider(); }
+      return;
+    }
+    /* v1.11 : PARTAGE DE RECORD — en fin de course infinie (écran de mort
+       ou carte MERCI de la cinématique), S génère la carte récapitulative
+       (distance + style + dino) et la télécharge — gloire sur les réseaux. */
+    if (ev.code === 'KeyS') {
+      if (typeof Partage !== 'undefined'
+        && ((Jeu.etat === 'mort' && Jeu.infini && !Jeu.original)
+          || (Jeu.etat === 'cinematique' && Jeu.cine && Jeu.cine.etape === 2))) {
+        ev.preventDefault();
+        Partage.partager();
+      }
       return;
     }
     if (ev.code === 'ArrowDown' || ev.code === 'ArrowRight') { ev.preventDefault(); UI.fleche(1); return; }

@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.10.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.11.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,48 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.11 :
++ CINÉMATIQUE DE DÉFAITE — à la mort (hors JEU ORIGINAL, en 2D comme
+  en course 3D), LA PARADE DES VAINQUEURS : le tueur en tête, puis
+  les derniers obstacles/personnages rencontrés dans l'époque,
+  défilent devant le dino étalé (yeux en croix, « HA HA »), chacun
+  avec SA bulle moqueuse (« tu m'as vu arriver, quand même ? »…).
+  Courte (~5 s), skippable (ESPACE court ou clic) ; en DÉLIRE
+  GRAPHIQUE, chaque figurant est peint dans un style différent.
++ GAGS NOCTURNES EXCLUSIFS — quand la nuit tombe (course infinie,
+  2D et 3D), le lointain ne montre plus les mêmes voisins : raptors
+  au coin du feu, momies en pyjama-party, la louve qui lit aux
+  louveteaux, loups-garous aux cartes, saloon des fantômes, robots
+  en recharge, l'opéra des chats de gouttière, goblins au clair de
+  lune, le chat hacker sous sa pluie de code… plus les scènes
+  partagées de toutes époques : la LIVRAISON DE NUIT par
+  chauves-souris (colis sous le ventre, lampe frontale) et le CONVOI
+  d'OVNIS (la nuit, ils sont simplement plus nombreux).
++ MOTS CACHÉS & CODES BONUS — des mots sont PEINTS sur des panneaux
+  de bois au lointain de la course infinie : « GRRR » en préhistoire,
+  « SPHINX » en Égypte, « CHAT » au Far West, « DRAGON » au Moyen Âge,
+  « ROBOT » aux usines, « BOUM » dans les années néon. En voir passer
+  un le marque TROUVÉ (sauvegarde définitive) et DÉVERROUILLE son
+  CODE DÉCO dans le menu caché « cheat » : GROSSE TÊTE, LUNETTES DE
+  SOLEIL, CHAPEREAU MELON, DINO GÉANT, DINO MINUS et BOÎTE DE NUIT
+  (teinte qui tourne sur le monde). Ces codes sont purement
+  cosmétiques : records et succès restent VALIDES. Succès « LECTEUR
+  DU LOINTAIN » quand les 6 mots sont trouvés.
++ BOSS DE FIN D'ÉPOQUE — 260 m avant chaque frontière d'époque
+  (course infinie, 2D et 3D), un GARDIEN couronné se dresse : la
+  version GÉANTE d'un obstacle que vous avez DÉJÀ rencontré, et il
+  PARADE avec des répliques PERSONNALISÉES par le journal de course
+  (« J'ai causé avec Colonne fatiguée et Amphore légionnaire : ils
+  m'ont tout raconté. »). Lui survivre (franchir la frontière) paie :
+  +75 points, pluie d'étincelles et succès « GARDIEN D'ÉPOQUE ».
++ PARTAGE DE RECORD — en fin de course infinie (écran de mort ou
+  carte MERCI de la cinématique), la touche S génère la CARTE
+  RÉCAPITULATIVE : un PNG carré 1080 avec le logo, l'époque, la
+  DISTANCE en énorme, points et pièces, le STYLE graphique, le DINO
+  (coiffé s'il le faut) et le badge RECORD PERSONNEL. Téléchargée
+  d'un clic (navigateur) ou posée dans captures/ (version Windows) —
+  prête pour les réseaux sociaux.
 
 NOUVEAUTÉS 1.10 :
 + DÉLIRE GRAPHIQUE DEVIENT UN STYLE — le menu des GRAPHISMES (OPTIONS)

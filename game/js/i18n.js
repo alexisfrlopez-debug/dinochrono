@@ -318,6 +318,60 @@ I18N.EN = {
   "VÉLIB'": 'BIKE SHARE', 'COLIS': 'PARCEL', 'ACCÈS NIÉ': 'ACCESS DENIED',
   'BTC REFUSÉ': 'NO BTC', 'PERMIS ?': 'LICENSE?', 'PÉAGE MAGIQUE': 'MAGIC TOLL',
   'FRANÇAIS': 'FRENCH', 'ENGLISH': 'ENGLISH',
+
+  /* ================ v1.11 — nouvelles phrases ================ */
+  /* — cinématique de défaite — */
+  'LA PARADE DES VAINQUEURS': 'THE PARADE OF WINNERS',
+  '(les obstacles se moquent de toi. ils ont le temps.)': '(the obstacles are mocking you. they have all the time in the world.)',
+  'ESPACE court : passer': 'SPACE tap: skip',
+  'HA HA': 'HA HA',
+  ' : tu m\'as vu arriver, quand même ? »': ': you saw me coming, right? »',
+  ' : c\'est LUI, le grand coureur du temps ? »': ': THIS is the great time runner? »',
+  ' : il a raté SON PROPRE saut. »': ': he missed his OWN jump. »',
+  ' : même pas mal. Enfin si, un peu. »': ': didn\'t even hurt. Well, a little. »',
+  ' : on te l\'avait dit ! »': ': we told you so! »',
+  ' : réessaye… non, reste couché. »': ': try again… no, stay down. »',
+  ' : hé oui, c\'est moi. »': ': yep, that\'s me. »',
+
+  /* — gags nocturnes — */
+  'zzz': 'zzz', 'chut.': 'shh.', 'hein ?': 'huh?', 'chut !': 'shh!', '♪': '♪',
+  'COLIS': 'PARCEL', 'EXPRESS': 'EXPRESS', 'TURBULENCES': 'TURBULENCE',
+  'ACCESS GRANTED': 'ACCESS GRANTED',
+
+  /* — mots cachés / codes déco — */
+  'MOT TROUVÉ : « ': 'WORD FOUND: “',
+  ' » — CODE BONUS DÉBLOQUÉ : ': '” — BONUS CODE UNLOCKED: ',
+  'CODE VÉROUILLÉ — un mot est peint dans le décor de ': 'CODE LOCKED — a word is painted in the scenery of ',
+  '… (course infinie : regarde le lointain)': '… (endless run: watch the distance)',
+  'MOT CACHÉ — à lire dans le décor de ': 'HIDDEN WORD — read it in the scenery of ',
+  'vérouillé': 'locked',
+  'Mots cachés trouvés : ': 'Hidden words found: ',
+  ' — les codes déco ne touchent ni records ni succès': ' — deco codes affect neither records nor achievements',
+  'GROSSE TÊTE': 'BIG HEAD', 'Cerveau surdimensionné (argument massue)': 'Oversized brain (a crushing argument)',
+  'LUNETTES DE SOLEIL': 'SUNGLASSES', 'Le look « holiday » du coureur temporel': 'The time runner\'s “holiday” look',
+  'CHAPEREAU MELON': 'BOWLER HAT', 'Dignement coiffé, même en chute': 'Dressed to the nines, even mid-fall',
+  'DINO GÉANT': 'GIANT DINO', '×1,35 visuel — la boîte de collision ne suit pas (lâche)': '×1.35 visual — the hitbox doesn\'t follow (coward)',
+  'DINO MINUS': 'TINY DINO', '×0,7 visuel — la boîte de collision non plus (franc)': '×0.7 visual — nor the hitbox (honest)',
+  'BOÎTE DE NUIT': 'NIGHT CLUB', 'Le monde passe en piste de danse, teinte qui tourne': 'The world turns into a dance floor, rotating tint',
+
+  /* — boss de fin d'époque — */
+  'LE GARDIEN DE L\'ÉPOQUE SE DRESSE !': 'THE ERA GUARDIAN RISES!',
+  'LE GARDIEN : ': 'THE GUARDIAN: ',
+
+  /* — partage de record — */
+  'S : carte de partage — distance + style + dino, prête pour les réseaux': 'S: share card — distance + style + dino, social-ready',
+  'S : carte de partage — poste ta course': 'S: share card — post your run',
+  'CARTE DE PARTAGE ENREGISTRÉE : captures/': 'SHARE CARD SAVED: captures/',
+  'CARTE DE PARTAGE TÉLÉCHARGÉE — poste ta gloire !': 'SHARE CARD DOWNLOADED — post your glory!',
+  'La carte de partage a raté le train temporel…': 'The share card missed the time train…',
+  'COURSE INFINIE — ': 'ENDLESS RUN — ',
+  'POINTS : ': 'POINTS: ',
+  'PIÈCES : ': 'COINS: ',
+  'RECORD PERSONNEL !': 'PERSONAL BEST!',
+  'STYLE : ': 'STYLE: ',
+  '  ·  DINO : ': '  ·  DINO: ',
+  'mots cachés : ': 'hidden words: ',
+  'le paradoxe temporel du dinosaure': 'the dinosaur\'s time paradox',
 };
 
 /* ===================== DONNÉES — TABLE ANGLAISE ===================== */
@@ -650,6 +704,8 @@ const ACH_EN = [
   { nom: 'Bottomless Time', sous: '3,000 m in endless mode' },
   { nom: 'Kaleidoscope', sous: '6 palettes in one run' },
   { nom: 'Marathon of Time', sous: 'Finish a complete endless run (one full lap of eras)' },
+  { nom: 'Reader of the Distance', sous: 'Find the 6 hidden words painted in the scenery' },
+  { nom: 'Era Keeper', sous: 'Meet an end-of-era boss (and outlive him)' },
 ];
 const DIFFICULTES_EN = [
   { nom: 'STROLL', court: 'Stroll', sous: 'Obstacles far apart — perfect for sightseeing' },

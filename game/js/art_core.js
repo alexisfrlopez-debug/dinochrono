@@ -271,6 +271,9 @@ const Char = {
     const hy = -92 * s;
     /* v1.4 DESSIN D'ENFANT : grosse tête de chibi (proportions de gamin) */
     if (o.style === 4) { ctx.save(); ctx.translate(30 * s, 0); ctx.scale(1.22, 1.22); ctx.translate(-30 * s, 0); }
+    /* v1.11 CODE DÉCO — GROSSE TÊTE (mot « GRRR ») : le crâne gonfle d'un
+       facteur 1,5 autour de son centre (l'œil suit, le museau déborde) */
+    if (o.tete) { ctx.save(); ctx.translate(30 * s, hy); ctx.scale(1.5, 1.5); ctx.translate(-30 * s, -hy); }
     Art.circ(ctx, 30 * s, hy, 36 * s, P.corps, noir, w);
     Art.rr(ctx, 48 * s, hy + 12 * s, 34 * s, 24 * s, 11 * s, P.corps, noir, w); // museau
     // bouche
@@ -307,7 +310,27 @@ const Char = {
     // joue
     Art.circ(ctx, 26 * s, hy + 14 * s, 6 * s, U.hexA(P.joue, .55), null);
     if (!licorne) Art.circ(ctx, -14 * s, -60 * s, 7 * s, U.hexA(P.joue, .4), null);
+    /* v1.11 CODE DÉCO — LUNETTES DE SOLEIL (mot « SPHINX ») : posées sur
+       l'œil, branchées derrière la tête, reflet de star */
+    if (o.lunettes) {
+      Art.rr(ctx, ex - 13 * s, ey - 9 * s, 28 * s, 15 * s, 5 * s, '#241D33', null);
+      Art.rr(ctx, ex + 13 * s, ey - 8 * s, 20 * s, 13 * s, 5 * s, '#241D33', null);
+      Art.line(ctx, ex - 12 * s, ey - 6 * s, ex - 27 * s, ey - 11 * s, '#241D33', 2.6 * s);
+      Art.line(ctx, ex - 6 * s, ey - 2 * s, ex + 2 * s, ey - 6 * s, 'rgba(255,255,255,0.55)', 2.2 * s);
+      Art.line(ctx, ex + 14 * s, ey - 2 * s, ex + 20 * s, ey - 5 * s, 'rgba(255,255,255,0.55)', 2.2 * s);
+    }
+    if (o.tete) ctx.restore();   /* fin grosse tête (v1.11) */
     if (o.style === 4) ctx.restore();   /* fin tête chibi */
+    /* v1.11 CODE DÉCO — CHAPEREAU MELON (mot « CHAT ») : posé entre les
+       épis, ruban rouge, jamais coiffé plus dignement */
+    if (o.chapeau) {
+      const cy = hy - 32 * s;
+      Art.ell(ctx, 28 * s, cy + 7 * s, 44 * s, 10 * s, '#2A2438', P.contour, w * .9);
+      ctx.beginPath(); ctx.arc(28 * s, cy + 8 * s, 19 * s, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = '#2A2438'; ctx.fill();
+      ctx.strokeStyle = P.contour; ctx.lineWidth = w * .9; ctx.stroke();
+      Art.rr(ctx, 28 * s - 19 * s, cy + 1 * s, 38 * s, 6 * s, 2 * s, '#B85A20', null);
+    }
 
     // petit bras
     ctx.save();
@@ -437,6 +460,15 @@ const Char = {
     /* cornes/oreilles discrètes de profil → de dos : deux petites oreilles */
     if (!licorne) {
       for (const cote of [-1, 1]) Art.ell(ctx, cote * 26 * s, hy - 18 * s, 7 * s, 9 * s, P.corps2, noir, w * .8);
+    }
+    /* v1.11 CODE DÉCO — CHAPEREAU MELON, vu de dos : la coupe franche
+       coiffe l'occiput (les codes déco suivent même en course 3D) */
+    if (o.chapeau) {
+      Art.ell(ctx, 0, hy - 30 * s, 34 * s, 8 * s, '#2A2438', P.contour, w * .8);
+      ctx.beginPath(); ctx.arc(0, hy - 31 * s, 15 * s, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = '#2A2438'; ctx.fill();
+      ctx.strokeStyle = P.contour; ctx.lineWidth = w * .8; ctx.stroke();
+      Art.rr(ctx, -15 * s, hy - 33 * s, 30 * s, 5 * s, 2 * s, '#B85A20', null);
     }
     if (o.style === 4) ctx.restore();
 

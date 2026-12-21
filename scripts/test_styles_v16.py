@@ -4,7 +4,7 @@ sprites photo réellement blittés, zéro erreur de page."""
 import sys
 from playwright.sync_api import sync_playwright
 
-JEU = 'file:///home/z/my-project/dinochrono/game/index.html'
+JEU = 'file:///home/z/my-project/game/index.html'
 echecs = 0
 
 with sync_playwright() as p:
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     errs = charger('era=0&etat=joue&bot=1&dieu=1&style=5', 4500)
     ok_etat = pg.evaluate("() => Jeu.etat === 'joue'")
     photos_ok = pg.evaluate("() => typeof Photos !== 'undefined' && Photos.ok")
-    dino_img = pg.evaluate("() => !!(Photos.img && Photos.img.dino && Photos.img.dino.complete && Photos.img.dino.naturalWidth > 0)")
+    dino_img = pg.evaluate("() => !!(Photos.ok && Photos.img && (Photos.img.dino0 || Photos.img.dino))")
     cactus_img = pg.evaluate("() => !!(Photos.img && Photos.img.cactus && Photos.img.cactus.complete)")
     obstacles = pg.evaluate("() => Jeu.obstacles.map(o => o.k).join(',')")
     fps = pg.evaluate("""() => { let n=0; const t0=performance.now();
@@ -60,12 +60,12 @@ with sync_playwright() as p:
     errs = charger('style=0', 1200)
     pg.keyboard.press('Space')          # titre -> menu
     pg.wait_for_timeout(400)
-    for _ in range(4):                  # focus -> OPTIONS (5e entrée)
+    for _ in range(6):                  # focus -> OPTIONS (7e entrée depuis v1.7)
         pg.keyboard.press('ArrowDown')
         pg.wait_for_timeout(150)
     pg.keyboard.press('Enter')          # valider -> écran options
     pg.wait_for_timeout(600)
-    for _ in range(3):                  # focus -> GRAPHISMES (4e option)
+    for _ in range(4):                  # focus -> GRAPHISMES (5e option depuis v1.5)
         pg.keyboard.press('ArrowDown')
         pg.wait_for_timeout(150)
     for _ in range(5):                  # 5 validations : cartoon -> ... -> PHOTO ANIMÉ

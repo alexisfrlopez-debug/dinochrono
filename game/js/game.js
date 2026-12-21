@@ -49,6 +49,10 @@ const Jeu = {
      v1.10 : obstacles/PERSONNAGES rencontrés (pour la cinématique de fin) */
   delire: false, trans: null, palettesRun: 0, prochPalette: 0, _styleAvant: undefined,
   vus: {}, vusList: {}, botAppui: 0,
+  /* v1.11 : CINÉMATIQUE DE DÉFAITE — mini-parade où les obstacles
+     rencontrés se moquent du dino (courte, skippable) ; construite dans
+     mort(), dessinée par UI.rParadeDefaite. null = pas de parade. */
+  defaiteCine: null,
   /* v1.10 : distance d'un TOUR COMPLET des époques en course infinie —
      passé ce portique, le PORTAIL DE FIN apparaît et la cinématique
      récompense la course. */
@@ -342,6 +346,9 @@ const Jeu = {
     this.trans = null; this.palettesRun = 0; this.prochPalette = U.rand(3.5, 6);
     this.vus = {};
     this.vusList = {};
+    this.defaiteCine = null;   /* v1.11 : nouvelle course, plus de parade de défaite */
+    if (typeof Secrets !== 'undefined') Secrets.reset(this);   /* v1.11 : mots cachés */
+    if (typeof BOSS !== 'undefined') BOSS.reset();   /* v1.11 : boss de fin d'époque */
     /* v1.10 : le portique de fin de course infinie = un TOUR COMPLET des
        époques (11 × 2 600 m). Codé ici car ERAS peut s'allonger. */
     this.FIN_DIST = ERAS.length * 2600;
@@ -642,6 +649,11 @@ const Jeu = {
 
     // apparitions
     this.apparitions(dt);
+
+    /* v1.11 : mots cachés peints dans les décors + boss de fin d'époque
+       (course infinie — cf. secrets.js / boss.js) */
+    if (typeof Secrets !== 'undefined') Secrets.maj2D(this, dt);
+    if (typeof BOSS !== 'undefined') BOSS.maj(this, dt);
 
     // déplacement des obstacles & collisions
     const bd = this.boiteDino();
@@ -945,6 +957,29 @@ const Jeu = {
     this.particules.eclat(d.x, d.y - 60 * this.s, 14, this.s, peauDino().corps);
     this.ligneMort = U.choice(this.era.morts);
     this.causeMort = o && o.def ? o.def.nom : '';
+    /* v1.11 — CINÉMATIQUE DE DÉFAITE : la mini-parade « les obstacles se
+       moquent de toi ». Le tueur ouvre le défilé, suivi des derniers
+       obstacles/personnages rencontrés dans l'époque (journal vusList) —
+       chacun reçoit SA moquerie peinte en bulle. Courte (~5 s) et
+       skippable (ESPACE court). Pas en JEU ORIGINAL (épuré par principe). */
+    this.defaiteCine = null;
+    if (!this.original && typeof MOQUERIES !== 'undefined') {
+      let liste = (this.vusList[this.eraIdx] || []).slice(-6);
+      if (o && o.def) {
+        const cle = o.def.k + (o.alt || o.def.alt || '');
+        liste = [{ def: o.def, alt: (o.alt !== undefined ? o.alt : (o.def.alt || null)) }]
+          .concat(liste.filter((e) => (e.def.k + (e.alt || '')) !== cle));
+      }
+      if (!liste.length)
+        liste = (this.era.obstacles || []).slice(0, 3).map((dd) => ({ def: dd, alt: null }));
+      liste = liste.slice(0, 6).map((e, j) => ({
+        def: e.def, alt: e.alt || null,
+        moquerie: (j === 0 && typeof MOQUERIE_TUEUR !== 'undefined')
+          ? MOQUERIE_TUEUR(e.def.nom)
+          : MOQUERIES[(j + Math.floor(Math.random() * MOQUERIES.length)) % MOQUERIES.length](e.def.nom),
+      }));
+      this.defaiteCine = { t: 0, duree: 5.4, fini: false, liste, eraIdx: this.eraIdx, delire: this.delire };
+    }
     // record — v1.10 : AUCUN record en cas de triche (codes secrets actifs)
     if (CHEATS.triche()) { Save.save(); return; }
     if (this.original) {
@@ -1008,6 +1043,7 @@ const Jeu = {
     };
     this.etat = 'cinematique';
     this.portail = null;
+    this.defaiteCine = null;   /* v1.11 : la course est finie en gloire, pas en défaite */
     this.obstacles.length = 0; this.items.length = 0;
     this.particules.liste.length = 0;
   },
@@ -1215,6 +1251,10 @@ const Jeu = {
        l'époque, visibles EN COURSE INFINIE uniquement (Chixculub, cowboys
        et indiens, enlèvement de vaches… cf. gags.js) */
     if (typeof GAGS !== 'undefined') GAGS.dessine2D(ctx, this);
+    /* v1.11 : MOTS CACHÉS peints au lointain (panneaux de bois) et BOSS
+       de fin d'époque — cf. secrets.js / boss.js */
+    if (typeof Secrets !== 'undefined') Secrets.dessine2D(ctx, this);
+    if (typeof BOSS !== 'undefined') BOSS.dessine(ctx, this);
     // brume entre couches
     ctx.fillStyle = U.hexA(this.pal.brume, .25);
     ctx.fillRect(0, gy - 150 * s, W, 150 * s);
@@ -1275,6 +1315,10 @@ const Jeu = {
     /* (st déclaré en tête de renduMonde) */
     ctx.save();
     ctx.translate(d.x, d.y);
+    /* v1.11 CODES DÉCO — DINO GÉANT / DINO MINUS : le DESSIN change d'échelle,
+       PAS la boîte de collision (c'est de la coquetterie, pas de l'avantage) */
+    if (CHEATS.geant) ctx.scale(1.35, 1.35);
+    else if (CHEATS.minus) ctx.scale(.72, .72);
     const volant = d.vol;
     let peau = (this.pouvoir && this.pouvoir.type === 'licorne') ? PAL_LICORNE : peauDino();
     if (st === 1) {
@@ -1308,6 +1352,7 @@ const Jeu = {
       bouche: this.pouvoir && this.pouvoir.type === 'feu',
       mort: d.mort,
       style: st,
+      tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau,   /* v1.11 codes déco */
       incline: volant ? U.clamp(d.vy / (2600 * s), -.3, .3) : 0,
     };
     if (st >= 2) {

@@ -182,6 +182,11 @@ const M3D = {
     // ----- apparitions -----
     J.apparitions(dt);
 
+    /* v1.11 : mots cachés (crochet 3D, en unités monde) + boss de fin
+       d'époque — cf. secrets.js / boss.js */
+    if (typeof Secrets !== 'undefined') Secrets.maj3D(J, dt, vU);
+    if (typeof BOSS !== 'undefined') BOSS.maj(J, dt);
+
     // ----- obstacles : approche + collisions 3D -----
     for (let i = J.obstacles.length - 1; i >= 0; i--) {
       const o = J.obstacles[i];
@@ -664,6 +669,10 @@ const M3D = {
     /* v1.10 : GAGS D'ARRIÈRE-PLAN (course infinie uniquement) — mêmes
        silhouettes humoristiques que le 2D, en billboards hors piste */
     if (typeof GAGS !== 'undefined') GAGS.dessine3D(ctx, this);
+    /* v1.11 : mots cachés en panneaux de bord de piste + boss de fin
+       d'époque en billboard géant — cf. secrets.js / boss.js */
+    if (typeof Secrets !== 'undefined') Secrets.dessine3D(ctx, this);
+    if (typeof BOSS !== 'undefined') BOSS.dessine(ctx, J);
 
     // ----- obstacles (billboards, tri par profondeur descendante) -----
     /* v1.5.2 : ceux qui ONT DÉPASSÉ le dino (d<0, entre caméra et dino)
@@ -757,6 +766,10 @@ const M3D = {
       const incline = -this.dir * 0.1 - (d.zw - this.camX) * 0.0009;
       ctx.save();
       ctx.translate(p.x, p.y);
+      /* v1.11 CODES DÉCO — dino géant / minus en 3D aussi : le dessin seul,
+       la boîte de collision reste honnête */
+      if (CHEATS.geant) ctx.scale(1.35, 1.35);
+      else if (CHEATS.minus) ctx.scale(.72, .72);
       /* v1.6.1 PHOTO ANIMÉ : l'acteur filmé vu DE DOS en 3D (sprite arrière
          dédié) ; sans sprite arrière, repli vectoriel drawDos (jamais le
          sprite de profil qui faisait face au mauvais sens). */
@@ -777,6 +790,7 @@ const M3D = {
         cornes: J.pouvoir && J.pouvoir.type === 'cornes',
         feu: J.pouvoir && J.pouvoir.type === 'feu',
         bouche: J.pouvoir && J.pouvoir.type === 'feu',
+        chapeau: CHEATS.chapeau,   /* v1.11 : code déco — le melon suit en 3D */
         mort: d.mort, style: st, incline,
       });
       }

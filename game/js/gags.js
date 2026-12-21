@@ -781,6 +781,384 @@ const GAGS = {
       }
     },
   ],
+
+  /* =====================================================================
+     v1.11 — GAGS NOCTURNES EXCLUSIFS : quand la nuit tombe (nuit > 0,5),
+     le LOINTAIN ne montre plus les scènes de jour mais des scènes DE NUIT :
+     les raptors au coin du feu, les momies en pyjama-party, les loups-garous
+     aux cartes, le saloon des fantômes, la LIVRAISON DE NUIT par
+     chauves-souris, le CONVOI D'OVNIS (ils sont plus nombreux, la nuit)…
+     Les scènes partagées (nuitPartage) tournent dans toutes les époques ;
+     la sélection A/B reste la même (alternance du rang).
+     ===================================================================== */
+  nuit: {
+    prehistoire: [
+      /* LES RAPTORS AU COIN DU FEU — grillades de marshmallows, sansstress */
+      (ctx, pal, s, t) => {
+        /* feu de camp qui craque */
+        const fl = Math.sin(t * 9) * 3 * s;
+        Art.glow(ctx, 0, -14 * s, 60 * s, '#FF8A3D', .4 + Math.sin(t * 8) * .06);
+        for (let i = 0; i < 3; i++) {
+          const py = -10 * s - i * 9 * s - (t * 14 % 12) * .4 * s;
+          Art.circ(ctx, Math.sin(t * 3 + i) * 8 * s, py, (9 - i * 2) * s, U.hexA('#FF9E4D', .5 - i * .12), null);
+        }
+        Art.poly(ctx, [[-14 * s, 0], [0, -26 * s - fl], [14 * s, 0]], '#FF5A3C', '#B85A20', 2 * s);
+        /* trois raptors autour, chacun sa brochette */
+        for (const [rx, ech] of [[-74, .8], [46, .7], [96, .55]]) {
+          const R = (x, e2) => { /* petit raptor assis */
+            ctx.save(); ctx.translate(x, 0); ctx.scale(e2, e2);
+            ctx.fillStyle = pal.mi1;
+            ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-14, -26); ctx.lineTo(4, -34);
+            ctx.lineTo(16, -26); ctx.lineTo(20, 0); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = pal.contour; ctx.lineWidth = 2; ctx.stroke();
+            Art.eye(ctx, 8, -30, 2.4, { vx: -.2 });
+            ctx.restore();
+          };
+          R(rx, ech);
+          /* la brochette : bâton + chamallow qui rôtit */
+          const bx = rx + 30 * ech;
+          Art.line(ctx, bx, -18 * ech, bx + 22 * ech, -30 * ech, '#8A6A4A', 2 * s);
+          Art.circ(ctx, bx + 24 * ech, -32 * ech, 4.4 * ech, '#FFF6E3', pal.contour, 1 * s);
+        }
+        /* Zzz de celui qui a trop mangé */
+        Art.txt(ctx, T('zzz'), -96 * s, -58 * s, { police: F_UI, gras: true, size: 14, fill: 'rgba(255,255,255,0.6)', s });
+      },
+    ],
+    egypte: [
+      /* MOMIES EN PYJAMA-PARTY — méditation de pleine lune, supervisée */
+      (ctx, pal, s, t) => {
+        for (const [mx, rot] of [[-60, 0], [0, 1], [60, 0]]) {
+          ctx.save(); ctx.translate(mx * s, 0); ctx.rotate(Math.sin(t * 1.4 + rot) * .08);
+          ctx.fillStyle = '#E8DCC8';
+          Art.rr(ctx, -12 * s, -52 * s, 24 * s, 52 * s, 10 * s, '#E8DCC8', '#B8A98C', 2 * s);
+          Art.circ(ctx, 0, -60 * s, 10 * s, '#E8DCC8', '#B8A98C', 2 * s);
+          /* œil qui regarde la lune */
+          Art.eye(ctx, 3 * s, -61 * s, 2.2 * s, { vx: .3 });
+          /* bandelettes qui traînent */
+          ctx.strokeStyle = '#B8A98C'; ctx.lineWidth = 1.6 * s;
+          ctx.beginPath(); ctx.moveTo(-12 * s, -30 * s); ctx.lineTo(-26 * s, -20 * s + Math.sin(t * 2 + rot) * 4 * s); ctx.stroke();
+          ctx.restore();
+        }
+        /* le chat-sphinx supervise, assis sur un socle */
+        Art.rr(ctx, 100 * s, -26 * s, 52 * s, 26 * s, 4 * s, pal.mi1, pal.contour, 1.8 * s);
+        const q = Math.sin(t * 2.4) * 8 * s;
+        ctx.strokeStyle = '#B87A3A'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(100 * s, -30 * s); ctx.quadraticCurveTo(84 * s, -38 * s, 88 * s + q, -48 * s); ctx.stroke();
+        Art.ell(ctx, 118 * s, -44 * s, 20 * s, 11 * s, '#E8A25A', '#B87A3A', 1.8 * s);
+        Art.rr(ctx, 132 * s, -56 * s, 12 * s, 12 * s, 4 * s, '#E8A25A', '#B87A3A', 1.4 * s);
+        Art.txt(ctx, T('chut.'), 118 * s, -66 * s, { police: F_UI, gras: true, size: 11, fill: '#FFF6E3', lw: 2.4 * s, contour: '#241D33', s });
+      },
+    ],
+    rome: [
+      /* LA LOUVE RACONTE — lecture aux louveteaux, lanterne de vigile */
+      (ctx, pal, s, t) => {
+        /* la louve, un rouleau déployé, la lune pour lisible */
+        ctx.save(); ctx.translate(-30 * s, 0);
+        ctx.fillStyle = '#8A748C';
+        Art.ell(ctx, 0, -26 * s, 30 * s, 16 * s, '#8A748C', pal.contour, 2 * s);
+        Art.circ(ctx, 22 * s, -38 * s, 11 * s, '#8A748C', pal.contour, 1.8 * s);
+        Art.poly(ctx, [[18 * s, -46 * s], [26 * s, -50 * s], [24 * s, -43 * s]], '#8A748C', pal.contour, 1.2 * s);
+        Art.eye(ctx, 22 * s, -39 * s, 2.2 * s, { vx: -.2 });
+        /* rouleau du récit */
+        Art.rr(ctx, 26 * s, -34 * s, 34 * s, 8 * s, 3 * s, '#FFF6E3', pal.contour, 1.2 * s);
+        ctx.restore();
+        /* deux louveteaux attentifs (la moitié) */
+        for (const [ox, ech] of [[34, .5], [70, .4]]) {
+          ctx.fillStyle = '#A89AAC';
+          Art.ell(ctx, ox * s, -14 * ech * s, 18 * ech * s, 10 * ech * s, '#A89AAC', pal.contour, 1.6 * s);
+          Art.circ(ctx, (ox + 14 * ech) * s, -20 * ech * s, 7 * ech * s, '#A89AAC', pal.contour, 1.4 * s);
+          Art.eye(ctx, (ox + 15 * ech) * s, -21 * ech * s, 1.8 * ech * s, { vx: .3 });
+        }
+        /* lanterne de vigile qui balance */
+        const sw = Math.sin(t * 1.6) * 6 * s;
+        Art.line(ctx, 116 * s, 0, 120 * s + sw, -60 * s, '#8A6A4A', 2 * s);
+        Art.rr(ctx, (114 + sw / s) * s, -60 * s, 12 * s, 16 * s, 3 * s, '#FFB84D', '#8A6A4A', 1.6 * s);
+        Art.glow(ctx, 120 * s + sw, -52 * s, 26 * s, '#FFB84D', .5);
+        /* Zzz d'un auditeur tombé de fatigue */
+        Art.txt(ctx, T('zzz'), 74 * s, -34 * s, { police: F_UI, gras: true, size: 12, fill: 'rgba(255,255,255,0.55)', s });
+      },
+    ],
+    moyenage: [
+      /* LOUPS-GAROUS AUX CARTES — partie suspicieuse à la pleine lune */
+      (ctx, pal, s, t) => {
+        /* pleine lune démesurée */
+        Art.glow(ctx, -110 * s, -130 * s, 60 * s, '#E6ECFC', .45);
+        Art.circ(ctx, -110 * s, -130 * s, 30 * s, '#E6ECFC', null);
+        /* table ronde + cartes */
+        Art.ell(ctx, 0, -26 * s, 58 * s, 16 * s, '#8A6A4A', pal.contour, 2 * s);
+        for (let i = 0; i < 4; i++) {
+          const ang = i * 1.9;
+          Art.rr(ctx, (-30 + i * 16 + Math.sin(t + i) * 2) * s, -34 * s, 10 * s, 14 * s, 2 * s, '#FFF6E3', pal.contour, 1 * s);
+        }
+        /* trois joueurs poilus — un acrobate qui triche */
+        for (const [wx, ech, malin] of [[-80, .8, false], [66, .75, false], [-8, .7, true]]) {
+          ctx.save(); ctx.translate(wx * s, 0); ctx.scale(ech, ech);
+          ctx.fillStyle = '#5E6E8E';
+          Art.ell(ctx, 0, -30 * s, 20 * s, 26 * s, '#5E6E8E', pal.contour, 2 * s);
+          Art.circ(ctx, 6 * s, -62 * s, 13 * s, '#5E6E8E', pal.contour, 1.8 * s);
+          /* museau + oreilles pointues */
+          Art.ell(ctx, 16 * s, -58 * s, 9 * s, 6 * s, '#5E6E8E', pal.contour, 1.2 * s);
+          Art.poly(ctx, [[-2 * s, -72 * s], [2 * s, -84 * s], [8 * s, -72 * s]], '#5E6E8E', pal.contour, 1.2 * s);
+          Art.poly(ctx, [[8 * s, -72 * s], [14 * s, -82 * s], [16 * s, -70 * s]], '#5E6E8E', pal.contour, 1.2 * s);
+          Art.eye(ctx, 6 * s, -64 * s, 2.6 * s, { vx: -.3 });
+          if (malin) {
+            /* la carte cachée derrière l'oreille */
+            Art.rr(ctx, 18 * s, -76 * s, 8 * s, 11 * s, 1.6 * s, '#FFF6E3', pal.contour, 1 * s);
+            Art.txt(ctx, T('hein ?'), -34 * s, -96 * s, { police: F_UI, gras: true, size: 12, fill: '#FFFFFF', lw: 2.4 * s, contour: '#241D33', s });
+          }
+          ctx.restore();
+        }
+      },
+    ],
+    farwest: [
+      /* LE SALOON DES FANTÔMES — piano mécanique et barman squelette */
+      (ctx, pal, s, t) => {
+        /* saloon en façade, fenêtres allumées */
+        Art.rr(ctx, -110 * s, -90 * s, 150 * s, 90 * s, 4 * s, '#6A4A2A', pal.contour, 2.2 * s);
+        Art.poly(ctx, [[-118 * s, -90 * s], [-35 * s, -126 * s], [48 * s, -90 * s]], '#8A5A3A', pal.contour, 2 * s);
+        for (const wx of [-80, -30, 20]) {
+          const on = Math.sin(t * 3 + wx) > -.6;
+          Art.rr(ctx, wx * s, -66 * s, 22 * s, 26 * s, 2 * s, on ? 'rgba(255,214,90,0.75)' : '#3A2E58', pal.contour, 1.4 * s);
+        }
+        /* enseigne SALOON en pointillés fantomatiques */
+        Art.txt(ctx, T('SALOON'), -35 * s, -102 * s, { police: F_LOGO, size: 14, fill: 'rgba(190,255,240,0.85)', lw: 0, s });
+        /* le fantôme pianiste (sort du piano à rouleau) */
+        const fl = Math.sin(t * 2.2) * 5 * s;
+        ctx.fillStyle = 'rgba(220,238,255,0.72)';
+        ctx.beginPath(); ctx.moveTo(70 * s, -8 * s);
+        ctx.quadraticCurveTo(64 * s, -58 * s - fl, 92 * s, -60 * s - fl);
+        ctx.quadraticCurveTo(122 * s, -56 * s - fl, 116 * s, -6 * s);
+        ctx.quadraticCurveTo(94 * s, 10 * s, 70 * s, -8 * s); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,150,190,0.6)'; ctx.lineWidth = 1.6 * s; ctx.stroke();
+        Art.eye(ctx, 86 * s, -48 * s - fl, 2.6 * s, { vx: .2 });
+        Art.eye(ctx, 100 * s, -48 * s - fl, 2.6 * s, { vx: .2 });
+        /* petit piano */
+        Art.rr(ctx, 66 * s, -12 * s, 56 * s, 12 * s, 2 * s, '#241D33', pal.contour, 1.6 * s);
+        for (let i = 0; i < 6; i++) Art.rr(ctx, (72 + i * 9) * s, -14 * s, 4 * s, 4 * s, 1 * s, '#FFF6E3', null);
+        /* notes de musique qui flottent */
+        for (let i = 0; i < 3; i++) {
+          const a = t * 1.1 + i * 2.2;
+          Art.txt(ctx, T('♪'), (120 + Math.sin(a) * 20) * s, (-70 - (t * 8 + i * 24) % 50) * s,
+            { police: F_UI, gras: true, size: 13, fill: 'rgba(190,255,240,0.75)', s });
+        }
+      },
+    ],
+    usines: [
+      /* LES ROBOTS RECHARGENT — pause obligatoire, un seul veilleur */
+      (ctx, pal, s, t) => {
+        /* prise murale géante */
+        Art.rr(ctx, -120 * s, -60 * s, 30 * s, 60 * s, 4 * s, '#5E6E8E', pal.contour, 2 * s);
+        Art.circ(ctx, -105 * s, -34 * s, 6 * s, '#241D33', null);
+        for (let i = 0; i < 3; i++) {
+          const rx = (-70 + i * 52) * s, fl = Math.sin(t * 2 + i) * 2 * s;
+          /* robot endormi, prise branchée */
+          Art.rr(ctx, rx, -46 * s + fl, 28 * s, 46 * s, 5 * s, '#8E9EBE', pal.contour, 1.8 * s);
+          Art.circ(ctx, rx + 14 * s, -54 * s + fl, 9 * s, '#8E9EBE', pal.contour, 1.6 * s);
+          Art.eye(ctx, rx + 14 * s, -55 * s + fl, 2 * s, { vx: 0 });   /* yeux fermés (trait) */
+          /* câble vers la prise */
+          ctx.strokeStyle = '#241D33'; ctx.lineWidth = 1.6 * s;
+          ctx.beginPath(); ctx.moveTo(rx, -30 * s + fl);
+          ctx.quadraticCurveTo(rx - 20 * s, -18 * s, -92 * s, -34 * s); ctx.stroke();
+          /* recharge en cours : diode qui clignote */
+          const on = Math.floor(t * 3 + i) & 1;
+          Art.circ(ctx, rx + 14 * s, -40 * s + fl, 2.6 * s, on ? '#4DE1A0' : '#3A2E58', null);
+          Art.txt(ctx, T('zzz'), rx + 34 * s, -50 * s + fl, { police: F_UI, gras: true, size: 11, fill: 'rgba(255,255,255,0.6)', s });
+        }
+        /* le veilleur : lampe braquée sur nous */
+        const sw = Math.sin(t * 1.2) * 10 * s;
+        Art.rr(ctx, 100 * s, -46 * s, 26 * s, 46 * s, 5 * s, '#B8C4D8', pal.contour, 1.8 * s);
+        Art.eye(ctx, 113 * s, -54 * s, 2.4 * s, { vx: -.4 });
+        Art.line(ctx, 114 * s, -46 * s, 130 * s + sw, -70 * s, '#241D33', 3 * s);
+        const g = ctx.createRadialGradient(130 * s + sw, -70 * s, 2 * s, 130 * s + sw, -70 * s, 60 * s);
+        g.addColorStop(0, 'rgba(255,234,150,0.5)'); g.addColorStop(1, 'rgba(255,234,150,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(130 * s + sw, -70 * s);
+        ctx.arc(130 * s + sw, -70 * s, 60 * s, -2.2, 1.9); ctx.closePath(); ctx.fill();
+      },
+    ],
+    neon: [
+      /* LA BORNATHON NOCTURNE — les bornes d'arcade jouent toutes seules */
+      (ctx, pal, s, t) => {
+        for (let i = 0; i < 3; i++) {
+          const bx = (-96 + i * 60) * s;
+          /* borne d'arcade rétro-éclairée */
+          Art.rr(ctx, bx, -78 * s, 44 * s, 78 * s, 4 * s, '#3A2E58', pal.contour, 2 * s);
+          const g2 = ctx.createLinearGradient(0, -78 * s, 0, -20 * s);
+          g2.addColorStop(0, U.hexA(pal.accent, .5)); g2.addColorStop(1, 'rgba(20,14,38,0)');
+          Art.rr(ctx, bx + 5 * s, -70 * s, 34 * s, 30 * s, 3 * s, g2, pal.contour, 1.4 * s);
+          /* écran : petit fantôme qui joue tout seul */
+          const on = Math.floor(t * 4 + i) & 1;
+          Art.rr(ctx, bx + 10 * s, -60 * s, 10 * s, 10 * s, 3 * s, on ? '#FFD23F' : '#7EE0FF', null);
+          /* reflet clignotant au sol */
+          ctx.globalAlpha = .3;
+          Art.ell(ctx, bx + 22 * s, -2 * s, 26 * s, 5 * s, U.hexA(pal.accent, .8), null);
+          ctx.globalAlpha = 1;
+          /* haut-parleur : la musique fuit */
+          if (i === 1) {
+            for (let k2 = 0; k2 < 2; k2++) {
+              const a = t * 1.4 + k2 * 2.6;
+              Art.txt(ctx, T('♪'), (bx + 40 + Math.sin(a) * 14) * s, (-88 - (t * 10 + k2 * 20) % 40) * s,
+                { police: F_UI, gras: true, size: 13, fill: U.hexA(pal.accent, .9), s });
+            }
+          }
+        }
+        /* un adjudant cassette arbitre, lueur verte */
+        Art.glow(ctx, 90 * s, -40 * s, 40 * s, '#7EE0FF', .35);
+      },
+    ],
+    ville: [
+      /* L'OPÉRA DES CHATS DE GOUTTIERE — sous la lune, personne ne dort */
+      (ctx, pal, s, t) => {
+        /* toits en escalier */
+        ctx.fillStyle = pal.loin1;
+        ctx.fillRect(-120 * s, -70 * s, 240 * s, 70 * s);
+        ctx.fillStyle = U.hexA(pal.contour, .5);
+        for (let i = 0; i < 8; i++) ctx.fillRect((-116 + i * 30) * s, -84 * s + (i % 2) * 8 * s, 18 * s, 16 * s);
+        /* la lune, projecteur impitoyable */
+        Art.glow(ctx, 90 * s, -110 * s, 50 * s, '#E6ECFC', .4);
+        /* quatre chats choristes + le chef de chœur */
+        for (let i = 0; i < 4; i++) {
+          const cx2 = (-60 + i * 34) * s, chant = Math.sin(t * 4 + i * 1.3) * 4 * s;
+          const chef = i === 3;
+          ctx.fillStyle = chef ? '#241D33' : ['#E8A25A', '#FFF6E3', '#8A748C'][i % 3];
+          Art.ell(ctx, cx2, -74 * s, 13 * s, 11 * s, ctx.fillStyle, pal.contour, 1.6 * s);
+          Art.circ(ctx, cx2 + 10 * s, -84 * s, 7 * s, ctx.fillStyle, pal.contour, 1.4 * s);
+          /* gueule grande ouverte : le MIAOU choral */
+          Art.circ(ctx, cx2 + 15 * s, -82 * s - chant * .3, 3.4 * s, '#241D33', null);
+          if (chef) {
+            Art.line(ctx, cx2 + 12 * s, -92 * s, cx2 + 26 * s, -96 * s, '#241D33', 2 * s);
+            Art.circ(ctx, cx2 + 28 * s, -97 * s, 2.6 * s, '#FFD23F', null);
+          }
+          /* note portée */
+          Art.txt(ctx, T('♪'), cx2 - 8 * s, (-96 - chant) * s, { police: F_UI, gras: true, size: 12, fill: 'rgba(255,255,255,0.8)', s });
+        }
+        /* un voisin furieux ferme sa fenêtre (double) */
+        Art.rr(ctx, -116 * s, -120 * s, 26 * s, 22 * s, 2 * s, '#241D33', pal.contour, 1.4 * s);
+        Art.txt(ctx, T('chut !'), -103 * s, -132 * s, { police: F_UI, gras: true, size: 11, fill: '#FFF6E3', lw: 2.4 * s, contour: '#241D33', s });
+      },
+    ],
+    cyberpunk: [
+      /* LE CHAT HACKER — pluie de code verte, le monde est à lui */
+      (ctx, pal, s, t) => {
+        /* pluie de code : colonnes de petits glyphes */
+        for (let c = 0; c < 7; c++) {
+          const x = (-110 + c * 34) * s;
+          const speed = 26 + (c % 3) * 12;
+          for (let k2 = 0; k2 < 4; k2++) {
+            const y = (-20 - (t * speed + k2 * 26 + c * 9) % 110) * s;
+            ctx.globalAlpha = .25 + .2 * (k2 === 3 ? 1 : 0);
+            Art.txt(ctx, (c + k2) % 2 ? '01' : '10', x, y, { police: F_UI, gras: true, size: 10, fill: '#4DE1A0', lw: 0, s });
+          }
+        }
+        ctx.globalAlpha = 1;
+        /* écran géant où siège le chat hacker */
+        Art.rr(ctx, -50 * s, -108 * s, 110 * s, 74 * s, 6 * s, 'rgba(10,30,22,0.92)', '#4DE1A0', 2.4 * s);
+        const g2 = ctx.createLinearGradient(0, -108 * s, 0, -34 * s);
+        g2.addColorStop(0, 'rgba(77,225,160,0.16)'); g2.addColorStop(1, 'rgba(77,225,160,0)');
+        ctx.fillStyle = g2; ctx.fillRect(-44 * s, -104 * s, 98 * s, 66 * s);
+        /* le chat, casque sur les oreilles, face à ses 3 écrans */
+        ctx.fillStyle = '#0E1A12';
+        Art.ell(ctx, 0, -56 * s, 30 * s, 22 * s, '#12241A', '#4DE1A0', 2 * s);
+        Art.circ(ctx, 22 * s, -70 * s, 11 * s, '#12241A', '#4DE1A0', 1.8 * s);
+        /* oreilles coincées DANS le casque */
+        Art.poly(ctx, [[16 * s, -78 * s], [20 * s, -90 * s], [26 * s, -78 * s]], '#12241A', '#4DE1A0', 1.2 * s);
+        Art.eye(ctx, 24 * s, -71 * s, 2.4 * s, { vx: .3 });
+        /* patte sur le clavier : la frappe furieuse */
+        const ty = Math.sin(t * 16) * 2 * s;
+        Art.line(ctx, 20 * s, -50 * s, 44 * s, -44 * s + ty, '#12241A', 3.4 * s);
+        /* ligne d'accès : IL EST PARTOUT */
+        Art.txt(ctx, T('ACCESS GRANTED'), 0, -92 * s, { police: F_LOGO, size: 13, fill: '#4DE1A0', lw: 0, s });
+      },
+    ],
+    magique: [
+      /* GOBLINS AU CLAIR DE LUNE — bain de lune réglementaire */
+      (ctx, pal, s, t) => {
+        /* grande lune pastille + reflet sur l'eau (le bassin) */
+        Art.glow(ctx, -90 * s, -120 * s, 54 * s, '#E8DFFC', .5);
+        Art.circ(ctx, -90 * s, -120 * s, 26 * s, '#E8DFFC', null);
+        Art.ell(ctx, 10 * s, -6 * s, 64 * s, 10 * s, 'rgba(120,150,220,0.35)', pal.contour, 1.4 * s);
+        for (let i = 0; i < 3; i++) {
+          const rx = (10 + Math.sin(t * 1.6 + i * 2) * 22) * s;
+          ctx.strokeStyle = 'rgba(200,215,255,0.4)'; ctx.lineWidth = 1.4 * s;
+          ctx.beginPath(); ctx.moveTo(rx - 14 * s, -6 * s); ctx.lineTo(rx + 14 * s, -6 * s); ctx.stroke();
+        }
+        /* deux goblins sur des transats */
+        for (const [gx, ech] of [[-44, .8], [54, .7]]) {
+          ctx.save(); ctx.translate(gx * s, 0); ctx.scale(ech, ech);
+          /* transat */
+          Art.poly(ctx, [[-30, 0], [30, 0], [4, -30]], '#8A6A4A', pal.contour, 1.6 * s);
+          /* goblin : lune-bains sur le ventre */
+          ctx.fillStyle = '#7FAF5A';
+          Art.ell(ctx, 0, -34 * s, 17 * s, 13 * s, '#7FAF5A', pal.contour, 1.6 * s);
+          Art.circ(ctx, 12 * s, -44 * s, 8 * s, '#7FAF5A', pal.contour, 1.4 * s);
+          Art.poly(ctx, [[6 * s, -50 * s], [8 * s, -60 * s], [12 * s, -50 * s]], '#7FAF5A', pal.contour, 1 * s);
+          Art.eye(ctx, 13 * s, -45 * s, 1.8 * s, { vx: .3 });
+          /* du teint au lunaires : il lève son verre de lune */
+          Art.circ(ctx, -12 * s, -46 * s + Math.sin(t * 3) * 2 * s, 5 * s, '#E8DFFC', pal.contour, 1 * s);
+          ctx.restore();
+        }
+        /* le maître-nageur : un crocodile de garde, menton haut */
+        Art.ell(ctx, -100 * s, -18 * s, 34 * s, 12 * s, '#5E8C61', pal.contour, 1.8 * s);
+        Art.circ(ctx, -128 * s, -26 * s, 8 * s, '#5E8C61', pal.contour, 1.4 * s);
+        Art.eye(ctx, -129 * s, -27 * s, 1.8 * s, { vx: .2 });
+      },
+    ],
+  },
+
+  /* scènes nocturnes PARTAGÉES (toutes époques) — la livraison du petit
+     matin par chauves-souris et le convoi d'OVNIS (la nuit, ils sont
+     simplement PLUS NOMBREUX — c'est statistique) */
+  nuitPartage: [
+    /* LA LIVRAISON DE NUIT — chauves-souris commissionnées, colis garantis */
+    (ctx, pal, s, t) => {
+      for (let i = 0; i < 3; i++) {
+        const bx = (-90 + i * 66) * s;
+        const bat = Math.sin(t * 7 + i * 1.9) * 9 * s;
+        const y = -120 * s - i * 16 * s + bat;
+        /* chauve-souris porteuse : ailes écartées + colis sous le ventre */
+        ctx.save(); ctx.translate(bx, y);
+        ctx.fillStyle = '#3A2E58';
+        ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-30, -10 + Math.sin(t * 7 + i) * 4); ctx.lineTo(-8, 4); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(30, -10 - Math.sin(t * 7 + i) * 4); ctx.lineTo(8, 4); ctx.closePath(); ctx.fill();
+        Art.circ(ctx, 0, -6, 8 * s, '#3A2E58', pal.contour, 1.6 * s);
+        Art.eye(ctx, 2, -7, 1.8, { vx: .3 });
+        /* le colis ficelé */
+        Art.rr(ctx, -11, 6, 22, 16, 3, '#D9A05B', pal.contour, 1.4 * s);
+        ctx.strokeStyle = pal.contour; ctx.lineWidth = 1.2 * s;
+        ctx.beginPath(); ctx.moveTo(-11, 14); ctx.lineTo(11, 14); ctx.stroke();
+        /* la mini-lampe frontale du livreur (travail de nuit sérieux) */
+        Art.glow(ctx, 6, -2, 14, '#FFE14D', .5);
+        ctx.restore();
+      }
+      /* l'adresse : un panneau de gouttière louche */
+      Art.rr(ctx, 96 * s, -46 * s, 40 * s, 26 * s, 4 * s, '#6A4A2A', pal.contour, 1.6 * s);
+      Art.txt(ctx, T('COLIS'), 116 * s, -36 * s, { police: F_UI, gras: true, size: 10, fill: '#FFE9B8', lw: 0, s });
+      Art.txt(ctx, T('EXPRESS'), 116 * s, -26 * s, { police: F_UI, gras: true, size: 10, fill: '#FFE9B8', lw: 0, s });
+    },
+    /* LE CONVOI D'OVNIS — trois soucoupes en formation, la nuit c'est
+       l'heure de pointe du raptement */
+    (ctx, pal, s, t) => {
+      for (let i = 0; i < 3; i++) {
+        const ox = (-70 + i * 62) * s;
+        const oy = (-100 - (i % 2) * 26) * s + Math.sin(t * 2.2 + i) * 7 * s;
+        const ech = .8 - i * .12;
+        GagFig.ovni(ctx, ox, oy, ech * s, t + i, i === 1 ? 0 : 0);
+        /* faisceau du chef de convoi : un chapeau de gaucho à tester */
+        if (i === 1) {
+          const g = ctx.createLinearGradient(ox, oy + 12 * s, ox, oy + 66 * s);
+          g.addColorStop(0, 'rgba(155,255,210,0.45)'); g.addColorStop(1, 'rgba(155,255,210,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(ox - 10 * s, oy + 10 * s); ctx.lineTo(ox + 10 * s, oy + 10 * s);
+          ctx.lineTo(ox + 40 * s, oy + 66 * s); ctx.lineTo(ox - 40 * s, oy + 66 * s); ctx.closePath(); ctx.fill();
+          /* le suspect hissé : un chapeau de cow-boy, purement analytique */
+          Art.rr(ctx, ox - 22 * s, oy + 52 * s, 44 * s, 12 * s, 3 * s, '#8A6A4A', pal.contour, 1.4 * s);
+          Art.ell(ctx, ox, oy + 52 * s, 30 * s, 7 * s, '#8A6A4A', pal.contour, 1.4 * s);
+        }
+      }
+      /* panneau céleste : circulation organisée */
+      GagFig.panneau(ctx, 118 * s, -20 * s, s, T('TURBULENCES'), pal);
+    },
+  ],
 };
 
 /* ---------- assemblage + placement ---------- */
@@ -796,18 +1174,45 @@ Object.assign(GAGS, {
 
   _nuit(J) { return 1 - .45 * (J.nuit || 0); },
 
+  /* v1.11 — GAGS NOCTURNES : la liste effective par rang. La nuit tombée
+     (nuit > 0,5), les scènes DE JOUR disparaissent au profit des scènes
+     nocturnes : l'alternance A/B croise la scène d'époque et une scène
+     partagée (livraison de nuit, convoi d'OVNIS…). */
+  _liste(rang, J) {
+    const id = J.era && J.era.id;
+    const nuitEra = (GAGS.nuit && GAGS.nuit[id]) || [];
+    const partage = (GAGS.nuitPartage || []);
+    const nocturne = (J.nuit || 0) > .5;
+    if (nocturne) {
+      /* la scène partagée ne se répète que s'il n'y a pas de scène d'époque */
+      const choix = ((Math.abs(rang) >> 1) % 2 + 2) % 2;
+      const peintre = choix === 0
+        ? nuitEra[0]
+        : partage[Math.abs(rang) % partage.length];
+      return peintre || nuitEra[0] || partage[0] || null;
+    }
+    const liste = GAGS[id];
+    return liste ? liste[((rang % 2) + 2) % 2] : null;
+  },
+
+  /* intensité d'un gag nocturne : peinte POUR la nuit, pas assombrie en
+     plus (le voile nocturne du monde s'en charge) */
+  _alpha(J) {
+    return (J.nuit || 0) > .5 ? .95 : GAGS._nuit(J);
+  },
+
   /* ---------- 2D : posées entre la couche « loin » et la brume ---------- */
   dessine2D(ctx, J) {
     if (!GAGS._actif(J)) return;
     GAGS._dbg2d = (GAGS._dbg2d || 0) + 1;   /* sonde de test */
+    if ((J.nuit || 0) > .5) GAGS._dbgNuit2d = (GAGS._dbgNuit2d || 0) + 1;   /* v1.11 : sonde nocturne */
     const s = J.s;
     const parallax = .2;                 /* à peine plus vite que le fond */
     const perio = 1600 * s;              /* une scène environ tous les écrans 1/2 */
-    const liste = GAGS[J.era.id];
     const sw = J.scrollX * parallax;
     const base = Math.floor(sw / perio);
     const y = J.gy - 236 * s;            /* ligne de sol des gags (au-dessus des collines) */
-    const alpha = GAGS._nuit(J);
+    const alpha = GAGS._alpha(J);
     /* transition d'époque : l'ancienne s'efface pendant que la nouvelle fond */
     let ancienne = null, k = 1;
     if (J.trans && J.trans.eraIdx !== J.eraIdx && GAGS[ERAS[J.trans.eraIdx] && ERAS[J.trans.eraIdx].id]) {
@@ -822,7 +1227,9 @@ Object.assign(GAGS, {
       ctx.globalAlpha = alpha * .96;
       ctx.translate(x, y);
       try {
-        const peintre = liste[choix];
+        /* v1.11 : la scène du rang — jour, OU scène NOCTURNE si la nuit est
+           tombée (la nuit, ce ne sont juste plus les mêmes voisins) */
+        const peintre = GAGS._liste(i, J) || (GAGS[J.era.id] || [])[choix];
         if (peintre) peintre(ctx, J.pal, s, J.t);
         if (ancienne && ancienne[choix] && k < 1) {
           ctx.globalAlpha = alpha * (1 - k) * .96;
@@ -839,9 +1246,9 @@ Object.assign(GAGS, {
     const J = Jeu;
     if (!GAGS._actif(J)) return;
     GAGS._dbg3d = (GAGS._dbg3d || 0) + 1;   /* sonde de test */
+    if ((J.nuit || 0) > .5) GAGS._dbgNuit3d = (GAGS._dbgNuit3d || 0) + 1;   /* v1.11 : sonde nocturne */
     if (J.trans) return;   /* pendant la transition d'époque, on laisse le fondu seul */
-    const liste = GAGS[J.era.id];
-    const alpha = GAGS._nuit(J);
+    const alpha = GAGS._alpha(J);
     const KD = 1100;                     /* une scène tous les 1100 u de profondeur */
     const u = m3d.u;
     const k0 = Math.floor((u - 400) / KD), k1 = k0 + Math.ceil((m3d.FOG_D - 400) / KD);
@@ -852,8 +1259,7 @@ Object.assign(GAGS, {
       if (fogA <= .03) continue;
       /* côté alterné + scène alternée, déterminés par le rang k */
       const cote = (k & 1) ? 1 : -1;
-      const choix = ((Math.abs(k) >> 1) % 2 + 2) % 2;
-      const peintre = liste[choix];
+      const peintre = GAGS._liste(k, J) || (GAGS[J.era.id] || [])[((Math.abs(k) >> 1) % 2 + 2) % 2];
       if (!peintre) continue;
       const off = m3d.TRACK_HW + 26 + 300 + (Math.abs(k * 7919) % 260);   /* empreinte hors piste */
       const p = m3d.proj(cote * off, 0, d);

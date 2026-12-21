@@ -32,6 +32,10 @@ with sync_playwright() as p:
     page.wait_for_function("Jeu.mortT >= 0.9", timeout=5000)
 
     # 3) ESPACE court sur l'écran de mort => rejouer() => doit rester en 3D
+    #    v1.11 : le 1er tap court PASSE la mini-parade de défaite (skippable),
+    #    le 2e tap relance la partie (comportement inchangé depuis).
+    presse_espace_court(page)
+    page.wait_for_timeout(300)
     presse_espace_court(page)
     page.wait_for_timeout(300)
     rej = page.evaluate("({etat: Jeu.etat, mode3d: Jeu.mode3d, camX: M3D.camX, infini: Jeu.infini, niveau: Jeu.niveau})")

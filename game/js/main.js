@@ -113,20 +113,25 @@
       const cv = canvas, W = cv.width, H = cv.height;
       const ctx = cv.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const pw = Math.max(2, Math.round(W / 3)), ph = Math.max(2, Math.round(H / 3));
+      const pw = Math.max(2, Math.round(W / 4)), ph = Math.max(2, Math.round(H / 4));
       const p = canvasPost(pw, ph), pc = p.getContext('2d');
-      pc.imageSmoothingEnabled = true;
-      pc.clearRect(0, 0, pw, ph);
-      pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
-      try {
-        const im = pc.getImageData(0, 0, pw, ph), d = im.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;   // luminance
-          const v = Math.round(l / 85) * 85;                        // 3 niveaux nets
-          d[i] = d[i + 1] = d[i + 2] = v;
-        }
-        pc.putImageData(im, 0, 0);
-      } catch (e) { }
+      /* recompute 1 frame sur 2 (comme le bloom photo) : la demi-cadence
+         suffit à un rendu de type 2014 et divise le coût pixel par deux */
+      demiCadence++;
+      if (demiCadence & 1) {
+        pc.imageSmoothingEnabled = true;
+        pc.clearRect(0, 0, pw, ph);
+        pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
+        try {
+          const im = pc.getImageData(0, 0, pw, ph), d = im.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;   // luminance
+            const v = Math.round(l / 85) * 85;                        // 3 niveaux nets
+            d[i] = d[i + 1] = d[i + 2] = v;
+          }
+          pc.putImageData(im, 0, 0);
+        } catch (e) { }
+      }
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(p, 0, 0, pw, ph, 0, 0, W, H);
       ctx.imageSmoothingEnabled = true;

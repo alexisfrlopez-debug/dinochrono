@@ -2,19 +2,19 @@ Processing script file: "installateur.nsi" (UTF8)
 
 Processed 1 file, writing output (x86-unicode):
 
-Output: "/home/z/my-project/dinochrono-repo/build/Dinochrono-Installateur.exe"
-Install: 5 pages (320 bytes), 1 section (1 required) (4120 bytes), 908 instructions (25424 bytes), 725 strings (37210 bytes), 1 language table (322 bytes).
+Output: "Dinochrono-Installateur.exe"
+Install: 5 pages (320 bytes), 1 section (1 required) (4120 bytes), 909 instructions (25452 bytes), 726 strings (37224 bytes), 1 language table (322 bytes).
 Uninstall: 3 pages (256 bytes), 1 section (4120 bytes), 168 instructions (4704 bytes), 137 strings (4824 bytes), 1 language table (266 bytes).
-Datablock optimizer saved 71143 KiB (~28.9%).
+Datablock optimizer saved 71143 KiB (~12.4%).
 
 Using lzma (compress whole) compression.
 
 EXE header size:              180736 / 121344 bytes
-Install code:                          (65812 bytes)
-Install data:                          (178484040 bytes)
+Install code:                          (65854 bytes)
+Install data:                          (511527244 bytes)
 Uninstall code+data:                   (142117 bytes)
-Compressed data:            61915325 / 178691969 bytes
-CRC (0xBAC90A21):                  4 / 4 bytes
+Compressed data:           162042275 / 511735215 bytes
+CRC (0x96BA37A5):                  4 / 4 bytes
 
-Total size:                 62096065 / 178813317 bytes (34.7%)
+Total size:                162223015 / 511856563 bytes (31.6%)
 INSTALLATEUR_EXIT=0

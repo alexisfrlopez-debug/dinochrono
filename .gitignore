@@ -24,3 +24,17 @@ build/*.exe
 build/*.git
 build/app_nw
 tools/nsis
+
+# Bruit du bac à sable racine (correctif 22/12/2026)
+.env
+db/
+photos_src/
+photos_cc0/
+dinochrono/
+dinochrono-repo/
+work/
+tool-results/
+build/*.log.tmp
+build/compilation-terminee.flag
+build/upload-*.log
+build/release-*.log

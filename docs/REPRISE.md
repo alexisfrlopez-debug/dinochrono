@@ -1,6 +1,36 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 21/12/2026 — v1.9.0 : MODE DÉLIRE GRAPHIQUE (course cartoon + PALETTES qui font tourner les 6 styles) + BONUS 3D COMPLETS (ailes + licorne enfin en course 3D, vol au battement d'ESPACE) + TRANSITIONS PROGRESSIVES entre tableaux en course infinie (2D et 3D).**
+**Dernière mise à jour : 22/12/2026 — correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (nw.dll perdue entre v1.6.2 et v1.7.0 → exes v1.7-v1.9 non démarrables, remplacés partout par des exes complets ~155 Mo). Voir « Correctif v1.9.0 » ci-dessous. v1.9.0 : MODE DÉLIRE GRAPHIQUE (course cartoon + PALETTES qui font tourner les 6 styles) + BONUS 3D COMPLETS (ailes + licorne enfin en course 3D, vol au battement d'ESPACE) + TRANSITIONS PROGRESSIVES entre tableaux en course infinie (2D et 3D).**
+
+## ✅ Correctif v1.9.0 du 22/12/2026 — exes v1.7→v1.9 sans runtime (nw.dll perdue)
+**Problème** : les Installateur/Portable **v1.7.0, v1.8.0 et v1.9.0 ne
+faisaient que 56-62 Mo** (les v1.6.x faisaient ~152 Mo) et **ne pouvaient
+pas démarrer sous Windows** (« nw.dll introuvable ») : `build/app_nw` avait
+perdu **nw.dll — 333 043 200 octets (317,6 Mo), le cœur Chromium/Node de
+NW.js v0.122.0** — seul fichier manquant sur les 476 de la distribution
+officielle (tout le reste était conforme octet pour octet, vérifié par
+listing à distance du zip nwjs-v0.122.0-win-x64.zip : 552 Mo décompressés
+dont nw.dll = 317,6 Mo ; dépendance binaire prouvée : node.dll importe
+nw.dll ; journaux NSIS : 508 Mo de données installées en v1.6.1 contre
+178 Mo en v1.9). La perte remonte au recyclage du bac à sable entre la
+build v1.6.2 (21/12 00:39) et la build v1.7.0 (21/12 11:00) —
+l'extraction du runtime était incomplète et NSIS embarque aveuglément ce
+qui reste dans app_nw ; la chute de taille (150→59 Mo) était le seul
+symptôme visible côté livraison.
+**Correctif** : (1) nw.dll restaurée depuis le zip officiel (CRC vérifié
+par unzip) dans `build/app_nw` ; (2) contenu jeu ré-assemblé en **v1.9.0**
+(js, index.html, package.json, fonts, photos CC0, icône — le réagencement
+du bac à sable avait laissé des reliques v1.5.3/v1.6 : NSI « 1.5.3 »,
+LICENSE/README/docs absents, doublon nw.exe, photos dino.png/dino_dos.png
+v1.6 — tout nettoyé) ; (3) recompilation complète des 2 exes en
+arrière-plan (`scripts/recompiler_exes_v190corrige.sh`, journaux
+`build/nsis-*.log`) → **exes ~155 Mo** ; (4) exes remplacés dans
+`download/`, dossier Drive « Livrables v1.9.0 », et **release GitHub
+v1.9.0** (assets remplacés + empreintes SHA-256 corrigées + note de
+correctif dans le corps de la release) ; (5) `download/.sync-etat.json`
+mis à jour. **RÈGLE AJOUTÉE : avant toute publication d'exe, vérifier
+`ls -la build/app_nw/nw.dll` (333 043 200 octets) ET que l'installateur
+pèse > 140 Mo — sinon le runtime est incomplet.**
 
 ## ✅ v1.9.0 livrée (21/12/2026)
 **Trois demandes client livrées** — (1) *DÉLIRE GRAPHIQUE* : nouveau mode du
@@ -405,11 +435,17 @@ https://github.com/alexisfrlopez-debug/dinochrono.git`.
 
 ### Bac à sable (/home/z/my-project/)
 ```
-dinochrono-repo/   ← LE dépôt git propre (source de vérité, poussé sur GitHub)
-game/              ← code du jeu (copie de travail, identique au dépôt)
-build/             ← scripts de packaging + exes compilés (régénérables)
-scripts/           ← tests (shot.py, perf.py, test_*.py) + outils Drive (drive_*.py)
-  (dans le dépôt : scripts/sync_remotes.sh = LA synchronisation systématique)
+(Le 21/12 18:59, le bac à sable a été réagencé : tout vit désormais à la
+RACINE — dinochrono-repo/ est vide et le .git de la racine EST le dépôt du
+projet (historique complet + étiquettes v1.0→v1.9). Correctif du 22/12 :
+racine remise en état canonique v1.9.0 + commit du correctif.)
+game/              ← code du jeu (v1.9.0)
+build/             ← scripts de packaging + app_nw (runtime NW.js COMPLET
+                      avec nw.dll 333 043 200 octets — à vérifier avant tout
+                      build) + exes compilés (régénérables)
+scripts/           ← tests (shot.py, perf.py, test_*.py) + outils Drive
+                      (drive_*.py) + sync_remotes.sh (LA synchro systématique)
+docs/              ← REPRISE.md + TACHES-v1.x.md
 tools/             ← NSIS extrait (régénérable) + makensis.sh
 download/          ← livrables (2 exe + LISEZMOI + zip source + bundle miroir)
 upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)

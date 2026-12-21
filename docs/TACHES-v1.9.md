@@ -80,3 +80,23 @@ release GitHub **v1.9.0** + empreintes SHA-256
 (`scripts/publier_release_v190.py`) ; dossier Drive
 « Dinochrono - Livrables v1.9.0 » ; zip source v1.9.0 + bundle miroir ;
 LISEZMOI/README (FR+EN)/REPRISE/TACHES à jour ; `sync_remotes.sh` v1.9.0.
+
+## Correctif du 22/12/2026 — runtime incomplet (nw.dll perdue)
+- **Constat client** : « pourquoi l'installeur ne fait que 59 Mo alors que
+  ceux de la v1.6 faisaient 150 Mo ? » — Diagnostic : `build/app_nw` avait
+  perdu **nw.dll (333 043 200 octets, 317,6 Mo — le cœur Chromium/Node de
+  NW.js v0.122.0)** entre la build v1.6.2 (21/12 00:39) et la build v1.7.0
+  (21/12 11:00, recyclage du bac à sable) : c'est le SEUL fichier absent
+  sur 476 de la distribution officielle (552 Mo décompressés) ; les exes
+  v1.7.0/v1.8.0/v1.9.0 (56-62 Mo) embarquaient un runtime amputé →
+  impossible de démarrer sous Windows (« nw.dll introuvable »).
+  Preuves : journal NSIS v1.6.1 (508 Mo de données installées) vs v1.9
+  (178 Mo) ; listing distant du zip officiel ; node.dll importe nw.dll.
+- **Correctif** : nw.dll restaurée (CRC unzip) + contenu jeu ré-assemblé
+  en v1.9.0 + NSI/package/licence/LISEZMOI/LICENSE/README/docs v1.9.0
+  restaurés à la racine du bac à sable + recompilation en arrière-plan
+  (`scripts/recompiler_exes_v190corrige.sh`) ; exes remplacés sur Drive
+  (Livrables v1.9.0) et dans la release GitHub v1.9.0 (empreintes SHA-256
+  corrigées + note de correctif) ; `.sync-etat.json` à jour.
+- **Règle ajoutée** : avant de publier un exe, vérifier
+  `build/app_nw/nw.dll` (333 043 200 octets) ET un installateur > 140 Mo.

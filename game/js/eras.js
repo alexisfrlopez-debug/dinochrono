@@ -414,6 +414,46 @@ const ERAS = [
     musique: { bpm: 110, root: 41, gamme: [0, 2, 4, 7, 9, 12, 14, 16], onde: 'sine', basse: [0, null, null, null, 2, null, null, null, 4, null, null, null, 2, null, null, null], lead: [0, null, 2, null, 4, null, 2, null, 5, null, 4, null, 2, null, 0, null] },
     dist: 4920,
   },
+  {
+    /* v1.7 — JEU ORIGINAL : le grand classique « offline » de 2014.
+       Ère à part (index 10) :hors grille des tableaux, vitesse à
+       accélération progressive, nuit alternée toutes les 700 points,
+       rendu monochrome pixelisé (passe dédiée dans main.js). */
+    id: 'original', nom: 'JEU ORIGINAL', nomCourt: 'ORIGINAL', titre: 'Le Désert de 2014', sous: 'comme dans le navigateur, sans connexion',
+    pal: {
+      ciel: ['#F7F7F7', '#F7F7F7'], soleil: '#FFFFFF',
+      loin1: '#E3E3E3', loin2: '#D6D6D6',
+      mi1: '#C9C9C9', mi2: '#BFBFBF', brume: '#F0F0F0',
+      sol: '#F7F7F7', sol2: '#EDEDED', tache: '#E0E0E0', contour: '#535353', accent: '#535353',
+    },
+    palNuit: {
+      ciel: ['#161616', '#161616'], soleil: '#2A2A2A',
+      loin1: '#2A2A2A', loin2: '#333333',
+      mi1: '#3D3D3D', mi2: '#474747', brume: '#222222',
+      sol: '#161616', sol2: '#1D1D1D', tache: '#282828', contour: '#E8E8E8', accent: '#E8E8E8',
+    },
+    deco: {},
+    obstacles: [
+      { k: 'cactus1', w: 26, h: 44, p: 5, nom: 'Petit cactus', blague: 'Le classique absolu.' },
+      { k: 'cactus1', w: 38, h: 62, p: 4, nom: 'Cactus', blague: 'Le pique-nique se termine mal.' },
+      { k: 'cactus2', w: 46, h: 92, p: 3, nom: 'Grand cactus', blague: 'Sa réputation précède sa hauteur.' },
+      { k: 'rocher', w: 52, h: 34, p: 2, nom: 'Rocher', blague: 'Là depuis la version zéro.' },
+    ],
+    airs: [
+      { k: 'ptero', w: 88, h: 40, p: 3, alt: 'bas', nom: 'Ptérodactyle', blague: 'Basse altitude : saute !' },
+      { k: 'ptero', w: 88, h: 40, p: 3, alt: 'haut', nom: 'Ptérodactyle', blague: 'Vole haut : passe dessous.' },
+    ],
+    obstaclesNuit: [],
+    airsNuit: [],
+    anachros: [],
+    morts: [
+      'GAME OVER. Le désert ne connaissait pas la pitié.',
+      'Pas de Wi-Fi, pas de pitié.',
+      'Ce cactus gagnait déjà en 2014.',
+    ],
+    musique: null,
+    dist: Infinity,
+  },
 ];
 
 function ER(i) { return ERAS[U.clamp(i, 0, ERAS.length - 1)]; }

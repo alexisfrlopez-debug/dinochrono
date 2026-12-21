@@ -106,7 +106,7 @@ with sync_playwright() as p:
     st = page.evaluate("Jeu.etat = 'options'; UI.entrer('options'); UI.nbItems()")
     check('OPTIONS compte 11 entrées (ACCÉLÉRATION + LANGUE — v1.7)', st == 11, st)
     r0 = page.evaluate('Save.data.opts.res')
-    page.evaluate('UI.focus = 4; UI.valider()')
+    page.evaluate('UI.focus = 5; UI.valider()')  # v1.7 : RÉSOLUTION passe à l'index 5 (ACCÉLÉRATION en 1)
     page.wait_for_timeout(300)
     r1 = page.evaluate('Save.data.opts.res')
     check('valider RÉSOLUTION change la valeur (AUTO→1080p)', r0 == 0 and r1 == 1, f'{r0}→{r1}')
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     page.goto(f'{BASE}?etat=menu')
     page.wait_for_timeout(1200)
     n = page.evaluate("Jeu.etat='menu'; UI.nbItems()")
-    check('menu à 8 entrées', n == 8, n)
+    check('menu à 9 entrées (+ JEU ORIGINAL — v1.7)', n == 9, n)
     q = page.evaluate("typeof quitterJeu === 'function'")
     check('fonction quitterJeu définie', q)
     # COURSE 3D depuis le menu : focus 1 + valider → partie en mode3d

@@ -685,6 +685,58 @@ const DessinsObstaclesB = {
   },
 };
 
+/* ---------- 11. JEU ORIGINAL (v1.7) — désert monochrome de 2014 ---------- */
+PeintresEpoques.original = {
+  loin(ctx, pal, s) {
+    // dômes lointains, silhouettes pâles
+    ctx.fillStyle = pal.loin2;
+    ctx.beginPath(); ctx.moveTo(0, 440 * s);
+    ctx.quadraticCurveTo(260 * s, 360 * s, 520 * s, 408 * s);
+    ctx.quadraticCurveTo(820 * s, 448 * s, 1180 * s, 372 * s);
+    ctx.quadraticCurveTo(1560 * s, 316 * s, 1900 * s, 396 * s);
+    ctx.quadraticCurveTo(2160 * s, 440 * s, 2400 * s, 386 * s);
+    ctx.lineTo(2400 * s, 440 * s); ctx.closePath(); ctx.fill();
+    // petites mesas plates
+    ctx.fillStyle = pal.loin1;
+    for (const [x, w, h] of [[300, 130, 46], [1120, 180, 58], [1980, 120, 40]]) {
+      ctx.fillRect(x * s, (440 - h) * s, w * s, h * s);
+    }
+  },
+  mi(ctx, pal, s) {
+    // cactus géants lointains (silhouettes grises, dessinés à la main)
+    const cactus = (x, h, ech) => {
+      const w = 14 * s * ech;
+      ctx.fillStyle = pal.mi1;
+      ctx.fillRect(x - w / 2, 368 * s - h * s, w, h * s);
+      ctx.fillRect(x - w * 2.1, 368 * s - h * .62 * s, w * .75, h * .34 * s);
+      ctx.fillRect(x + w * 1.35, 368 * s - h * .55 * s, w * .75, h * .3 * s);
+    };
+    cactus(420 * s, 64, 1); cactus(980 * s, 46, .8); cactus(1560 * s, 72, 1.1); cactus(2100 * s, 40, .7);
+    // rochers roulés
+    ctx.fillStyle = pal.mi2;
+    for (const [x, r] of [[240, 8], [760, 6], [1360, 9], [1880, 7], [2280, 6]]) {
+      ctx.beginPath(); ctx.arc(x * s, 366 * s, r * s, Math.PI, 0); ctx.fill();
+    }
+  },
+  sol(ctx, pal, s) {
+    // ligne d'horizon nette (le trait du sol du classique)
+    ctx.fillStyle = pal.contour;
+    ctx.fillRect(0, 0, 760 * s, 2.6 * s);
+    // cailloux espacés + bosses discrètes
+    ctx.fillStyle = pal.tache;
+    for (let i = 0; i < 16; i++) {
+      const x = (i * 127 + 43) % 760;
+      const y = 8 + ((i * 53) % 40);
+      const r = 2 + (i % 3);
+      ctx.beginPath(); ctx.arc(x * s, y * s, r * s, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = pal.contour; ctx.lineWidth = 2 * s; ctx.globalAlpha = .45;
+    ctx.beginPath(); ctx.moveTo(0, 3 * s);
+    for (let x = 0; x <= 760; x += 40) ctx.lineTo(x * s, (5 + ((x / 40) % 3)) * s);
+    ctx.stroke(); ctx.globalAlpha = 1;
+  },
+};
+
 /* ---------- Assemblage : fabrique de couches + table de dessins ---------- */
 const EraArt = {
   tuile(w, h, fn) {

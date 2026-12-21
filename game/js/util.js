@@ -116,6 +116,7 @@ const Save = {
       aventureFinie: false,
       best: {},
       infiniRecord: 0,
+      originalRecord: 0,
       pieces: 0,
       pouvoirs: { ailes: 0, feu: 0, cornes: 0, licorne: 0, sablier: 0 },
       succes: {},

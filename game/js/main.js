@@ -106,6 +106,32 @@
      rester fluide même sur de petites machines). */
   function postTraitement() {
     const st = (Save.data && Save.data.opts && Save.data.opts.style) | 0;
+    /* v1.7 — JEU ORIGINAL : LA passe du classique — pixelisation tiers +
+       conversion en niveaux de gris + posterisation franche, agrandissement
+       net. Prioritaire sur le style : l'original n'a ni couleur ni filtre. */
+    if (Jeu.original) {
+      const cv = canvas, W = cv.width, H = cv.height;
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const pw = Math.max(2, Math.round(W / 3)), ph = Math.max(2, Math.round(H / 3));
+      const p = canvasPost(pw, ph), pc = p.getContext('2d');
+      pc.imageSmoothingEnabled = true;
+      pc.clearRect(0, 0, pw, ph);
+      pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
+      try {
+        const im = pc.getImageData(0, 0, pw, ph), d = im.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;   // luminance
+          const v = Math.round(l / 85) * 85;                        // 3 niveaux nets
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        pc.putImageData(im, 0, 0);
+      } catch (e) { }
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(p, 0, 0, pw, ph, 0, 0, W, H);
+      ctx.imageSmoothingEnabled = true;
+      return;
+    }
     if (!st) return;                                   // 0 = cartoon, rien à faire
     const cv = canvas, W = cv.width, H = cv.height;
     const ctx = cv.getContext('2d');

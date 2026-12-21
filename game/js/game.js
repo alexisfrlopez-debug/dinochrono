@@ -31,7 +31,7 @@ function teinterPeau(peau, fn) {
 const Jeu = {
   canvas: null, ctx: null,
   W: 0, H: 0, s: 1, gy: 0, t: 0,
-  mode3d: false,
+  mode3d: false, original: false,
 
   etat: 'titre',
   eraIdx: 0, era: null, pal: null, couche: null,
@@ -64,7 +64,7 @@ const Jeu = {
     this.dino.y = this.gy;
     if (DBG.etat) {
       this.etat = DBG.etat === 'joue' ? 'intro' : DBG.etat;
-      if (DBG.etat === 'joue') this.demarrer(DBG.era !== undefined ? DBG.era + 1 : 1, DBG.dist, DBG.mode3d);
+      if (DBG.etat === 'joue') this.demarrer(DBG.original ? 'original' : (DBG.era !== undefined ? DBG.era + 1 : 1), DBG.dist, DBG.mode3d);
       if (DBG.pouvoir) { setTimeout(() => { this.donnerPouvoir(DBG.pouvoir); }, 800); }
     }
   },
@@ -120,6 +120,17 @@ const Jeu = {
   /* Facteur nuit 0→1 : transitions GRADUELLES (crépuscule puis aube). */
   facteurNuit() {
     if (DBG.nuit !== undefined) return U.clamp(DBG.nuit, 0, 1);
+    /* v1.7 JEU ORIGINAL : alternance jour/nuit toutes les 700 points —
+       le grand classique inverse les couleurs (bascule rapide ~35 pts). */
+    if (this.original) {
+      const seg = Math.floor(this.pts / 700);
+      const k = (this.pts - seg * 700) / 35;
+      let n;
+      if (seg % 2 === 1) n = U.clamp(k, 0, 1);
+      else n = U.clamp(1 - k, 0, 1);
+      if (this.pts < 35) n = 0;
+      return n;
+    }
     const c = cycleOpt();
     if (c === CYCLES[1]) return 0;
     if (c === CYCLES[2]) return 1;
@@ -135,6 +146,14 @@ const Jeu = {
 
   /* Palette nue = palette jour + fondu nuit uniquement (pas de style). */
   paletteNue(n) {
+    /* v1.7 JEU ORIGINAL : inversion jour↔nuit nette, les deux palettes
+       étant prêtes (le fondu court de facteurNuit fait la transition). */
+    if (this.era && this.era.id === 'original' && this.era.palNuit) {
+      const p = {};
+      const nuit = n > .5 ? this.era.palNuit : this.era.pal;
+      for (const cle in this.era.pal) p[cle] = nuit[cle];
+      return p;
+    }
     const src = this.palJour || (this.era && this.era.pal);
     if (!src) return null;
     const p = {};
@@ -232,11 +251,16 @@ const Jeu = {
 
   /* ---------- Lancement ---------- */
   demarrer(niv, distDepart, mode3d) {
+    /* v1.7 — JEU ORIGINAL : le classique monochrome de 2014 (2D uniquement,
+       vitesse progressive, nuit alternée toutes les 700 points, sans
+       items ni étiquettes — la passe de rendu dédiée est dans main.js). */
+    this.original = (niv === 'original');
+    if (this.original) mode3d = false;
     this.mode3d = !!mode3d;
     if (this.mode3d && typeof M3D !== 'undefined') M3D.reset();
     this.infini = niv === 'infini';
-    this.niveau = this.infini ? 0 : U.clamp(niv, 1, 10);
-    this.setEre(this.infini ? 0 : this.niveau - 1);
+    this.niveau = (this.infini || this.original) ? 0 : U.clamp(niv, 1, 10);
+    this.setEre(this.original ? 10 : (this.infini ? 0 : this.niveau - 1));
     const d = this.dino;
     d.y = this.gy; d.vy = 0; d.auSol = true; d.mort = false; d.vol = false; d.maintien = 0; d.sq = 0;
     d.zw = 0; d.alt = 0;
@@ -250,18 +274,20 @@ const Jeu = {
        toujours) ; course infinie : en fin de matinée du cycle resserré
        (64 s), pour que le crépuscule tombe vite (≈ 8-15 s) même sur un run
        court. */
-    this.cycleT = this.infini ? U.rand(5, 12) : U.rand(4, 10);
+    this.cycleT = this.original ? 2 : (this.infini ? U.rand(5, 12) : U.rand(4, 10));
     this.aVuNuit = false;
     this.nuit = this.facteurNuit();
     this.calculerPalette(true);
-    this.cible = this.infini ? Infinity : this.era.dist;
-    this.recordPts = this.infini ? (Save.data.infiniRecord || 0) : ((Save.data.best[this.niveau] || {}).pts || 0);
+    this.cible = (this.infini || this.original) ? Infinity : this.era.dist;
+    this.recordPts = this.original ? (Save.data.originalRecord || 0)
+      : this.infini ? (Save.data.infiniRecord || 0) : ((Save.data.best[this.niveau] || {}).pts || 0);
     this.prochObst = 1.7; this.prochItem = U.rand(2.5, 5); this.prochainFeu = 0;
-    this.anachroQueue = this.infini
+    this.anachroQueue = this.original ? [] : (this.infini
       ? [500, 1150, 1800, 2450]
-      : [this.cible * .18, this.cible * .5, this.cible * .8];
+      : [this.cible * .18, this.cible * .5, this.cible * .8]);
     this.etat = 'intro'; this.introT = 0;
-    Au.musique(this.eraIdx);
+    if (this.original) Au.musiqueStop();
+    else Au.musique(this.eraIdx);
     if (DBG.vitesse) Save.data.opts.vitesse = U.clamp(DBG.vitesse, .5, 1.5);
     if (DBG.difficulte !== undefined) Save.data.opts.difficulte = U.clamp(DBG.difficulte, 0, 3);
     if (DBG.accel !== undefined) Save.data.opts.accel = !!DBG.accel;
@@ -392,7 +418,13 @@ const Jeu = {
   vitesseCourante() {
     const o = Save.data.opts;
     let base, rampe;
-    if (this.infini) {
+    if (this.original) {
+      /* v1.7 JEU ORIGINAL : accélération progressive fidèle — la vitesse
+         grimpe sans arrêt puis se plafonne (l'équivalent du 6 → 13
+         du classique, en unités Dinochrono). */
+      base = 340 + 320 * U.clamp(this.dist / 2600, 0, 1);
+      rampe = 1;
+    } else if (this.infini) {
       /* v1.7 : ACCÉLÉRATION PROGRESSIVE — en course infinie, la croissance
          de la vitesse peut monter jusqu'à ×1,49 de la vitesse de départ. */
       base = 430 + Math.min(this.dist / 60, 140) * (o.accel ? 1.5 : 1);
@@ -407,7 +439,7 @@ const Jeu = {
     let v = base * rampe * o.vitesse;
     if (this.pouvoir && this.pouvoir.type === 'sablier') v *= 0.55;
     /* facteur d'accélération live (HUD) : vitesse actuelle / vitesse de départ */
-    this.vRef = base * (this.infini ? 1 : 0.78) * o.vitesse;
+    this.vRef = base * (this.original || this.infini ? 1 : 0.78) * o.vitesse;
     this.vFact = v / this.vRef;
     return v * this.s;
   },
@@ -581,6 +613,9 @@ const Jeu = {
   },
 
   ambiance(dt) {
+    /* JEU ORIGINAL : ciel parfaitement nu — aucune particule d'ambiance
+       (le classique est épuré ; la poussière d'atterrissage reste). */
+    if (this.era && this.era.id === 'original') return;
     this.prochainAmb -= dt;
     if (this.prochainAmb > 0) return;
     this.prochainAmb = 0.22;
@@ -611,20 +646,22 @@ const Jeu = {
   apparitions(dt) {
     // obstacles
     this.prochObst -= dt;
-    if (this.prochObst <= 0 && (this.infini || !this.portail)) {
+    if (this.prochObst <= 0 && (this.infini || this.original || !this.portail)) {
       if (this.mode3d && typeof M3D !== 'undefined') M3D.spawnObstacle();
       else this.spawnObstacle();
-      const diff = this.infini ? Math.min(this.dist / 4000, 1) : this.niveau / 10;
+      const diff = (this.infini || this.original) ? Math.min(this.dist / 4000, 1) : this.niveau / 10;
       // la difficulté choisie dilate ou resserre l'espacement entre les obstacles
       const base = (U.rand(0.62, 1.25) - diff * 0.28) * difficulte().mult;
       this.prochObst = Math.max(0.48, base / Math.sqrt(Save.data.opts.vitesse));
     }
-    // items
-    this.prochItem -= dt;
-    if (this.prochItem <= 0) {
-      this.prochItem = U.rand(4.5, 9);
-      if (this.mode3d && typeof M3D !== 'undefined') M3D.spawnItem();
-      else this.spawnItem();
+    // items (pas d'items en JEU ORIGINAL — l'original n'en avait pas)
+    if (!this.original) {
+      this.prochItem -= dt;
+      if (this.prochItem <= 0) {
+        this.prochItem = U.rand(4.5, 9);
+        if (this.mode3d && typeof M3D !== 'undefined') M3D.spawnItem();
+        else this.spawnItem();
+      }
     }
   },
 
@@ -657,7 +694,7 @@ const Jeu = {
       phase: Math.random() * 6, briser: false,
     };
     this.obstacles.push(o);
-    if (!this.vus[def.k + (alt || '')]) {
+    if (!this.original && !this.vus[def.k + (alt || '')]) {
       this.vus[def.k + (alt || '')] = true;
       if (alt === 'haut') this.etiquettes.add(o, def.nom, T('Ne saute pas : passe dessous !'));
       else this.etiquettes.add(o, def.nom, def.blague);
@@ -724,7 +761,9 @@ const Jeu = {
     this.ligneMort = U.choice(this.era.morts);
     this.causeMort = o && o.def ? o.def.nom : '';
     // record
-    if (this.infini) {
+    if (this.original) {
+      if (this.pts > (Save.data.originalRecord || 0)) Save.data.originalRecord = this.pts;
+    } else if (this.infini) {
       if (this.dist > (Save.data.infiniRecord || 0)) Save.data.infiniRecord = Math.floor(this.dist);
     } else {
       const b = Save.data.best[this.niveau] || {};
@@ -808,8 +847,9 @@ const Jeu = {
     StylesArt.ciel(ctx, W, gy + 4, s, this.pal, st);
     // étoiles scintillantes (apparaissent avec la nuit) — sauf époques
     // nocturnes ; v1.6.1 PHOTO ANIMÉ : dessinées sur le CALQUE NET
-    // (renduTextes) sinon la posterisation 1/3 les effaçait
-    if (nuit > .06 && this.era.id !== 'neon' && st !== 5) {
+    // (renduTextes) sinon la posterisation 1/3 les effaçait ; v1.7 : pas
+    // d'étoiles en JEU ORIGINAL (le classique est épuré)
+    if (nuit > .06 && this.era.id !== 'neon' && this.era.id !== 'original' && st !== 5) {
       const n = nuit;
       for (let i = 0; i < 46; i++) {
         const sx = ((i * 823 + 511) % 1000) / 1000 * W;
@@ -822,8 +862,8 @@ const Jeu = {
       }
       ctx.globalAlpha = 1;
     }
-    // soleil / lune : fondu croisé progressif
-    if (this.era.id !== 'neon') {
+    // soleil / lune : fondu croisé progressif (pas d'astre en JEU ORIGINAL)
+    if (this.era.id !== 'neon' && this.era.id !== 'original') {
       const sx = W * .74, sy = H * .17, r = 64 * s;
       if (nuit < .97) {          // soleil qui s'éteint
         ctx.save(); ctx.globalAlpha = 1 - nuit;
@@ -847,8 +887,8 @@ const Jeu = {
         ctx.restore();
       }
     }
-    // nuages dérivants (assombris la nuit) — sauf époques nocturnes / brume industrielle
-    if (this.era.id !== 'neon' && this.era.id !== 'cyberpunk') {
+    // nuages dérivants (assombris la nuit) — sauf époques nocturnes / brume industrielle / JEU ORIGINAL
+    if (this.era.id !== 'neon' && this.era.id !== 'cyberpunk' && this.era.id !== 'original') {
       const stC = Save.data.opts.style | 0;
       const teinteJour = this.era.id === 'usines' ? '#E8E0D2' : '#FFFFFF';
       let teinte = nuit > 0 ? hmix(teinteJour, '#3A4570', .72 * nuit) : teinteJour;
@@ -1020,7 +1060,7 @@ const Jeu = {
     /* étoiles du PHOTO ANIMÉ : sur le calque net (la posterisation 1/3 de
        l'écran effaçait ces points de 1-2 px — on ne voyait plus d'étoiles) */
     const st5 = (Save.data && Save.data.opts && Save.data.opts.style | 0) === 5;
-    if (st5 && this.nuit > .06 && this.era && this.era.id !== 'neon') {
+    if (st5 && this.nuit > .06 && this.era && this.era.id !== 'neon' && this.era.id !== 'original') {
       const W = this.W, n = this.nuit;
       const haut = this.mode3d && typeof M3D !== 'undefined' ? M3D.horizon() : this.gy;
       const mul = this.mode3d ? .9 : .82;

@@ -32,22 +32,23 @@ with sync_playwright() as p:
     st = page.evaluate('Jeu.etat')
     check('titre -> menu', st == 'menu', st)
 
-    # 2. focus OPTIONS (4 taps depuis JOUER: 0->1->2->3->4 — menu v1.5 à 8 entrées)
+    # 2. focus OPTIONS (5 taps depuis JOUER : 0→1→2→3→4→5 — menu v1.7 à 9 entrées)
     #    puis hold = valider
-    for _ in range(4):
+    for _ in range(5):
         page.keyboard.press('Space'); page.wait_for_timeout(120)
     f = page.evaluate('UI.focus')
-    check('focus sur OPTIONS', f == 4, f'focus={f}')
+    check('focus sur OPTIONS', f == 5, f'focus={f}')
     page.keyboard.down('Space'); page.wait_for_timeout(600); page.keyboard.up('Space')
     page.wait_for_timeout(200)
     st = page.evaluate('Jeu.etat')
     check('menu -> options', st == 'options', st)
 
-    # 3. se déplacer jusqu'à DIFFICULTÉ (index 1) : focus actuel = 0
-    #    1 tap -> focus 1 ; puis 2 maintiens courts -> +2 niveaux
-    page.keyboard.press('Space'); page.wait_for_timeout(150)
+    # 3. se déplacer jusqu'à DIFFICULTÉ (index 2 en v1.7 : ACCÉLÉRATION en 1) :
+    #    focus actuel = 0 → 2 taps -> focus 2 ; puis 2 maintiens courts -> +2 niveaux
+    for _ in range(2):
+        page.keyboard.press('Space'); page.wait_for_timeout(120)
     f = page.evaluate('UI.focus')
-    check('focus sur DIFFICULTÉ', f == 1, f'focus={f}')
+    check('focus sur DIFFICULTÉ', f == 2, f'focus={f}')
     for _ in range(2):
         page.keyboard.down('Space'); page.wait_for_timeout(560); page.keyboard.up('Space')
         page.wait_for_timeout(250)
@@ -58,11 +59,11 @@ with sync_playwright() as p:
     brut = page.evaluate("localStorage.getItem('dinochrono_v1')")
     check('sauvegarde localStorage contient difficulte=3', brut and '"difficulte":3' in brut)
 
-    # 5. retour menu : 7 taps pour atteindre RETOUR (1->2->…->8, options v1.5 à 9 entrées)
-    for _ in range(7):
+    # 5. retour menu : 8 taps pour atteindre RETOUR (2→3→…→10, options v1.7 à 11 entrées)
+    for _ in range(8):
         page.keyboard.press('Space'); page.wait_for_timeout(120)
     f = page.evaluate('UI.focus')
-    check('focus sur RETOUR (options)', f == 8, f'focus={f}')
+    check('focus sur RETOUR (options)', f == 10, f'focus={f}')
     page.keyboard.down('Space'); page.wait_for_timeout(700); page.keyboard.up('Space')
     page.wait_for_timeout(200)
     st = page.evaluate('Jeu.etat')

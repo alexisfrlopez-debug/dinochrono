@@ -93,6 +93,7 @@ I18N.EN = {
   'JOUER': 'PLAY',
   'COURSE 3D': '3D RACE',
   'JEU ORIGINAL': 'ORIGINAL GAME',
+  'JEU ORIGINAL (menu) : le classique de 2014, monochrome et sans pitié': 'ORIGINAL GAME (menu): the 2014 classic, monochrome and merciless',
   'TABLEAUX': 'LEVELS',
   'OBSTACLES': 'OBSTACLES',
   'MON DINO': 'MY DINO',
@@ -527,6 +528,25 @@ const ERAS_EN = [
       'The kingdom is soft. The mushroom, slightly less.',
       'The competing unicorn salutes you, looking sorry.',
       'The rainbow toll was not optional.',
+    ] },
+  { nom: 'ORIGINAL GAME', nomCourt: 'ORIGINAL', titre: 'The 2014 Desert', sous: 'straight from the browser, offline',
+    obstacles: [
+      { nom: 'Small cactus', blague: 'The absolute classic.' },
+      { nom: 'Cactus', blague: 'This picnic ends badly.' },
+      { nom: 'Tall cactus', blague: 'Its reputation precedes its height.' },
+      { nom: 'Rock', blague: 'Here since version zero.' },
+    ],
+    airs: [
+      { nom: 'Pterodactyl', blague: 'Low altitude: jump!' },
+      { nom: 'Pterodactyl', blague: 'Flies high: go underneath.' },
+    ],
+    obstaclesNuit: [],
+    airsNuit: [],
+    anachros: [],
+    morts: [
+      'GAME OVER. The desert never knew mercy.',
+      'No Wi-Fi, no mercy.',
+      'This cactus was already winning in 2014.',
     ] },
 ];
 

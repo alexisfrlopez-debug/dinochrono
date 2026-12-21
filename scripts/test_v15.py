@@ -104,7 +104,7 @@ with sync_playwright() as p:
     check('res=AUTO : canvas suit la fenêtre (800)', h2 >= 798, f'h={h2}')
     # l'option est bien dans le menu OPTIONS (v1.7 : 10 entrées, LANGUE incluse)
     st = page.evaluate("Jeu.etat = 'options'; UI.entrer('options'); UI.nbItems()")
-    check('OPTIONS compte 10 entrées (LANGUE incluse — v1.7)', st == 10, st)
+    check('OPTIONS compte 11 entrées (ACCÉLÉRATION + LANGUE — v1.7)', st == 11, st)
     r0 = page.evaluate('Save.data.opts.res')
     page.evaluate('UI.focus = 4; UI.valider()')
     page.wait_for_timeout(300)

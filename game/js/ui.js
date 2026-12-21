@@ -84,16 +84,18 @@ const UI = {
       const o = Save.data.opts;
       switch (this.focus) {
         case 0: o.vitesse = Math.round((o.vitesse + 0.1) * 10) / 10; if (o.vitesse > 1.5) o.vitesse = 0.5; Save.save(); Au.clic(); break;
-        case 1: o.difficulte = (((o.difficulte | 0) + 1) % DIFFICULTES.length + DIFFICULTES.length) % DIFFICULTES.length; Save.save(); Au.clic(); break;
-        case 2: o.cycle = (((o.cycle | 0) + 1) % CYCLES.length + CYCLES.length) % CYCLES.length; Jeu.nuit = Jeu.facteurNuit(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
-        case 3: o.style = (((o.style | 0) + 1) % STYLES.length + STYLES.length) % STYLES.length; Jeu.construireCouches(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
-        case 4: o.res = (((o.res | 0) + 1) % RESOLUTIONS.length + RESOLUTIONS.length) % RESOLUTIONS.length; Jeu.redim(); Save.save(); Au.clic(); break;
-        case 5: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
-        /* v1.7 : LANGUE — FR ↔ EN : tout suit (menus, bestiaire, enseignes) */
-        case 6: o.langue = (o.langue === 'en') ? 'fr' : 'en'; I18N.set(o.langue); Save.save(); Au.clic(); break;
-        case 7: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
-        case 8: Save.effacer(); this.bandeau(T('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.'), 3.4); Au.clic(); break;
-        case 9: this.entrer('menu'); break;
+        /* v1.7 : ACCÉLÉRATION PROGRESSIVE — la vitesse grimpe au fil de la
+           course, comme dans le jeu original (rampe ×1,5 jusqu'au portail) */
+        case 1: o.accel = !o.accel; Save.save(); Au.clic(); break;
+        case 2: o.difficulte = (((o.difficulte | 0) + 1) % DIFFICULTES.length + DIFFICULTES.length) % DIFFICULTES.length; Save.save(); Au.clic(); break;
+        case 3: o.cycle = (((o.cycle | 0) + 1) % CYCLES.length + CYCLES.length) % CYCLES.length; Jeu.nuit = Jeu.facteurNuit(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
+        case 4: o.style = (((o.style | 0) + 1) % STYLES.length + STYLES.length) % STYLES.length; Jeu.construireCouches(); Jeu.calculerPalette(true); Save.save(); Au.clic(); break;
+        case 5: o.res = (((o.res | 0) + 1) % RESOLUTIONS.length + RESOLUTIONS.length) % RESOLUTIONS.length; Jeu.redim(); Save.save(); Au.clic(); break;
+        case 6: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
+        case 7: o.langue = (o.langue === 'en') ? 'fr' : 'en'; I18N.set(o.langue); Save.save(); Au.clic(); break;
+        case 8: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
+        case 9: Save.effacer(); this.bandeau(T('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.'), 3.4); Au.clic(); break;
+        case 10: this.entrer('menu'); break;
       }
       return;
     }
@@ -121,14 +123,15 @@ const UI = {
 
   ligneRepetable() {
     // appui maintenu : vitesse, difficulté, cycle, graphismes, résolution, volume
-    return Jeu.etat === 'options' && this.focus <= 5;
+    // (l'ACCÉLÉRATION v1.7 est un bouton on/off : pas de répétition)
+    return Jeu.etat === 'options' && this.focus <= 6 && this.focus !== 1;
   },
 
   nbItems() {
     switch (Jeu.etat) {
       case 'menu': return 8;      // v1.5 : + COURSE 3D + QUITTER
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
-      case 'options': return 10; // v1.7 : + LANGUE
+      case 'options': return 11; // v1.7 : + ACCÉLÉRATION, + LANGUE
       case 'niveaux': return 11;
       case 'succes': return ACH.length + 1; // succès + RETOUR
       case 'pause': return 3;
@@ -432,26 +435,27 @@ const UI = {
     const J = Jeu, W = J.W, H = J.H;
     const o = Save.data.opts;
     ctx.fillStyle = 'rgba(18,10,34,0.5)'; ctx.fillRect(0, 0, W, H);
-    Art.txt(ctx, T('OPTIONS'), W / 2, 64 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
-    /* v1.7 : 10 entrées (+ LANGUE) — rangées resserrées h=70/gap=9 */
+    Art.txt(ctx, T('OPTIONS'), W / 2, 62 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
+    /* v1.7 : 11 entrées (+ ACCÉLÉRATION, + LANGUE) — rangées resserrées */
     const w = Math.min(700 * s, W * .84);
-    const y0 = H * .15, h = 70 * s, gap = 9 * s;
+    const y0 = H * .148, h = 64 * s, gap = 8 * s;
     const vitesseTxt = 'x' + U.fmt1(o.vitesse) + (o.vitesse <= 0.8 ? T('  balade') : o.vitesse >= 1.3 ? T('  turbo !') : '');
     const d = DIFFICULTES[U.clamp(o.difficulte | 0, 0, DIFFICULTES.length - 1)];
     const cy = CYCLES[U.clamp(o.cycle | 0, 0, CYCLES.length - 1)];
     const st = STYLES[U.clamp(o.style | 0, 0, STYLES.length - 1)];
     const rr = resOpt();
     const langueTxt = (o.langue === 'en') ? T('ENGLISH') : T('FRANÇAIS');
-    this.itemMenu(ctx, s, W / 2, y0, w, 0, T('VITESSE DE DÉFILEMENT'), T('La vitesse du monde sous les pattes'), { valeur: vitesseTxt, h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, T('DIFFICULTÉ'), T('Espacement des obstacles (maintiens pour régler)'), { valeur: d.nom, h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, T('CYCLE JOUR/NUIT'), T('La nuit tombe en douceur — et change les obstacles'), { valeur: cy.nom, h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, T('GRAPHISMES'), T('6 styles : cartoon, pixel, réalisme, photo, enfant, photo animé'), { valeur: st.nom, h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, T('RÉSOLUTION'), T('Auto / 1080p / 720p / 540p — à baisser si ça rame'), { valeur: rr.nom, h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, T('VOLUME'), T('Musique et effets (maintiens pour régler)'), { valeur: o.volume + '/10', h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, T('LANGUE'), T('Le jeu parle français ou anglais'), { valeur: langueTxt, h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, T('PLEIN ÉCRAN'), T('Immersion maximale'), { valeur: o.plein ? T('Oui') : T('Non'), h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 8 * (h + gap), w, 8, T('AMNÉSIE TEMPORELLE'), T('Effacer records, pièces et succès'), { pastille: '#FF5E7E', h: 70 });
-    this.itemMenu(ctx, s, W / 2, y0 + 9 * (h + gap), w, 9, T('RETOUR'), '', { h: 70 });
+    this.itemMenu(ctx, s, W / 2, y0, w, 0, T('VITESSE DE DÉFILEMENT'), T('La vitesse du monde sous les pattes'), { valeur: vitesseTxt, h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + (h + gap), w, 1, T('ACCÉLÉRATION PROGRESSIVE'), T("Comme le jeu original : ça s'emballe en courant"), { valeur: o.accel ? T('Oui') : T('Non'), h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 2 * (h + gap), w, 2, T('DIFFICULTÉ'), T('Espacement des obstacles (maintiens pour régler)'), { valeur: d.nom, h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 3 * (h + gap), w, 3, T('CYCLE JOUR/NUIT'), T('La nuit tombe en douceur — et change les obstacles'), { valeur: cy.nom, h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 4 * (h + gap), w, 4, T('GRAPHISMES'), T('6 styles : cartoon, pixel, réalisme, photo, enfant, photo animé'), { valeur: st.nom, h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, T('RÉSOLUTION'), T('Auto / 1080p / 720p / 540p — à baisser si ça rame'), { valeur: rr.nom, h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, T('VOLUME'), T('Musique et effets (maintiens pour régler)'), { valeur: o.volume + '/10', h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, T('LANGUE'), T('Le jeu parle français ou anglais'), { valeur: langueTxt, h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 8 * (h + gap), w, 8, T('PLEIN ÉCRAN'), T('Immersion maximale'), { valeur: o.plein ? T('Oui') : T('Non'), h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 9 * (h + gap), w, 9, T('AMNÉSIE TEMPORELLE'), T('Effacer records, pièces et succès'), { pastille: '#FF5E7E', h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 10 * (h + gap), w, 10, T('RETOUR'), '', { h: 64 });
     this.hintBas(ctx, s);
   },
 
@@ -582,7 +586,7 @@ const UI = {
     const rec = J.infini ? T('Record : ') + U.fmt(Save.data.infiniRecord) + T(' m') : T('Record : ') + U.fmt(J.recordPts) + T(' pts');
     Art.txt(ctx, rec, W - 30 * s, 120 * s, { police: F_UI, gras: true, size: 22, fill: 'rgba(255,246,227,0.95)', lw: 4.5 * s, contour: 'rgba(20,14,38,0.6)', align: 'right', s });
     // vitesse + difficulté + style + vue en bas à droite
-    const dTxt = T('Vitesse x') + U.fmt1(Save.data.opts.vitesse) + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court
+    const dTxt = T('Vitesse x') + U.fmt1(Save.data.opts.vitesse) + (Save.data.opts.accel && J.vFact ? '  ·  ' + T('accél. ×') + U.fmt1(J.vFact) : '') + '  ·  ' + difficulte().nom + '  ·  ' + styleOpt().court
       + (J.mode3d && typeof M3D !== 'undefined' ? '  ·  ' + (M3D.vue ? T('vue 1re pers.') : T('vue 3e pers.')) : '');
     Art.txt(ctx, dTxt, W - 26 * s, H - 34 * s, { police: F_UI, gras: true, size: 21, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.55)', align: 'right', s });
     // indicateur cycle jour/nuit (en haut à droite, sous le record)

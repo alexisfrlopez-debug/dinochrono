@@ -264,6 +264,7 @@ const Jeu = {
     Au.musique(this.eraIdx);
     if (DBG.vitesse) Save.data.opts.vitesse = U.clamp(DBG.vitesse, .5, 1.5);
     if (DBG.difficulte !== undefined) Save.data.opts.difficulte = U.clamp(DBG.difficulte, 0, 3);
+    if (DBG.accel !== undefined) Save.data.opts.accel = !!DBG.accel;
   },
 
   /* ---------- Pouvoirs ---------- */
@@ -389,10 +390,25 @@ const Jeu = {
   },
 
   vitesseCourante() {
-    const base = this.infini ? 430 + Math.min(this.dist / 60, 140) : 400 + (this.niveau - 1) * 30;
-    const rampe = this.infini ? 1 : 0.78 + 0.22 * U.clamp(this.dist / this.cible, 0, 1);
-    let v = base * rampe * Save.data.opts.vitesse;
+    const o = Save.data.opts;
+    let base, rampe;
+    if (this.infini) {
+      /* v1.7 : ACCÉLÉRATION PROGRESSIVE — en course infinie, la croissance
+         de la vitesse peut monter jusqu'à ×1,49 de la vitesse de départ. */
+      base = 430 + Math.min(this.dist / 60, 140) * (o.accel ? 1.5 : 1);
+      rampe = 1;
+    } else {
+      base = 400 + (this.niveau - 1) * 30;
+      /* v1.7 : ACCÉLÉRATION PROGRESSIVE (comme le jeu original) — la course
+         démarre doucement puis la vitesse grimpe sans arrêt jusqu'au
+         portail : la rampe monte à ×1,5 au lieu de ×1,0. */
+      rampe = 0.78 + (o.accel ? 0.72 : 0.22) * U.clamp(this.dist / this.cible, 0, 1);
+    }
+    let v = base * rampe * o.vitesse;
     if (this.pouvoir && this.pouvoir.type === 'sablier') v *= 0.55;
+    /* facteur d'accélération live (HUD) : vitesse actuelle / vitesse de départ */
+    this.vRef = base * (this.infini ? 1 : 0.78) * o.vitesse;
+    this.vFact = v / this.vRef;
     return v * this.s;
   },
 

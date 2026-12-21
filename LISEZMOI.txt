@@ -1,7 +1,49 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.7.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.8.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
+
+LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
+partager sont GRATUITS pour tout usage non commercial (particuliers,
+famille, écoles, associations, événements gratuits). Tout usage
+commercial (revente, intégration dans un produit ou service,
+promotion par une entreprise...) exige d'abord une licence payante
+auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
+du style « photo animé » sont des créations originales du projet,
+dédiées au domaine public (CC0). Texte complet de la licence : fichier
+LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.8 :
++ IMAGES 100 % LIBRES — le style « PHOTO ANIMÉ » abandonne les photos
+  récupérées sur internet au profit d'images créées pour le projet et
+  dédiées au domaine public (CC0) : jeu, famille et dépôt public
+  juridiquement sereins. En prime, le dinosaure photo est désormais
+  ARTICULÉ EN STOP-MOTION : le même jouet T-Rex photographié dans
+  cinq poses de course (les membres changent réellement de position
+  d'une frame à l'autre), pose d'envol pour les sauts et pose
+  « épuisée » pour la chute finale. La course 3D a ses poses vues
+  de dos. Le teintage des 6 peaux (REX, PIROULETTE, BLUB, CARAMEL,
+  MENTHE, NOUGAT) suit chaque frame.
++ OBSTACLES PHOTO ÉTENDUS — cactus, rocher et crâne, mais aussi
+  palmier, colonne, obélisque, tonneau, caisse, amphore, champignon
+  et ptérodactyle (profil en 2D, DE FACE en course 3D) : le style
+  photo habille désormais les objets emblématiques de toutes les
+  époques, pour une ambiance vraiment différente des autres styles.
++ ORIENTATION DES OBSTACLES — en 2D, les obstacles « de profil »
+  (lion, dragon, vautour, pigeon, voiture, licorne, raptores
+  nocturnes, scorpions...) REGARDENT désormais le dinosaure, au lieu
+  de lui tourner le dos ; les obstacles « de face » ne bougent pas.
+  En course 3D, chaque obstacle de profil (char romain, lion, aigle,
+  javelot...) reçoit son portrait DE FACE face à la caméra.
++ COURSE 3D — la brume d'horizon passe EN ARRIÈRE-PLAN : elle voile
+  le fond et la piste au loin, mais ne recouvre plus les obstacles
+  proches (fini l'effet « brouillard » en plein écran).
++ BESTIAIRE — les flèches de changement d'époque pointent enfin
+  dans le bon sens (◀ époque précédente, ▶ époque suivante).
++ CORRECTIFS — le rat urbain nocturne s'affiche correctement (son
+  dessinateur était mal branché), orthographe revue (APPUIE SUR
+  ESPACE, ADOPTE TON DINO, Vitesse ×...), et l'installation copie
+  désormais la LICENCE et le LISEZMOI à côté du jeu.
 
 NOUVEAUTÉS 1.7 :
 + LANGUE — tout le jeu parle FRANÇAIS ou ANGLAIS (Menu >

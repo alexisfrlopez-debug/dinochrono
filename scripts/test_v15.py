@@ -119,7 +119,7 @@ with sync_playwright() as p:
     page.goto(f'{BASE}?etat=menu')
     page.wait_for_timeout(1200)
     n = page.evaluate("Jeu.etat='menu'; UI.nbItems()")
-    check('menu à 9 entrées (+ JEU ORIGINAL — v1.7)', n == 9, n)
+    check('menu à 10 entrées (+ JEU ORIGINAL + OBSTACLES — v1.7)', n == 10, n)
     q = page.evaluate("typeof quitterJeu === 'function'")
     check('fonction quitterJeu définie', q)
     # COURSE 3D depuis le menu : focus 1 + valider → partie en mode3d

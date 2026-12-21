@@ -4,6 +4,13 @@ Jeu **Windows autonome** (10/11 ×64, aucune dépendance à installer) inspiré 
 dinosaure de Chrome, en version enrichie : une seule touche, 10 époques
 décalées, des pouvoirs absurdes et beaucoup d'humour.
 
+**LICENCE** : [PolyForm Noncommercial 1.0.0](LICENSE) — jouer, copier, modifier
+et partager sont **gratuits pour tout usage non commercial** ; tout usage
+commercial (revente, intégration, promotion…) requiert une licence payante
+auprès de l'auteur (contact via ce dépôt GitHub). Les images du style
+« photo animé » sont des créations originales du projet, dédiées au domaine
+public (**CC0**).
+
 **/ English summary at the bottom of this file.**
 
 ## Fonctionnalités
@@ -30,6 +37,12 @@ décalées, des pouvoirs absurdes et beaucoup d'humour.
 - **6 styles graphiques** : cartoon, pixel art, réalisme, photo-réalisme,
   dessin d'enfant, photo animé (photos « digitisées » à la Mortal Kombat) —
   et **course 3D** en perspective (flèches + saut, caméra 1re/3e personne).
+- **Photo animé v1.8** : images **100 % originales créées pour le projet
+  (CC0)** — le dinosaure photo est **articulé en stop-motion** (le même jouet
+  photographié dans 5 poses de course), obstacles et décors photo
+  (cactus, crâne, palmier, colonne, amphore, ciel, sable…), et chaque
+  obstacle « de profil » **regarde le dinosaure** en 2D comme dans le
+  meilleur monde des runners.
 - **Cycle jour/nuit** progressif : la nuit tombe, la faune change (momies,
   fantômes, raptores nocturnes…), 96 s par cycle — ou jour/nuit fixes.
 - **Pouvoirs bonus** : pièces (+50/+100), ailes de Pégasaure (vol, 8 s),
@@ -43,8 +56,9 @@ décalées, des pouvoirs absurdes et beaucoup d'humour.
 - **Réglages sauvegardés** : vitesse de défilement ×0,5 → ×1,5, accélération,
   difficulté, cycle, style, résolution (AUTO/1080p/720p/540p), langue, volume,
   plein écran, remise à zéro. Records par tableau + infini + original + pièces.
-- **Technique** : 100 % dessin vectoriel au canvas (aucune image externe),
-  musiques et bruitages 100 % synthétisés en WebAudio (un thème par époque),
+- **Technique** : graphismes 100 % dessin au canvas (aucune image externe
+  hormis les assets photo animé CC0 créés pour le projet), musiques et
+  bruitages 100 % synthétisés en WebAudio (un thème par époque),
   60 FPS en 1080p, sauvegarde localStorage + `sauvegarde.json` à côté de
   l'exécutable (idéal en mode portable / clé USB).
 
@@ -86,9 +100,12 @@ Paramètres d'URL : `?era=0..9` · `?etat=titre|menu|niveaux|options|succes|aide
 `?dist=2000` · `?vitesse=1.5`
 
 ## Crédits & licences
-Runtime [NW.js v0.122.0](https://nwjs.io) (Chromium/Node.js, MIT/BSD) —
-installateur [NSIS](https://nsis.sourceforge.io) — polices
-[Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) et
+**Code et jeu** : [PolyForm Noncommercial 1.0.0](LICENSE) — usage non
+commercial libre et gratuit ; usage commercial sur licence payante (contact
+via le dépôt). **Images photo animé** : créations originales du projet,
+dédiées au domaine public (CC0). Runtime [NW.js v0.122.0](https://nwjs.io)
+(Chromium/Node.js, MIT/BSD) — installateur [NSIS](https://nsis.sourceforge.io) —
+polices [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) et
 [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (Google Fonts, SIL OFL).
 Tous les faits historiques présentés dans le jeu sont rigoureusement faux.
 En cas de doute : sautez.
@@ -119,6 +136,10 @@ and English** (Options > LANGUAGE).
 - **6 graphic styles** (cartoon, pixel art, realistic, photorealistic, kid's
   drawing, photo animé) and a **3D perspective race** (arrows + jump, 1st/3rd
   person camera).
+- **License (v1.8)**: PolyForm Noncommercial 1.0.0 — free for any
+  noncommercial use (playing, copying, sharing); commercial use requires a
+  paid license from the author. The photo animé images are original CC0
+  creations made for the project.
 - **Day/night cycle** with a whole nocturnal bestiary, **6 adoptable
   dinosaurs**, power-ups (wings, fire breath, horns, unicorn transformation,
   time-freeze), 4 difficulty levels, and saved records for everything.

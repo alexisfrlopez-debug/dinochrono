@@ -4,7 +4,7 @@
 !include "MUI2.nsh"
 
 !define NOM "Dinochrono"
-!define VERSION "1.7.0"
+!define VERSION "1.8.0"
 !define EDITEUR "Fait maison (avec un dinosaure)"
 
 Name "${NOM} ${VERSION}"
@@ -16,10 +16,10 @@ RequestExecutionLevel admin
 !define MUI_ABORTWARNING
 SetCompressor /SOLID lzma
 
-VIProductVersion 1.7.0.0
+VIProductVersion 1.8.0.0
 VIAddVersionKey "ProductName" "Dinochrono"
 VIAddVersionKey "FileDescription" "Installateur de Dinochrono"
-VIAddVersionKey "LegalCopyright" "Jeu fait maison - Polices Luckiest Guy et Baloo 2 (licence OFL)"
+VIAddVersionKey "LegalCopyright" "Dinochrono - licence PolyForm Noncommercial 1.0.0 (usage non commercial ; licence commerciale : voir LICENSE)"
 VIAddVersionKey "FileVersion" "1.6"
 
 !insertmacro MUI_PAGE_WELCOME
@@ -46,6 +46,9 @@ Section "Dinochrono (obligatoire)" SecPrincipal
   SectionIn RO
   SetOutPath "$INSTDIR"
   File /r "app_nw\*.*"
+  File "licence.txt"
+  File "..\LICENSE"
+  File "..\LISEZMOI.txt"
 
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
 

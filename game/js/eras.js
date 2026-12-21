@@ -313,7 +313,7 @@ const ERAS = [
       { k: 'drone_colis', w: 64, h: 50, p: 3, alt: 'bas', nom: 'Drone livreur', blague: 'Votre colis : en retard. Comme toujours.' },
     ],
     obstaclesNuit: [
-      { k: 'rat_ville', w: 54, h: 40, p: 5, nom: 'Rat urbain branché', blague: 'La nuit, il roule sans casque. Sans vélo non plus.' },
+      { k: 'rat_nuit', w: 54, h: 40, p: 5, nom: 'Rat urbain branché', blague: 'La nuit, il roule sans casque. Sans vélo non plus.' },
       { k: 'chat_nuit', w: 56, h: 48, p: 4, nom: 'Chat de gouttière Wi-Fi', blague: 'Il streame ses chasses de nuit. 3 abonnés.' },
     ],
     airsNuit: [

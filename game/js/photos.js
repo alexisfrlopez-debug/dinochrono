@@ -1,23 +1,46 @@
-/* DINOCHRONO v1.6 — PHOTO ANIMÉ : le style « photo découpée » façon Mortal
-   Kombat (acteurs filmés digitisés, palette limitée). Les sprites et textures
-   viennent de VRAIES photos retravaillées (game/assets/photos/) : jouet
-   T-Rex, saguaro, rocher, sable, pierre, ciel, nuages. Chargement tolérant :
-   si un fichier manque, le style retombe proprement sur le rendu vectoriel. */
+/* DINOCHRONO v1.8 — PHOTO ANIMÉ : le style « photo découpée » façon Mortal
+   Kombat (acteurs filmés digitisés, palette limitée).
+   ============================================================
+   v1.8 — TOUS les assets sont désormais des images ORIGINALES créées pour
+   le projet (photos_cc0/, scripts/photos_cc0_*.sh + photos_mk_v3.py) et
+   dédiées au domaine public (CC0) : plus AUCUNE photo récupérée sur
+   internet — le dépôt public est juridiquement serein.
+   Le DINOSAURE est ARTICULÉ en STOP-MOTION : le même jouet T-Rex
+   photographié dans 5 poses de course (frames 0-2 + pose envol 3 + pose
+   « épuisé » 4 pour la mort) — les membres changent réellement de position
+   entre les frames, à la manière des marionnettes articulées filmées image
+   par image. La vue de DOS (course 3D) a ses 3 frames propres.
+   Chargement tolérant : si un fichier manque, repli vectoriel propre. */
 'use strict';
 
 const Photos = {
   ok: false,
   img: {},              /* Images chargées */
-  _tex: new Map(),      /* canvas tuile (texture × teinte) */
+  _tex: new Map(),      /* canvas tuile (texture × teinte) + frames teintées */
   _pat: new Map(),      /* CanvasPattern par (clé tuile, teinte) */
   _cielCv: null, _cielCle: '',
   _charge: false,
 
   FICHIERS: {
-    dino: 'assets/photos/dino.png',
-    dinoDos: 'assets/photos/dino_dos.png',   /* v1.6.1 : vu de dos pour la course 3D */
+    dino0: 'assets/photos/dino0.png',   /* stop-motion : course frame A */
+    dino1: 'assets/photos/dino1.png',   /* course frame B (grande foulée) */
+    dino2: 'assets/photos/dino2.png',   /* course frame C (genou levé) */
+    dino3: 'assets/photos/dino3.png',   /* pose ENVOL (saut) */
+    dino4: 'assets/photos/dino4.png',   /* pose ÉPUISÉ (mort) */
+    dinodos0: 'assets/photos/dinodos0.png',   /* vue de dos : course A */
+    dinodos1: 'assets/photos/dinodos1.png',   /* vue de dos : course B */
+    dinodos2: 'assets/photos/dinodos2.png',   /* vue de dos : envol */
     cactus: 'assets/photos/cactus.png',
     rocher: 'assets/photos/rocher.png',
+    crane: 'assets/photos/crane.png',
+    palmier: 'assets/photos/palmier.png',
+    colonne: 'assets/photos/colonne.png',
+    tonneau: 'assets/photos/tonneau.png',
+    caisse: 'assets/photos/caisse.png',
+    amphore: 'assets/photos/amphore.png',
+    champi: 'assets/photos/champi.png',
+    ptero: 'assets/photos/ptero.png',           /* profil, tête vers le dino */
+    pteroFace: 'assets/photos/ptero_face.png',  /* de face (course 3D) */
     sable: 'assets/photos/sable.png',
     pierre: 'assets/photos/pierre.png',
     ciel: 'assets/photos/ciel.jpg',
@@ -33,58 +56,114 @@ const Photos = {
     let echecs = 0;
     for (const cle in this.FICHIERS) {
       const im = new Image();
-      im.onload = () => { this.img[cle] = im; };
+      /* v1.8 PERF : les sprites photo arrivent en haute définition (découpe
+         440 px) — on les pré-rétaille à ~360 px via canvas une fois pour
+         toutes : les blits suivants coûtent moins cher (photo 2D repasse
+         de ~50 à ~60 FPS en 1080p), sans perte visible après posterisation. */
+      im.onload = () => {
+        /* (ciel.jpg exempté : il couvre déjà l'écran, le re-dimensionner
+           perdrait du net) */
+        if (cle !== 'ciel' && im.height > 360 && im.width <= 2048) {
+          const k = 360 / im.height;
+          const cv = document.createElement('canvas');
+          cv.width = Math.max(2, Math.round(im.width * k)); cv.height = 360;
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+          this.img[cle] = cv;
+        } else this.img[cle] = im;
+      };
       im.onerror = () => { echecs++; };
       im.src = this.FICHIERS[cle];
     }
     /* le style est utilisable dès que les DEUX fichiers vitaux sont là
-       (dino + sable) ; les autres manquants dégradent proprement */
+       (dino0 + sable) ; les autres manquants dégradent proprement */
     const testeur = () => {
-      if (this.img.dino && this.img.sable) this.ok = true;
-      if (restants > 0 && !this.img.dino) setTimeout(testeur, 120);
+      if (this.img.dino0 && this.img.sable) this.ok = true;
+      if (restants > 0 && !this.img.dino0) setTimeout(testeur, 120);
     };
     setTimeout(testeur, 60);
   },
 
-  /* ---------- v1.6.2 : dino photo TEINTÉ PAR LA PEAU CHOISIE ----------
-     Toujours le même jouet T-Rex photographié, mais passé en multiplication
-     par une version éclaircie de la couleur de peau : REX reste vert, BLUB
-     devient bleu lagune, CARAMEL doré… — le menu « ADOPTES TON DINO » et le
-     jeu affichent ENFIN le même dinosaure. La teinte (nuit comprise) est
-     quantifiée et mise en cache : une poignée de canvases par partie. */
+  /* ---------- frames du dino stop-motion ---------- */
+  CYCLE: [0, 1, 2, 1],   /* course : A, B, C, B — le choppy MK */
+  frame(o) {
+    if (o.mort) return 4;
+    if (!o.auSol) return 3;
+    const ph = (o.phase || 0) + (o.t || 0) * .0;
+    const k = this.CYCLE[Math.floor(ph * 1.55) % 4];
+    return k === undefined ? 0 : k;
+  },
+  frameDos(o) {
+    if (!o.auSol) return 2;
+    const ph = (o.phase || 0);
+    return Math.floor(ph * 1.55) % 2;
+  },
+
+  /* ---------- v1.8 : chaque frame du dino TEINTÉE PAR LA PEAU CHOISIE ----------
+     Le même jouet T-Rex photographié, mais passé en multiplication par une
+     version éclaircie de la couleur de peau : REX reste vert, BLUB devient
+     bleu lagune, CARAMEL doré… — le menu « ADOPTE TON DINO » et le jeu
+     affichent exactement le MÊME dinosaure, sur toutes ses frames. */
   _quantTeinte(c) {
     if (!c || c[0] !== '#' || c.length !== 7) return '' + c;
-    const q = [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) / 24) * 24);
+    const q = [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) / 12) * 12);
     return '#' + q.map((v) => Math.min(255, v).toString(16).padStart(2, '0')).join('');
   },
-  dinoTeinte(peau, dos) {
-    const base = dos ? this.img.dinoDos : this.img.dino;
+  dinoTeinte(peau, cle) {
+    const base = this.img[cle];
     if (!base) return null;
     const c = (peau && peau.corps) ? peau.corps : '#FFFFFF';
-    const cle = (dos ? 'DD|' : 'D|') + this._quantTeinte(c);
-    let cv = this._tex.get(cle);
+    const id = 'T|' + cle + '|' + this._quantTeinte(c);
+    let cv = this._tex.get(id);
     if (cv) return cv;
-    if (this._tex.size > 24) this._tex.clear();      // garde-fou mémoire
-    cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height;
+    if (this._tex.size > 128) this._tex.clear();      // garde-fou mémoire
+    /* v1.8 : frame teintée RÉDUITE (max 260 px de haut — dessin final ≤ 224)
+       et teinte en « gélatine colorée » : le jouet est DÉSATURÉ puis
+       multiplié par la couleur de peau éclaircie — MENTHE, NOUGAT et
+       PIROLETTE restent nettement distincts d'une peau à l'autre. */
+    const k = Math.min(1, 260 / base.height);
+    cv = document.createElement('canvas');
+    cv.width = Math.max(2, Math.round(base.width * k)); cv.height = Math.max(2, Math.round(base.height * k));
     const c2 = cv.getContext('2d');
-    c2.drawImage(base, 0, 0);
-    /* teinte en multiplication (couleur éclaircie pour ne pas écraser les
-       valeurs de la photo), puis re-masquage à la silhouette d'origine */
+    c2.filter = 'saturate(.30)';
+    c2.drawImage(base, 0, 0, cv.width, cv.height);
+    c2.filter = 'none';
+    /* teinte « gélatine colorée » : multiplication (couleur franche) PUIS
+       passe « screen » (couleur éclaircie) — les peaux claires (menthe,
+       rose) restent lumineuses et distinctes au lieu de brunir */
     c2.globalCompositeOperation = 'multiply';
-    c2.fillStyle = hmix(c, '#FFFFFF', .30);
+    c2.fillStyle = hmix(c, '#FFFFFF', .15);
+    c2.fillRect(0, 0, cv.width, cv.height);
+    c2.globalCompositeOperation = 'screen';
+    c2.fillStyle = hmix(c, '#FFFFFF', .55);
     c2.fillRect(0, 0, cv.width, cv.height);
     c2.globalCompositeOperation = 'destination-in';
-    c2.drawImage(base, 0, 0);
+    c2.filter = 'none';
+    c2.drawImage(base, 0, 0, cv.width, cv.height);
     c2.globalCompositeOperation = 'source-over';
-    this._tex.set(cle, cv);
+    this._tex.set(id, cv);
     return cv;
+  },
+  _frameImg(o, dos) {
+    const i = dos ? this.frameDos(o) : this.frame(o);
+    const cle = dos ? 'dinodos' + i : 'dino' + i;
+    const base = this.img[cle];
+    if (!base) return null;
+    return (o.skin && this.dinoTeinte(o.skin, cle)) || base;
   },
 
   /* ---------- obstacles couverts par un sprite photo ---------- */
-  obst(k) {
+  obst(k, face3d) {
     if (!this.ok) return null;
-    if (k === 'cactus1' || k === 'cactus2') return { im: this.img.cactus, margeX: .18 };
-    if (k === 'rocher' || k === 'crane') return { im: this.img.rocher, margeX: .08 };
+    if (k === 'ptero') return { im: this.img[face3d ? 'pteroFace' : 'ptero'] || this.img.ptero, margeX: .08 };
+    if (k === 'cactus1' || k === 'cactus2' || k === 'cactus_cowboy') return { im: this.img.cactus, margeX: .16 };
+    if (k === 'rocher' || k === 'rocher_desert') return { im: this.img.rocher, margeX: .06 };
+    if (k === 'crane') return { im: this.img.crane, margeX: .1 };
+    if (k === 'palmier_egypte') return { im: this.img.palmier, margeX: .12 };
+    if (k === 'colonne' || k === 'colonne_rompue' || k === 'obelisque') return { im: this.img.colonne, margeX: .12 };
+    if (k === 'tonneau') return { im: this.img.tonneau, margeX: .1 };
+    if (k === 'caisse') return { im: this.img.caisse, margeX: .06 };
+    if (k === 'amphore' || k === 'amphore_rome') return { im: this.img.amphore, margeX: .1 };
+    if (k === 'champignon' || k === 'champi_lum') return { im: this.img.champi, margeX: .1 };
     return null;
   },
 
@@ -103,23 +182,23 @@ const Photos = {
     return { w: lw, h: lh };
   },
 
-  /* ---------- dino « acteur filmé » : animation à frames quantifiées ----------
-     Le charme Mortal Kombat : un sprite photo unique, animé de façon un peu
-     raide (4 frames de tangage re-tirées à cadence fixe, pose de saut, pose
-     de mort basculée). ctx : déjà translaté aux pieds du dino. */
+  /* ---------- dino « acteur filmé » ARTICULÉ (stop-motion 5 poses) ----------
+     Le charme Mortal Kombat : le même jouet photographié dans plusieurs
+     poses, re-jouées à cadence saccadée — les MEMBRES bougent réellement
+     d'une frame à l'autre (foulées différentes, pose d'envol, pose
+     d'épuisement à la mort). ctx : déjà translaté aux pieds du dino. */
   dinoDessine(ctx, s, o) {
-    const im = (o.skin && this.img.dino) ? (this.dinoTeinte(o.skin) || this.img.dino) : this.img.dino;
+    const im = this._frameImg(o, false);
     if (!im) return false;
     const t = o.t || 0;
     const H = 112 * s;
     const W = H * im.width / im.height;
-    let ang = 0, bob = 0, flip = false;
-    if (o.mort) { ang = -0.62; bob = 4 * s; }
-    else if (!o.auSol) { ang = o.monter ? -0.10 : 0.12; }
+    let ang = 0, bob = 0;
+    if (o.mort) { ang = -0.30; bob = 4 * s; }
+    else if (!o.auSol) { ang = o.monter ? -0.08 : 0.10; }
     else {
-      const k = Math.floor(t * 10) % 4;              /* 4 frames saccadées */
-      ang = [0.045, -0.028, 0.02, -0.03][k];
-      bob = [2.2, 0, 2.2, 0][k] * s;
+      const k = Math.floor(t * 10) % 4;              /* soubresaut saccadé */
+      bob = [2.0, 0, 2.0, 0][k] * s;
     }
     if (o.incline) ang += o.incline * .6;
     ctx.save();
@@ -128,30 +207,28 @@ const Photos = {
     ctx.rotate(ang);
     ctx.scale(1 + sq, 1 - sq);
     /* le museau du jouet part vers la droite — parfait pour courir à droite */
-    ctx.drawImage(im, -W * .46, -H, W, H);
+    ctx.drawImage(im, -W / 2, -H, W, H);
     ctx.restore();
     /* lueur du pouvoir de feu : petite lueur chaude devant la gueule */
-    if (o.feu) Art.glow(ctx, W * .42, -H * .62, 22 * s, '#FF8A2A', .5);
+    if (o.feu) Art.glow(ctx, W * .38, -H * .58, 24 * s, '#FF8A2A', .5);
     return true;
   },
 
-  /* ---------- v1.6.1 — dino photo vu DE DOS (course 3D, 3e personne) ----
-     Sprite photo arrière dédié (même jouet T-Rex photographié de derrière).
-     Animation « saccadée » identique à dinoDessine : tangage 4 frames,
-     pose de saut, pose de mort basculée. ctx : déjà translaté aux pieds. */
+  /* ---------- dino photo vu DE DOS (course 3D, 3e personne) ----
+     Frames stop-motion dédiées (course A/B + envol). ctx : déjà translaté
+     aux pieds du dino. */
   dinoDessineDos(ctx, s, o) {
-    const im = (o.skin && this.img.dinoDos) ? (this.dinoTeinte(o.skin, true) || this.img.dinoDos) : this.img.dinoDos;
+    const im = this._frameImg(o, true);
     if (!im) return false;
     const t = o.t || 0;
     const H = 112 * s;
     const W = H * im.width / im.height;
     let ang = 0, bob = 0;
-    if (o.mort) { ang = -0.55; bob = 4 * s; }
-    else if (!o.auSol) { ang = o.monter ? -0.10 : 0.12; }
+    if (o.mort) { ang = -0.30; bob = 4 * s; }
+    else if (!o.auSol) { ang = o.monter ? -0.08 : 0.10; }
     else {
-      const k = Math.floor(t * 10) % 4;              /* 4 frames saccadées */
-      ang = [0.04, -0.03, 0.03, -0.02][k];
-      bob = [2.2, 0, 2.2, 0][k] * s;
+      const k = Math.floor(t * 10) % 4;
+      bob = [2.0, 0, 2.0, 0][k] * s;
     }
     if (o.incline) ang += o.incline * .6;
     ctx.save();
@@ -171,7 +248,7 @@ const Photos = {
     const base = this.img.pierre;
     if (!base) return null;
     const cle = MAT.quant(teinte && teinte[0] === '#' && teinte.length === 7 ? teinte : '#FFFFFF');
-    let cv = this._tex.get(cle);
+    let cv = this._tex.get('P|' + cle);
     if (cv) return cv;
     const T = 128;
     cv = document.createElement('canvas'); cv.width = cv.height = T;
@@ -183,7 +260,7 @@ const Photos = {
     c.fillStyle = cle;
     c.fillRect(0, 0, T, T);
     c.globalCompositeOperation = 'source-over';
-    this._tex.set(cle, cv);
+    this._tex.set('P|' + cle, cv);
     return cv;
   },
 
@@ -209,8 +286,7 @@ const Photos = {
 
   /* ---------- CIEL : photo étirée + teinte de la palette du moment ----------
      v1.6.1 : la nuit, on abaisse franchement la photo vers un bleu nuit
-     profond (0,62·nuit) — le ciel photo clair rendait le jour et la nuit
-     presque indiscernables. La nuit est quantifiée en 8 pas dans la clé
+     profond (0,62·nuit). La nuit est quantifiée en 8 pas dans la clé
      de cache : ~8 reconstructions par cycle de 64 s, coût négligeable. */
   ciel(ctx, W, H, pal, st) {
     const im = this.img.ciel;

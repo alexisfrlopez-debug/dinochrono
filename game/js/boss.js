@@ -199,17 +199,35 @@ const BOSS = {
     const idx = Math.floor(a.t / 2.4) % parades.length;
     const txt = parades[idx];
     const bw = Math.min(560 * s, J.W * .52);
-    const bh = 96 * s;
+    const bh = 108 * s;
     const bx = U.clamp(x - bw / 2, 10 * s, J.W - bw - 10 * s);
     const by = U.clamp(y - bh - 10 * s, 96 * s, J.H * .62);
     ctx.save();
     ctx.globalAlpha = alpha;
-    /* cartouche du gardien */
-    Art.rr(ctx, bx, by, bw, bh, 14 * s, 'rgba(20,14,38,0.9)', '#FF9BB0', 3 * s);
-    Art.txt(ctx, T('LE GARDIEN : ') + a.def.nom, bx + 16 * s, by + 20 * s,
-      { police: F_LOGO, size: 17, fill: '#FFD23F', align: 'left', s });
+    /* v1.13.5 (retour client) : cartouche « interface » EN DIRECT — en PHOTO
+       ANIMÉ l'ancien Art.rr passait par MAT.shape : le bleu nuit devenait
+       TEXTURE DE PIERRE teintée + modelé (4 061 px pierre, 0 px pur). La
+       boîte du gardien est une INTERFACE, pas un rocher : cartouche et
+       queue peints SANS matériau (recette parade v1.13.4) — bleu nuit uni
+       0,92 + liseré rose + ombre portée douce, identiques dans les 6
+       styles ; POLICE AGRANDIE au régime lisible de la parade (17 → 21 px,
+       boîte 96 → 108·s, interlignes à l'échelle). */
+    Art.rrp(ctx, bx, by, bw, bh, 14 * s);
+    ctx.save();
+    ctx.shadowColor = 'rgba(12,8,24,0.45)';
+    ctx.shadowBlur = 10 * s;
+    ctx.shadowOffsetY = 4 * s;
+    ctx.fillStyle = 'rgba(20,14,38,0.92)';
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#FF9BB0';
+    ctx.lineWidth = 3 * s;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    Art.txt(ctx, T('LE GARDIEN : ') + a.def.nom, bx + 16 * s, by + 24 * s,
+      { police: F_LOGO, size: 20, fill: '#FFD23F', align: 'left', s });
     /* sa réplique (2 lignes si besoin) */
-    ctx.font = `700 ${17 * s}px ${F_UI}`;
+    ctx.font = `700 ${21 * s}px ${F_UI}`;
     const mots = txt.split(' ');
     let l1 = '', l2 = '';
     for (const m2 of mots) {
@@ -217,10 +235,25 @@ const BOSS = {
       if (ctx.measureText(test).width < bw - 32 * s) l1 = test;
       else l2 = (l2 + ' ' + m2).trim();
     }
-    Art.txt(ctx, l1, bx + 16 * s, by + 48 * s, { police: F_UI, gras: true, size: 17, fill: '#FFF6E3', align: 'left', s });
-    if (l2) Art.txt(ctx, l2, bx + 16 * s, by + 70 * s, { police: F_UI, gras: true, size: 17, fill: '#FFF6E3', align: 'left', s });
-    /* la petite pointe de la bulle vers le gardien */
-    Art.poly(ctx, [[bx + bw * .5 - 10 * s, by + bh], [bx + bw * .5 + 10 * s, by + bh], [bx + bw * .5, by + bh + 14 * s]], 'rgba(20,14,38,0.9)', '#FF9BB0', 3 * s);
+    Art.txt(ctx, l1, bx + 16 * s, by + 56 * s, { police: F_UI, gras: true, size: 21, fill: '#FFF6E3', align: 'left', s });
+    if (l2) Art.txt(ctx, l2, bx + 16 * s, by + 82 * s, { police: F_UI, gras: true, size: 21, fill: '#FFF6E3', align: 'left', s });
+    /* la petite pointe de la bulle vers le gardien (peinte en direct :
+       couture invisible, le remplissage recouvre le liseré du bas) */
+    const qy = by + bh;
+    ctx.beginPath();
+    ctx.moveTo(bx + bw * .5 - 10 * s, qy);
+    ctx.lineTo(bx + bw * .5 + 10 * s, qy);
+    ctx.lineTo(bx + bw * .5, qy + 14 * s);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20,14,38,0.92)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(bx + bw * .5 - 10 * s, qy);
+    ctx.lineTo(bx + bw * .5, qy + 14 * s);
+    ctx.lineTo(bx + bw * .5 + 10 * s, qy);
+    ctx.strokeStyle = '#FF9BB0';
+    ctx.lineWidth = 3 * s;
+    ctx.stroke();
     ctx.restore();
   },
 };

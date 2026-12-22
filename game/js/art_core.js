@@ -22,6 +22,58 @@ const Art = {
     /* v1.4 : le remplissage/contour passent par le MATÉRIAU du style */
     MAT.shape(ctx, { x, y, w, h }, fill, stroke, lw);
   },
+  /* ---------- v1.13.5 : LA BULLE « INTERFACE » EN DIRECT (retour client) —
+     « je veux que l'image soit aussi propre en jeu que celle de la
+     cinématique de défaite, avec les bulles blanches sans fond “mur de
+     pierre” ». Art.rr route son crème par MAT.shape : en PHOTO ANIMÉ,
+     le remplissage devient la TEXTURE DE PIERRE teintée + modelé (0 px
+     crème pur sur les sondes v1.13.4 : étiquette 953 px pierre, sursaut
+     6 930, gardien 4 061 — contre 41 206 px crème pur sur la parade
+     v1.13.4, peinte en direct). Ces bulles-là sont des INTERFACES :
+     boîte + queue peintes SANS matériau, crème uni, liseré bleu nuit,
+     ombre portée douce — lisibilité identique dans les 6 styles.
+     Réutilise la recette prouvée de la parade (ui.js v1.13.4) pour les
+     bulles EN JEU : étiquettes de première rencontre, sursaut « ! »,
+     cartouche du gardien. */
+  bulleDirecte(ctx, x, y, w, h, r, queue) {
+    /* boîte à coins arrondis, SANS MAT : crème 97 % + ombre portée */
+    this.rrp(ctx, x, y, w, h, r);
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,14,40,0.35)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = 'rgba(255,246,227,0.97)';
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#241D33';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    /* queue optionnelle : pointe sous la boîte, couture invisible au
+       rassemblement (le remplissage recouvre le liseré du bas) */
+    if (queue) {
+      const qy = y + h;
+      ctx.beginPath();
+      ctx.moveTo(x + w / 2 - 10, qy);
+      ctx.lineTo(x + w / 2 + 10, qy);
+      ctx.lineTo(x + w / 2, qy + 15);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,246,227,0.97)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x + w / 2 - 10, qy);
+      ctx.lineTo(x + w / 2, qy + 15);
+      ctx.lineTo(x + w / 2 + 10, qy);
+      ctx.stroke();
+    }
+  },
+  /* v1.13.5 : POLICE LISIBLE des bulles EN JEU — la parade de défaite est
+     passée à 21 px (v1.13.3) ; les bulles de jeu restées à 15-17 px
+     paraissaient d'autant plus brouillon que leur fond était « mur de
+     pierre ». Ces bulles sont des interfaces : même échelle que la
+     parade — F_UI BOLD, corps CLAIREMENT plus grand que le picto de
+     l'époque, assiette crème à fort contraste. */
+  BULLE_FS: 21,
   ell(ctx, x, y, rx, ry, fill, stroke, lw) {
     /* garde-fou : un rayon négatif (ex. rayon animé par sinus) ferait
        planter ctx.ellipse et tuerait la boucle de jeu (v1.4-T1) */

@@ -1356,15 +1356,22 @@ Object.assign(GAGS, {
     return { ent, sor, act, vis: Math.min(ent, sor) };
   },
 
-  /* la bulle « ! »/« ? » du dino surpris — la réaction du gag */
+  /* la bulle « ! »/« ? » du dino surpris — la réaction du gag.
+     v1.13.5 (retour client) : bulle « interface » EN DIRECT — en PHOTO
+     ANIMÉ l'ancien Art.rr/Art.poly crème passaient par MAT.shape : fond
+     « MUR DE PIERRE » teinté (6 930 px pierre, 0 crème pur en sonde).
+     Recette parade v1.13.4 : boîte + queue SANS matériau, crème uni,
+     liseré, ombre douce — identique dans les 6 styles ; police du « ! »
+     portée au régime lisible (15 → 21 px, la parade lit à 21 px). */
   _sursaut(ctx, x, y, s, t, k, sym) {
     if (k <= .02) return;
     const bob = Math.sin(t * 7) * 4 * s;
     ctx.save();
     ctx.globalAlpha = U.clamp(k, 0, 1);
-    Art.rr(ctx, x - 13 * s, y - 34 * s + bob, 26 * s, 26 * s, 9 * s, 'rgba(255,246,227,0.96)', '#241D33', 2.4 * s);
-    Art.poly(ctx, [[x - 6 * s, y - 10 * s + bob], [x + 6 * s, y - 10 * s + bob], [x, y + bob]], 'rgba(255,246,227,0.96)', '#241D33', 2.4 * s);
-    Art.txt(ctx, sym || '!', x, y - 21 * s + bob, { police: F_LOGO, size: 15, fill: '#241D33', s, gras: true, lw: 0 });
+    ctx.translate(x, y + bob);
+    ctx.scale(s, s);
+    Art.bulleDirecte(ctx, -13, -34, 26, 26, 9, true);
+    Art.txt(ctx, sym || '!', 0, -21, { police: F_LOGO, size: 21, fill: '#241D33', gras: true, lw: 0 });
     ctx.restore();
   },
 

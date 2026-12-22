@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.13.4 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.13.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,37 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+CORRECTIFS 1.13.5 (bulles en jeu propres et lisibles, tous styles) :
++ FINI LE FOND « MUR DE PIERRE » DANS LES BULLES — en mode photo animé,
+  les bulles qui s'affichent EN JEU (l'étiquette de première rencontre
+  d'un obstacle, le « ! » de surprise du gag, le cartouche du gardien de
+  fin d'époque) étaient remplies avec la texture de pierre du style :
+  le texte s'y noyait, là où la parade de défaite affichait des bulles
+  blanches impeccablement nettes. Les trois familles de bulles sont
+  désormais peintes comme la parade : fond UNI (crème pour les bulles,
+  bleu nuit pour le gardien), liseré et ombre portée douce — la même
+  propreté que la cinématique de défaite, dans les 6 styles graphiques.
++ POLICE PLUS LISIBLE DANS LES BULLES — les textes des bulles en jeu
+  passent à la taille de lecture de la parade de défaite : étiquette
+  (24 px titre / 21 px sous-ligne, était 22/17), « ! » de surprise
+  (21 px, était 15) et réplique du gardien (21 px, était 17). Même
+  police Baloo 2 gras qu'avant — juste plus grande, donc lisible.
+
+CORRECTIFS 1.13.4 (photo animé nette : scanlines retirées + brume derrière les décors + parade lisible) :
++ PHOTO ANIMÉ SANS SCANLINES — les fines lignes sombres horizontales
+  (1 ligne sur 3, façon écran cathodique) qui restaient devant l'image
+  de jeu sont retirées : l'image est nette, il ne reste que le
+  vignettage d'objectif du style « photo digitisée ».
++ LA BRUME PASSE DERRIÈRE LES DÉCORS — la bande de brume au-dessus de
+  l'horizon ne tranche plus les silhouettes (volcans, mesas, pyramides) :
+  elle est peinte en fondu vertical, derrière toutes les couches du
+  décor, comme la ligne d'horizon.
++ BULLES DE LA PARADE À FOND PLAT — les moqueries de la parade de
+  défaite s'affichent sur des bulles crème UNIES (liseré bleu nuit,
+  ombre douce) au lieu de la matière du style graphique, et leurs
+  boîtes ne se recouvrent plus : le texte n'est jamais tronqué, dans
+  les 6 styles.
 
 CORRECTIFS 1.13.3 (photo animé nette + bulles plus lisibles) :
 + PHOTO ANIMÉ SANS GRAIN — le calque premier plan qui rajoutait un grain

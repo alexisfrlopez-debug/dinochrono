@@ -143,14 +143,29 @@ class Etiquettes {
       ctx.globalAlpha = U.clamp(k * 3, 0, 1);
       // centré sur l'obstacle, clampé dans l'écran, et visible seulement si l'obstacle l'est
       let bx = o.x + o.w * s / 2;
-      const demi = 140 * s;
+      const demi = 170 * s;
       bx = U.clamp(bx, demi + 16 * s, W - demi - 16 * s);
       if (o.x > W + 40) { ctx.globalAlpha = 1; continue; }
-      const by = o.y - (o.bob || 0) - o.h * s - 74 * s * pop;
-      Art.rr(ctx, bx - 130 * s, by - 34 * s, 260 * s, 62 * s, 12 * s, U.hexA('#FFF6E3', .96), '#241D33', 3 * s);
-      Art.poly(ctx, [[bx - 9 * s, by + 27 * s], [bx + 9 * s, by + 27 * s], [bx, by + 38 * s]], '#FFF6E3', '#241D33', 3 * s);
-      Art.txt(ctx, e.titre, bx, by - 15 * s, { police: F_UI, gras: true, size: 22, fill: '#241D33', s });
-      if (e.sous) Art.txt(ctx, e.sous, bx, by + 9 * s, { police: F_UI, gras: true, size: 17, fill: '#4A4034', s });
+      const by = o.y - (o.bob || 0) - o.h * s - 90 * s * pop;
+      /* v1.13.5 (retour client) : bulle « interface » EN DIRECT — en PHOTO
+         ANIMÉ, l'ancien Art.rr crème passait par MAT.shape : fond « MUR DE
+         PIERRE » teinté + modelé (0 px crème pur en sonde), le texte bleu
+         nuit se noyait dans la matière — sur la parade de défaite, la même
+         bulle peinte en direct est impeccable (recette v1.13.4). Boîte et
+         queue SANS matériau de style, crème uni, liseré, ombre douce ;
+         POLICE AGRANDIE au régime lisible de la parade (21 px v1.13.3,
+         était 17) : titre 24 px gras, sous-ligne 21 px, boîte et interlignes
+         à la même échelle (260/62 → 340/86, repli absorbé par le bord). */
+      const bw = 340 * s, bh = 86 * s;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.scale(s, s);
+      Art.bulleDirecte(ctx, -bw / 2, -bh / 2 - 12, bw, bh, 12, true);
+      Art.txt(ctx, e.titre, 0, e.sous ? -bh / 2 + 4 + 22 : -bh / 2 + 4 + bh / 2,
+        { police: F_UI, gras: true, size: 24, fill: '#241D33', lw: 0 });
+      if (e.sous) Art.txt(ctx, e.sous, 0, -bh / 2 + 4 + 22 + 24,
+        { police: F_UI, gras: true, size: 21, fill: '#4A4034', lw: 0 });
+      ctx.restore();
       ctx.globalAlpha = 1;
     }
   }

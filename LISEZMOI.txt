@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.13.1 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.13.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,22 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+CORRECTIFS 1.13.2 (rendu 2D : horizon + personnages posés au sol) :
++ LA LIGNE D'HORIZON PASSE DERRIÈRE LES DÉCORS — le trait du sol ne
+  tranche plus les silhouettes du fond : il est peint tout au fond du
+  décor, et chaque montagne, cactus, pyramide ou arbre le recouvre là
+  où il se dresse. Le trait net du JEU ORIGINAL ne court plus que dans
+  les intervalles, comme un vrai horizon ; les traits des styles
+  pixel, réalisme et feutres suivent la même règle.
++ PLUS RIEN NE FLOTTE EN 2D — les scènes d'arrière-plan (easter eggs
+  « GAG ! », folklore nocturne, panneaux de mots cachés, gardien de
+  fin d'époque) posent désormais les PIEDS SUR LA LIGNE D'HORIZON :
+  les dinos spectateurs, les raptors au coin du feu, les ouvriers
+  égyptiens, les momies et le gardien couronné ne donnent plus
+  l'impression d'être suspendus en l'air ; le mât du fanion « GAG ! »
+  est planté au sol. Seuls restent en vol les éléments qui en ont
+  l'habitude : OVNI, chauves-souris, météorite, ptérodactyles…
 
 CORRECTIFS 1.13.1 (couleurs après défaite + gags orientés) :
 + COULEURS INTACTES D'UNE PARTIE À L'AUTRE — la parade des vainqueurs qui

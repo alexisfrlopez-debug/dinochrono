@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.13.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.13.1 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,21 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+CORRECTIFS 1.13.1 (couleurs après défaite + gags orientés) :
++ COULEURS INTACTES D'UNE PARTIE À L'AUTRE — la parade des vainqueurs qui
+  suit une défaite repeignait PAR ACCIDENT la palette de l'époque en
+  cumulant la teinte du style à chaque image (assombrissement / dérive
+  des couleurs). La palette est désormais copiée avant teinte : la
+  partie suivante démarre avec les couleurs d'origine, quel que soit le
+  style (réalisme, photo, pixel, feutres, délire…), et même après
+  plusieurs défaites d'affilée.
++ GAGS BONUS ORIENTÉS — les personnages qui interagissent avec le dino en
+  course infinie regardent désormais DANS LE SENS DE LEUR DÉPLACEMENT :
+  l'aigle romain vole bec en avant (miroir), la vache catapultée
+  regarde où elle va, le pigeon paparazzi arrive face au dino puis se
+  RETOURNE en plein vol pour repartir, le scarabée d'or avance tête la
+  première (quart de tour). Le ptérodactyle était déjà conforme.
 
 NOUVEAUTÉS 1.13 (choix du dino, photo animé, bruitages) :
 + SIX ESPÈCES, PAS SIX COULEURS — les compagnons adoptables sont

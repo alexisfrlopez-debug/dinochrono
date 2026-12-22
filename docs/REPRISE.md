@@ -1,6 +1,73 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 — v1.13.0 (nouveaux retours client) : 6 ESPÈCES DE DINO (au-delà des couleurs : T-Rex, ptérodactyle, vélociraptor, tricératops, stégosaure, ankylosaure — silhouettes cartoon dédiées `EspeceArt` + POSES PHOTO par espèce générées par image-to-image depuis une base unique, dont la PAIRE bouche fermée/ouverte `f0/f1` qui fait claquer la mâchoire, l'envol HORIZONTAL `f4` et l'épuisé `f5`) + PHOTO ANIMÉ RÉPARÉE (le teintage multiply+screen lavait TOUTE la plage de luminance — passage en overlay, normalisation des assets au régime des frames historiques, posterisation 12 niveaux, découpe tolérance 130 contre les halos ; plus AUCUNE rotation au saut/vol ; cinématiques = MÊME acteur photo partout ; ailes Pégasaure/ptérodactyle visibles aussi en 3D) + BRUITAGE (pas alternés, grognements rares, RUGISSEMENTS aux grands moments — départ, époque nouvelle, gardien —, battements d'ailes doux, AMBIANCES par époque très discrètes via un lit dédié, foule des parades ; JEU ORIGINAL toujours épuré). Token relais OAuth Drive remplacé (expiration 7 jours du mode testing Google). EXE : PAS recompilés dans ce bac à sable — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.13.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.13.0 » ci-dessous. v1.12.0 : tableau lumineux après échec + parade à vitesse de lecture + 3 gags par tableau (1 interactif garanti).
+**Dernière mise à jour : 22/12/2026 — v1.13.1 (correctifs retours client) : CORRECTIF COULEURS APRÈS DÉFAITE (la parade des vainqueurs + la cinématique de fin + la carte de partage appelaient `Jeu.ajusterStyle(era.pal, st)` qui MUTAIT la palette CONSTANTE de l'époque en place, à CHAQUE image — la teinte du style se cumulait : assombrissement/dérive des couleurs, et la course suivante démarrait altérée ; `ajusterStyle` est désormais PURE : copie profonde d'abord, aucun appelant ne peut plus corrompre `era.pal` ; sonde : ciel 189→6 sur v1.13.0 contre 189→189 sur v1.13.1) + GAGS INTERACTIFS ORIENTÉS DANS LE SENS DU DÉPLACEMENT (aigle romain MIROIR bec en avant, vache catapultée MIROIR, pigeon paparazzi FACE GAUCHE à l'arrivée / RETOURNÉ face droite au départ à p=0,6 + photo du dino retournée face à la course, scarabée ROTÉ d'un quart de tour tête en avant ; ptérodactyle déjà conforme, vérifié). Tests `scripts/test_v1131.py` (25 contrôles) verts sur v1.13.1, ROUGES sur v1.13.0 (preuve de détection : palette mutée, ciel 189→6, orientations à contresens) + régressions complètes TOUT OK (v113, v112, v111, v110, v19, v17, v15, dinos, nav, antiplantage, saut, i18n, styles_v16, rejouer_3d, verif_cycle_court, difficulte, sonde_redemarrage_sombre : ciel parade 215 = ciel rejoué 215 dans les 3 modes ; smoke_v113 : 1 contrôle PHOTO_PIECES flaky identique sur v1.13.0, sonde_cycle témoin KO préexistant — fenêtre 39 s < cycle 96 s des tableaux). Revue VLM sur captures zoomées (captures_v1131) : vache gauche, ptéro droite, aigle gauche, pigeon arrivée gauche / départ droite — conforme. Exes v1.13.1 recompilés (installateur + portable > 140 Mo, nw.dll 333 043 200 o), release GitHub v1.13.1 + dossier Drive « Livrables v1.13.1 » via sync_remotes.sh. Voir « v1.13.1 » ci-dessous. v1.13.0 (nouveaux retours client) : 6 ESPÈCES DE DINO (au-delà des couleurs : T-Rex, ptérodactyle, vélociraptor, tricératops, stégosaure, ankylosaure — silhouettes cartoon dédiées `EspeceArt` + POSES PHOTO par espèce générées par image-to-image depuis une base unique, dont la PAIRE bouche fermée/ouverte `f0/f1` qui fait claquer la mâchoire, l'envol HORIZONTAL `f4` et l'épuisé `f5`) + PHOTO ANIMÉ RÉPARÉE (le teintage multiply+screen lavait TOUTE la plage de luminance — passage en overlay, normalisation des assets au régime des frames historiques, posterisation 12 niveaux, découpe tolérance 130 contre les halos ; plus AUCUNE rotation au saut/vol ; cinématiques = MÊME acteur photo partout ; ailes Pégasaure/ptérodactyle visibles aussi en 3D) + BRUITAGE (pas alternés, grognements rares, RUGISSEMENTS aux grands moments — départ, époque nouvelle, gardien —, battements d'ailes doux, AMBIANCES par époque très discrètes via un lit dédié, foule des parades ; JEU ORIGINAL toujours épuré). Token relais OAuth Drive remplacé (expiration 7 jours du mode testing Google). EXE : PAS recompilés dans ce bac à sable — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.13.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.13.0 » ci-dessous. v1.12.0 : tableau lumineux après échec + parade à vitesse de lecture + 3 gags par tableau (1 interactif garanti).
+
+
+## ✅ v1.13.1 livrée (22/12/2026)
+**Deux correctifs de retours client, cause racine trouvée et prouvée.**
+
+**(1) COULEURS ALTÉRÉES APRÈS UNE DÉFAITE (le bug récurrent).** Retour
+client : « j'ai encore eu le bug d'affichage qui fait qu'après avoir
+perdu une partie, la partie suivante démarre avec des couleurs
+altérées ». Cause racine : `Jeu.ajusterStyle(p, st)` — la teinte du
+style graphique — MUTAIT son argument en place (`p[cle] = …`), et TROIS
+appelants lui passaient la palette CONSTANTE de l'époque (`era.pal`,
+partagée par référence via `Jeu.palJour`/`paletteNue`) : la PARADE DE
+DÉFAITE (`UI.rParadeDefaite` ui.js:947 + le mélange délire :1004), la
+CINÉMATIQUE DE FIN (`UI.rCinematique` ui.js:1149 + vignettes :1196) et
+la CARTE DE PARTAGE (`Partage.carte` partage.js:25). À chaque image de
+parade, la teinte se ré-appliquait sur le même objet : quantification
+pixel (hpop·1,03 cumulé), assombrissement réalisme/photo (hshade −16 %
+par image), feutres… — et `era.pal` restait corrompu POUR TOUJOUTE
+partie suivante de la même époque (jusqu'au rechargement de la page),
+de pire en pire à chaque mort. En délire, chaque figurant j ré-appliquait
+SON style (j%6) : corruption maximale. Le voile de deuil retiré en
+v1.12 avait masqué un des symptômes (3D de nuit) mais pas cette cause.
+CORRECTIF : `ajusterStyle` devient PURE — copie profonde de la palette
+(les tableaux aussi), puis teinte sur la copie. T1.2 du test garantit
+que la sortie est IDENTIQUE à v1.13.0 sur palette fraîche (aucun
+changement visuel des styles). Les 5 appelants héritent du correctif.
+
+**(2) GAGS INTERACTIFS ORIENTÉS DANS LE SENS DU DÉPLACEMENT.** Retour
+client : « vérifie aussi que les personnages des gags bonus en course
+infinie, qui interagissent avec le dinosaure, soient bien orientés dans
+le sens de leur déplacement ». Quatre personnages volaient/viaient à
+reculons : l'AIGLE de Rome (bec peint à droite, vol vers la gauche →
+`ctx.scale(-1,1)` miroir), la VACHE catapultée du Moyen Âge
+(`GagFig.vache` regarde à droite, arc de droite à gauche → miroir), le
+PIGEON paparazzi de la Ville (arrivée vers la gauche bec à droite →
+face à gauche à p<0,6, RETOURNÉ face à droite au départ p≥0,6 ; la
+photo emportée montre désormais le dino face à la course) et le
+SCARABÉE d'or d'Égypte (vue de dessus tête vers le haut en avançant
+vers la gauche → quart de tour `rotate(-π/2)` tête en avant). Le
+ptérodactyle de la Préhistoire était déjà conforme (vérifié + garde du
+test). Bras robot, pince d'arcade, drone, lasso et chapeau n'ont pas de
+sens propre (verticaux/objets).
+
+**Vérifications** : `scripts/test_v1131.py` (nouveau, 25 contrôles) —
+pureté par style + équivalence v1.13.0, E2E mort→parade→palette intacte
+(réalisme, délire à 6 figurants avec garde du mélange des styles v1.11,
+photo-réalisme rejoué ciel 189→189), sondes pixels d'orientation sur
+canvas isolé (marqueur bec/tête/œil vs centroïde + déplacement entre
+deux phases) + E2E 2D/3D sans erreur JS. VERT intégral sur v1.13.1,
+ROUGE ciblé sur v1.13.0 (palette mutée, ciel 189→6, aigle/vache/pigeon
+à contresens). Régressions complètes OK (v113, v112, v111, v110, v19,
+v17, v15, dinos, nav_difficulte, antiplantage, saut, i18n, styles_v16,
+rejouer_3d, verif_cycle_court, difficulte ; sonde_redemarrage_sombre
+propre : parade 215 = rejoué 215 en 3D délire / 3D cartoon / 2D délire ;
+2 anomalies PRÉEXISTANTES documentées, identiques sur v1.13.0 : le
+check PHOTO_PIECES de smoke_v113 (manifeste pas encore chargé au moment
+du contrôle) et le témoin tableau de sonde_cycle (fenêtre 39 s plus
+courte que le cycle 96 s — sa sonde jumelle verif_cycle_court passe).
+Captures `download/captures_v1131/` (parade/rejoué par paire + 7 gags)
+et revue VLM sur recadrages zoomés : vache tête à gauche, ptéro bec à
+droite, aigle bec à gauche, pigeon arrivée gauche / départ droite.
+
+**Livraison** : NSI/package 1.13.1.0, exes recompilés
+(`scripts/recompiler_exes_v1131.sh`), release GitHub v1.13.1
+(`scripts/publier_release_v1131.py` : exes + LISEZMOI + zip source +
+SHA-256), Drive « Dinochrono - Livrables v1.13.1 » + miroir
+(`scripts/sync_remotes.sh` VERSION=v1.13.1).
 
 ## ✅ v1.13.0 livrée (22/12/2026)
 **Les trois nouveaux retours client** — (1) *CHOIX : 6 ESPÈCES* :

@@ -1424,7 +1424,9 @@ Object.assign(GAGS, {
      (hx, hy) = centre de sa tête ; p = phase 0→1 de la scène. */
   INTERACTIFS: {
     /* PRÉHISTOIRE — le ptérodactyle rase-mottes lâche son largage
-       juste derrière le dino : PLOP ! */
+       juste derrière le dino : PLOP !
+       (v1.13.1 : orientation vérifiée — il file vers la DROITE, de
+       fx-540 à fx+640, et son bec est peint à droite : déjà conforme.) */
     prehistoire(ctx, pal, s, t, p, fx, fy, hx, hy) {
       const e = GAGS._env(p);
       const px = fx - 540 * s + e.act * 1180 * s;
@@ -1477,6 +1479,11 @@ Object.assign(GAGS, {
       ctx.save();
       ctx.globalAlpha = e.vis;
       ctx.translate(bx, by);
+      /* v1.13.1 — ORIENTATION : le scarabée file vers la GAUCHE (de la droite
+         du dino vers sa gauche, en larguant l'ankh) ; dessiné vue de dessus,
+         tête pointée vers le HAUT, il avançait de biais. Un quart de tour
+         et la tête mène — vers le sens du déplacement. */
+      ctx.rotate(-Math.PI / 2);
       Art.glow(ctx, 0, 0, 42 * s, '#FFD23F', .3);
       for (const pd of [[14, 10], [-14, 10]]) {
         ctx.strokeStyle = '#1D5A48'; ctx.lineWidth = 2.2 * s; ctx.lineCap = 'round';
@@ -1524,6 +1531,11 @@ Object.assign(GAGS, {
       ctx.save();
       ctx.globalAlpha = e.vis;
       ctx.translate(ex, ey);
+      /* v1.13.1 — ORIENTATION : l'aigle survole le dino en volant vers la
+         GAUCHE (de fx+620 à fx-680) mais son bec était tourné vers la
+         droite — il volait à reculons. Miroir : la tête et le bec
+         mènent, dans le sens du déplacement. */
+      ctx.scale(-1, 1);
       const batt = Math.sin(t * 4.5) * .28;
       for (const cote of [-1, 1]) {           /* les deux ailes déployées */
         ctx.save();
@@ -1607,6 +1619,10 @@ Object.assign(GAGS, {
       ctx.save();
       ctx.globalAlpha = e.vis;
       ctx.translate(cx, cy);
+      /* v1.13.1 — ORIENTATION : la vache catapultée décrit son arc de la
+         DROITE vers la GAUCHE au-dessus du dino, mais GagFig.vache regarde
+         vers la droite. Miroir : elle regarde là où elle va. */
+      ctx.scale(-1, 1);
       ctx.rotate(Math.sin(k * Math.PI * 2) * .22);
       GagFig.vache(ctx, 0, 0, 1.25 * s, '#F4EFE0', '#4A3347', true, t * 2.2);
       ctx.restore();
@@ -1777,6 +1793,12 @@ Object.assign(GAGS, {
       ctx.save();
       ctx.globalAlpha = e.vis;
       ctx.translate(px, py);
+      /* v1.13.1 — ORIENTATION : le pigeon ARRIVE en volant vers la GAUCHE
+         (de fx+420 à fx+100) puis REPART vers la DROITE (+560). Dessiné
+         bec à droite, il survolait le dino à reculons. Face à gauche à
+         l'arrivée et pendant le shooting, retourné face à droite au
+         départ — dans le sens du mouvement, à chaque instant. */
+      if (p < .6) ctx.scale(-1, 1);
       const flap = Math.sin(t * 14) * .7;
       ctx.save();
       ctx.rotate(-.3 + flap * .5);
@@ -1810,7 +1832,13 @@ Object.assign(GAGS, {
         ctx.save();
         ctx.globalAlpha = k;
         Art.rr(ctx, px + 14 * s, py + 8 * s, 22 * s, 18 * s, 2 * s, '#FFFFFF', '#8A93A8', 1.8 * s);
-        GagFig.dino(ctx, px + 25 * s, py + 24 * s, .3 * s, pal.accent, pal.contour);
+        ctx.save();
+        ctx.translate(px + 25 * s, py + 24 * s);
+        /* v1.13.1 — la photo montre le dino comme en jeu : il court vers la
+           droite, GagFig.dino le peint vers la gauche → miroir. */
+        ctx.scale(-1, 1);
+        GagFig.dino(ctx, 0, 0, .3 * s, pal.accent, pal.contour);
+        ctx.restore();
         ctx.restore();
       }
       GAGS._sursaut(ctx, hx + 34 * s, hy - 64 * s, s, t,

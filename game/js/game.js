@@ -229,38 +229,54 @@ const Jeu = {
   },
 
   /* Teinte du style graphique appliquée à une palette (v1.4 : refonte totale —
-     le style agit sur les COULEURS, les formes suivent via MAT dans Art.*). */
+     le style agit sur les COULEURS, les formes suivent via MAT dans Art.*).
+     v1.13.1 — CORRECTIF COULEURS APRÈS DÉFAITE (retour client : « j'ai encore
+     eu le bug : après avoir perdu une partie, la partie suivante démarre avec
+     des couleurs altérées »). La fonction est désormais PURE : elle travaille
+     sur une COPIE et ne mute JAMAIS la palette reçue. Avant, la parade de
+     défaite (UI.rParadeDefaite), la cinématique de fin (UI.rCinematique) et
+     la carte de partage (Partage.carte) passaient la palette CONSTANTE de
+     l'époque (era.pal) : chaque frame ré-appliquait la teinte du style sur
+     le MÊME objet partagé — quantification/assombrissement CUMULÉS à chaque
+     rafraîchissement, et la course suivante démarrait avec des couleurs
+     dérivées (pire en DÉLIRE, où chaque figurant ré-applique son style).
+     Avec la copie, era.pal reste intact d'une partie à l'autre. */
   ajusterStyle(p, st) {
     if (!p) return p;
+    const q = {};   /* copie profonde : jamais muter la palette d'entrée */
+    for (const cle in p) {
+      const v = p[cle];
+      q[cle] = Array.isArray(v) ? v.slice() : v;
+    }
     if (st === 1) {
       /* PIXEL ART : rampe rétro 6 niveaux + saturation punchy (v1.4) */
-      for (const cle in p) {
-        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hpop(MAT.quant(x), .16, 1.03));
-        else p[cle] = hpop(MAT.quant(p[cle]), .16, 1.03);
+      for (const cle in q) {
+        if (Array.isArray(q[cle])) q[cle] = q[cle].map((x) => hpop(MAT.quant(x), .16, 1.03));
+        else q[cle] = hpop(MAT.quant(q[cle]), .16, 1.03);
       }
     } else if (st === 2 || st === 3) {
       const lum = st === 3 ? .82 : .84, desat = st === 3 ? .25 : .24;
-      for (const cle in p) {
+      for (const cle in q) {
         if (cle === 'contour') continue;
-        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hdesat(hshade(x, lum - 1), desat));
-        else p[cle] = hdesat(hshade(p[cle], lum - 1), desat);
+        if (Array.isArray(q[cle])) q[cle] = q[cle].map((x) => hdesat(hshade(x, lum - 1), desat));
+        else q[cle] = hdesat(hshade(q[cle], lum - 1), desat);
       }
     } else if (st === 5) {
       /* PHOTO ANIMÉ : palette légèrement assombrie/désaturée (mood borne
          d'arcade) — la posterisation écran fait le reste */
-      for (const cle in p) {
+      for (const cle in q) {
         if (cle === 'contour') continue;
-        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => hdesat(hshade(x, .95 - 1), .12));
-        else p[cle] = hdesat(hshade(p[cle], .95 - 1), .12);
+        if (Array.isArray(q[cle])) q[cle] = q[cle].map((x) => hdesat(hshade(x, .95 - 1), .12));
+        else q[cle] = hdesat(hshade(q[cle], .95 - 1), .12);
       }
     } else if (st === 4) {
       /* DESSIN D'ENFANT : palette = boîte de 14 feutres (v1.4) */
-      for (const cle in p) {
-        if (Array.isArray(p[cle])) p[cle] = p[cle].map((x) => MAT.crayon(x));
-        else p[cle] = MAT.crayon(p[cle]);
+      for (const cle in q) {
+        if (Array.isArray(q[cle])) q[cle] = q[cle].map((x) => MAT.crayon(x));
+        else q[cle] = MAT.crayon(q[cle]);
       }
     }
-    return p;
+    return q;
   },
 
   /* Palette effective = palette nue + teinte du style. */

@@ -108,6 +108,12 @@ public (**CC0**).
   dessin d'enfant, photo animé (photos « digitisées » à la Mortal Kombat) et
   délire graphique — et **course 3D** en perspective (flèches + saut,
   caméra 1re/3e personne).
+- **Correctifs v1.13.1** : les couleurs ne dérivent plus d'une partie à
+  l'autre (la parade des vainqueurs repeignait par accident la palette de
+  l'époque à chaque image — la palette est désormais copiée avant teinte,
+  prouvé par sonde : ciel du rejoué 189→189), et les personnages des gags
+  qui interagissent avec le dino regardent dans le sens de leur
+  déplacement (aigle, vache, pigeon retourné en plein vol, scarabée).
 - **Photo animé v1.13** : le dinosaure de chaque espèce est photographié
   dans ses propres poses de course (image-to-image), MÂCHOIRE qui claque
   (paires bouche fermée/ouverte), envol HORIZONTAL (aucune bascule au

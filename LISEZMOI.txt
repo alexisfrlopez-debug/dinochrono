@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.12.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.13.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,31 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.13 (choix du dino, photo animé, bruitages) :
++ SIX ESPÈCES, PAS SIX COULEURS — les compagnons adoptables sont
+  désormais de VRAIS types de dinosaures : REX le T-Rex, PIROLETTE
+  le ptérodactyle (elle bat des ailes), BLUB le vélociraptOR, CARAMEL
+  le tricératops (collerette + trois cornes), MENTHE le stégosaure
+  (plaques + queue à pointes) et NOUGAT l'ankylosaure (cuirasse +
+  queue-masse). Silhouettes distinctes en cartoon, en course 3D
+  (vue de dos) et en PHOTO ANIMÉ — l'apparence reste cosmétique :
+  ni collision ni records touchés.
++ PHOTO ANIMÉ : LE DINOSAURE S'ANIME VRAIMENT — chaque espèce a ses
+  photos de course par image-to-image (poses réellement différentes,
+  membres articulés), une MÂCHOIRE qui s'ouvre et se referme en
+  courant (paires de poses bouche fermée/ouverte), un ENVOL
+  HORIZONTAL (plus aucune bascule quand il saute ou vole), des
+  textures plus détaillées (correctif du teintage qui écrasait les
+  nuances, posterisation élargie), des ailes battantes (ptérodactyle
+  en l'air, pouvoir AILES pour tous) — et les CINÉMATIQUES montrent
+  le MÊME acteur que la course.
++ LA BÊTE S'ENTEND (sans surcharge) — bruits de PAS alternés, saut,
+  battements d'ailes, grognements discrets en course et RUGISSEMENTS
+  aux grands moments (départ, époque nouvelle, gardien) ; chaque
+  époque a son ambiance discrète (criquets, vent, usines, trafic,
+  étoiles...) et les parades ont leur public. Le JEU ORIGINAL reste
+  épuré : aucun bruit ajouté.
 
 NOUVEAUTÉS 1.12 (retours du test client en 3D DÉLIRE GRAPHIQUE) :
 + TABLEAU LUMINEUX APRÈS ÉCHEC — fin du voile de deuil : la PARADE

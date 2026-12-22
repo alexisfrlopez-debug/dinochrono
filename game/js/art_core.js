@@ -143,26 +143,266 @@ const PAL_LICORNE = {
   criniere: ['#FF5E7E', '#FFB84D', '#FFE14D', '#4DE1A0', '#5EB1FF'],
 };
 
-/* ---------- Les 6 dinosaures adoptables ---------- */
+/* ---------- Les 6 dinosaures adoptables ----------
+   v1.13 : au-delà des couleurs, chaque compagnon est une ESPÈCE différente —
+   REX le T-Rex, PIROLETTE le ptérodactyle, BLUB le vélociraptor, CARAMEL le
+   tricératops, MENTHE le stégosaure, NOUGAT l'ankylosaure. Le champ espece
+   pilote les détails de silhouette (tête, dos, queue, ornements) en cartoon
+   ET les pièces photo articulées du style PHOTO ANIMÉ. */
 const DINO_SKINS = [
-  { id: 'rex', nom: 'REX', sous: 'Le classique. Vert, fier et ponctuel.',
+  { id: 'rex', espece: 'trex', nom: 'REX', sous: 'T-Rex classique. Vert, fier et ponctuel.',
     corps: '#57C4A3', corps2: '#3DAA8A', ventre: '#FFF3D2', contour: '#243038', joue: '#FF9BB0', douille: '#2E8C79' },
-  { id: 'pirolette', nom: 'PIROLETTE', sous: 'Rose bonbon. Saute en tournant sur elle-même. En théorie.',
+  { id: 'pirolette', espece: 'ptero', nom: 'PIROLETTE', sous: 'Ptérodactyle rose. Bat des ailes en tournant sur elle-même. En théorie.',
     corps: '#FF9BB0', corps2: '#F27595', ventre: '#FFF0F5', contour: '#5A2440', joue: '#E85A85', douille: '#D94F7E' },
-  { id: 'blub', nom: 'BLUB', sous: 'Bleu lagune. N\'a encore jamais vu la mer.',
+  { id: 'blub', espece: 'raptor', nom: 'BLUB', sous: 'Vélociraptor bleu lagune. N\'a encore jamais vu la mer.',
     corps: '#5EB1FF', corps2: '#3D8FDF', ventre: '#EAF6FF', contour: '#1E3450', joue: '#FFA9C4', douille: '#2F6FC4' },
-  { id: 'caramel', nom: 'CARAMEL', sous: 'Orange doré. Fond un petit peu au soleil.',
+  { id: 'caramel', espece: 'tricera', nom: 'CARAMEL', sous: 'Tricératops orange doré. Trois cornes, zéro vitesse en reverse.',
     corps: '#FFB84D', corps2: '#F0982F', ventre: '#FFF3D2', contour: '#502E10', joue: '#FF9BB0', douille: '#D97714' },
-  { id: 'menthe', nom: 'MENTHE', sous: 'Turquoise pastel. Fraîche même au milieu de l\'Égypte.',
+  { id: 'menthe', espece: 'stego', nom: 'MENTHE', sous: 'Stégosaure turquoise pastel. Fraîche même au milieu de l\'Égypte.',
     corps: '#7EE8C7', corps2: '#50CBA6', ventre: '#EAFFF6', contour: '#144A38', joue: '#FFA9C4', douille: '#33A588' },
-  { id: 'nougat', nom: 'NOUGAT', sous: 'Violet bonbon. Mystérieux, et un peu collant.',
+  { id: 'nougat', espece: 'anky', nom: 'NOUGAT', sous: 'Ankylosaure violet bonbon. Mystérieux, et muni d\'une queue-masse.',
     corps: '#C89BFF', corps2: '#A87CE8', ventre: '#F3EAFF', contour: '#3A2558', joue: '#FFA9C4', douille: '#9468D6' },
 ];
+/* espece d'une peau (défaut : trex — compatible ancienne sauvegarde) */
+function especeDe(peau) {
+  return (peau && peau.espece) || 'trex';
+}
 /* peau choisie par la joueuse (REX par défaut) */
 function peauDino() {
   const i = U.clamp(((Save.data && Save.data.dino) | 0), 0, DINO_SKINS.length - 1);
   return DINO_SKINS[i];
 }
+
+/* ---------- v1.13 : ESPÈCES — silhouettes par type de dino ----------
+   Chaque espèce change la SILHOUETTE (pas la boîte de collision : purement
+   cosmétique) : tête et ornements dédiés, crête dorsale, bout de queue,
+   ailes propres au ptérodactyle. Utilisé par Char.draw (profil) et
+   Char.drawDos (vue arrière, mode 3D). os = couleur d'os/voûte claire. */
+const EspeceArt = {
+  /* ornements DERRIÈRE le crâne — dessinés AVANT la tête (collerette du
+     tricératops, liseré visible autour du crâne) */
+  teteDerriere(ctx, s, P, w, hy) {
+    const noir = P.contour;
+    if (especeDe(P) !== 'tricera') return;
+    const R = 54 * s;
+    for (let i = 0; i < 11; i++) {
+      const a = Math.PI * (0.52 + i * 0.096);        /* couronne complète derrière */
+      Art.circ(ctx, 30 * s + Math.cos(a) * R * .95, hy + Math.sin(a) * R * .95, 10 * s, P.corps2, noir, w * .8);
+    }
+    /* liseré clair de la collerette : elle se lit d'un coup d'œil */
+    for (let i = 0; i < 11; i++) {
+      const a = Math.PI * (0.52 + i * 0.096);
+      Art.circ(ctx, 30 * s + Math.cos(a) * R * 1.16, hy + Math.sin(a) * R * 1.16, 5 * s, P.douille, noir, w * .5);
+    }
+    Art.circ(ctx, 30 * s - 48 * s, hy, 6.5 * s, P.douille, noir, w * .6);
+  },
+
+  /* tête + ornements — ctx déjà translaté à (30 s, hy) : centre du crâne */
+  tete(ctx, s, P, w, hy, o) {
+    const noir = P.contour, os = P.ventre;
+    const esp = especeDe(P);
+    if (esp === 'tricera') {
+      /* TROIS CORNES LONGUES en os clair — la signature tricératops */
+      for (const [cx2, cy2, L, rot] of [[16, -32, 36, -0.5], [50, -28, 32, 0.4], [60, 16, 18, 0.55]]) {
+        ctx.save();
+        ctx.translate(30 * s + cx2 * s, hy + cy2 * s);
+        ctx.rotate(rot);
+        Art.ell(ctx, 0, -L * s * .5, 6 * s, L * s * .55, os, noir, w * .9);
+        Art.circ(ctx, 0, -L * s * .98, 2.6 * s, '#FFFFFF', null);   /* pointe éclairée */
+        ctx.restore();
+      }
+    } else if (esp === 'ptero') {
+      /* CRÊTE recourbée vers l'arrière + BEC fin et pointu */
+      ctx.save();
+      ctx.translate(30 * s, hy - 30 * s);
+      ctx.rotate(-0.42);
+      Art.ell(ctx, -26 * s, 0, 27 * s, 10 * s, P.corps2, noir, w * .9);
+      Art.ell(ctx, -46 * s, -3 * s, 10 * s, 6 * s, P.douille, noir, w * .7);
+      ctx.restore();
+      Art.poly(ctx, [
+        [76 * s, hy + 12 * s], [98 * s, hy + 22 * s], [76 * s, hy + 30 * s]
+      ], P.corps2, noir, w * .8);        /* pointe du bec */
+    } else if (esp === 'raptor') {
+      /* HOUPPETTE de plumes nette + rayure de joue — signature raptor */
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.translate((2 + i * 10) * s, hy - 36 * s);
+        ctx.rotate(-0.62 + i * 0.34);
+        Art.ell(ctx, 0, -9 * s, 4.6 * s, 13 * s, P.douille, noir, w * .7);
+        ctx.restore();
+      }
+      Art.line(ctx, 38 * s, hy + 4 * s, 64 * s, hy + 18 * s, P.douille, 3.6 * s);
+    } else if (esp === 'anky') {
+      /* sourcils cuirassés : deux bosses au-dessus de l'œil */
+      Art.circ(ctx, 44 * s, hy - 26 * s, 8 * s, P.corps2, noir, w * .7);
+      Art.circ(ctx, 26 * s, hy - 30 * s, 6.5 * s, P.corps2, noir, w * .7);
+    } else if (esp === 'stego') {
+      /* petite plaque d'épaule juste derrière la tête */
+      Art.tri(ctx, -12 * s, hy - 26 * s, 16 * s, 13 * s, P.douille, noir, w * .7);
+    }
+    /* trex : rien à ajouter — le museau et l'épi classiques suffisent */
+  },
+
+  /* crête dorsale — le long du dos (épi classique remplacé par l'ornement
+     d'espèce) ; appelé AVEC le clip du corps déjà actif */
+  dos(ctx, s, P, w) {
+    const noir = P.contour;
+    const esp = especeDe(P);
+    if (esp === 'stego') {
+      /* PLAQUES ARRONDIES (les vraies, façon pennsylvanie) */
+      for (let i = 0; i < 4; i++) {
+        const ex = -30 + i * 16, ey = -96 + i * 1;
+        const h2 = (i === 1 || i === 2) ? 26 : 15;
+        ctx.save();
+        ctx.translate(ex * s, ey * s);
+        Art.ell(ctx, 0, -h2 * s * .5, 10 * s, h2 * s * .55, P.douille, noir, w * .9);
+        ctx.restore();
+      }
+    } else if (esp === 'anky') {
+      /* BOSSES CUIRASSÉES : deux rangées discrètes */
+      for (let i = 0; i < 4; i++) for (const dy of [0, 8]) {
+        Art.circ(ctx, (-30 + i * 16) * s, (-97 + dy) * s, 4.4 * s, i % 2 ? P.corps2 : P.douille, noir, w * .5);
+      }
+    } else if (esp === 'raptor') {
+      /* ÉPI DE PLUMES fin, pointé vers l'arrière */
+      for (let i = 0; i < 4; i++) {
+        const ex = -30 + i * 16, ey = -97 + i * 2;
+        Art.tri(ctx, ex * s, ey * s, 15 * s, 11 * s, P.douille, noir, w * .6);
+      }
+    } else if (esp === 'ptero') {
+      /* NERVURES : le ptérodactyle n'a pas d'épi — une fine crête */
+      for (let i = 0; i < 3; i++) {
+        Art.tri(ctx, (-24 + i * 17) * s, (-98 + i * 2) * s, 10 * s, 7 * s, P.corps2, noir, w * .5);
+      }
+    } else if (esp === 'tricera') {
+      /* le tricératops porte TOUT sur la tête : dos bien net */
+    } else {
+      /* trex (et inconnu) : l'épi classique */
+      for (let i = 0; i < 4; i++) {
+        const ex = -30 + i * 16, ey = -98 + i * 2;
+        Art.tri(ctx, ex * s, ey * s, 16 * s, 14 * s, P.douille, noir, w * .8);
+      }
+    }
+  },
+
+  /* crête dorsale VUE DE DOS (mode 3D) — dans l'axe de la colonne */
+  creteDos(ctx, s, P, w) {
+    const noir = P.contour;
+    const esp = especeDe(P);
+    if (esp === 'stego') {
+      for (let i = 0; i < 5; i++) {
+        const yy = -58 * s + i * 9 * s;
+        const h2 = (i === 1 || i === 2 ? 20 : 13) * s;
+        Art.ell(ctx, 0, yy - h2 * .5, 8 * s, h2 * .55, P.douille, noir, w * .8);
+      }
+    } else if (esp === 'anky') {
+      for (let i = 0; i < 5; i++) for (const cote of [-1, 1])
+        Art.circ(ctx, cote * (6 + (i % 2) * 5) * s, (-58 + i * 9) * s, 4.2 * s, i % 2 ? P.corps2 : P.douille, noir, w * .5);
+    } else if (esp === 'raptor') {
+      for (let i = 0; i < 5; i++) {
+        const yy = -58 * s + i * 9 * s;
+        Art.tri(ctx, 0, yy, 12 * s, 10 * s, P.douille, noir, w * .6);
+      }
+    } else if (esp === 'ptero' || esp === 'tricera') {
+      /* rien dans l'axe : les ailes ou la collerette racontent tout */
+    } else {
+      for (let i = 0; i < 5; i++) {
+        const yy = -58 * s + i * 9 * s;
+        const tail = (9 - i * 1.1) * s;
+        Art.tri(ctx, 0, yy, tail * 2, tail * 1.7, P.douille, noir, w * .8);
+      }
+    }
+  },
+
+  /* ornements DERRIÈRE la tête VUE DE DOS — avant l'occiput (collerette) */
+  dosTeteDerriere(ctx, s, P, w, hy) {
+    if (especeDe(P) !== 'tricera') return;
+    const noir = P.contour, R = 46 * s;
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2;
+      Art.circ(ctx, Math.cos(a) * R, hy + Math.sin(a) * R, 9 * s, P.corps2, noir, w * .7);
+    }
+  },
+
+  /* ornements SUR la tête VUE DE DOS — après l'occiput */
+  dosTete(ctx, s, P, w, hy) {
+    const noir = P.contour, os = P.ventre;
+    const esp = especeDe(P);
+    if (esp === 'ptero') {
+      /* la crête dépasse franchement du haut de la tête, vue de dos */
+      Art.poly(ctx, [[-7 * s, hy - 30 * s], [7 * s, hy - 30 * s], [-16 * s, hy - 58 * s]],
+        P.corps2, noir, w * .8);
+    } else if (esp === 'anky') {
+      Art.circ(ctx, -12 * s, hy - 22 * s, 7 * s, P.corps2, noir, w * .6);
+      Art.circ(ctx, 12 * s, hy - 22 * s, 7 * s, P.corps2, noir, w * .6);
+    } else if (esp === 'raptor') {
+      for (const cx of [-10, 0, 10])
+        Art.ell(ctx, cx * s, hy - 34 * s, 3.6 * s, 9 * s, P.douille, noir, w * .5);
+    } else if (esp === 'stego') {
+      Art.tri(ctx, 0, hy - 32 * s, 13 * s, 10 * s, P.douille, noir, w * .6);
+    }
+  },
+
+  /* bout de queue VU DE DOS — dans le repère queue (pointe vers le bas) */
+  dosQueue(ctx, s, P, w) {
+    const noir = P.contour, os = P.ventre;
+    const esp = especeDe(P);
+    if (esp === 'anky') {
+      Art.circ(ctx, 0, 30 * s, 11 * s, P.corps2, noir, w);
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        Art.circ(ctx, Math.cos(a) * 11 * s, (30 + Math.sin(a) * 11) * s, 2.8 * s, os, noir, w * .5);
+      }
+    } else if (esp === 'stego') {
+      for (const rot of [2.25, 2.75, 3.4, 3.95]) {
+        ctx.save();
+        ctx.translate(0, 22 * s);
+        ctx.rotate(rot);
+        Art.tri(ctx, 0, 0, 6.5 * s, 17 * s, os, noir, w * .7);
+        ctx.restore();
+      }
+    }
+  },
+
+  /* bout de queue — appelé dans le repère de la queue (pivot racine) */
+  boutQueue(ctx, s, P, w) {
+    const noir = P.contour, os = P.ventre;
+    const esp = especeDe(P);
+    if (esp === 'stego') {
+      /* THAGOMIZER : quatre pointes d'os au bout */
+      for (const rot of [-0.7, -0.25, 0.25, 0.7]) {
+        ctx.save();
+        ctx.translate(-44 * s, 8 * s);
+        ctx.rotate(rot);
+        Art.tri(ctx, 0, 0, 8 * s, 20 * s, os, noir, w * .7);
+        ctx.restore();
+      }
+    } else if (esp === 'anky') {
+      /* MASSE D'ARME : la grosse boule osseuse */
+      Art.circ(ctx, -46 * s, 8 * s, 13 * s, P.corps2, noir, w);
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        Art.circ(ctx, (-46 + Math.cos(a) * 13) * s, (8 + Math.sin(a) * 13) * s, 3.2 * s, os, noir, w * .5);
+      }
+    } else if (esp === 'raptor') {
+      /* houppette de plumes au bout */
+      for (const rot of [-0.5, 0, 0.5]) {
+        ctx.save();
+        ctx.translate(-44 * s, 8 * s);
+        ctx.rotate(rot);
+        Art.ell(ctx, -4 * s, -6 * s, 3.6 * s, 9 * s, P.douille, noir, w * .5);
+        ctx.restore();
+      }
+    } else if (esp === 'ptero') {
+      /* petit gouvernail membrane en fer de flèche */
+      Art.poly(ctx, [[-38 * s, 8 * s], [-52 * s, -2 * s], [-50 * s, 10 * s], [-52 * s, 20 * s]],
+        P.corps2, noir, w * .6);
+    } else if (esp === 'tricera') {
+      /* queue épaisse et courte, bout arrondi */
+      Art.ell(ctx, -38 * s, 8 * s, 12 * s, 9 * s, P.corps, noir, w);
+    }
+  },
+};
 
 /* ---------- Personnage ---------- */
 const Char = {
@@ -183,18 +423,25 @@ const Char = {
     if (o.mort) ctx.rotate(-0.22);
 
     // ---------- ailes (derrière) ----------
-    if (o.ailes || licorne) {
+    /* v1.13 : le ptérodactyle porte SES ailes en permanence (membrane à sa
+       couleur) et les bat vite en l'air ; les ailes de Pégasaure restent
+       blanches pour les autres espèces */
+    const pteroPerso = !licorne && especeDe(P) === 'ptero';
+    if (o.ailes || licorne || pteroPerso) {
       const bat = o.battement || 0;
-      const open = o.auSol ? 0.25 + Math.sin(t * 6) * 0.08 : 0.55 + Math.sin(bat * 8) * 0.5;
+      const amp = pteroPerso ? 0.85 : 0.5;
+      const open = o.auSol ? 0.22 + Math.sin(t * 6) * 0.08
+        : 0.5 + Math.sin((pteroPerso ? t * 11 : bat * 8)) * amp;
       for (const cote of [-1, 1]) {
         ctx.save();
         ctx.translate(-14 * s, -80 * s);
         ctx.scale(cote, 1);
         ctx.rotate(open * (o.monter ? -0.5 : 0.35));
-        const wc = licorne ? '#FFFFFF' : '#F4EFFF';
-        const wr = licorne ? '#F2C7E8' : '#C9B6E8';
+        const wc = licorne ? '#FFFFFF' : (pteroPerso ? hmix(P.corps, '#FFFFFF', .32) : '#F4EFFF');
+        const wr = licorne ? '#F2C7E8' : (pteroPerso ? P.corps2 : '#C9B6E8');
+        const Lk = pteroPerso ? 1.12 : 1;
         for (let i = 0; i < 4; i++) {
-          const L = (64 - i * 10) * s, H = (16 - i * 2.5) * s;
+          const L = (64 - i * 10) * s * Lk, H = (16 - i * 2.5) * s;
           Art.ell(ctx, -L / 2, (i - 1.5) * 9 * s, L / 2, H, i === 0 ? wr : wc, noir, w * .9);
         }
         ctx.restore();
@@ -211,6 +458,8 @@ const Char = {
       for (let i = 0; i < 5; i++)
         Art.circ(ctx, -40 * s, 6 * s, 7 * s - i * s, cols[i], null);
       Art.circ(ctx, -40 * s, 6 * s, 7 * s, null, noir, w * .8);
+    } else if (!licorne && especeDe(P) !== 'trex') {
+      EspeceArt.boutQueue(ctx, s, P, w);          /* v1.13 : bout d'espèce */
     } else {
       Art.ell(ctx, -42 * s, 8 * s, 8 * s, 7 * s, P.corps, noir, w);
     }
@@ -249,13 +498,8 @@ const Char = {
       ctx.restore(); ctx.globalAlpha = 1;
     }
 
-    // ---------- épi / cornes ----------
-    if (!licorne) {
-      for (let i = 0; i < 4; i++) {
-        const ex = -30 + i * 16, ey = -98 + i * 2;
-        Art.tri(ctx, ex * s, ey * s, 16 * s, 14 * s, P.douille, noir, w * .8);
-      }
-    }
+    // ---------- crête dorsale (v1.13 : par espèce) ----------
+    if (!licorne) EspeceArt.dos(ctx, s, P, w);
     if (o.cornes) { // cornes de dragon
       for (const cx of [18, 40]) {
         ctx.save();
@@ -271,6 +515,11 @@ const Char = {
     const hy = -92 * s;
     /* v1.4 DESSIN D'ENFANT : grosse tête de chibi (proportions de gamin) */
     if (o.style === 4) { ctx.save(); ctx.translate(30 * s, 0); ctx.scale(1.22, 1.22); ctx.translate(-30 * s, 0); }
+    /* v1.13 : le stégosaure a une petite tête (la sagesse est modeste) */
+    const petiteTete = !licorne && especeDe(P) === 'stego';
+    if (petiteTete) { ctx.save(); ctx.translate(30 * s, hy); ctx.scale(.82, .82); ctx.translate(-30 * s, -hy); }
+    /* v1.13 : ornements DERRIÈRE la tête (collerette du tricératops) */
+    if (!licorne) EspeceArt.teteDerriere(ctx, s, P, w, hy);
     /* v1.11 CODE DÉCO — GROSSE TÊTE (mot « GRRR ») : le crâne gonfle d'un
        facteur 1,5 autour de son centre (l'œil suit, le museau déborde) */
     if (o.tete) { ctx.save(); ctx.translate(30 * s, hy); ctx.scale(1.5, 1.5); ctx.translate(-30 * s, -hy); }
@@ -310,6 +559,8 @@ const Char = {
     // joue
     Art.circ(ctx, 26 * s, hy + 14 * s, 6 * s, U.hexA(P.joue, .55), null);
     if (!licorne) Art.circ(ctx, -14 * s, -60 * s, 7 * s, U.hexA(P.joue, .4), null);
+    /* v1.13 : ornements SUR la tête (cornes, crête, bec, plumes) */
+    if (!licorne) EspeceArt.tete(ctx, s, P, w, hy, o);
     /* v1.11 CODE DÉCO — LUNETTES DE SOLEIL (mot « SPHINX ») : posées sur
        l'œil, branchées derrière la tête, reflet de star */
     if (o.lunettes) {
@@ -320,6 +571,7 @@ const Char = {
       Art.line(ctx, ex + 14 * s, ey - 2 * s, ex + 20 * s, ey - 5 * s, 'rgba(255,255,255,0.55)', 2.2 * s);
     }
     if (o.tete) ctx.restore();   /* fin grosse tête (v1.11) */
+    if (petiteTete) ctx.restore();   /* fin petite tête stégosaure (v1.13) */
     if (o.style === 4) ctx.restore();   /* fin tête chibi */
     /* v1.11 CODE DÉCO — CHAPEREAU MELON (mot « CHAT ») : posé entre les
        épis, ruban rouge, jamais coiffé plus dignement */
@@ -363,18 +615,23 @@ const Char = {
     if (o.mort) ctx.rotate(-0.22);
 
     // ---------- ailes (de part et d'autre du dos) ----------
-    if (o.ailes || licorne) {
+    /* v1.13 : ailes du ptérodactyle visibles de dos, en permanence */
+    const pteroPerso = !licorne && especeDe(P) === 'ptero';
+    if (o.ailes || licorne || pteroPerso) {
       const bat = o.battement || 0;
-      const open = o.auSol ? 0.25 + Math.sin(t * 6) * 0.08 : 0.55 + Math.sin(bat * 8) * 0.5;
+      const amp = pteroPerso ? 0.85 : 0.5;
+      const open = o.auSol ? 0.22 + Math.sin(t * 6) * 0.08
+        : 0.5 + Math.sin((pteroPerso ? t * 11 : bat * 8)) * amp;
       for (const cote of [-1, 1]) {
         ctx.save();
         ctx.translate(cote * 20 * s, -80 * s);
         ctx.scale(cote, 1);
         ctx.rotate(open * (o.monter ? -0.5 : 0.35));
-        const wc = licorne ? '#FFFFFF' : '#F4EFFF';
-        const wr = licorne ? '#F2C7E8' : '#C9B6E8';
+        const wc = licorne ? '#FFFFFF' : (pteroPerso ? hmix(P.corps, '#FFFFFF', .32) : '#F4EFFF');
+        const wr = licorne ? '#F2C7E8' : (pteroPerso ? P.corps2 : '#C9B6E8');
+        const Lk = pteroPerso ? 1.12 : 1;
         for (let i = 0; i < 4; i++) {
-          const L = (64 - i * 10) * s, H = (16 - i * 2.5) * s;
+          const L = (64 - i * 10) * s * Lk, H = (16 - i * 2.5) * s;
           Art.ell(ctx, -L / 2, (i - 1.5) * 9 * s, L / 2, H, i === 0 ? wr : wc, noir, w * .9);
         }
         ctx.restore();
@@ -431,8 +688,10 @@ const Char = {
     const hy = -94 * s;
     if (o.style === 4) { ctx.save(); ctx.translate(0, hy); ctx.scale(1.22, 1.22); ctx.translate(0, -hy); }
     /* occiput (arrière du crâne), museau invisible mais déborde un peu en haut */
+    if (!licorne) EspeceArt.dosTeteDerriere(ctx, s, P, w, hy);   /* v1.13 : collerette */
     Art.circ(ctx, 0, hy, 34 * s, P.corps, noir, w);
     Art.rr(ctx, -14 * s, hy - 30 * s, 28 * s, 14 * s, 7 * s, P.corps2, noir, w * .8); // bourrelet du museau qui dépasse en haut
+    if (!licorne) EspeceArt.dosTete(ctx, s, P, w, hy);           /* v1.13 : crête / bosses */
     if (licorne) {
       /* corne dorée vue de derrière : pointe quasi vers nous → courte, plantée sur l'occiput */
       Art.tri(ctx, 0, hy - 34 * s, 12 * s, 18 * s, '#FFD23F', P.contour, w * .8);
@@ -472,14 +731,8 @@ const Char = {
     }
     if (o.style === 4) ctx.restore();
 
-    // ---------- crête d'épis dans l'axe (colonne vertébrale) ----------
-    if (!licorne) {
-      for (let i = 0; i < 5; i++) {
-        const yy = -58 * s + i * 9 * s;      // de la nuque au bas du dos
-        const tail = (9 - i * 1.1) * s;
-        Art.tri(ctx, 0, yy, tail * 2, tail * 1.7, P.douille, noir, w * .8);
-      }
-    }
+    // ---------- crête dorsale dans l'axe (v1.13 : par espèce) ----------
+    if (!licorne) EspeceArt.creteDos(ctx, s, P, w);
 
     // ---------- queue vers la caméra (dessinée en dernier = la plus proche) ----------
     ctx.save();
@@ -487,6 +740,7 @@ const Char = {
     ctx.rotate(Math.sin(t * 7) * 0.1);
     Art.ell(ctx, 0, 4 * s, 12 * s, 16 * s, P.corps2, noir, w);  // racine large
     Art.ell(ctx, 0, 18 * s, 6.5 * s, 11 * s, P.corps, noir, w); // pointe entre les pattes
+    if (!licorne) EspeceArt.dosQueue(ctx, s, P, w);   /* v1.13 : masse / pointes */
     if (licorne) { // bout arc-en-ciel
       const cols = PAL_LICORNE.criniere;
       for (let i = 0; i < 5; i++)

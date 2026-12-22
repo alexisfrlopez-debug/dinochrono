@@ -50,7 +50,7 @@ with sync_playwright() as p:
     verif(resultats['en']['era0_obst0'] == 'Placid Cactus', 'obstacle traduit (nom)')
     verif('Cactus Placide' == resultats['fr']['era0_obst0'], 'obstacle FR intact')
     verif(resultats['en']['era9_nom'] == 'MAGIC KINGDOM', 'époque 9 traduite')
-    verif('The classic' in resultats['en']['dino0'], 'dino FR→EN')
+    verif('Classic T-Rex' in resultats['en']['dino0'], 'dino FR→EN')   # v1.13 : sous-titres d'espèce
     verif(resultats['en']['diff'] == 'STROLL', 'difficulté traduite')
     verif(resultats['en']['style3'] == 'PHOTOREALISM', 'style traduit')
     verif(resultats['en']['ach0'] == 'One small hop for a dino', 'succès traduit')

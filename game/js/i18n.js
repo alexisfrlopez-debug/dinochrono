@@ -684,12 +684,12 @@ const ERAS_EN = [
 
 /* Enregistrements hors-ERAS */
 const DINO_SKINS_EN = [
-  { nom: 'REX', sous: 'The classic. Green, proud, and punctual.' },
-  { nom: 'PIROLETTE', sous: 'Bubblegum pink. Jumps while spinning. In theory.' },
-  { nom: 'BLUB', sous: 'Lagoon blue. Has never actually seen the sea.' },
-  { nom: 'CARAMEL', sous: 'Golden orange. Melts a little in the sun.' },
-  { nom: 'MENTHE', sous: 'Pastel turquoise. Cool even mid-Egypt.' },
-  { nom: 'NOUGAT', sous: 'Candy violet. Mysterious, and a bit sticky.' },
+  { nom: 'REX', sous: 'Classic T-Rex. Green, proud, and punctual.' },
+  { nom: 'PIROLETTE', sous: 'Pink pterodactyl. Flaps her wings while spinning. In theory.' },
+  { nom: 'BLUB', sous: 'Lagoon blue velociraptor. Has never actually seen the sea.' },
+  { nom: 'CARAMEL', sous: 'Golden orange triceratops. Three horns, zero reverse gear.' },
+  { nom: 'MENTHE', sous: 'Pastel turquoise stegosaurus. Cool even mid-Egypt.' },
+  { nom: 'NOUGAT', sous: 'Candy violet ankylosaurus. Mysterious, and packing a tail club.' },
 ];
 const ITEMS_EN = {
   piece: { nom: 'Coin' },

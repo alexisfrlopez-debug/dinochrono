@@ -71,7 +71,7 @@ const BOSS = {
       if (def) {
         this.actif = { eraIdx, def, t: 0, fait: false };
         BOSS._dbgPoste = (BOSS._dbgPoste || 0) + 1;   /* sonde de test */
-        try { Au.impact(); } catch (e) { }
+        try { Au.impact(); Au.rugissement(); } catch (e) { }   /* v1.13 : le gardien annonce la couleur */
         J.secousse = Math.max(J.secousse, .45);
         const txt = T('LE GARDIEN DE L\'ÉPOQUE SE DRESSE !');
         J.textes.add(txt, J.W / 2, J.gy - 320 * J.s, '#FF9BB0', 38);

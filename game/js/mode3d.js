@@ -263,6 +263,7 @@ const M3D = {
       if (ei !== J.eraIdx) {
         J.setEreProgressif(ei);
         Au.musique(ei);
+        J.nouvelleEpoqueSonore(ei);   /* v1.13 : rugissement + ambiance */
         if (typeof UI !== 'undefined') UI.bandeau(T('ÉPOQUE ') + (ei + 1) + ' : ' + J.era.nom, 2.6);
       }
       if (J.dist >= 3000) J.succes('infini3000');
@@ -773,14 +774,18 @@ const M3D = {
        la boîte de collision reste honnête */
       if (CHEATS.geant) ctx.scale(1.35, 1.35);
       else if (CHEATS.minus) ctx.scale(.72, .72);
-      /* v1.6.1 PHOTO ANIMÉ : l'acteur filmé vu DE DOS en 3D (sprite arrière
-         dédié) ; sans sprite arrière, repli vectoriel drawDos (jamais le
-         sprite de profil qui faisait face au mauvais sens). */
-      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dinodos0) {
+      /* v1.6.1 PHOTO ANIMÉ : l'acteur filmé vu DE DOS en 3D ; v1.13 : la
+         MARIONNETTE de l'espèce avec ses POUVOIRS visibles (ailes, cornes,
+         licorne) qui manquaient en photo 3D — et PLUS d'inclinaison :
+         l'acteur garde son cap, droit, au saut comme au vol (retour client). */
+      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok) {
         Photos.dinoDessineDos(ctx, this.pk(0) * 1.12, {
           t: J.t, auSol: d.auSol, phase: d.phase, squash: d.sq,
           monter: d.monter, feu: J.pouvoir && J.pouvoir.type === 'feu',
-          mort: d.mort, incline, skin: peau,
+          mort: d.mort, skin: peau,
+          forme: J.pouvoir && J.pouvoir.type === 'licorne' ? 'licorne' : 'dino',
+          ailes: J.pouvoir && J.pouvoir.type === 'ailes',
+          cornes: J.pouvoir && J.pouvoir.type === 'cornes',
         });
       } else {
       /* v1.5.2 — vue DE DOS + échelle de perspective vraie (pk(0)) : le

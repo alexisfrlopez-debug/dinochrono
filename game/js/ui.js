@@ -628,7 +628,9 @@ const UI = {
       ctx.save();
       ctx.translate(cxA + cwA / 2, cyA + chA - 44 * s);
       ctx.scale(.78, .78);
-      if (styleIdx() === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.dino0) {
+      if (styleIdx() === 5 && typeof Photos !== 'undefined' && Photos.ok) {
+        /* v1.13 : chaque ESPÈCE a sa marionnette photo — le menu montre
+           le vrai jouet du joueur (repli vectoriel intégré au routeur) */
         Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
       } else {
         Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
@@ -972,7 +974,12 @@ const UI = {
     ctx.save();
     ctx.translate(W * .15, gy);
     const peauD = (J.pouvoir && J.pouvoir.type === 'licorne') ? PAL_LICORNE : peauDino();
-    Char.draw(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st });
+    /* v1.13 : cinématique = dino en jeu — en PHOTO ANIMÉ, c'est le MÊME
+       acteur articulé qui s'étale (retour client), pas un dino vectoriel */
+    if (st === 5 && typeof Photos !== 'undefined' && Photos.ok)
+      Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st });
+    else
+      Char.draw(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st });
     ctx.restore();
     const tueur = c.liste[0];
     if (tueur) {
@@ -1150,7 +1157,9 @@ const UI = {
       Portail.draw(ctx, W / 2 + 140 * s, gy, s, J.era, J.t);
       ctx.save();
       ctx.translate(Math.min(px, W / 2 + 60 * s), gy);
-      Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
+      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok)
+        Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
+      else Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
       ctx.restore();
       const a = U.clamp((3.2 - c.t) / .6, 0, 1) * U.clamp(c.t * 3, 0, 1);
       ctx.save(); ctx.globalAlpha = a;
@@ -1174,7 +1183,9 @@ const UI = {
       /* le dino « mene le défilé », en place à gauche */
       ctx.save();
       ctx.translate(W * .16, gy);
-      Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
+      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok)
+        Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
+      else Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9, skin: peauDino(), style: st });
       ctx.restore();
       /* vignettes : une par époque, largeur fixe, défilement continu */
       const BW = 2.6 * 340 * s;   /* = durée d'une époque × vitesse du défilé */
@@ -1247,8 +1258,11 @@ const UI = {
       ctx.globalAlpha = entree;
       ctx.translate(dx, gy);
       ctx.scale(.9, .9);
-      if (i === n - 1) Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 8, forme: 'licorne', skin: PAL_LICORNE, style: st });
-      else Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 8 + i * 1.1, skin: DINO_SKINS[i], style: st });
+      /* v1.13 : la file des 6 ESPÈCES en marionnette photo (licorne comprise) */
+      const oD = { t: J.t, auSol: true, phase: J.t * 8 + i * 1.1, skin: DINO_SKINS[i], style: st };
+      if (i === n - 1) { oD.forme = 'licorne'; oD.skin = PAL_LICORNE; oD.phase = J.t * 8; }
+      if (st === 5 && typeof Photos !== 'undefined' && Photos.ok) Photos.dinoDessine(ctx, s, oD);
+      else Char.draw(ctx, s, oD);
       ctx.restore();
     }
     J.particules.dessine(ctx, s);

@@ -2,8 +2,9 @@
 'use strict';
 
 const Au = {
-  ctx: null, master: null, sfxGain: null, musGain: null,
+  ctx: null, master: null, sfxGain: null, musGain: null, ambGain: null,
   _bruit: null, _timerMusique: null, _prochaineNote: 0, _pas: 0, _ere: 0, _actif: false,
+  _ambTimer: null, _ambProch: 0, _ambTic: 0, _fouleTimer: null,
 
   ensure() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return true; }
@@ -14,6 +15,8 @@ const Au = {
     this.master.connect(this.ctx.destination);
     this.sfxGain = this.ctx.createGain(); this.sfxGain.connect(this.master);
     this.musGain = this.ctx.createGain(); this.musGain.connect(this.master);
+    /* v1.13 : lit séparé pour les AMBIANCES et la foule — toujours discret */
+    this.ambGain = this.ctx.createGain(); this.ambGain.gain.value = 0.8; this.ambGain.connect(this.master);
     this.setVolume((Save.data && Save.data.opts.volume) || 8);
     // tampon de bruit blanc partagé
     const len = this.ctx.sampleRate * 1;
@@ -56,6 +59,161 @@ const Au = {
     src.connect(f); f.connect(g); g.connect(dest || this.sfxGain);
     src.start(t0); src.stop(t0 + dur + 0.1);
   },
+
+  /* ---------- v1.13 : LA BÊTE S'ENTEND ----------
+     Bruitages du dinosaure et ambiances discrètes à l'écran. Discipline :
+     tout est court, bas (pics ≤ .06 pour la vie courante), et le rugissement
+     reste RÉSERVÉ aux grands moments (départ, époque nouvelle, gardien). */
+  /* un pas au sol — alternance gauche/droite (clic mat + petit thud) */
+  pas(alt) {
+    if (!this.ensure()) return;
+    const t = this.ctx.currentTime;
+    this._noise(t, .05, .05, alt ? 360 : 310);
+    this._osc('sine', alt ? 126 : 112, alt ? 84 : 74, t, .07, .045);
+  },
+  /* un grognement du dino — bref, grave, en coin de piste sonore */
+  grogne() {
+    if (!this.ensure()) return;
+    const t = this.ctx.currentTime;
+    const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator();
+    o1.type = o2.type = 'sawtooth';
+    o1.frequency.setValueAtTime(96, t); o1.frequency.linearRampToValueAtTime(72, t + .5);
+    o2.frequency.setValueAtTime(98.5, t); o2.frequency.linearRampToValueAtTime(70, t + .5);
+    const vib = this.ctx.createOscillator(); vib.frequency.value = 13;
+    const vg = this.ctx.createGain(); vg.gain.value = 5.5;
+    vib.connect(vg); vg.connect(o1.frequency);
+    const f = this.ctx.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(430, t); f.frequency.linearRampToValueAtTime(170, t + .5);
+    const g = this._env(t, .06, .48, .055);
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(this.sfxGain);
+    vib.start(t); vib.stop(t + .55);
+    o1.start(t); o1.stop(t + .55); o2.start(t); o2.stop(t + .55);
+    this._noise(t + .04, .42, .02, 250);
+  },
+  /* le rugissement — LE moment (départ, époque, gardien) : ample et bref */
+  rugissement() {
+    if (!this.ensure()) return;
+    const t = this.ctx.currentTime;
+    for (const [f0, f1, del] of [[150, 58, 0], [156, 52, .05]]) {
+      const o = this.ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0, t + del);
+      o.frequency.exponentialRampToValueAtTime(f1, t + del + .55);
+      const f = this.ctx.createBiquadFilter(); f.type = 'lowpass';
+      f.frequency.setValueAtTime(900, t + del);
+      f.frequency.exponentialRampToValueAtTime(230, t + del + .7);
+      const g = this._env(t + del, .05, .75, .15);
+      o.connect(f); f.connect(g); g.connect(this.sfxGain);
+      o.start(t + del); o.stop(t + del + .85);
+    }
+    this._noise(t, .7, .09, 520);          /* souffle de gueule */
+    this._noise(t + .07, .5, .05, 230);
+  },
+  /* battement d'ailes doux (ptérodactyle en vol, envol du pouvoir) */
+  battementDoux() {
+    if (!this.ensure()) return;
+    const t = this.ctx.currentTime;
+    this._noise(t, .13, .05, 950);
+    this._noise(t + .02, .09, .03, 1600);
+  },
+  /* un souffle d'envol discret (décollage du dino, décollage du pouvoir) */
+  envolDoux() {
+    if (!this.ensure()) return;
+    const t = this.ctx.currentTime;
+    this._noise(t, .16, .04, 700);
+  },
+
+  /* ---------- v1.13 : AMBIANCES À L'ÉCRAN (discrètes, jamais envahissantes) ----------
+     Une table par époque : un SOUFFLE de fond en boucle lente + un tic
+     d'époque rare (criquets, oiseau, ferraille, blip numérique…). Tout passe
+     par ambGain et reste sous les pieds de la musique. */
+  AMB: {
+    prehistoire: { lit: 1.7, f: 420, tic: 'criquet' },
+    egypte: { lit: 2.3, f: 300, tic: 'souffle' },
+    rome: { lit: 2.0, f: 620, tic: 'foule' },
+    moyenage: { lit: 2.5, f: 380, tic: 'oiseau' },
+    farwest: { lit: 2.7, f: 520, tic: 'souffle' },
+    usines: { lit: 1.6, f: 210, tic: 'clank' },
+    neon: { lit: 1.9, f: 270, tic: 'blip' },
+    ville: { lit: 2.1, f: 175, tic: 'passe' },
+    cyberpunk: { lit: 1.8, f: 235, tic: 'blip' },
+    magique: { lit: 2.9, f: 320, tic: 'etoile' },
+  },
+  amb(ereId) {
+    if (!this.ensure()) return;
+    this.ambStop();
+    const conf = this.AMB[ereId];
+    if (!conf) return;                 /* JEU ORIGINAL (et inconnu) : silence */
+    this._ambProch = 0;
+    this._ambTic = this.ctx.currentTime + U.rand(2.5, 5);
+    this._ambTimer = setInterval(() => this._ambTick(conf), 130);
+  },
+  ambStop() {
+    if (this._ambTimer) { clearInterval(this._ambTimer); this._ambTimer = null; }
+  },
+  ambActive() { return !!this._ambTimer; },
+  _ambTick(c) {
+    if (!Save.data || Save.data.opts.volume === 0) return;
+    if (this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime;
+    if (t < this._ambProch) return;
+    this._ambProch = t + c.lit * U.rand(.8, 1.25);
+    this._noise(t, c.lit * 1.15, .035, c.f, this.ambGain);   /* souffle de fond */
+    if (t >= this._ambTic) {
+      this._ambTic = t + U.rand(3, 7.5);
+      this._ambTic2(c.tic, t);
+    }
+  },
+  _ambTic2(k, t) {
+    const G = this.ambGain;
+    switch (k) {
+      case 'criquet':
+        for (let i = 0; i < 3; i++) this._osc('square', 4250 + i * 40, 4250, t + i * .085, .03, .011, G);
+        break;
+      case 'oiseau':
+        this._osc('sine', 2100, 2850, t, .09, .03, G);
+        this._osc('sine', 2600, 2250, t + .15, .07, .025, G);
+        break;
+      case 'clank':
+        this._noise(t, .06, .035, 330, G);
+        this._osc('square', 185, 140, t, .05, .018, G);
+        break;
+      case 'blip':
+        this._osc('square', 880, 1245, t, .05, .013, G);
+        break;
+      case 'passe':
+        this._noise(t, .45, .04, 800, G);      /* un véhicule qui file */
+        break;
+      case 'etoile': {
+        const fs = [1568, 1760, 2093, 2349];
+        this._osc('sine', fs[(Math.random() * 4) | 0], fs[(Math.random() * 4) | 0] * 1.01, t, .22, .02, G);
+        break;
+      }
+      case 'foule':
+        this._noise(t, .8, .02, 640, G);
+        break;
+      default:
+        this._noise(t, .9, .03, 380, G);       /* souffle long */
+        break;
+    }
+  },
+
+  /* la FOULE des parades (défaite et fin de course) : rumeur + applaudissements */
+  foule(on) {
+    if (on) {
+      if (!this.ensure() || this._fouleTimer) return;
+      this._fouleTimer = setInterval(() => {
+        if (!Save.data || Save.data.opts.volume === 0) return;
+        const t = this.ctx.currentTime;
+        this._noise(t, .32, .03, 640, this.ambGain);
+        if (Math.random() < .16) for (let i = 0; i < 2 + Math.random() * 3; i++)
+          this._noise(t + i * .03, .04, .03, 1250, this.ambGain);
+        if (Math.random() < .05) this._osc('sine', 880, 1350, t, .2, .018, this.ambGain);
+      }, 270);
+    } else if (this._fouleTimer) {
+      clearInterval(this._fouleTimer); this._fouleTimer = null;
+    }
+  },
+  fouleActive() { return !!this._fouleTimer; },
 
   /* ---------- Effets ---------- */
   saut() { if (!this.ensure()) return; const t = this.ctx.currentTime; this._osc('square', 210, 470, t, .13, .18); },

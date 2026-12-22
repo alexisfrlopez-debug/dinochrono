@@ -43,3 +43,7 @@ build/release-*.log
 tool-results/
 download/
 db/
+
+# v1.13 : raws de génération d'assets (régénérables via scripts/photos_v113_*, ~30 Mo)
+photos_v113/
+photos_cc0/

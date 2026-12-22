@@ -42,10 +42,16 @@ const Partage = {
     ctx.save();
     ctx.translate(C * .5, 775);
     ctx.scale(2.0, 2.0);
-    Char.draw(ctx, 1, {
-      t: 2.6, auSol: true, phase: 1.2, skin: peau, style: st,
-      tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau,
-    });
+    /* v1.13 : PHOTO ANIMÉ — la carte de partage montre le MÊME acteur
+       articulé que la course (cinématique = dino en jeu) */
+    if (st === 5 && typeof Photos !== 'undefined' && Photos.ok) {
+      Photos.dinoDessine(ctx, 1, { t: 2.6, auSol: true, phase: 1.2, skin: peau, style: st });
+    } else {
+      Char.draw(ctx, 1, {
+        t: 2.6, auSol: true, phase: 1.2, skin: peau, style: st,
+        tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau,
+      });
+    }
     ctx.restore();
 
     /* bandeau sombre haut et bas : la carte respire dans tous les feeds */
@@ -78,7 +84,7 @@ const Partage = {
     const mots = Object.keys(Save.data.mots || {}).length;
     Art.txt(ctx, T('STYLE : ') + T(stOpt.nom) + T('  ·  DINO : ') + T(peau.nom || DINO_SKINS[Save.data.dino | 0].nom),
       C / 2, C - 150, { police: F_UI, gras: true, size: 34, fill: '#FFF6E3', lw: 5, contour: '#241D33', s: 1 });
-    Art.txt(ctx, 'DINOCHRONO v1.11 — ' + T('le paradoxe temporel du dinosaure') + (mots ? '  ·  ' + T('mots cachés : ') + mots + '/' + MOTS.length : ''),
+    Art.txt(ctx, 'DINOCHRONO v1.13 — ' + T('le paradoxe temporel du dinosaure') + (mots ? '  ·  ' + T('mots cachés : ') + mots + '/' + MOTS.length : ''),
       C / 2, C - 96, { police: F_UI, size: 26, fill: 'rgba(255,246,227,0.8)', s: 1 });
 
     return cv;

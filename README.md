@@ -100,10 +100,22 @@ public (**CC0**).
 - **6 dinosaures jouables (v1.2)** : REX, PIROLETTE, BLUB, CARAMEL, MENTHE et
   NOUGAT à adopter dans Menu > MON DINO (étoile dorée sur le compagnon choisi,
   sauvegarde automatique).
+  **v1.13** : ce ne sont pas que des couleurs — chaque compagnon est une
+  ESPÈCE : T-Rex, ptérodactyle (elle bat des ailes), vélociraptor,
+  tricératops, stégosaure, ankylosaure — silhouettes dédiées en cartoon,
+  en course 3D et en photo animé (apparence purement cosmétique).
 - **7 styles graphiques** : cartoon, pixel art, réalisme, photo-réalisme,
   dessin d'enfant, photo animé (photos « digitisées » à la Mortal Kombat) et
   délire graphique — et **course 3D** en perspective (flèches + saut,
   caméra 1re/3e personne).
+- **Photo animé v1.13** : le dinosaure de chaque espèce est photographié
+  dans ses propres poses de course (image-to-image), MÂCHOIRE qui claque
+  (paires bouche fermée/ouverte), envol HORIZONTAL (aucune bascule au
+  saut/vol), ailes qui battent (ptérodactyle, pouvoir AILES), textures
+  plus détaillées (teintage overlay + posterisation 12 niveaux) — et les
+  cinématiques jouent le MÊME acteur que la course. La bête s'entend :
+  pas alternés, grognements rares, rugissements aux grands moments,
+  ambiance sonore discrète par époque, public des parades.
 - **Photo animé v1.8** : images **100 % originales créées pour le projet
   (CC0)** — le dinosaure photo est **articulé en stop-motion** (le même jouet
   photographié dans 5 poses de course), obstacles et décors photo

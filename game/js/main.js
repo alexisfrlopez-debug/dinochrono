@@ -232,10 +232,12 @@
     }
 
     if (st === 5) {
-      /* PHOTO ANIMÉ (v1.6) : la passe « digitisation » — posterisation
-         6 niveaux/canal + trame ordonnée sur un tampon réduit, puis
-         agrandissement lissé, overlay scanlines + vignette + grain. */
-      const pw = Math.max(2, Math.round(W / 3)), ph = Math.max(2, Math.round(H / 3));
+      /* PHOTO ANIMÉ (v1.6) : la passe « digitisation » — v1.13 : TEXTURES
+         PLUS DÉTAILLÉES (retour client) : posterisation 12 niveaux/canal
+         (au lieu de 6) sur un tampon /2,4 (au lieu de /3), trame ordonnée
+         plus fine — le grain photo reste, les écailles/sable/ciels
+         gardent leur nuance ; scanlines + vignette + grain inchangés. */
+      const pw = Math.max(2, Math.round(W / 2.4)), ph = Math.max(2, Math.round(H / 2.4));
       const p = canvasPost(pw, ph), pc = p.getContext('2d');
       pc.imageSmoothingEnabled = true;
       pc.clearRect(0, 0, pw, ph);
@@ -245,11 +247,11 @@
         const bayer = [0, 2, 3, 1];          /* trame ordonnée 2×2 */
         for (let i = 0; i < d.length; i += 4) {
           const px = (i >> 2) % pw, py = (i >> 2) / pw | 0;
-          const b = bayer[(py & 1) * 2 + (px & 1)] * 12 - 18;
+          const b = bayer[(py & 1) * 2 + (px & 1)] * 6 - 9;
           for (let c = 0; c < 3; c++) {
             let v = d[i + c] + b;
             v = v < 0 ? 0 : (v > 255 ? 255 : v);
-            d[i + c] = Math.round(v / 51) * 51;
+            d[i + c] = Math.round(v / 22) * 22;
           }
         }
         pc.putImageData(im, 0, 0);

@@ -1,6 +1,43 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 — v1.12.0 (retours du test client en 3D DÉLIRE) : TABLEAU LUMINEUX APRÈS ÉCHEC (voile de deuil retiré de la parade de défaite + sol repeint en palette jour — fin des « couleurs sombres » après un accident, même de nuit) + PARADE DES VAINQUEURS À VITESSE DE LECTURE (~4,5 s de lecture par bulle au lieu de ~2,7, durée dynamique, skippable) + GAGS BONUS PAR TABLEAU en course infinie (1 GAG INTERACTIF garanti par époque qui touche le dino — ptérodactyle, scarabée d'or, aigle impérial, vache catapultée, lasso, bras robot CONFORME, pince d'arcade, pigeon paparazzi, drone livreur, chapeau de sorcier — + 2 EASTER EGGS rares à ~45 % re-stylés « vedette » : plan rapproché, halo doré, projecteur, fanion GAG ! ; le tapis de jour est retiré, le folklore nocturne v1.11 reste ; gags purement cosmétiques). EXE : PAS recompilés dans ce bac à sable (makensis/nw.dll absents) — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.12.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.12.0 » ci-dessous. v1.11.0 : cinématique de défaite + gags nocturnes + mots cachés/codes déco + boss de fin d'époque + partage de record. Correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (exes complets ~155 Mo). Voir ci-dessous.**
+**Dernière mise à jour : 22/12/2026 — v1.13.0 (nouveaux retours client) : 6 ESPÈCES DE DINO (au-delà des couleurs : T-Rex, ptérodactyle, vélociraptor, tricératops, stégosaure, ankylosaure — silhouettes cartoon dédiées `EspeceArt` + POSES PHOTO par espèce générées par image-to-image depuis une base unique, dont la PAIRE bouche fermée/ouverte `f0/f1` qui fait claquer la mâchoire, l'envol HORIZONTAL `f4` et l'épuisé `f5`) + PHOTO ANIMÉ RÉPARÉE (le teintage multiply+screen lavait TOUTE la plage de luminance — passage en overlay, normalisation des assets au régime des frames historiques, posterisation 12 niveaux, découpe tolérance 130 contre les halos ; plus AUCUNE rotation au saut/vol ; cinématiques = MÊME acteur photo partout ; ailes Pégasaure/ptérodactyle visibles aussi en 3D) + BRUITAGE (pas alternés, grognements rares, RUGISSEMENTS aux grands moments — départ, époque nouvelle, gardien —, battements d'ailes doux, AMBIANCES par époque très discrètes via un lit dédié, foule des parades ; JEU ORIGINAL toujours épuré). Token relais OAuth Drive remplacé (expiration 7 jours du mode testing Google). EXE : PAS recompilés dans ce bac à sable — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.13.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.13.0 » ci-dessous. v1.12.0 : tableau lumineux après échec + parade à vitesse de lecture + 3 gags par tableau (1 interactif garanti).
+
+## ✅ v1.13.0 livrée (22/12/2026)
+**Les trois nouveaux retours client** — (1) *CHOIX : 6 ESPÈCES* :
+`DINO_SKINS.espece` (trex/ptero/raptor/tricera/stego/anky), `EspeceArt`
+(module art_core.js : collerette+cornes, crête+bec, plumes, plaques,
+cuirasse+queue-masse ; vue profil ET vue de dos), sous-titres FR/EN.
+(2) *PHOTO ANIMÉ* : pipeline d'assets neuf — base par espèce (image-to-image
+depuis l'art vectoriel pour ptéro/anky : la génération libre dessinait des
+dragons !), 9 poses par espèce (f0 course A fermée, **f1 même pose bouche
+OUVERTE = la mâchoire claque**, f2/f3 foulées, f4 envol HORIZONTAL, f5
+épuisé, d0/d1/d2 vues de dos), ailes détachées (ptéro, Pégasaure),
+compositron `Photos.pantin/pantinDos` (bouche, ailes battantes, cornes/
+licorne en surimpression), teintage **overlay** (correctif du lavage
+multiply+screen : les luma 18→165 finissaient tous entre ~213 et ~227 !),
+normalisation d'exposition des assets (médiane 85, p90 165, désat 38 %),
+posterisation écran 12 niveaux sur tampon /2,4, découpe tolérance 130 +
+double érosion (halos img2img), PLUS DE ROTATION au saut/vol, cinématiques
+(parade de défaite, cinématique de fin ×3, carte de partage) jouent le
+MÊME acteur, replis frames T-Rex → vectoriel, correctif du testeur
+Photos.ok (avec 81 assets, sable arrivait après dino0 : le style photo
+pouvait rester mort — repéré par la régression test_styles_v16).
+(3) *BRUITAGE* (audio.js + crochets) : `Au.pas` (alternés, ≤ ~7/s),
+`Au.grogne` (11-22 s), `Au.rugissement` (départ/époque/gardien),
+`Au.battementDoux`+`Au.envolDoux`, `Au.amb` (table AMB par époque :
+criquets, vent, oiseau, clank, blip, trafic, étoiles — lit `ambGain`),
+`Au.foule` (parades, se tait après) ; crochets : `Jeu.bruitageCourse`
+(2D+3D), `nouvelleEpoqueSonore`, BOSS, mort/parade, cinématique ;
+JEU ORIGINAL épuré (aucun son ajouté, testé).
+Tests : `scripts/test_v113.py` (37 contrôles, TOUS PASSENT) + régressions
+(v112, v111, dinos, rejouer_3d, i18n, saut, styles_v16, verif_cycle_court,
+difficulté, nav_difficulte, antiplantage) ; revue VLM multi-passes sur
+rendus isolés (sondes_pantin_v113) + captures jeu — défauts corrigés :
+lavage des couleurs, halos/ombres de découpe, espèces fausses ptéro/anky,
+masses du club anky composée en PIL, bec du ptéro par édition correctif.
+Assets : 54 poses + 2 ailes dans game/assets/photos/pieces/ (+ manifeste
+des pivots d'ailes) ; ~12 Mo d'images photo au total.
+
 
 ## ✅ v1.12.0 livrée (22/12/2026)
 **Les trois retours du test client en mode 3D « DÉLIRE GRAPHIQUE »** —

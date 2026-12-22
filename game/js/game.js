@@ -371,6 +371,7 @@ const Jeu = {
     this.etat = 'intro'; this.introT = 0;
     if (this.original) Au.musiqueStop();
     else Au.musique(this.eraIdx);
+    Au.ambStop(); Au.foule(false);   /* v1.13 : une course, une ambiance — on repart propre */
     if (DBG.vitesse) Save.data.opts.vitesse = U.clamp(DBG.vitesse, .5, 1.5);
     if (DBG.difficulte !== undefined) Save.data.opts.difficulte = U.clamp(DBG.difficulte, 0, 3);
     if (DBG.accel !== undefined) Save.data.opts.accel = !!DBG.accel;
@@ -413,6 +414,7 @@ const Jeu = {
     const d = this.dino;
     if (type === 'ailes' || type === 'licorne') {
       d.vol = true; d.auSol = false;
+      Au.envolDoux();   /* v1.13 : le décollage s'entend (en douceur) */
       /* v1.9 : en 3D, le coup de vol au ramassage est en unités monde
          (assez franc pour décoller — le 2D garde ses pixels × s) */
       if (d.vy > 0) d.vy = this.mode3d ? -520 : -200 * this.s;
@@ -523,10 +525,19 @@ const Jeu = {
       case 'intro':
         this.introT += dt;
         this.ambiance(dt); this.particules.maj(dt);
-        if (this.introT > 2.7) { this.etat = 'joue'; }
+        if (this.introT > 2.7) {
+          this.etat = 'joue';
+          /* v1.13 BRUITAGE : le dino RUGIT au départ et l'époque s'entend
+             (JEU ORIGINAL épuré : ni l'un ni l'autre) */
+          if (!this.original) { Au.rugissement(); Au.amb(this.era.id); }
+        }
         break;
       case 'joue':
         this.mode3d && typeof M3D !== 'undefined' ? M3D.majPartie(dt) : this.majPartie(dt);
+        this.bruitageCourse(dt);   /* v1.13 : pas, grognements, battements */
+        /* v1.13 : filet de sécurité — l'ambiance démarre même si l'intro a
+           été sautée (debug ?etat=joue) */
+        if (!this.original && !Au.ambActive()) Au.amb(this.era.id);
         break;
       case 'pause': break;
       case 'cinematique':
@@ -536,6 +547,10 @@ const Jeu = {
       case 'mort':
         this.mortT += dt; this.carteT += dt;
         this.particules.maj(dt);
+        /* v1.13 : la foule de la parade s'en va avec elle (pas sous la carte) */
+        if (this.defaiteCine && !this._fouleEteinte && this.mortT > this.defaiteCine.duree) {
+          this._fouleEteinte = true; Au.foule(false);
+        }
         break;
       case 'finNiveau': case 'victoire':
         this.carteT += dt;
@@ -545,6 +560,43 @@ const Jeu = {
     }
     this.textes.maj(dt);
     this.etiquettes.maj(dt);
+    /* v1.13 : les ambiances ne jouent qu'aux états qui les méritent */
+    if (Au.ambActive() && !['intro', 'joue'].includes(this.etat)) Au.ambStop();
+    if (Au.fouleActive() && !['mort', 'cinematique'].includes(this.etat)) Au.foule(false);
+  },
+
+  /* v1.13 — BRUITAGES DE COURSE DU DINO (2D comme 3D, hors JEU ORIGINAL) :
+     - PAS au sol : un par demi-foulée, alternés gauche/droite, limités à
+       ~7/s pour rester une texture et non un mitraillette ;
+     - GROGNEMENT : rare (toutes les 11-22 s), très discret ;
+     - BATTEMENTS D'AILES : le ptérodactyle bat un coup doux une fois sur
+       deux en l'air (le pouvoir AILES garde ses battements à l'appui). */
+  bruitageCourse(dt) {
+    if (this.original) return;
+    const d = this.dino;
+    if (!d.mort) {
+      if (d.auSol) {
+        const ip = Math.floor(d.phase / Math.PI);
+        if (d._pas !== ip) {
+          d._pas = ip;
+          const mtn = performance.now();
+          if (mtn - (d._pasT || 0) > 140) { d._pasT = mtn; Au.pas((ip % 2) === 0); }
+        }
+      } else if (especeDe(peauDino()) === 'ptero') {
+        const cyc = Math.floor(this.t * 11 / (Math.PI * 2));
+        if (cyc !== d._bat && (cyc % 2) === 0) { d._bat = cyc; Au.battementDoux(); }
+      }
+      this._tGrogne = (this._tGrogne === undefined) ? U.rand(10, 18) : (this._tGrogne - dt);
+      if (this._tGrogne <= 0) { this._tGrogne = U.rand(11, 22); Au.grogne(); }
+    }
+  },
+
+  /* v1.13 — arrivée d'une nouvelle époque (2D et 3D) : rugissement +
+     bascule de l'ambiance sonore sur la nouvelle époque */
+  nouvelleEpoqueSonore(ei) {
+    if (this.original) return;
+    Au.rugissement();
+    Au.amb(ERAS[ei] ? ERAS[ei].id : this.era.id);
   },
 
   vitesseCourante() {
@@ -736,6 +788,7 @@ const Jeu = {
       if (ei !== this.eraIdx) {
         this.setEreProgressif(ei);
         Au.musique(ei);
+        this.nouvelleEpoqueSonore(ei);   /* v1.13 : rugissement + ambiance */
         if (typeof UI !== 'undefined') UI.bandeau(T('ÉPOQUE ') + (ei + 1) + ' : ' + this.era.nom, 2.6);
       }
       if (this.dist >= 3000) this.succes('infini3000');
@@ -955,7 +1008,7 @@ const Jeu = {
   mort(o) {
     const d = this.dino;
     d.mort = true;
-    Au.musiqueStop(); Au.impact();
+    Au.musiqueStop(); Au.impact(); Au.ambStop();   /* v1.13 : l'époque se tait */
     this.secousse = 1;
     this.etat = 'mort'; this.mortT = 0; this.carteT = 0;
     this.particules.eclat(d.x, d.y - 60 * this.s, 14, this.s, peauDino().corps);
@@ -996,6 +1049,7 @@ const Jeu = {
       const vxM = zoneLisible / 4.5;                      /* px/s — lecture garantie */
       const dureeM = .8 + (this.W + 320 * this.s + (nbF - 1) * espM - this.W * .1) / vxM;
       this.defaiteCine = { t: 0, duree: dureeM, fini: false, liste, eraIdx: this.eraIdx, delire: this.delire };
+      this._fouleEteinte = false; Au.foule(true);   /* v1.13 : le public de la parade */
     }
     // record — v1.10 : AUCUN record en cas de triche (codes secrets actifs)
     if (CHEATS.triche()) { Save.save(); return; }
@@ -1014,7 +1068,7 @@ const Jeu = {
   finNiveau() {
     this.bonusPts += 100;
     this.pts = Math.floor(this.dist) + this.bonusPts;
-    Au.musiqueStop(); Au.niveauFini();
+    Au.musiqueStop(); Au.niveauFini(); Au.ambStop();
     const b = Save.data.best[this.niveau] || {};
     if (this.pts > (b.pts || 0)) Save.data.best[this.niveau] = { pts: this.pts, dist: Math.floor(this.dist) };
     this.carteT = 0;
@@ -1059,6 +1113,7 @@ const Jeu = {
       scroll: 0,
     };
     this.etat = 'cinematique';
+    Au.foule(true);   /* v1.13 : le public de la parade du temps */
     this.portail = null;
     this.defaiteCine = null;   /* v1.11 : la course est finie en gloire, pas en défaite */
     this.obstacles.length = 0; this.items.length = 0;
@@ -1111,6 +1166,7 @@ const Jeu = {
   quitterCine() {
     if (this.cine) Save.data.opts.style = this.cine.styleBase;
     this.cine = null;
+    Au.foule(false);   /* v1.13 */
     if (typeof UI !== 'undefined') UI.entrer('menu');
     else this.etat = 'menu';
   },

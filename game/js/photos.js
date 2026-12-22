@@ -1,15 +1,20 @@
-/* DINOCHRONO v1.8 — PHOTO ANIMÉ : le style « photo découpée » façon Mortal
+/* DINOCHRONO v1.13 — PHOTO ANIMÉ : le style « photo découpée » façon Mortal
    Kombat (acteurs filmés digitisés, palette limitée).
    ============================================================
-   v1.8 — TOUS les assets sont désormais des images ORIGINALES créées pour
+   v1.13 — LA MARIONNETTE ARTICULÉE : chaque espèce (T-Rex, ptérodactyle,
+   vélociraptor, tricératops, stégosaure, ankylosaure) a ses PIÈCES photo
+   dédiées (tête bouche fermée / bouche OUVERTE, torse, patte, queue, aile)
+   assemblées en direct avec de VRAIES articulations (hanche qui pivote,
+   cou qui hoche la tête, mâchoire qui s'ouvre et se referme, ailes qui
+   battent, queue qui se balance). Textures plus détaillées (quantification
+   96 couleurs). Le dino garde la MÊME ORIENTATION en saut comme en vol
+   (retour client v1.12bis) et les CINÉMATIQUES jouent le même acteur.
+   v1.8 — TOUS les assets sont des images ORIGINALES créées pour
    le projet (photos_cc0/, scripts/photos_cc0_*.sh + photos_mk_v3.py) et
    dédiées au domaine public (CC0) : plus AUCUNE photo récupérée sur
    internet — le dépôt public est juridiquement serein.
-   Le DINOSAURE est ARTICULÉ en STOP-MOTION : le même jouet T-Rex
-   photographié dans 5 poses de course (frames 0-2 + pose envol 3 + pose
-   « épuisé » 4 pour la mort) — les membres changent réellement de position
-   entre les frames, à la manière des marionnettes articulées filmées image
-   par image. La vue de DOS (course 3D) a ses 3 frames propres.
+   Le T-Rex garde ses frames STOP-MOTION 5 poses en repli (dino0-4 + vue
+   de dos) — le charm MK quand les pièces manquent.
    Chargement tolérant : si un fichier manque, repli vectoriel propre. */
 'use strict';
 
@@ -49,9 +54,29 @@ const Photos = {
     nuage2: 'assets/photos/nuage2.png',
   },
 
+  /* ---------- v1.13 : les 6 espèces — POSES STOP-MOTION + ailes ----------
+     Chaque espèce a SES frames photographiées (générées par image-to-image
+     depuis une même photo de base : f0 course A bouche fermée, f1 MÊME pose A
+     bouche OUVERTE (la paire animée = la mâchoire claque pour de vrai),
+     f2 course B, f3 course C, f4 envol HORIZONTAL, f5 épuisé) + les vues de
+     dos d0/d1/d2 (course 3D) + ailes détachées (ptérodactyle, Pégasaure). */
+  ESPECES: ['trex', 'ptero', 'raptor', 'tricera', 'stego', 'anky'],
+  FRAMES_PROFIL: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5'],
+  FRAMES_DOS: ['d0', 'd1', 'd2'],
+  CYCLE_P: ['f0', 'f2', 'f3', 'f2'],   /* course : A, B, C, B — le choppy MK */
+
   init() {
     if (this._charge) return;
     this._charge = true;
+    /* v1.13 : frames de pose par espèce + ailes détachées */
+    for (const esp of this.ESPECES) {
+      for (const f of this.FRAMES_PROFIL)
+        this.FICHIERS[esp + '_' + f] = 'assets/photos/pieces/' + esp + '_' + f + '.png';
+      for (const d of this.FRAMES_DOS)
+        this.FICHIERS[esp + '_' + d] = 'assets/photos/pieces/' + esp + '_' + d + '.png';
+    }
+    this.FICHIERS.ptero_aile = 'assets/photos/pieces/ptero_aile.png';
+    this.FICHIERS.pegase_aile = 'assets/photos/pieces/pegase_aile.png';
     let restants = Object.keys(this.FICHIERS).length;
     let echecs = 0;
     for (const cle in this.FICHIERS) {
@@ -75,10 +100,13 @@ const Photos = {
       im.src = this.FICHIERS[cle];
     }
     /* le style est utilisable dès que les DEUX fichiers vitaux sont là
-       (dino0 + sable) ; les autres manquants dégradent proprement */
+       (dino0 + sable) ; les autres manquants dégradent proprement.
+       v1.13 : on sonde jusqu'à ce que les DEUX soient là — avec 81 assets
+       en vol, sable peut arriver APRÈS dino0 et l'ancien testeur s'arrêtait
+       au premier chargé (ok jamais mis, style photo mort) */
     const testeur = () => {
-      if (this.img.dino0 && this.img.sable) this.ok = true;
-      if (restants > 0 && !this.img.dino0) setTimeout(testeur, 120);
+      if (this.img.dino0 && this.img.sable) { this.ok = true; return; }
+      setTimeout(testeur, 120);
     };
     setTimeout(testeur, 60);
   },
@@ -116,10 +144,14 @@ const Photos = {
     let cv = this._tex.get(id);
     if (cv) return cv;
     if (this._tex.size > 128) this._tex.clear();      // garde-fou mémoire
-    /* v1.8 : frame teintée RÉDUITE (max 260 px de haut — dessin final ≤ 224)
-       et teinte en « gélatine colorée » : le jouet est DÉSATURÉ puis
-       multiplié par la couleur de peau éclaircie — MENTHE, NOUGAT et
-       PIROLETTE restent nettement distincts d'une peau à l'autre. */
+    /* v1.8 : frame teintée RÉDUITE (max 260 px de haut — dessin final ≤ 224).
+       v1.13 CORRECTIF DE TEINTE : l'ancien duo « multiply + screen » écrasait
+       TOUTE la plage de luminance (les luma 18→165 des frames finissaient
+       tous entre ~213 et ~227 : silhouette pâle et aplatie — c'est le
+       « manque de détail des textures » remonté par la joueuse). On passe
+       en « overlay » : les ombres du jouet restent sombres, les reflets
+       restent clairs, la couleur de peau teinte TOUTE la gamme — les
+       écailles, plis et reflets redeviennent lisibles. */
     const k = Math.min(1, 260 / base.height);
     cv = document.createElement('canvas');
     cv.width = Math.max(2, Math.round(base.width * k)); cv.height = Math.max(2, Math.round(base.height * k));
@@ -127,14 +159,10 @@ const Photos = {
     c2.filter = 'saturate(.30)';
     c2.drawImage(base, 0, 0, cv.width, cv.height);
     c2.filter = 'none';
-    /* teinte « gélatine colorée » : multiplication (couleur franche) PUIS
-       passe « screen » (couleur éclaircie) — les peaux claires (menthe,
-       rose) restent lumineuses et distinctes au lieu de brunir */
-    c2.globalCompositeOperation = 'multiply';
-    c2.fillStyle = hmix(c, '#FFFFFF', .15);
-    c2.fillRect(0, 0, cv.width, cv.height);
-    c2.globalCompositeOperation = 'screen';
-    c2.fillStyle = hmix(c, '#FFFFFF', .55);
+    /* overlay par la couleur de peau (une pointe de blanc pour les peaux
+       très sombres, qui restent ainsi reconnaissables) */
+    c2.globalCompositeOperation = 'overlay';
+    c2.fillStyle = hmix(c, '#FFFFFF', .10);
     c2.fillRect(0, 0, cv.width, cv.height);
     c2.globalCompositeOperation = 'destination-in';
     c2.filter = 'none';
@@ -182,29 +210,248 @@ const Photos = {
     return { w: lw, h: lh };
   },
 
-  /* ---------- dino « acteur filmé » ARTICULÉ (stop-motion 5 poses) ----------
-     Le charme Mortal Kombat : le même jouet photographié dans plusieurs
-     poses, re-jouées à cadence saccadée — les MEMBRES bougent réellement
-     d'une frame à l'autre (foulées différentes, pose d'envol, pose
-     d'épuisement à la mort). ctx : déjà translaté aux pieds du dino. */
+  /* ---------- v1.13 : disponibilité des poses par espèce ---------- */
+  pret(esp) {
+    for (const f of this.FRAMES_PROFIL)
+      if (!this.img[esp + '_' + f]) return false;
+    return true;
+  },
+  pretDos(esp) {
+    for (const d of this.FRAMES_DOS)
+      if (!this.img[esp + '_' + d]) return false;
+    return true;
+  },
+  _pieceImg(cle, peau) {
+    const base = this.img[cle];
+    if (!base) return null;
+    return (peau && this.dinoTeinte(peau, cle)) || base;
+  },
+  /* variante assombrie de la peau (aile éloignée : volume lisible) */
+  _peauSombre(peau) {
+    const c = Object.assign({}, peau);
+    for (const k of ['corps', 'corps2', 'ventre', 'joue', 'douille'])
+      if (typeof c[k] === 'string' && c[k][0] === '#') c[k] = hshade(c[k], -.2);
+    return c;
+  },
+  /* pivots mesurés à l'assemblage (manifeste) ; repli centré */
+  _piv(cle) {
+    return (typeof PHOTO_PIECES !== 'undefined' && PHOTO_PIECES[cle] && PHOTO_PIECES[cle].p) || [.5, .5];
+  },
+  /* blit d'une AILE détachée : le pivot (épaule) atterrit en (x, y) */
+  _piece(ctx, im, cle, x, y, hAff, rot, alpha, mir) {
+    if (!im) return;
+    let p = this._piv(cle);
+    if (mir) p = [1 - p[0], p[1]];
+    const w = im.width * (hAff / im.height);
+    ctx.save();
+    ctx.translate(x, y);
+    if (mir) ctx.scale(-1, 1);
+    if (rot) ctx.rotate(rot);
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    ctx.drawImage(im, -p[0] * w, -p[1] * hAff, w, hAff);
+    ctx.restore();
+  },
+  /* épaules des ailes détachées (fractions de H = 112 s) */
+  AILES: { ptero: { ax: -.05, ay: .60 }, defaut: { ax: -.10, ay: .74 } },
+
+  /* ---------- v1.13 : la MARIONNETTE (profil) — compositron de poses ----
+     Le stop-motion de toujours, par ESPÈCE : poses de course réellement
+     différentes (les membres changent de position), la PAIRE f0/f1 fait
+     CLAQUER LA MÂCHOIRE (même pose, bouche ouverte/fermée), l'envol est
+     HORIZONTAL (retour client : plus de bascule), l'épuisé garde sa bouche
+     ouverte — et les AILES détachées battent (ptérodactyle, Pégasaure). */
+  pantin(ctx, s, o, esp) {
+    const t = o.t || 0;
+    const H = 112 * s;
+    const ph = o.phase || 0;
+    const P = o.skin || peauDino();
+    const ps = this._peauSombre(P);
+    const sq = o.squash || 0;
+
+    ctx.save();
+    ctx.scale(1 + sq, 1 - sq);
+    let bob = 0;
+    if (o.mort) { ctx.rotate(-.14); bob = 4 * s; }
+    else if (o.auSol) bob = [2, 0, 2, 0][Math.floor(t * 10) % 4] * s;
+    ctx.translate(0, bob);
+
+    /* 1. ailes de Pégasaure (pouvoir AILES) : paire battante */
+    if (o.ailes && this.img.pegase_aile) {
+      const flap = Math.sin(t * 10) * .5;
+      const aw = this._pieceImg('pegase_aile', null);
+      this._piece(ctx, aw, 'pegase_aile', this.AILES.defaut.ax * H, -this.AILES.defaut.ay * H,
+        .55 * H, -.25 - flap, .92);
+      this._piece(ctx, aw, 'pegase_aile', (this.AILES.defaut.ax + .07) * H, -(this.AILES.defaut.ay + .04) * H,
+        .62 * H, -.10 - flap);
+    }
+    /* 2. aile éloignée du ptérodactyle : déployée et battante EN L'AIR */
+    const pteroVol = esp === 'ptero' && this.img.ptero_aile && !o.auSol && !o.mort;
+    if (pteroVol) {
+      const a = this.AILES.ptero;
+      const flap = Math.sin(t * 11) * .5 - .2;
+      this._piece(ctx, this._pieceImg('ptero_aile', ps), 'ptero_aile',
+        (a.ax - .05) * H, -a.ay * H, .46 * H, flap, .95);
+    }
+    /* 3. LA POSE du moment — et la paire f0/f1 anime la mâchoire */
+    let cle;
+    if (o.mort) cle = esp + '_f5';
+    else if (!o.auSol) cle = esp + '_f4';
+    else {
+      const k = this.CYCLE_P[Math.floor(ph * 1.55) % 4];
+      const gueule = o.bouche || (t % 2.6) < .22;
+      cle = esp + '_' + ((k === 'f0' && gueule && this.img[esp + '_f1']) ? 'f1' : k);
+    }
+    const im = this._pieceImg(cle, P);
+    if (im) {
+      const W = H * im.width / im.height;
+      ctx.drawImage(im, -W / 2, -H, W, H);
+    }
+    /* 4. aile proche du ptérodactyle (devant les ailes repliées) */
+    if (pteroVol) {
+      const a = this.AILES.ptero;
+      const flap = Math.sin(t * 11) * .5 - .2;
+      this._piece(ctx, this._pieceImg('ptero_aile', P), 'ptero_aile',
+        (a.ax + .06) * H, -a.ay * H, .50 * H, flap + .08);
+    }
+    /* 5. cornes de dragon (pouvoir) : posées sur la tête de l'acteur */
+    if (o.cornes) {
+      const bx = H * .30, by = -H * .94;
+      for (const dx of [-.05, .05]) {
+        ctx.save();
+        ctx.translate(bx + dx * H, by + Math.abs(dx) * .04 * H);
+        ctx.rotate(dx < 0 ? -.35 : .3);
+        Art.ell(ctx, 0, -.04 * H, .045 * H, .09 * H, '#E0485E', P.contour, 2 * s);
+        Art.tri(ctx, 0, -.11 * H, .055 * H, .07 * H, '#FFC93C', null);
+        ctx.restore();
+      }
+    }
+    /* 6. licorne : corne dorée + crinière arc-en-ciel sur l'acteur photo */
+    if (o.forme === 'licorne') {
+      const bx = H * .32, by = -H * .98;
+      ctx.save();
+      ctx.translate(bx, by + .02 * H);
+      ctx.rotate(.12);
+      Art.tri(ctx, 0, 0, .075 * H, .20 * H, '#FFD23F', '#4A3358', 2 * s);
+      Art.line(ctx, -.02 * H, -.05 * H, .025 * H, -.08 * H, 'rgba(255,255,255,.85)', 1.6 * s);
+      ctx.restore();
+      const cols = (PAL_LICORNE.craniere || PAL_LICORNE.criniere);
+      for (let i = 0; i < 4; i++)
+        Art.ell(ctx, H * .17 - i * .035 * H, -(H * .82 - i * .12 * H),
+          .05 * H, .07 * H, cols[i % cols.length], null);
+    }
+    ctx.restore();
+    /* lueur du souffle de feu devant la bouche */
+    if (o.feu) Art.glow(ctx, H * .38, -H * .58, 22 * s, '#FF8A2A', .5);
+  },
+
+  /* ---------- v1.13 : la MARIONNETTE vue DE DOS (course 3D) ---------- */
+  pantinDos(ctx, s, o, esp) {
+    const t = o.t || 0;
+    const H = 112 * s;
+    const ph = o.phase || 0;
+    const P = o.skin || peauDino();
+    const ps = this._peauSombre(P);
+    const sq = o.squash || 0;
+
+    ctx.save();
+    ctx.scale(1 + sq, 1 - sq);
+    let bob = 0;
+    if (o.mort) { ctx.rotate(-.14); bob = 4 * s; }
+    else if (o.auSol) bob = [2, 0, 2, 0][Math.floor(t * 10) % 4] * s;
+    ctx.translate(0, bob);
+
+    /* 1. ailes de Pégasaure : paire symétrique qui bat */
+    if (o.ailes && this.img.pegase_aile) {
+      const flap = Math.sin(t * 10) * .5;
+      const aw = this._pieceImg('pegase_aile', null);
+      this._piece(ctx, aw, 'pegase_aile', -.13 * H, -this.AILES.defaut.ay * H, .52 * H, -.25 - flap, .92);
+      this._piece(ctx, aw, 'pegase_aile', .13 * H, -this.AILES.defaut.ay * H, .52 * H, -.25 - flap, 1, true);
+    }
+    /* 2. ailes du ptérodactyle en vol : de part et d'autre du dos */
+    if (esp === 'ptero' && this.img.ptero_aile && !o.auSol && !o.mort) {
+      const a = this.AILES.ptero;
+      const flap = Math.sin(t * 11) * .5 - .2;
+      this._piece(ctx, this._pieceImg('ptero_aile', P), 'ptero_aile',
+        (a.ax - .14) * H, -(a.ay + .06) * H, .48 * H, flap, .9);
+      this._piece(ctx, this._pieceImg('ptero_aile', ps), 'ptero_aile',
+        (a.ax + .14) * H, -(a.ay + .06) * H, .48 * H, flap, 1, true);
+    }
+    /* 3. la pose vue de dos : course A/B alternée, envol, épuisé */
+    let cle;
+    if (!o.auSol && !o.mort) cle = esp + '_d2';
+    else if (o.mort) cle = esp + '_d0';
+    else cle = esp + '_d' + (Math.floor(ph * 1.55) % 2);
+    const im = this._pieceImg(cle, P);
+    if (im) {
+      const W = H * im.width / im.height;
+      ctx.drawImage(im, -W / 2, -H, W, H);
+    }
+    /* 4. licorne : la corne pointée vers le ciel + crinière latérale */
+    if (o.forme === 'licorne') {
+      Art.tri(ctx, .01 * H, -H * 1.12, .07 * H, .19 * H, '#FFD23F', '#4A3358', 2 * s);
+      const cols = (PAL_LICORNE.craniere || PAL_LICORNE.criniere);
+      for (let i = 0; i < 3; i++) for (const cote of [-1, 1])
+        Art.ell(ctx, cote * (.16 + i * .02) * H, -(H * .80 - i * .09 * H),
+          .045 * H, .075 * H, cols[i % cols.length], null);
+    }
+    if (o.cornes) {   /* cornes de dragon : les deux pointes dépassent */
+      for (const cote of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cote * .12 * H, -H * 1.05);
+        ctx.rotate(cote * .3);
+        Art.ell(ctx, 0, -.05 * H, .04 * H, .10 * H, '#E0485E', P.contour, 2 * s);
+        Art.tri(ctx, 0, -.12 * H, .05 * H, .06 * H, '#FFC93C', null);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    if (o.feu) Art.glow(ctx, 0, -H * .92, 26 * s, '#FF8A2A', .5);
+  },
+
+  /* ---------- routeurs du dino photo (v1.13) ----------
+     1) POSES STOP-MOTION de l'espèce choisie (marionnette + ailes) ;
+     2) repli : frames stop-motion historiques (T-Rex seulement) ;
+     3) repli : dino vectoriel — l'écran ne montre JAMAIS un trou. */
   dinoDessine(ctx, s, o) {
+    o = o || {};
+    const P = o.skin || peauDino();
+    const esp = (P && P.espece) ? P.espece : especeDe(peauDino());
+    if (this.pret(esp)) { this.pantin(ctx, s, o, esp); return true; }
+    if (esp === 'trex' && this.img.dino0 && this._frameImg(o, false))
+      return this._dinoFrames(ctx, s, o) || true;
+    Char.draw(ctx, s, o);
+    return true;
+  },
+  dinoDessineDos(ctx, s, o) {
+    o = o || {};
+    const P = o.skin || peauDino();
+    const esp = (P && P.espece) ? P.espece : especeDe(peauDino());
+    if (this.pretDos(esp)) { this.pantinDos(ctx, s, o, esp); return true; }
+    if (esp === 'trex' && this.img.dinodos0 && this._frameImg(o, true))
+      return this._dinoFramesDos(ctx, s, o) || true;
+    Char.drawDos(ctx, s, o);
+    return true;
+  },
+
+  /* ---------- frames stop-motion historiques (T-Rex, repli) ----------
+     v1.13 : PLUS DE BASCULE au saut ni en vol (retour client) — l'acteur
+     reste droit ; seule la mort garde son petit effondrement. */
+  _dinoFrames(ctx, s, o) {
     const im = this._frameImg(o, false);
     if (!im) return false;
     const t = o.t || 0;
     const H = 112 * s;
     const W = H * im.width / im.height;
-    let ang = 0, bob = 0;
-    if (o.mort) { ang = -0.30; bob = 4 * s; }
-    else if (!o.auSol) { ang = o.monter ? -0.08 : 0.10; }
-    else {
+    let bob = 0;
+    if (o.mort) bob = 4 * s;
+    else if (o.auSol) {
       const k = Math.floor(t * 10) % 4;              /* soubresaut saccadé */
       bob = [2.0, 0, 2.0, 0][k] * s;
     }
-    if (o.incline) ang += o.incline * .6;
     ctx.save();
     const sq = o.squash || 0;
     ctx.translate(0, bob);
-    ctx.rotate(ang);
+    if (o.mort) ctx.rotate(-0.30);
     ctx.scale(1 + sq, 1 - sq);
     /* le museau du jouet part vers la droite — parfait pour courir à droite */
     ctx.drawImage(im, -W / 2, -H, W, H);
@@ -214,27 +461,23 @@ const Photos = {
     return true;
   },
 
-  /* ---------- dino photo vu DE DOS (course 3D, 3e personne) ----
-     Frames stop-motion dédiées (course A/B + envol). ctx : déjà translaté
-     aux pieds du dino. */
-  dinoDessineDos(ctx, s, o) {
+  /* ---------- frames vue de dos (T-Rex, repli) ---------- */
+  _dinoFramesDos(ctx, s, o) {
     const im = this._frameImg(o, true);
     if (!im) return false;
     const t = o.t || 0;
     const H = 112 * s;
     const W = H * im.width / im.height;
-    let ang = 0, bob = 0;
-    if (o.mort) { ang = -0.30; bob = 4 * s; }
-    else if (!o.auSol) { ang = o.monter ? -0.08 : 0.10; }
-    else {
+    let bob = 0;
+    if (o.mort) bob = 4 * s;
+    else if (o.auSol) {
       const k = Math.floor(t * 10) % 4;
       bob = [2.0, 0, 2.0, 0][k] * s;
     }
-    if (o.incline) ang += o.incline * .6;
     ctx.save();
     const sq = o.squash || 0;
     ctx.translate(0, bob);
-    ctx.rotate(ang);
+    if (o.mort) ctx.rotate(-0.30);
     ctx.scale(1 + sq, 1 - sq);
     ctx.drawImage(im, -W / 2, -H, W, H);
     ctx.restore();

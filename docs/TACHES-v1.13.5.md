@@ -95,6 +95,8 @@ aucune erreur JS.
 ## Livraison
 
 NSI/package 1.13.5.0 ; zip source v1.13.5 ; REPRISE.md (v1.13.5) ;
-TACHES-v1.13.5.md ; LISEZMOI v1.13.5 ; commit + tag v1.13.5 poussés sur
-GitHub (miroir bundle + zip syncés Drive) ; anciennes versions
-archivées sur le Drive (règle du dossier « Instructions »).
+TACHES-v1.13.5.md ; LISEZMOI v1.13.5 ; commit 38a06ee + tag v1.13.5 ;
+MIROIR GIT DRIVE régénéré (bundle main + tags) — push GitHub IMPOSSIBLE :
+le PAT (upload/token_git.txt) est expiré/révoqué (401 Bad credentials,
+API et git push testés) ; anciennes versions archivées sur le Drive
+(règle du dossier « Instructions »).

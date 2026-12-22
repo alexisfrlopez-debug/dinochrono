@@ -1,6 +1,46 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 — v1.11.0 : CINÉMATIQUE DE DÉFAITE (mini-parade « les obstacles se moquent de toi », courte et skippable, 2D/3D, mélange de styles si délire) + GAGS NOCTURNES EXCLUSIFS (10 scènes d'époque + livraison de nuit par chauves-souris + convoi d'OVNIS) + MOTS CACHÉS peints dans les décors (« GRRR », « SPHINX », « CHAT »…) qui DÉVERROUILLENT 6 CODES DÉCO (grosse tête, lunettes, chapeau melon, dino géant/minus, boîte de nuit — records intacts) + BOSS DE FIN D'ÉPOQUE couronné dont les parades citent le journal vusList + PARTAGE DE RECORD (touche S : carte récapitulative PNG 1080, distance + style + dino). Voir « v1.11.0 » ci-dessous. Correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (nw.dll perdue entre v1.6.2 et v1.7.0 → exes v1.7-v1.9 non démarrables, remplacés partout par des exes complets ~155 Mo). Voir « Correctif v1.9.0 » ci-dessous.**
+**Dernière mise à jour : 22/12/2026 — v1.12.0 (retours du test client en 3D DÉLIRE) : TABLEAU LUMINEUX APRÈS ÉCHEC (voile de deuil retiré de la parade de défaite + sol repeint en palette jour — fin des « couleurs sombres » après un accident, même de nuit) + PARADE DES VAINQUEURS À VITESSE DE LECTURE (~4,5 s de lecture par bulle au lieu de ~2,7, durée dynamique, skippable) + GAGS BONUS PAR TABLEAU en course infinie (1 GAG INTERACTIF garanti par époque qui touche le dino — ptérodactyle, scarabée d'or, aigle impérial, vache catapultée, lasso, bras robot CONFORME, pince d'arcade, pigeon paparazzi, drone livreur, chapeau de sorcier — + 2 EASTER EGGS rares à ~45 % re-stylés « vedette » : plan rapproché, halo doré, projecteur, fanion GAG ! ; le tapis de jour est retiré, le folklore nocturne v1.11 reste ; gags purement cosmétiques). EXE : PAS recompilés dans ce bac à sable (makensis/nw.dll absents) — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.12.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.12.0 » ci-dessous. v1.11.0 : cinématique de défaite + gags nocturnes + mots cachés/codes déco + boss de fin d'époque + partage de record. Correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (exes complets ~155 Mo). Voir ci-dessous.**
+
+## ✅ v1.12.0 livrée (22/12/2026)
+**Les trois retours du test client en mode 3D « DÉLIRE GRAPHIQUE »** —
+(1) *TABLEAU LUMINEUX APRÈS ÉCHEC* : le voile sombre `rgba(12,8,26,0,45)`
+de `UI.rParadeDefaite` est SUPPRIMÉ (retour client : « après un échec,
+le tableau redémarre avec des couleurs sombres, je n'aime pas ça ») ;
+diagnostic : le REJOUEUR était déjà toujours clair (sondés les 10
+tableaux, 2D/3D, morts de jour et de nuit), le « sombre » était la
+scène qui revient après la mort. Correctif associé : en cartoon
+`StylesArt.sol` ne repeint rien → le sol de la parade est désormais
+rempli en palette jour avant le peintre (sinon le bas restait nocturne
+en 3D après une mort de nuit). (2) *PARADE À VITESSE DE LECTURE* :
+`Jeu.mort()` calcule une durée DYNAMIQUE calibrée sur la zone lisible
+de `rParadeDefaite` — ~4,5 s de lecture par bulle (~2,7 avant), 10-11 s
+pour 5-6 figurants ; espacement des figurants 150→230 px et bulles
+étagées ±30 px (jamais deux bulles superposées) ; skippable, pas en
+JEU ORIGINAL. (3) *GAGS BONUS PAR TABLEAU* : nouveau sous-système dans
+`gags.js` — `GAGS.INTERACTIFS` (10 peintres, 1 par époque, ancrés sur
+le dino : pieds + tête, 2D comme 3D, avec bang de cartoon auto-ajusté,
+bulle « ! »/« ? » et son `Au.gag` distinct du gameplay) + ordonnanceur
+`GAGS.maj()` croché dans `Jeu.majPartie`/`M3D.majPartie` (plan par
+époque : interactif garanti à 320-1450 m de l'époque, 2 easter eggs à
+~45 % dans les bornes, jamais dans la zone du boss) + easter eggs
+« vedette » (échelle ×2,05/×1,85, halo doré pulsant, projecteur au
+sol, fanion « GAG ! », étoiles) ; le TAPIS DE JOUR est retiré
+(`_liste` → null le jour), le folklore NOCTURNE v1.11 reste ;
+`GAGS.resetEpoque()` dans `demarrer` ; crochets de rendu
+`dessineInteractif` après le dino (2D et 3D) ; i18n FR/EN des
+onomatopées. Gags PUREMENT COSMÉTIQUES (aucune collision, aucune
+triche, aucun record touché — tests dédiés). Revue VLM en 4 passes →
+corrections : sol nocturne, bras robot articulé (se lisait « poteau »),
+câble de pince chainetté, ancre tête 3D (vue de dos), Rome et Far West
+redessinés en versions aériennes (aigle impérial ; lasso venu de
+nulle part + chapeau vexé). Tests : `scripts/test_v112.py` (35
+contrôles, TOUS PASSENT) + régressions complètes (v111, v110, v15 58
+contrôles, v19, v17, styles_v16, i18n, saut, difficulte, dinos,
+nav_difficulte, antiplantage, rejouer_3d, verif_cycle_court — tout
+OK). Versions : NSI/package 1.12.0.0/1.12.0, LISEZMOI/README à jour,
+TACHES-v1.12.md. Exe : recompilation à faire hors bac à sable (cf.
+en-tête).
 
 ## ✅ v1.11.0 livrée (22/12/2026)
 **Cinq demandes client livrées (« go tout ça »)** — (1) *CINÉMATIQUE DE
@@ -50,14 +90,8 @@ courantes ; v19, v17, v15 58 c., i18n, saut, difficulté, dinos, nav,
 antiplantage, cycle) ; captures `captures_v111.py` + double revue VLM
 (défauts corrigés : bulles 2 lignes, répliques boss courtes, badge
 podium, lettres panneau agrandies) ; FPS 61. Cahier :
-`docs/TACHES-v1.11.md`.
-**Livraison** : exes recompilés en v1.11.0 (bac à sable recyclé →
-`scripts/recompiler_exes_v111.sh` reconstruit NSIS + NW.js, **nw.dll
-333 043 200 o vérifiée**, installateur 162 381 455 o + portable
-162 188 779 o, tous deux > 140 Mo — règle respectée), release GitHub
-**v1.11.0** (exes + LISEZMOI + zip source `git archive`, SHA-256 dans
-le corps), dossier Drive « Livrables v1.11.0 », miroir bundle/zip,
-REPRISE/TACHES Drive à jour, commit + push.
+`docs/TACHES-v1.11.md`. Livraison exes : à recompiler (NSIS 1.11.0.0,
+règle nw.dll > 140 Mo).
 
 ## ✅ v1.10.0 livrée (22/12/2026)
 **Quatre demandes client livrées** — (1) *DÉLIRE GRAPHIQUE = 7e STYLE* :

@@ -8,3 +8,9 @@
 [v1.9.0-corrige 2026-12-21] compilation portable
 [corrige] portable — fin 19:25:46
 [v1.9.0-corrige] TERMINÉ 19:25:46
+[v1.13.0 2026-12-22] bac à sable recyclé — reconstruction setup-env (NSIS 3.13 + NW.js v0.122.0), nw.dll 333043200 o vérifiée
+[v1.13.0 2026-12-22] assemblage + compilation des 2 exe (compiler.sh, makensis 3.13)
+[v1.13.0 2026-12-22] portable — fin 07:49, installateur — fin 07:53
+[v1.13.0 2026-12-22] INSTALLATEUR=168675898 PORTABLE=168487447 octets — règle > 140 Mo OK
+[v1.13.0 2026-12-22] test_v113 34 contrôles revalidés dans le bac à sable neuf : TOUS OK
+[v1.13.0 2026-12-22] TERMINÉ 07:53

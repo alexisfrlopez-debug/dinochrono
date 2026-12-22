@@ -17,7 +17,8 @@
 # --------------------------------------------------------------------------
 set -u
 
-REPO=/home/z/my-project
+REPO=/home/z/my-project/work/dinochrono   # correctif v1.13 : le dépôt vit ici
+                                           # depuis le recyclage du bac à sable
 DL=/home/z/my-project/download
 ETAT=$DL/.sync-etat.json
 VERSION=v1.13.0

@@ -1,0 +1,35 @@
+PASS  T1.1a six espèces distinctes
+PASS  T1.1b sous-titres FR mentionnent l espèce
+PASS  T1.1c sous-titres EN à jour
+PASS  T1.2 silhouettes cartoon différentes (vs REX) — [7685, 6841, 8788, 6427, 7473]
+PASS  T1.3 ailes du ptérodactyle visibles (zone arrière) — {'aile': 4064, 'corps': 9067}
+PASS  T2.0 pas d erreur JS (photo)
+PASS  T2.4 poses photo prêtes pour les 6 espèces — true,true,true,true,true,true
+PASS  T2.5 espèce 0 visible et teintée en photo 2D — 10800 px dont 108 de teinte
+PASS  T2.5 espèce 1 visible et teintée en photo 2D — 10800 px dont 150 de teinte
+PASS  T2.5 espèce 2 visible et teintée en photo 2D — 10800 px dont 440 de teinte
+PASS  T2.5 espèce 3 visible et teintée en photo 2D — 10800 px dont 58 de teinte
+PASS  T2.5 espèce 4 visible et teintée en photo 2D — 10800 px dont 84 de teinte
+PASS  T2.5 espèce 5 visible et teintée en photo 2D — 10800 px dont 126 de teinte
+PASS  T2.5z aucune erreur JS après les 6 courses photo
+PASS  T2.6 la mâchoire ouvre/ferme (frames appariées) — 10020 px modifiés
+PASS  T2.7a dino photo visible EN VOL — 9100 px en l'air
+PASS  T2.7b envol = frame f4 horizontale (pas de bascule) — trex_f4
+PASS  T2.8a ailes du ptérodactyle déployées en vol — {'pteroGauche': 1443, 'pegasHaut': 808, 'pegasGauche': 2557}
+PASS  T2.8b ailes de Pégasaure visibles (pouvoir) — {'pteroGauche': 1443, 'pegasHaut': 808, 'pegasGauche': 2557}
+PASS  T2.9 vue de dos photo espèce 0 — 10800
+PASS  T2.9 vue de dos photo espèce 3 — 10800
+PASS  T2.9 vue de dos photo espèce 5 — 10800
+PASS  T2.9z aucune erreur JS en 3D photo
+PASS  T2.10 parade de défaite : acteur photo rendu — 46 rendus
+PASS  T2.11 repli vectoriel sans trou (poses masquées) — {'repli': 15632, 'normal': 13855}
+PASS  T3.12a les pas résonnent en course — 13 pas / 2 s
+PASS  T3.12b JEU ORIGINAL : pas de pas (épuré) — 0
+PASS  T3.13 le grognement se déclenche (minuterie) — 1
+PASS  T3.14 rugissement au changement d époque — 1
+PASS  T3.15a ambiance d époque active en course
+PASS  T3.15b JEU ORIGINAL : pas d ambiance
+PASS  T3.16 foule pendant la parade puis silence — {'on': 1, 'off': 1, 'apres': True}
+PASS  T3.14b rugissement à la prise de poste du gardien — 2
+PASS  T-fn aucune erreur JS sur l ensemble du parcours
+=== TOUS LES TESTS PASSENT ===

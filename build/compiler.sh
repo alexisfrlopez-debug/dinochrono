@@ -23,7 +23,10 @@ echo "— Compilation de l'exe portable…"
 echo "— Compilation de l'installateur…"
 "$RACINE/tools/makensis.sh" installateur.nsi 2>&1 | tail -3
 
-mkdir -p "$RACINE/download"
-cp -f Dinochrono-Portable.exe Dinochrono-Installateur.exe LISEZMOI.txt "$RACINE/download/"
+# correctif v1.13 : les livrables vont dans le download/ du bac à sable
+# (/home/z/my-project/download), pas dans $RACINE/download du dépôt.
+DL=/home/z/my-project/download
+mkdir -p "$DL"
+cp -f Dinochrono-Portable.exe Dinochrono-Installateur.exe LISEZMOI.txt "$DL/"
 echo ""
-echo "OK → download/Dinochrono-Portable.exe + download/Dinochrono-Installateur.exe"
+echo "OK → $DL/Dinochrono-Portable.exe + $DL/Dinochrono-Installateur.exe"

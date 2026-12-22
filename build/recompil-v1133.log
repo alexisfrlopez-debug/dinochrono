@@ -1,0 +1,13 @@
+=== RECOMPILATION v1.13.3 (22/12/2026, ~18:00 UTC) ===
+Exécutée en AVANT-PLAN via bash build/compiler.sh (sortie console non
+journalisée en direct — résumé consigné après exécution, données vérifiées) :
+  — Assemblage de l'application… OK (game/ → build/app_nw/, nw.dll 333 043 200 o vérifiée)
+  — Compilation de l'exe portable… OK (CRC 4/4)
+  — Compilation de l'installateur… OK (Total size 168 581 153 / 518 440 478 bytes, 32.5 %)
+  — Copie vers /home/z/my-project/download/ : OK
+Résultat :
+  Dinochrono-Portable.exe     168 503 383 octets (> 140 Mo — règle v1.9 OK)
+  Dinochrono-Installateur.exe 168 581 153 octets (> 140 Mo — règle v1.9 OK)
+NOTE : 2e compilation de la session (la 1re, lancée en arrière-plan, a été
+perdue au recyclage du bac à sable — environnement reconstruit via
+build/setup-env.sh avant celle-ci).

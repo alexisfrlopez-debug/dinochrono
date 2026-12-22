@@ -1,0 +1,19 @@
+=== SYNCHRONISATION v1.13.3 (22/12/2026, ~18:10 UTC) — 8 changements publiés ===
+GitHub     : poussé 2e612a2 (main + étiquettes v1.13.1/v1.13.2/v1.13.3)
+Miroir     : bundle dinochrono-miroir.git régénéré (v1.13.3) → envoyé
+Miroir     : dinochrono-source-v1.13.3.zip → envoyé
+Drive      : REPRISE.md (racine, version v1.13.3) → envoyé
+Drive      : TACHES-v1.13.3.md (racine) → envoyé
+Livrables  : dossier https://drive.google.com/drive/folders/1ntpQoXbTMypD114Ib5gVObmK8-tC8G_Z
+Livrables  : LISEZMOI.txt (1.13.3) → envoyé
+Livrables  : Dinochrono-Installateur.exe (168 581 153 o) → envoyé
+Livrables  : Dinochrono-Portable.exe (168 503 383 o) → envoyé
+Release    : https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.13.3
+             (exes + LISEZMOI + zip source v1.13.3 + empreintes SHA-256)
+Archives   (faites pendant la livraison) :
+             Livrables v1.13.2 → ARCHIVE/Livrables ; TACHES-v1.13.2.md → ARCHIVE/TACHES ;
+             zip source v1.13.2 → ARCHIVE/Sources ; instructions 1.txt et 2.txt →
+             ARCHIVE/« Instructions exécutées » (dossier du Drive, règle permanente).
+NOTE : sync exécutée en avant-plan (bash scripts/sync_remotes.sh) — l'état
+.sync-etat.json (24 clés) mémorise les empreintes ; dossier livrables v1.13.3
+prérenseigné pour éviter un doublon de dossier.

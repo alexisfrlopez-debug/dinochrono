@@ -402,15 +402,49 @@ const StylesArt = {
     ctx.fillRect(0, 0, W, H);
   },
 
+  /* ---------- LIGNE D'HORIZON (v1.13.2) ----------
+     Les TRAITS de style qui marquaient l'horizon vivaient dans sol(),
+     tracés APRÈS la couche « mi » : ils coupaient les décors. Ils sont
+     peints ici, bien plus tôt (Jeu.ligneHorizon les appelle AVANT la
+     couche « loin »), pour passer derrière TOUS les décors. La moitié
+     basse des traits est recouverte par le remplissage du sol : chaque
+     trait reste lisible juste au-dessus du bord, sans jamais trancher
+     une silhouette. */
+  ligneHorizon(ctx, W, s, gy, pal, st) {
+    if (!pal) return;
+    if (st === 1) {                                    // pixel : trame d'horizon
+      const pat = ctx.createPattern(this.damier(pal.sol, pal.sol2), 'repeat');
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, gy - 4, W, 8);
+      return;
+    }
+    if (st === 2 || st === 3) {                        // volumes : arête éclairée
+      ctx.fillStyle = U.hexA(hshade(pal.sol, .3), .4);
+      ctx.fillRect(0, gy - 3 * s, W, 3 * s);
+      return;
+    }
+    if (st === 4) {                                    // feutre : trait qui tremble, tracé deux fois
+      ctx.strokeStyle = MAT.crayon(pal.tache); ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.globalAlpha = pass ? .5 : 1;
+        ctx.beginPath();
+        const seg = 90 * s;
+        for (let x = 0, i = 0; x <= W + seg; x += seg, i++) {
+          const y = gy - 5 * s + MAT.bruit(x + pass * 13, gy) * 4 * s;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  },
+
   /* ---------- SOL ---------- */
   sol(ctx, W, H, s, gy, pal, st) {
     if (st === 5) {                                    // photo animé : sable photo
       if (typeof Photos !== 'undefined' && Photos.ok) { Photos.sol(ctx, W, H, s, gy, pal); return; }
     }
-    if (st === 1) {                                    // pixel : trame d'horizon
-      const pat = ctx.createPattern(this.damier(pal.sol, pal.sol2), 'repeat');
-      ctx.fillStyle = pat;
-      ctx.fillRect(0, gy - 4, W, 8);
+    if (st === 1) {                                    // pixel : trame du milieu du sol
       const p2 = ctx.createPattern(this.damier(pal.sol2, pal.tache), 'repeat');
       ctx.fillStyle = p2;
       ctx.fillRect(0, gy + Math.round((H - gy) * .45), W, 8);
@@ -429,27 +463,12 @@ const StylesArt = {
       ctx.fillStyle = ctx.createPattern(this.grainClair(), 'repeat');
       ctx.fillRect(0, gy, W, Math.min(160 * s, H - gy));
       ctx.globalAlpha = 1;
-      ctx.fillStyle = U.hexA(hshade(pal.sol, .3), .4);
-      ctx.fillRect(0, gy, W, 3 * s);                   // arête éclairée
       return;
     }
-    if (st === 4) {                                    // feutre + trait qui tremble
+    if (st === 4) {                                    // feutre : hachures du sol
       ctx.globalAlpha = .3;
       ctx.fillStyle = ctx.createPattern(this.griffonne(), 'repeat');
       ctx.fillRect(0, gy, W, H - gy);
-      ctx.globalAlpha = 1;
-      /* ligne de sol tracée deux fois */
-      ctx.strokeStyle = MAT.crayon(pal.tache); ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
-      for (let pass = 0; pass < 2; pass++) {
-        ctx.globalAlpha = pass ? .5 : 1;
-        ctx.beginPath();
-        const seg = 90 * s;
-        for (let x = 0, i = 0; x <= W + seg; x += seg, i++) {
-          const y = gy + MAT.bruit(x + pass * 13, gy) * 4 * s;
-          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        }
-        ctx.stroke();
-      }
       ctx.globalAlpha = 1;
       return;
     }

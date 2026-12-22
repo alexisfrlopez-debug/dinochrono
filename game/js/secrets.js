@@ -156,7 +156,7 @@ const Secrets = {
     if (!w || !J.infini || J.original) return;
     Secrets._dbg2d = (Secrets._dbg2d || 0) + 1;   /* sonde de test */
     const s = J.s;
-    const y = J.gy - 236 * s;   /* la ligne des gags : PEINT DANS LE DÉCOR */
+    const y = J.gy;   /* v1.13.2 : le panneau POSE au sol de l'horizon (avant : gy − 236, cloué en plein ciel) — la bande de sol repeinte après lui masque sa base : plus rien ne flotte (retour client) */
     ctx.save();
     ctx.globalAlpha = .92;
     ctx.translate(w.x, y);

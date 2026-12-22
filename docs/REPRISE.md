@@ -1,9 +1,65 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 — NOUVELLE RÈGLE PERMANENTE : dossier « Instructions » du Drive, à consulter AVANT CHAQUE TÂCHE (https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0 — exécuter les instructions qui s'y trouvent, archiver les fichiers d'instruction exécutés SAUF « Ne pas archiver ce fichier.txt » permanent, et archiver les anciennes versions à chaque nouvelle livraison) + NETTOYAGE DU DRIVE EFFECTUÉ : 45 éléments archivés dans « ARCHIVE » (https://drive.google.com/drive/folders/1YYn8cKeAP3LmPiGuDaSCJzBcp911YKgZ — 16 anciens dossiers Livrables v1.0→v1.13.0, 13 anciens TACHES-vX.md, 15 anciens zip source, sonde-jetable-labo.txt ; sous-dossiers Livrables/TACHES/Sources). La racine du Drive ne garde plus que le nécessaire à la suite : Livrables v1.13.1, Miroir Git, Tokens, Instructions, REPRISE.md, TACHES-v1.13.1.md. Script réutilisable : scripts/nettoyage_drive.py. Instructions EN ATTENTE (fichier « 1.txt », à traiter en v1.13.2) : en mode 2D la ligne d'horizon doit passer en arrière-plan de TOUS les décors ; les animations d'arrière-plan représentant des personnages/objets non volants ne doivent pas donner l'impression d'être suspendus en l'air.**
+**Dernière mise à jour : 22/12/2026 (v1.13.2) — INSTRUCTION EN ATTENTE EXÉCUTÉE : le fichier « 1.txt » du dossier « Instructions » (https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0) a été traité en v1.13.2 et ARCHIVÉ conformément à la règle (cf. TACHES-v1.13.2.md) : (1) en mode 2D la ligne d'horizon passe désormais EN ARRIÈRE-PLAN DE TOUS LES DÉCORS (nouvelle passe Jeu.ligneHorizon peinte AVANT la couche « loin » — le trait net du JEU ORIGINAL a déménagé de la tuile « sol », les traits de style pixel/réalisme/crayon ont leur propre StylesArt.ligneHorizon ; la ligne ne court plus que dans les intervalles entre décors : 1 276 px continus sur v1.13.1 contre 52-84 px interrompus sur v1.13.2, sonde test_v1132) ; (2) les animations d'arrière-plan NON VOLANTES sont ANCRÉES À LA LIGNE DE SOL 2D (vedettes gy−190→gy, tapis nocturne gy−236→gy, panneaux secrets gy−236→gy, boss gy−140→gy, mât du fanion GAG ! planté au sol de la scène ; les éléments volants par nature — OVNI, chauves-souris, météorite, T-Rex abduit — restent en l'air). La RÈGLE PERMANENTE reste en vigueur : consulter le dossier « Instructions » AVANT CHAQUE TÂCHE, exécuter puis archiver les fichiers d'instruction (SAUF « Ne pas archiver ce fichier.txt »), archiver les anciennes versions à chaque nouvelle livraison (fait : Livrables v1.13.1, TACHES-v1.13.1.md et zip source v1.13.1 → ARCHIVE https://drive.google.com/drive/folders/1YYn8cKeAP3LmPiGuDaSCJzBcp911YKgZ). Racine du Drive : Livrables v1.13.2, Miroir Git, Tokens, Instructions, REPRISE.md, TACHES-v1.13.2.md.**
+
+**v1.13.2 (instruction du dossier « Instructions » du Drive, fichier 1.txt) : LIGNE D'HORIZON EN ARRIÈRE-PLAN DE TOUS LES DÉCORS (2D) — nouvelle passe `Jeu.ligneHorizon(ctx)` appelée AVANT `defile('loin')` : le trait net + la bosselée du JEU ORIGINAL ont déménagé de la tuile « sol » (qui ne garde que les cailloux), et les traits par style (trame pixel st1, arête réaliste st2/3, trait crayon st4) vivent dans `StylesArt.ligneHorizon` ; la moitié basse des traits est recouverte par le remplissage du sol, chaque trait reste lisible juste au-dessus du bord sans jamais trancher une silhouette — preuves : ordre de rendu sondé `ligne → style-ligne → defile:loin → defile:mi → defile:sol`, tuile sol ORIGINAL 506 px sombres → 0, ligne rendue 1 276-1 280 px CONTINUS sur v1.13.1 → 52-84 px INTERROMPUS sur v1.13.2) + ANIMATIONS NON VOLANTES ANCRÉES AU SOL (2D) — vedettes gags gy−190→gy, tapis nocturne gy−236→gy, panneaux de mots cachés gy−236→gy, boss de fin d'époque gy−140→gy, mât du fanion « GAG ! » suspendu → planté au sol de la scène ; la bande de sol repeinte après eux masque leurs talons : plus rien ne flotte (la 3D ancre déjà tout via m3d.proj y=0) ; les éléments volants par nature (OVNI, chauves-souris, météorite, T-Rex abduit par rayon tracteur, pigeon, aigle) restent en l'air. Sondes par interception de ctx.translate : vedette 13 frames à (egg.x, gy) / 0 à gy−190, projecteur doré 39 px dans [gy−25, gy−5] contre 0 avant, tapis 26/0, panneau 14/0, boss 10/0. Tests `scripts/test_v1132.py` (16 contrôles) VERTS sur v1.13.2, ROUGES sur v1.13.1 (10 échecs — preuve de détection) + régressions complètes TOUT OK (17 suites : v1131, v113, v112, v111, v110, v19, v17, v15, styles_v14, styles_v16, dinos, nav, antiplantage, saut, i18n, rejouer_3d, difficulte). Revue VLM sur captures : ligne interrompue par mesas/cactus, raptors du feu, pyramide assistée, panneau et gardien « planted at the horizon ». NSI/package 1.13.2.0, exes recompilés, release GitHub v1.13.2, Drive « Livrables v1.13.2 » + archives des anciennes versions. Voir « v1.13.2 » ci-dessous.**
 
 **v1.13.1 (correctifs retours client) : CORRECTIF COULEURS APRÈS DÉFAITE (la parade des vainqueurs + la cinématique de fin + la carte de partage appelaient `Jeu.ajusterStyle(era.pal, st)` qui MUTAIT la palette CONSTANTE de l'époque en place, à CHAQUE image — la teinte du style se cumulait : assombrissement/dérive des couleurs, et la course suivante démarrait altérée ; `ajusterStyle` est désormais PURE : copie profonde d'abord, aucun appelant ne peut plus corrompre `era.pal` ; sonde : ciel 189→6 sur v1.13.0 contre 189→189 sur v1.13.1) + GAGS INTERACTIFS ORIENTÉS DANS LE SENS DU DÉPLACEMENT (aigle romain MIROIR bec en avant, vache catapultée MIROIR, pigeon paparazzi FACE GAUCHE à l'arrivée / RETOURNÉ face droite au départ à p=0,6 + photo du dino retournée face à la course, scarabée ROTÉ d'un quart de tour tête en avant ; ptérodactyle déjà conforme, vérifié). Tests `scripts/test_v1131.py` (25 contrôles) verts sur v1.13.1, ROUGES sur v1.13.0 (preuve de détection : palette mutée, ciel 189→6, orientations à contresens) + régressions complètes TOUT OK (v113, v112, v111, v110, v19, v17, v15, dinos, nav, antiplantage, saut, i18n, styles_v16, rejouer_3d, verif_cycle_court, difficulte, sonde_redemarrage_sombre : ciel parade 215 = ciel rejoué 215 dans les 3 modes ; smoke_v113 : 1 contrôle PHOTO_PIECES flaky identique sur v1.13.0, sonde_cycle témoin KO préexistant — fenêtre 39 s < cycle 96 s des tableaux). Revue VLM sur captures zoomées (captures_v1131) : vache gauche, ptéro droite, aigle gauche, pigeon arrivée gauche / départ droite — conforme. Exes v1.13.1 recompilés (installateur + portable > 140 Mo, nw.dll 333 043 200 o), release GitHub v1.13.1 + dossier Drive « Livrables v1.13.1 » via sync_remotes.sh. Voir « v1.13.1 » ci-dessous. v1.13.0 (nouveaux retours client) : 6 ESPÈCES DE DINO (au-delà des couleurs : T-Rex, ptérodactyle, vélociraptor, tricératops, stégosaure, ankylosaure — silhouettes cartoon dédiées `EspeceArt` + POSES PHOTO par espèce générées par image-to-image depuis une base unique, dont la PAIRE bouche fermée/ouverte `f0/f1` qui fait claquer la mâchoire, l'envol HORIZONTAL `f4` et l'épuisé `f5`) + PHOTO ANIMÉ RÉPARÉE (le teintage multiply+screen lavait TOUTE la plage de luminance — passage en overlay, normalisation des assets au régime des frames historiques, posterisation 12 niveaux, découpe tolérance 130 contre les halos ; plus AUCUNE rotation au saut/vol ; cinématiques = MÊME acteur photo partout ; ailes Pégasaure/ptérodactyle visibles aussi en 3D) + BRUITAGE (pas alternés, grognements rares, RUGISSEMENTS aux grands moments — départ, époque nouvelle, gardien —, battements d'ailes doux, AMBIANCES par époque très discrètes via un lit dédié, foule des parades ; JEU ORIGINAL toujours épuré). Token relais OAuth Drive remplacé (expiration 7 jours du mode testing Google). EXE : PAS recompilés dans ce bac à sable — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.13.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.13.0 » ci-dessous. v1.12.0 : tableau lumineux après échec + parade à vitesse de lecture + 3 gags par tableau (1 interactif garanti).
 
+
+## ✅ v1.13.2 livrée (22/12/2026)
+**L'instruction en attente du dossier « Instructions » du Drive (fichier
+1.txt), exécutée et archivée conformément à la règle permanente.**
+
+**T1 — LIGNE D'HORIZON EN ARRIÈRE-PLAN DE TOUS LES DÉCORS (2D).**
+Avant, le trait était peint EN DERNIER : le trait net du JEU ORIGINAL
+vivait dans la tuile « sol » de l'époque (peinte après les couches
+loin/mi → il tranchait mesas et cactus) et les traits de style
+(trame pixel st1, arête réaliste st2/3, trait crayon st4) étaient
+tracés par `StylesArt.sol` APRÈS la couche « mi ». Désormais, une passe
+dédiée `Jeu.ligneHorizon(ctx)` est appelée AVANT `defile('loin')` —
+première chose peinte après le ciel — avec `StylesArt.ligneHorizon`
+pour les traits de style ; le trait du classique a déménagé de la tuile
+(l'époque ORIGINAL ne garde que ses cailloux), la moitié basse des
+traits est recouverte par le remplissage du sol : chaque trait reste
+lisible juste au-dessus du bord, mais AUCUNE silhouette n'est coupée.
+La ligne ne court plus que dans les intervalles. Preuves (test_v1132) :
+ordre de rendu sondé `ligne → style-ligne → defile:loin → defile:mi →
+defile:sol` ; tuile sol ORIGINAL : 506 px sombres en tête → 0 ; E2E
+pixel mode original : ligne CONTINUE 1 276-1 280 px sur v1.13.1 →
+52-84 px INTERROMPUS sur v1.13.2. Revue VLM : « the line is
+INTERRUPTED … silhouettes now render in front of the line ».
+
+**T2 — LES ANIMATIONS NON VOLANTES NE FLOTTENT PLUS (2D).**
+En 2D, toutes les scènes d'arrière-plan étaient ancrées HAUT AU-DESSUS
+de l'horizon (la 3D posait déjà tout au sol via `m3d.proj(…, 0, …)`) :
+vedettes « GAG ! » à gy−190, tapis nocturne à gy−236, panneaux de mots
+cachés à gy−236, gardien de fin d'époque à gy−140, mât du fanion
+suspendu en plein ciel. Tout ce monde pose désormais les pieds sur
+`J.gy` : la bande de sol repeinte après eux masque leurs talons —
+« plantés » au fond de la piste. Le mât du fanion est planté au sol de
+la scène (côté gauche) et ondule autour de son pied. Les éléments
+volants PAR NATURE ou PAR CONTEXTE (OVNI, chauves-souris, météorite,
+T-Rex abduit par rayon tracteur, pigeon paparazzi, aigle impérial)
+restent en l'air. Preuves (interception de `ctx.translate`) : vedette
+13 frames à (egg.x, gy) / 0 à gy−190 + projecteur doré 39 px dans
+[gy−25, gy−5] contre 0 avant ; tapis 26/0 ; panneau 14/0 ; boss 10/0.
+Revue VLM : raptors du feu, pyramide assistée, panneau et gardien
+« planted at the horizon », « nothing reads as hovering ».
+
+**Tests** : `scripts/test_v1132.py` (16 contrôles) VERT sur v1.13.2,
+ROUGE sur v1.13.1 (10 échecs — preuve de détection). Régressions
+complètes TOUT OK : v1131, v113, v112, v111, v110, v19, v17, v15,
+styles_v14, styles_v16, dinos, nav_difficulte, antiplantage, saut,
+i18n, rejouer_3d, difficulte (17 suites, aucune erreur JS).
+
+**Livraison** : NSI/package 1.13.2.0 ; exes recompilés (installateur +
+portable > 140 Mo, nw.dll 333 043 200 o) ; release GitHub v1.13.2
+(exes + LISEZMOI + zip source + SHA-256) ; Drive « Dinochrono -
+Livrables v1.13.2 » + miroir bundle/zip + REPRISE + TACHES-v1.13.2 ;
+ANCIENNES VERSIONS ARCHIVÉES (Livrables v1.13.1 → ARCHIVE/Livrables,
+TACHES-v1.13.1.md → ARCHIVE/TACHES, zip source v1.13.1 →
+ARCHIVE/Sources, fichier d'instruction 1.txt exécuté → ARCHIVE).
 
 ## ✅ v1.13.1 livrée (22/12/2026)
 **Deux correctifs de retours client, cause racine trouvée et prouvée.**

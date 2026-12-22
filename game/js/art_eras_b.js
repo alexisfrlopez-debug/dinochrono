@@ -719,10 +719,10 @@ PeintresEpoques.original = {
     }
   },
   sol(ctx, pal, s) {
-    // ligne d'horizon nette (le trait du sol du classique)
-    ctx.fillStyle = pal.contour;
-    ctx.fillRect(0, 0, 760 * s, 2.6 * s);
-    // cailloux espacés + bosses discrètes
+    /* v1.13.2 : la ligne d'horizon nette et sa compagne bosselée ont
+       DÉMÉNAGÉ dans Jeu.ligneHorizon (game.js) — peintes AVANT la couche
+       « loin », elles passent désormais derrière mesas et cactus au lieu
+       de les trancher (retour client). La tuile ne garde que les cailloux. */
     ctx.fillStyle = pal.tache;
     for (let i = 0; i < 16; i++) {
       const x = (i * 127 + 43) % 760;
@@ -730,10 +730,6 @@ PeintresEpoques.original = {
       const r = 2 + (i % 3);
       ctx.beginPath(); ctx.arc(x * s, y * s, r * s, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.strokeStyle = pal.contour; ctx.lineWidth = 2 * s; ctx.globalAlpha = .45;
-    ctx.beginPath(); ctx.moveTo(0, 3 * s);
-    for (let x = 0; x <= 760; x += 40) ctx.lineTo(x * s, (5 + ((x / 40) % 3)) * s);
-    ctx.stroke(); ctx.globalAlpha = 1;
   },
 };
 

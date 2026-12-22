@@ -1334,6 +1334,11 @@ const Jeu = {
       const a = this.secousse * 12 * s;
       ctx.translate(U.rand(-a, a), U.rand(-a, a));
     }
+    /* v1.13.2 (retour client) : LA LIGNE D'HORIZON PASSE EN ARRIÈRE-PLAN
+       DE TOUS LES DÉCORS — elle est peinte AVANT la couche « loin » :
+       montagnes, gags, panneaux, boss et hélices « mi » la recouvrent là
+       où ils se dressent ; on ne la voit plus couper les silhouettes. */
+    this.ligneHorizon(ctx);
     // couches parallaxe (fondu jour→nuit par transparence, flou photo pré-calculé)
     this.defile(ctx, 'loin', 0.12, gy + 14 * s);
     /* v1.10 : GAGS D'ARRIÈRE-PLAN — petites scènes humoristiques liées à
@@ -1569,5 +1574,32 @@ const Jeu = {
       for (let x = -off2; x < this.W; x += tw2) ctx.drawImage(nuitC.cv, x, y2);
     }
     ctx.globalAlpha = 1;
+  },
+
+  /* v1.13.2 — LA LIGNE D'HORIZON, PEINTE TOUT AU FOND DU MONDE 2D.
+     Jusqu-là, le trait net du JEU ORIGINAL vivait dans la tuile « sol »
+     (peinte EN DERNIÈRE, par-dessus mesas et cactus) et les traits de
+     style (trame pixel, arête réaliste, trait crayon) étaient tracés par
+     StylesArt.sol APRÈS la couche « mi » : la ligne coupait tous les
+     décors. Elle passe désormais AVANT la couche « loin » : chaque décor
+     la recouvre, elle ne court plus que dans les intervalles. */
+  ligneHorizon(ctx) {
+    const st = styleIdx();
+    const s = this.s, gy = this.gy, W = this.W;
+    if (this.era && this.era.id === 'original' && this.pal) {
+      /* le trait du classique + sa compagne bosselée, détachés de la
+         tuile sol de l'époque (cf. art_eras_b.js) — this.pal suit le
+         fondu jour→nuit, comme le remplissage du sol */
+      ctx.fillStyle = this.pal.contour;
+      ctx.fillRect(0, gy - 2.6 * s, W, 2.6 * s);
+      ctx.strokeStyle = this.pal.contour; ctx.lineWidth = 2 * s; ctx.globalAlpha = .45;
+      ctx.beginPath(); ctx.moveTo(0, gy - 7 * s);
+      const pas = 40 * s;
+      for (let x = pas; x <= W + pas; x += pas) ctx.lineTo(x, gy - (7 - ((x / pas) % 3)) * s);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (typeof StylesArt !== 'undefined')
+      StylesArt.ligneHorizon(ctx, W, s, gy, this.pal, st);
   },
 };

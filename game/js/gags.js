@@ -1220,13 +1220,17 @@ Object.assign(GAGS, {
     const alpha = GAGS._alpha(J);
 
     /* — v1.11 : le TAPIS NOCTURNE, à l'identique (une scène ~ tous les
-       écrans 1/2, alternance scène d'époque / scène partagée) — */
+       écrans 1/2, alternance scène d'époque / scène partagée) —
+       v1.13.2 (retour client) : les scènes sont ANCRÉES À LA LIGNE DE
+       SOL (plus de folklore suspendu en plein ciel — les personnages
+       non volants posent les pieds sur l'horizon, derrière la bande de
+       sol qui masque leurs talons). — */
     if ((J.nuit || 0) > .5) {
       const parallax = .2;                 /* à peine plus vite que le fond */
       const perio = 1600 * s;
       const sw = J.scrollX * parallax;
       const base = Math.floor(sw / perio);
-      const y = J.gy - 236 * s;
+      const y = J.gy;
       for (let i = base; i <= base + 2; i++) {
         const x = i * perio + perio * .5 - sw;
         if (x < -460 * s || x > J.W + 460 * s) continue;
@@ -1243,13 +1247,18 @@ Object.assign(GAGS, {
     }
 
     /* — v1.12 : les EASTER EGGS « vedette » en cours (rares, gros,
-       fêtés d'un halo et d'un fanion — cf. GAGS.maj) — */
+       fêtés d'un halo et d'un fanion — cf. GAGS.maj) —
+       v1.13.2 (retour client) : la vedette POSSE SES PIEDS sur la
+       ligne d'horizon (J.gy − 190 → J.gy) : les dinos spectateurs, les
+       ouvriers, les gardes… ne donnent plus l'impression d'être
+       suspendus en l'air ; la bande de sol repeinte après eux masque
+       leurs talons — ils sont « plantés » au fond de la piste. — */
     for (const a of GAGS._actifs) {
       if (a.type !== 'egg' || a.eraIdx !== J.eraIdx) continue;
       if (a.x < -700 * s || a.x > J.W + 700 * s) continue;
       ctx.save();
       ctx.globalAlpha = .97;
-      ctx.translate(a.x, J.gy - 190 * s);   /* v1.12a : plan rapproché, plus proche de la piste */
+      ctx.translate(a.x, J.gy);   /* v1.13.2 : ancrées au sol (avant : gy − 190) */
       try { GAGS._vedette(ctx, J.pal, 2.05 * s, J.t, (GAGS[J.era.id] || [])[a.idx]);   /* v1.12a : 1,45 → 2,05 */ }
       catch (e) { /* filet : jamais casser la boucle 2D */ }
       ctx.restore();
@@ -1405,12 +1414,15 @@ Object.assign(GAGS, {
     ctx.ellipse(0, 4 * s, 235 * s, 62 * s, 0, 0, Math.PI * 2);
     ctx.fill();
     if (peintre) peintre(ctx, pal, s, t);
+    /* v1.13.2 : le mât du fanion est PLANTÉ au sol de la scène, sur le
+       côté (plus de fanion suspendu en plein ciel — retour client : les
+       objets non volants ne flottent pas) ; il ondule autour de son pied. */
     ctx.save();
-    ctx.translate(0, -305 * s);
+    ctx.translate(-168 * s, 0);
     ctx.rotate(Math.sin(t * 2.4) * .07);
-    Art.rr(ctx, -3 * s, 0, 6 * s, 74 * s, 2.5 * s, '#8A6A4A', '#4A3347', 2 * s);
-    Art.poly(ctx, [[3 * s, 6 * s], [64 * s, 20 * s], [3 * s, 38 * s]], '#FFD23F', '#4A3347', 2.4 * s);
-    Art.txt(ctx, T('GAG !'), 30 * s, 24 * s, { police: F_LOGO, size: 14, fill: '#241D33', s, gras: true, lw: 0 });
+    Art.rr(ctx, -3 * s, -305 * s, 6 * s, 305 * s, 2.5 * s, '#8A6A4A', '#4A3347', 2 * s);
+    Art.poly(ctx, [[3 * s, -299 * s], [64 * s, -285 * s], [3 * s, -267 * s]], '#FFD23F', '#4A3347', 2.4 * s);
+    Art.txt(ctx, T('GAG !'), 30 * s, -281 * s, { police: F_LOGO, size: 14, fill: '#241D33', s, gras: true, lw: 0 });
     ctx.restore();
     for (let i = 0; i < 7; i++) {
       const sx = Math.sin(t * 1.2 + i * 2.4) * (170 + i * 14) * s;

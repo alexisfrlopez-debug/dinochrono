@@ -254,7 +254,7 @@ const TraitementTuiles = {
       c.globalAlpha = 1;
       return tuile;
     }
-    if (st === 5) {                       // PHOTO ANIMÉ : posterisation + grain photo
+    if (st === 5) {                       // PHOTO ANIMÉ : posterisation seule
       /* v1.8 : protégée (canvas potentiellement tainted — voir note st 1) */
       try {
         const im = c.getImageData(0, 0, W2, H2), d = im.data;
@@ -265,10 +265,10 @@ const TraitementTuiles = {
         }
         c.putImageData(im, 0, 0);
       } catch (e) { }
-      c.globalAlpha = .13;
-      c.fillStyle = c.createPattern(StylesArt.grain(), 'repeat');
-      c.fillRect(0, 0, W2, H2);
-      c.globalAlpha = 1;
+      /* v1.13.3 (retour client, fichier 2.txt du dossier « Instructions ») :
+         le grain photo cuit dans les tuiles est RETIRÉ LUI AUSSI — même
+         netteté que la cinématique de défaite, dont le décor (ciel photo,
+         figurants vectoriels) n'a jamais eu de grain. */
       return tuile;
     }
     if (st === 4) {                       // ENFANT : RECOLORAGE feutres + gribouillis

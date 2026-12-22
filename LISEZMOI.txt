@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.13.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.13.3 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,18 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+CORRECTIFS 1.13.3 (photo animé nette + bulles plus lisibles) :
++ PHOTO ANIMÉ SANS GRAIN — le calque premier plan qui rajoutait un grain
+  argentique sur toute l'image (et le grain cuit dans les décors) est
+  supprimé : l'image de jeu est désormais AUSSI NETTE que la cinématique
+  de défaite. Les fines lignes CRT et le vignettage d'objectif restent :
+  c'est l'identité « borne d'arcade » du style. Le style photo-réalisme
+  (dans les options) garde son grain, lui : il n'était pas visé.
++ BULLES DE LA PARADE DE DÉFAITE AGRANDIES — les moqueries des obstacles
+  vainqueurs s'affichent en police plus grande (21 px au lieu de 15,5,
+  boîtes agrandies à l'échelle) : la parade se lit sans effort, en
+  français comme en anglais.
 
 CORRECTIFS 1.13.2 (rendu 2D : horizon + personnages posés au sol) :
 + LA LIGNE D'HORIZON PASSE DERRIÈRE LES DÉCORS — le trait du sol ne

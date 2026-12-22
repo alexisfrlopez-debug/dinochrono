@@ -49,14 +49,16 @@
       c2.fillRect(0, 0, W, H);
       c2.globalAlpha = 1;
     } else if (st === 5) {
-      /* PHOTO ANIMÉ (v1.6) : scanlines CRT + vignettage + grain argentique
-         — la « borne d'arcade » 1992, blit unique par image. */
+      /* PHOTO ANIMÉ (v1.6) : scanlines CRT + vignettage — la « borne
+         d'arcade » 1992, blit unique par image.
+         v1.13.3 (retour client, fichier 2.txt du dossier « Instructions ») :
+         PLUS DE GRAIN ARGENTIQUE — le calque premier plan qui rajoutait
+         du grain sur TOUTE l'image est retiré : l'image de jeu est
+         désormais aussi nette que la cinématique de défaite (qui se
+         peint APRÈS le post-traitement, sur le calque net). Les
+         scanlines et le vignettage restent : c'est l'identité du style. */
       c2.fillStyle = 'rgba(6,8,20,.16)';
       for (let y = 0; y < H; y += 3) c2.fillRect(0, y, W, 1);
-      c2.globalAlpha = .09;
-      c2.fillStyle = c2.createPattern(grainTile(), 'repeat');
-      c2.fillRect(0, 0, W, H);
-      c2.globalAlpha = 1;
       vignette(c2, W, H, .26);
     }
     overlayCv = cv2; overlayCle = cle;
@@ -235,8 +237,10 @@
       /* PHOTO ANIMÉ (v1.6) : la passe « digitisation » — v1.13 : TEXTURES
          PLUS DÉTAILLÉES (retour client) : posterisation 12 niveaux/canal
          (au lieu de 6) sur un tampon /2,4 (au lieu de /3), trame ordonnée
-         plus fine — le grain photo reste, les écailles/sable/ciels
-         gardent leur nuance ; scanlines + vignette + grain inchangés. */
+         plus fine ; scanlines + vignette inchangées.
+         v1.13.3 (retour client, fichier 2.txt) : le calque premier plan de
+         GRAIN est SUPPRIMÉ (cf. obtenirOverlay) — l'image est aussi nette
+         que dans la cinématique de défaite. */
       const pw = Math.max(2, Math.round(W / 2.4)), ph = Math.max(2, Math.round(H / 2.4));
       const p = canvasPost(pw, ph), pc = p.getContext('2d');
       pc.imageSmoothingEnabled = true;

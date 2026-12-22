@@ -1015,24 +1015,28 @@ const UI = {
       } catch (err) { /* filet : la parade ne meurt jamais avec un peintre */ }
       ctx.restore();
       /* bulle moqueuse au-dessus du figurant présent à l'écran — le texte
-         est REPLIÉ SUR DEUX LIGNES : la moquerie tient toujours entière */
+         est REPLIÉ SUR DEUX LIGNES : la moquerie tient toujours entière.
+         v1.13.3 (retour client, fichier 2.txt du dossier « Instructions ») :
+         POLICE AGRANDIE pour la lecture — 15,5 → 21 px ; boîte, queue et
+         interlignes passent à la même échelle (×~1,35), le repli deux
+         lignes absorbe les moqueries longues, FR comme EN. */
       if (x > 190 * s && x < W - 150 * s) {
         const by = gy - 208 * s - Math.min(e.def.h, 110) * s - (j % 2) * 30 * s;
         const bw = Math.min(470 * s, W * .44);
         ctx.save();
-        ctx.font = `700 ${15.5 * s}px ${F_UI}`;
+        ctx.font = `700 ${21 * s}px ${F_UI}`;
         const mots = e.moquerie.split(' ');
         let l1 = '', l2 = '';
         for (const m2 of mots) {
           const test = (l1 + ' ' + m2).trim();
-          if (!l1 || ctx.measureText(test).width < bw - 36 * s) l1 = test;
+          if (!l1 || ctx.measureText(test).width < bw - 44 * s) l1 = test;
           else l2 = (l2 + ' ' + m2).trim();
         }
         ctx.globalAlpha = U.clamp((W - x) / (140 * s), 0, 1) * U.clamp((x - W * .1) / (140 * s), 0, 1);
-        Art.rr(ctx, x - bw / 2, by - 34 * s, bw, (l2 ? 80 : 58) * s, 12 * s, 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
-        Art.poly(ctx, [[x - 9 * s, by + 24 * s], [x + 9 * s, by + 24 * s], [x, by + 38 * s]], 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
-        Art.txt(ctx, l1, x, by - 15 * s, { police: F_UI, gras: true, size: 15.5, fill: '#241D33', align: 'center', s });
-        if (l2) Art.txt(ctx, l2, x, by + 7 * s, { police: F_UI, gras: true, size: 15.5, fill: '#241D33', align: 'center', s });
+        Art.rr(ctx, x - bw / 2, by - 46 * s, bw, (l2 ? 108 : 78) * s, 12 * s, 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
+        Art.poly(ctx, [[x - 10 * s, by + 32 * s], [x + 10 * s, by + 32 * s], [x, by + 47 * s]], 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
+        Art.txt(ctx, l1, x, by - 20 * s, { police: F_UI, gras: true, size: 21, fill: '#241D33', align: 'center', s });
+        if (l2) Art.txt(ctx, l2, x, by + 12 * s, { police: F_UI, gras: true, size: 21, fill: '#241D33', align: 'center', s });
         ctx.restore();
       }
     }

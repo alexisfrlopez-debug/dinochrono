@@ -71,7 +71,7 @@ with sync_playwright() as p:
     check('option ACCÉLÉRATION : bascule persistée', avant is not apres, f'{avant} → {apres}')
     pg.evaluate('UI.valider()')
     check('option ACCÉLÉRATION : re-bascule', pg.evaluate('Save.data.opts.accel') is avant)
-    check('OPTIONS à 11 entrées (v1.7)', pg.evaluate('Jeu.etat="options"; UI.nbItems()') == 11)
+    check('OPTIONS à 12 entrées (v1.7 : 11, v1.14 : + VOIX DICTÉES — recalage documenté TACHES-v1.14.0)', pg.evaluate('Jeu.etat="options"; UI.nbItems()') == 12)
     ctx.close()
 
     # ---------- 3. JEU ORIGINAL ----------

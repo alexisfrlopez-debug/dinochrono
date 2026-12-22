@@ -226,7 +226,8 @@ with sync_playwright() as p:
     # 4b. les PARADES sont personnalisées par le journal
     r = pg.evaluate("""(() => {
         const par = BOSS._parades(Jeu);
-        return {n: par.length, p0: par[0], tous: par.join(' ')};
+        /* v1.14 : _parades porte {txt, tts} (dictée) — la sonde lit le texte peint */
+        return {n: par.length, p0: par[0] && par[0].txt, tous: par.map(p => p.txt).join(' ')};
     })()""")
     check('BOSS : parades personnalisées — cite les obstacles rencontrés', r['n'] >= 2 and ('causé' in r['p0'] or 'croisés' in r['p0']), r['p0'][:80])
     # 4c. survie : frontière franchie → prime +75 + succès

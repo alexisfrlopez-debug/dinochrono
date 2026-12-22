@@ -35,7 +35,7 @@ const BOSS = {
   actif: null,       /* {eraIdx, def, t, fait} — le gardien en poste */
   _faits: {},        /* eraIdx déjà gardés dans CE run (une seule visite) */
 
-  reset() { this.actif = null; this._faits = {}; },
+  reset() { this.actif = null; this._faits = {}; if (typeof TTS !== 'undefined' && TTS.stop) TTS.stop(); },   /* v1.14 : le gardien parti, sa voix se tait */
 
   _gating(J) {
     return J.infini && !J.original && J.etat === 'joue'
@@ -89,25 +89,58 @@ const BOSS = {
       J.textes.add('+75', p ? p.x + 40 * J.s : J.dino.x + 60 * J.s, (p ? p.y : J.dino.y - 150 * J.s), '#FFD23F', 34);
     }
     BOSS._dbgSurvécu = (BOSS._dbgSurvécu || 0) + 1;   /* sonde de test */
+    if (typeof TTS !== 'undefined' && TTS.stop) TTS.stop();   /* v1.14 : frontière franchie — le discours s'achève */
   },
 
   /* ---------- les PARADES (répliques) : personnalisées par vusList ----------
      Le gardien cite les obstacles croisés, leur nombre, et sort sa
      réplique d'époque. Rotation lente (une réplique toutes les ~2,4 s).
      Les citations sont COURTES (deux noms max) : la bulle doit rester
-     lisible d'un coup d'œil, même sur un petit écran. */
+     lisible d'un coup d'œil, même sur un petit écran.
+     v1.14 (retour client) : chaque entrée porte AUSSI sa séquence de
+     clips dictés (tts:) — fragments pré-cuits par scripts/tts_generer.py,
+     assemblés pour coller au texte peint ; le profil gardien est Tom
+     posé, lent, autoritaire (réglage cuit, cf. assets/tts/tts_manifest.js). */
+  _ttsCausee(eraIdx, deux) {
+    const cles = ['f_causee'];
+    deux.forEach((e, i) => {
+      const v = (typeof TTS !== 'undefined' && TTS._voixDe) ? TTS._voixDe(eraIdx, e.def) : null;
+      if (v) {
+        if (i) cles.push('f_et');
+        cles.push(v.nomg);
+      }
+    });
+    cles.push('f_raconte');
+    return cles;
+  },
   _parades(J) {
     const a = this.actif;
     const vus = (J.vusList && J.vusList[a.eraIdx]) || [];
     const lst = [];
     if (vus.length >= 2) {
       const noms = vus.slice(-2).map((e) => e.def.nom);
-      lst.push('« J\'ai causé avec ' + noms.join(' et ') + ' : ils m\'ont tout raconté. »');
-      lst.push('« ' + vus.length + ' croisés dans cette époque, et tu t\'effondres devant MOI ? »');
+      lst.push({
+        txt: '« J\'ai causé avec ' + noms.join(' et ') + ' : ils m\'ont tout raconté. »',
+        tts: BOSS._ttsCausee(a.eraIdx, vus.slice(-2)),
+      });
+      /* le compteur : nombres 2-99 pré-cuits au profil gardien */
+      const n = vus.length;
+      lst.push({
+        txt: '« ' + n + ' croisés dans cette époque, et tu t\'effondres devant MOI ? »',
+        tts: (n >= 2 && n <= 99) ? ['num_' + n, 'f_croises'] : null,
+      });
     } else if (vus.length === 1) {
-      lst.push('« ' + vus[0].def.nom + ' m\'a décrit ta technique. C\'est court. »');
+      const v0 = (typeof TTS !== 'undefined' && TTS._voixDe) ? TTS._voixDe(a.eraIdx, vus[0].def) : null;
+      lst.push({
+        txt: '« ' + vus[0].def.nom + ' m\'a décrit ta technique. C\'est court. »',
+        tts: v0 ? [v0.nomg, 'f_decrit'] : null,
+      });
     }
-    lst.push('« ' + (BOSS_LINES[J.era.id] || BOSS_LINE_BASE) + ' »');
+    const ligne = BOSS_LINES[J.era.id];
+    lst.push({
+      txt: '« ' + (ligne || BOSS_LINE_BASE) + ' »',
+      tts: [ligne ? 'boss_' + J.era.id : 'boss_base'],
+    });
     return lst;
   },
 
@@ -197,7 +230,17 @@ const BOSS = {
     const s = J.s;
     const parades = BOSS._parades(J);
     const idx = Math.floor(a.t / 2.4) % parades.length;
-    const txt = parades[idx];
+    const txt = parades[idx].txt;
+    /* v1.14 (retour client) : chaque réplique affichée est DICTÉE une
+       seule fois (sa voix finit sa phrase — la rotation de 2,4 s ne la
+       coupe pas), séquence pré-cuite par l'entrée de parade. */
+    if (a.ditIdx !== idx) {
+      a.ditIdx = idx;
+      if (!a.dits) a.dits = {};
+      if (!a.dits[idx] && parades[idx].tts && typeof TTS !== 'undefined' && TTS.ditBoss)
+        try { TTS.ditBoss(parades[idx].tts); } catch (e) { }
+      a.dits[idx] = true;
+    }
     const bw = Math.min(560 * s, J.W * .52);
     const bh = 108 * s;
     const bx = U.clamp(x - bw / 2, 10 * s, J.W - bw - 10 * s);

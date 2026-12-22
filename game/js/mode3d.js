@@ -315,6 +315,11 @@ const M3D = {
       if (typeof UI !== 'undefined') {
         UI.bandeau(def.nom + (alt === 'haut' ? T(' — arrive de face : passe dessous !') : T(' — ') + def.blague), 3.4);
       }
+      /* v1.14 : le bandeau de première rencontre est DICTÉE comme
+         l'étiquette 2D — nom puis blague (variante 3D pour les volants
+         hauts : le clip colle au mot au texte du bandeau). */
+      if (typeof TTS !== 'undefined' && TTS.ditEtiquette)
+        try { TTS.ditEtiquette(J.eraIdx, def, alt, '3d'); } catch (e) { }
     }
     J.marquerVu(def, alt);   /* v1.10 : journal de la course (cinématique de fin) */
   },

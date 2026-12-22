@@ -53,7 +53,7 @@ PROJET = '1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74'
 MIROIR = '1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X'
 
 def find(name, parent):
-    q = urllib.parse.quote(f"name='{name}' and '{parent}' in parents and trashed=false")
+    q = f"name='{name}' and '{parent}' in parents and trashed=false"
     r = s.files().list(q=q, fields='files(id,name)').execute().get('files', [])
     return r[0]['id'] if r else None
 
@@ -83,7 +83,7 @@ import sys, urllib.parse
 sys.path.insert(0, '/home/z/my-project/work/dinochrono/scripts')
 from drive_upload_utilisateur import service
 s = service()
-q = urllib.parse.quote("'1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74' in parents and trashed=false")
+q = "'1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74' in parents and trashed=false"
 for f in s.files().list(q=q, pageSize=50, fields='files(name,mimeType)').execute().get('files', []):
     print('  -', f['name'], '|', f['mimeType'])
 EOF

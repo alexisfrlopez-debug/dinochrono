@@ -1339,6 +1339,22 @@ const Jeu = {
        montagnes, gags, panneaux, boss et hélices « mi » la recouvrent là
        où ils se dressent ; on ne la voit plus couper les silhouettes. */
     this.ligneHorizon(ctx);
+    /* v1.13.4 (retour client) : LA BRUME PASSE DERRIÈRE LA COUCHE « LOIN »,
+       COMME LA LIGNE D'HORIZON. Le client voyait toujours « le calque
+       ligne d'horizon passer par-dessus les volcans » : le trait était
+       bien derrière depuis v1.13.2, mais le bord supérieur RECTILIGNE de
+       la bande de brume — un fillRect de 150·s de haut à alpha plat .25
+       tracé APRÈS la couche « loin » — tranchait les silhouettes (saut de
+       luminance 22-25 mesuré sur les cônes à gy−150·s). Elle est peinte
+       désormais AVANT les silhouettes, en FONDU VERTICAL (alpha 0 au bord
+       supérieur → .25 au ras du sol) : plus AUCUN bord franc, ni sur les
+       volcans ni dans le ciel — la brume n'est plus qu'un halo au ras de
+       l'horizon, derrière tous les décors. */
+    const _gBrume = ctx.createLinearGradient(0, gy - 150 * s, 0, gy);
+    _gBrume.addColorStop(0, U.hexA(this.pal.brume, 0));
+    _gBrume.addColorStop(1, U.hexA(this.pal.brume, .25));
+    ctx.fillStyle = _gBrume;
+    ctx.fillRect(0, gy - 150 * s, W, 150 * s);
     // couches parallaxe (fondu jour→nuit par transparence, flou photo pré-calculé)
     this.defile(ctx, 'loin', 0.12, gy + 14 * s);
     /* v1.10 : GAGS D'ARRIÈRE-PLAN — petites scènes humoristiques liées à
@@ -1349,9 +1365,9 @@ const Jeu = {
        de fin d'époque — cf. secrets.js / boss.js */
     if (typeof Secrets !== 'undefined') Secrets.dessine2D(ctx, this);
     if (typeof BOSS !== 'undefined') BOSS.dessine(ctx, this);
-    // brume entre couches
-    ctx.fillStyle = U.hexA(this.pal.brume, .25);
-    ctx.fillRect(0, gy - 150 * s, W, 150 * s);
+    /* (v1.13.4 : la brume a déménagé plus haut — derrière la couche « loin »,
+       en fondu vertical ; elle ne voile plus les gags, panneaux et boss,
+       qui restent nets et lisibles) */
     this.defile(ctx, 'mi', 0.34, gy + 8 * s);
     // sol — MATÉRIAU PAR STYLE (v1.4) : trame rétro, grain naturel, gribouillis
     ctx.fillStyle = this.pal.sol;

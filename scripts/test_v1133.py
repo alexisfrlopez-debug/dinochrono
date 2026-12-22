@@ -70,8 +70,12 @@ bloc5_ovl = src_main.split('else if (st === 5) {', 1)[1].split('vignette(c2, W, 
 bloc3_ovl = src_main.split('else if (st === 3) {', 1)[1].split('} else if (st === 4)', 1)[0]
 check('T1.1 SOURCE : overlay st 5 sans grainTile (calque premier plan retiré)',
       'grainTile' not in bloc5_ovl)
-check('T1.1 SOURCE : scanlines + vignette conservées (identité borne d\'arcade)',
-      'rgba(6,8,20,.16)' in bloc5_ovl and 'vignette' not in bloc5_ovl.replace('vignette(c2, W, H, .26)', '', 0))
+# v1.13.4 — RECALAGE : le client a demandé le retrait des SCANLINES (« ce
+# n'est toujours pas assez net ») ; le garde-fou v1.13.3 exigeait leur
+# conservation, il vérifie désormais que le retrait est PROPRE : vignette
+# d'objectif conservée, scanlines ET grain absents du calque (cf. test_v1134).
+check("T1.1 SOURCE : vignette conservée, scanlines retirées (recalage v1.13.4)",
+      'rgba(6,8,20,.16)' not in bloc5_ovl and 'grainTile' not in bloc5_ovl)
 check('T1.2 SOURCE (garde-fou) : overlay st 3 garde son grain',
       'grainTile' in bloc3_ovl)
 

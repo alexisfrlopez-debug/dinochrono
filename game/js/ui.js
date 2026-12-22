@@ -1021,7 +1021,13 @@ const UI = {
          interlignes passent à la même échelle (×~1,35), le repli deux
          lignes absorbe les moqueries longues, FR comme EN. */
       if (x > 190 * s && x < W - 150 * s) {
-        const by = gy - 208 * s - Math.min(e.def.h, 110) * s - (j % 2) * 30 * s;
+        /* v1.13.4 : étagement v1.12 ±30·s → ±90·s — les boîtes agrandies
+           en v1.13.3 (78/108·s de haut, jusqu'à 313·s de large contre ~211·s
+           d'espacement) se recouvraient et TRONQUAIENT le texte de la bulle
+           voisine (revue VLM : « text is cut off »). À 90·s, même le pire
+           cas (voisin plus haut de 38·s + boîte deux lignes de 62·s)
+           reste séparé : 38+90 = 128·s > 46+62 = 108·s. */
+        const by = gy - 208 * s - Math.min(e.def.h, 110) * s - (j % 2) * 90 * s;
         const bw = Math.min(470 * s, W * .44);
         ctx.save();
         ctx.font = `700 ${21 * s}px ${F_UI}`;
@@ -1033,8 +1039,51 @@ const UI = {
           else l2 = (l2 + ' ' + m2).trim();
         }
         ctx.globalAlpha = U.clamp((W - x) / (140 * s), 0, 1) * U.clamp((x - W * .1) / (140 * s), 0, 1);
-        Art.rr(ctx, x - bw / 2, by - 46 * s, bw, (l2 ? 108 : 78) * s, 12 * s, 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
-        Art.poly(ctx, [[x - 10 * s, by + 32 * s], [x + 10 * s, by + 32 * s], [x, by + 47 * s]], 'rgba(255,246,227,0.96)', '#241D33', 3 * s);
+        /* v1.13.4 (retour client) : BULLES À FOND PLAT HAUT CONTRASTE.
+           Art.rr/Art.poly passent par MAT.shape : en PHOTO ANIMÉ le crème
+           devenait une TEXTURE DE PIERRE teintée + modelé sombre (revue
+           VLM v1.13.3 : lisibilité 3/10 — le texte bleu nuit se noyait
+           dans la matière), en réalisme/photo le modelé clippé striait la
+           boîte, en feutre les hachures recouvraient le texte. La parade
+           est une INTERFACE : boîte et queue sont peintes EN DIRECT —
+           crème uni à 97 %, liseré bleu nuit 3·s, ombre portée douce —
+           contraste identique dans les 6 styles ; polices 21 px et repli
+           deux lignes de la v1.13.3 inchangés. */
+        const bh = (l2 ? 108 : 78) * s, bx2 = x - bw / 2, byB = by - 46 * s;
+        const rr2 = 12 * s;
+        ctx.beginPath();
+        ctx.moveTo(bx2 + rr2, byB);
+        ctx.arcTo(bx2 + bw, byB, bx2 + bw, byB + bh, rr2);
+        ctx.arcTo(bx2 + bw, byB + bh, bx2, byB + bh, rr2);
+        ctx.arcTo(bx2, byB + bh, bx2, byB, rr2);
+        ctx.arcTo(bx2, byB, bx2 + bw, byB, rr2);
+        ctx.closePath();
+        ctx.save();
+        ctx.shadowColor = 'rgba(20,14,40,0.35)';
+        ctx.shadowBlur = 10 * s;
+        ctx.shadowOffsetY = 4 * s;
+        ctx.fillStyle = 'rgba(255,246,227,0.97)';
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = '#241D33';
+        ctx.lineWidth = 3 * s;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        /* queue de la bulle : pointe 15·s sous la boîte, couture invisible
+           (le remplissage recouvre le liseré du bas au centre) */
+        const qy = byB + bh;
+        ctx.beginPath();
+        ctx.moveTo(x - 10 * s, qy);
+        ctx.lineTo(x + 10 * s, qy);
+        ctx.lineTo(x, qy + 15 * s);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,246,227,0.97)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - 10 * s, qy);
+        ctx.lineTo(x, qy + 15 * s);
+        ctx.lineTo(x + 10 * s, qy);
+        ctx.stroke();
         Art.txt(ctx, l1, x, by - 20 * s, { police: F_UI, gras: true, size: 21, fill: '#241D33', align: 'center', s });
         if (l2) Art.txt(ctx, l2, x, by + 12 * s, { police: F_UI, gras: true, size: 21, fill: '#241D33', align: 'center', s });
         ctx.restore();

@@ -31,7 +31,7 @@ RACINE = '1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74'          # dossier projet
 MIROIR = '1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X'           # « Miroir Git »
 TOKENS = '18otxR1eGFpyOFoTlWXv15hCQz0FcxJGa'           # « Tokens »
 
-# --- 16 anciens dossiers livrables (v1.13.1 reste à la racine) -----------
+# --- 17 anciens dossiers livrables (v1.13.4 reste à la racine) -----------
 LIVRABLES_ANCIENS = {
     '1fmq2ay2DpVCtQf_vSOTKmQdFPSmeXK9B': 'v1.0',
     '1-0QuH485Szq-LxOYKE2xJAhipyo_ypIr': 'v1.2',
@@ -49,8 +49,10 @@ LIVRABLES_ANCIENS = {
     '12Oppkxc5aXwo471avZC5K9Sb7RXcb5kH': 'v1.10.0',
     '1BSQcJkMgW5IrooRaEVmyKH9l26MAXtdx': 'v1.11.0',
     '1P9uumqX-G39ktEdBOY3GxG5-jn7fhmm6': 'v1.13.0',
+    # v1.13.4 (23/12/2026) : la v1.13.3 laisse la racine
+    '1ntpQoXbTMypD114Ib5gVObmK8-tC8G_Z': 'v1.13.3',
 }
-# --- 13 anciens TACHES (TACHES-v1.13.1.md reste à la racine) --------------
+# --- 14 anciens TACHES (TACHES-v1.13.4.md reste à la racine) --------------
 TACHES_ANCIENS = {
     '19IZFnwmwt1jKsc1J3UKfmCIjYvPe4qio': 'TACHES-v1.3.md',
     '1IxuzEsjHEqooToOneMqCl3Sh8U8GtlHl': 'TACHES-v1.4.md',
@@ -65,8 +67,10 @@ TACHES_ANCIENS = {
     '1iX4apL8HF8VXNmLQKpVjIwW2Bp9WHUzf': 'TACHES-v1.11.md',
     '12j1mRzmXWPVn9qi_ovFyFCQmiORV2zNU': 'TACHES-v1.12.md',
     '1wrLPgzZEz08m7wWyzabb-_zy_WmI_C52': 'TACHES-v1.13.md',
+    # v1.13.4 (23/12/2026) : la v1.13.3 laisse la racine
+    '1aFCjNJq_F0wQ64RurOB-pykNC1eGpCqb': 'TACHES-v1.13.3.md',
 }
-# --- 15 anciens zip source du Miroir Git (v1.13.1 + bundle restent) ------
+# --- 16 anciens zip source du Miroir Git (v1.13.4 + bundle restent) ------
 ZIPS_ANCIENS = {
     '1b1gbEXeJUiqUMFzBssBJLdVYgouABRec': 'dinochrono-source-v1.2.0.zip',
     '1rlnUNEndShgRIDr8D_jlOQfsOFTkmOB8': 'dinochrono-source-v1.3.0.zip',
@@ -83,6 +87,8 @@ ZIPS_ANCIENS = {
     '1-AMZHX94wGwtbFREoOz26Oa1KKrJ8ifQ': 'dinochrono-source-v1.10.0.zip',
     '1efOUhJbFyX_nQWd_Fwt8U-dVy_iHI2F5': 'dinochrono-source-v1.12.0.zip',
     '1LIAAz-BL-nZMH1Ij6iFXqeJ-V5EfrldE': 'dinochrono-source-v1.13.0.zip',
+    # v1.13.4 (23/12/2026) : la v1.13.3 laisse le Miroir
+    '1-9v1CvPIA5byMBf7WqqB5BKgJ8blNFaY': 'dinochrono-source-v1.13.3.zip',
 }
 # --- sonde d'écriture jetable (Tokens -> ARCHIVE racine) -----------------
 SONDE = ('1di_hLUoniKv6nNYPpAqKantyV8B2sgtY', 'sonde-jetable-labo.txt', TOKENS)
@@ -150,15 +156,15 @@ def main():
         return
 
     n = 0
-    print('— 16 anciens dossiers Livrables —')
+    print('— 17 anciens dossiers Livrables —')
     for fid, v in LIVRABLES_ANCIENS.items():
         deplacer(s, fid, RACINE, sous['Livrables'], f'Livrables {v}')
         n += 1
-    print('— 13 anciens TACHES —')
+    print('— 14 anciens TACHES —')
     for fid, nom in TACHES_ANCIENS.items():
         deplacer(s, fid, RACINE, sous['TACHES'], nom)
         n += 1
-    print('— 15 anciens zip source —')
+    print('— 16 anciens zip source —')
     for fid, nom in ZIPS_ANCIENS.items():
         deplacer(s, fid, MIROIR, sous['Sources'], nom)
         n += 1

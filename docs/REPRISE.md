@@ -1,6 +1,8 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 (v1.13.3) — LES DEUX INSTRUCTIONS DU DOSSIER « INSTRUCTIONS » SONT EXÉCUTÉES : le fichier « 1.txt » (traité en v1.13.2 : ligne d'horizon derrière tous les décors + animations non volantes ancrées au sol) PUIS le fichier « 2.txt » (traité en v1.13.3 : grain argentique SUPPRIMÉ du mode PHOTO ANIMÉ — calque premier plan de main.js + grain cuit des tuiles, preuve par re-postérisation no-op : 0 écart contre 7 796 sur v1.13.2 ; scanlines et vignette conservées, l'identité « borne d'arcade » — et POLICES DES BULLES de la parade de défaite AGRANDIES 15,5 → 21 px, boîtes 58/80 → 78/108 px, repli 2 lignes vérifié FR+EN avec le plus long nom d'obstacle). Les deux fichiers d'instruction sont ARCHIVÉS dans ARCHIVE/« Instructions exécutées » (https://drive.google.com/drive/folders/1c47xDRyaMvK7xWt-cs4h09_QY3wPm2Op). La RÈGLE PERMANENTE reste en vigueur : consulter le dossier « Instructions » AVANT CHAQUE TÂCHE (https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0), exécuter puis archiver les fichiers d'instruction (SAUF « Ne pas archiver ce fichier.txt »), archiver les anciennes versions à chaque nouvelle livraison (fait : Livrables v1.13.2, TACHES-v1.13.2.md et zip source v1.13.2 → ARCHIVE). Jeton relais OAuth vérifié VALIDE (le code d'autorisation de la session précédente était expiré — le refresh token en place, remplacé à 02:26 le 22/12, fonctionne). Racine du Drive : Livrables v1.13.3, Miroir Git, Tokens, Instructions, REPRISE.md, TACHES-v1.13.3.md.**
+**Dernière mise à jour : 23/12/2026 (v1.13.4) — TROIS RETOURS CLIENT POST-v1.13.3 traités, causes racines prouvées par sondes pixel + revue VLM : (1) SCANLINES CRT RETIRÉES du mode PHOTO ANIMÉ (obtenirOverlay(5) posait 1 ligne sombre sur 3 — amplitude de modulation 15,6 mesurée dans le ciel ; retirées, VIGNETTE .26 conservée, grain du st 3 conservé ; amplitude 15,6 → 0,2, VLM avant/après 4/10 → 8/10 « scanlines gone ») ; (2) « LIGNE D'HORIZON » PAR-DESSUS LES VOLCANS — le vrai coupable était le BORD RECTILIGNE de la BANDE DE BRUME (150·s, alpha plat .25, tracée APRÈS la couche « loin » : saut de luminance 22-29 sur les cônes, les 6 styles) : la brume est peinte DÉSORMAIS AVANT defile('loin'), en FONDU VERTICAL 0 → .25 — volcan cartoon saut 25,7 → 0 (uniforme parfait), VLM « the purple hills ridge correctly passes BEHIND both volcano cones » ; (3) LISIBILITÉ PARADE DE DÉFAITE — les bulles passaient par MAT.shape (texture PIERRE en photo animé, modelé en réalisme/photo, hachures en feutre : VLM 3/10) : peintes EN DIRECT crème uni 0,97 + liseré #241D33 + ombre portée dans les 6 styles (crème pur 25 → 40 092 px ; VLM 8-9/10) + ÉTAGEMENT ±30·s → ±90·s (les boîtes agrandies v1.13.3 se recouvraient et TRONQUAIENT le texte voisin — VLM : « text is cut off » ; plus aucun recouvrement, 9/10). Sondes recalées documentées : v1133 T1.1 (retrait propre), v1132 T1.5 (nouvelle sonde LIGNE_VS_DECORS déterministe : 0-2 tolérés contre 1 695 sur v1.13.1, preuve isolée du trait ≥ 2 000 px, cycle=1 + style=0 forcés) et T2.1/T2.2 (attente bornée de la vedette). test_v1134 (19 contrôles) VERT sur v1.13.4 / ROUGE sur v1.13.3 + régressions complètes TOUT OK (20 suites). La RÈGLE PERMANENTE reste en vigueur : consulter le dossier « Instructions » AVANT CHAQUE TÂCHE (https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0) — ÉTAT : AUCUNE instruction en attente (seul le fichier permanent « Ne pas archiver ce fichier.txt » s'y trouve) ; archiver les fichiers d'instruction exécutés (SAUF ce fichier) et les anciennes versions à chaque livraison (fait : Livrables v1.13.3, TACHES-v1.13.3.md, zip v1.13.3 → ARCHIVE). Jeton relais OAuth vérifié VALIDE pendant la livraison. Racine du Drive : Livrables v1.13.4, Miroir Git, Tokens, Instructions, REPRISE.md, TACHES-v1.13.4.md.**
+
+**v1.13.4 (retours client post-v1.13.3) : SCANLINES SUPPRIMÉES du PHOTO ANIMÉ (calque obtenirOverlay(5) : plus de lignes sombres 1 px sur 3 — le vignettage d'objectif .26 reste, le grain du photo-réalisme st 3 reste ; preuves : amplitude mod 3 du ciel 15,6 → 0,2, revue VLM avant/après 4/10 → 8/10 « much cleaner, nothing reads as an artifact » — la trame ordonnée 2×2 fait partie du style, distincte des scanlines) + BRUME EN ARRIÈRE-PLAN DE TOUS LES DÉCORS (2D) — cause racine du « calque ligne d'horizon par-dessus les volcans » : le bord supérieur RECTILIGNE de la bande de brume (fillRect 150·s, alpha plat .25, APRÈS la couche « loin ») tranchait les silhouettes à gy−150·s (saut 22-29 mesuré sur les cônes, les 6 styles) ; la brume passe AVANT defile('loin') en FONDU VERTICAL (gradient 0 → .25) : plus AUCUN bord franc — et gags/panneaux/boss ne sont plus voilés ; preuves : volcan cartoon saut 25,7 → 0 / écart total 0, photo animé 29,2 → 6,8 (trame bayer), VLM « ridge correctly passes BEHIND both volcano cones » + BULLES DE PARADE À FOND PLAT HAUT CONTRASTE (Art.rr → MAT.shape remplissait les bulles avec la matière du style : texture pierre + modelé en photo animé — VLM 3/10, texte noyé ; boîte et queue peintes EN DIRECT : crème uni 0,97, liseré #241D33 3·s, ombre portée douce, identiques dans les 6 styles ; polices 21 px et repli 2 lignes v1.13.3 inchangés ; crème pur 25 → 40 092 px, VLM 8-9/10) et ÉTAGEMENT ±90·s (les boîtes v1.13.3, 313·s de large contre ~211·s d'espacement, se recouvraient et tronquaient le texte voisin — VLM « text is cut off » ; pire cas garanti séparé : 38+90 = 128·s > 108·s ; VLM final 9/10 « stagger works, comic-style »). Tests scripts/test_v1134.py (19 contrôles) VERTS sur v1.13.4, ROUGES sur v1.13.3 (12 échecs — preuve de détection) + régressions TOUT OK (20 suites, aucune erreur JS ; v1132 vérifié 3 exécutions consécutives). Recalages documentés : test_v1133 T1.1 (scanlines : retrait propre au lieu de conservation), test_v1132 T1.5 (sonde LIGNE_VS_DECORS déterministe par alpha des tuiles loin+mi + exclusions avant-plan + 8 offsets/période : violations 0-2 tolérés contre 1 695 sur v1.13.1 par worktree git ; preuve isolée du trait ≥ 2 000 px dynamique vs pal.contour ; cycle=1 jour fixe + style=0 forcés — la trame damier du style pixel recouvre le trait mesuré sinon) et T2.1/T2.2 vedette (attente bornée, réarmement de l'œuf). NSI/package 1.13.4.0, exes recompilés, release GitHub v1.13.4, Drive « Livrables v1.13.4 » + archives des anciennes versions. Voir « v1.13.4 » ci-dessous.**
 
 **v1.13.3 (instruction 2.txt du dossier « Instructions » du Drive) : GRAIN ARGENTIQUE SUPPRIMÉ DU MODE PHOTO ANIMÉ — le « calque premier plan » dont se plaignait le client vivait dans obtenirOverlay(5) (main.js : scanlines + grain 0,09 + vignette, blitté sur toute l'image après la digitisation) et le grain cuit dans les tuiles de décor (TraitementTuiles st 5, alpha 0,13) ; les DEUX sont retirés, les scanlines CRT et le vignettage RESTENT (identité borne d'arcade), le style PHOTO-RÉALISME (st 3) garde son grain (le retour ne visait que le photo animé) ; preuve déterministe : re-postériser les tuiles st 5 est un NO-OP (0 écart sur loin/mi/sol contre 7 796 cumulés sur v1.13.2) + revue VLM « clean image, no film-grain speckle » + POLICES DES BULLES DE LA PARADE DE DÉFAITE AGRANDIES (ui.js rParadeDefaite : 15,5 → 21 px, boîtes 58/80 → 78/108 px, queue/interlignes/marge de repli 36→44 à l'échelle ; repli 2 lignes vérifié FR+EN avec le plus long nom d'obstacle : 423/424 px ≤ 426 ; sonde écran consciente de Jeu.s=2/3 à 720p : course crème 78×s contre 58×s avant). Tests scripts/test_v1133.py (17 contrôles) VERTS sur v1.13.3, ROUGES sur v1.13.2 (9 échecs — preuve de détection) + régressions complètes TOUT OK (18 suites). NSI/package 1.13.3.0, exes recompilés, release GitHub v1.13.3, Drive « Livrables v1.13.3 » + archives des anciennes versions. Voir « v1.13.3 » ci-dessous.**
 
@@ -8,6 +10,86 @@
 
 **v1.13.1 (correctifs retours client) : CORRECTIF COULEURS APRÈS DÉFAITE (la parade des vainqueurs + la cinématique de fin + la carte de partage appelaient `Jeu.ajusterStyle(era.pal, st)` qui MUTAIT la palette CONSTANTE de l'époque en place, à CHAQUE image — la teinte du style se cumulait : assombrissement/dérive des couleurs, et la course suivante démarrait altérée ; `ajusterStyle` est désormais PURE : copie profonde d'abord, aucun appelant ne peut plus corrompre `era.pal` ; sonde : ciel 189→6 sur v1.13.0 contre 189→189 sur v1.13.1) + GAGS INTERACTIFS ORIENTÉS DANS LE SENS DU DÉPLACEMENT (aigle romain MIROIR bec en avant, vache catapultée MIROIR, pigeon paparazzi FACE GAUCHE à l'arrivée / RETOURNÉ face droite au départ à p=0,6 + photo du dino retournée face à la course, scarabée ROTÉ d'un quart de tour tête en avant ; ptérodactyle déjà conforme, vérifié). Tests `scripts/test_v1131.py` (25 contrôles) verts sur v1.13.1, ROUGES sur v1.13.0 (preuve de détection : palette mutée, ciel 189→6, orientations à contresens) + régressions complètes TOUT OK (v113, v112, v111, v110, v19, v17, v15, dinos, nav, antiplantage, saut, i18n, styles_v16, rejouer_3d, verif_cycle_court, difficulte, sonde_redemarrage_sombre : ciel parade 215 = ciel rejoué 215 dans les 3 modes ; smoke_v113 : 1 contrôle PHOTO_PIECES flaky identique sur v1.13.0, sonde_cycle témoin KO préexistant — fenêtre 39 s < cycle 96 s des tableaux). Revue VLM sur captures zoomées (captures_v1131) : vache gauche, ptéro droite, aigle gauche, pigeon arrivée gauche / départ droite — conforme. Exes v1.13.1 recompilés (installateur + portable > 140 Mo, nw.dll 333 043 200 o), release GitHub v1.13.1 + dossier Drive « Livrables v1.13.1 » via sync_remotes.sh. Voir « v1.13.1 » ci-dessous. v1.13.0 (nouveaux retours client) : 6 ESPÈCES DE DINO (au-delà des couleurs : T-Rex, ptérodactyle, vélociraptor, tricératops, stégosaure, ankylosaure — silhouettes cartoon dédiées `EspeceArt` + POSES PHOTO par espèce générées par image-to-image depuis une base unique, dont la PAIRE bouche fermée/ouverte `f0/f1` qui fait claquer la mâchoire, l'envol HORIZONTAL `f4` et l'épuisé `f5`) + PHOTO ANIMÉ RÉPARÉE (le teintage multiply+screen lavait TOUTE la plage de luminance — passage en overlay, normalisation des assets au régime des frames historiques, posterisation 12 niveaux, découpe tolérance 130 contre les halos ; plus AUCUNE rotation au saut/vol ; cinématiques = MÊME acteur photo partout ; ailes Pégasaure/ptérodactyle visibles aussi en 3D) + BRUITAGE (pas alternés, grognements rares, RUGISSEMENTS aux grands moments — départ, époque nouvelle, gardien —, battements d'ailes doux, AMBIANCES par époque très discrètes via un lit dédié, foule des parades ; JEU ORIGINAL toujours épuré). Token relais OAuth Drive remplacé (expiration 7 jours du mode testing Google). EXE : PAS recompilés dans ce bac à sable — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.13.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.13.0 » ci-dessous. v1.12.0 : tableau lumineux après échec + parade à vitesse de lecture + 3 gags par tableau (1 interactif garanti).
 
+
+## ✅ v1.13.4 livrée (23/12/2026)
+**Trois retours client post-v1.13.3, causes racines prouvées (sondes pixel
++ revue VLM sur captures avant/après).**
+
+**T1 — SCANLINES CRT RETIRÉES DU MODE PHOTO ANIMÉ.** Le client : « ce
+n'est toujours pas assez net… je veux retirer les scanlines ». Le calque
+premier plan `obtenirOverlay(5)` (main.js) posait 1 ligne sombre sur 3
+(`rgba(6,8,20,.16)`) sur TOUTE l'image — amplitude de modulation 15,6
+mesurée dans le ciel (0,2 en cartoon). La boucle est SUPPRIMÉE ; il ne
+reste du calque que le VIGNETTAGE d'objectif (.26) ; la digitisation
+(posterisation 12 + trame ordonnée /2,4) vit dans postTraitement — le
+style reste « photo digitisée » sans plus rien devant l'image. Garde-fou :
+le grain du PHOTO-RÉALISME (st 3) est conservé. Preuves : amplitude
+15,6 → 0,2 ; VLM avant/après à l'échelle de jeu : « scanlines gone…
+much cleaner » 4/10 → 8/10 (« the intentional dither remains but nothing
+reads as an artifact »).
+
+**T2 — LE « CALQUE LIGNE D'HORIZON » DEVANT LES VOLCANS : C'ÉTAIT LA
+BRUME.** v1.13.2 avait déplacé les TRAITS avant la couche « loin », mais
+le client voyait TOUJOURS une coupe franche sur les cônes. Sonde pixel
+sur colonne de volcan (Préhistoire) : le bord supérieur RECTILIGNE de la
+BANDE DE BRUME — fillRect de 150·s à alpha plat .25, tracé APRÈS la
+couche « loin » — tranchait les silhouettes à gy−150·s (saut 22-29,
+(138,90,122) → (167,117,132), les 6 styles). Correctif : la brume est
+peinte AVANT `defile('loin')` — DERRIÈRE toutes les silhouettes, comme la
+ligne — en FONDU VERTICAL (gradient 0 → .25 vers le sol) : plus aucun
+bord franc, ni sur les volcans ni dans le ciel ; gags, panneaux de mots
+cachés et boss ne sont plus voilés. Preuves : volcan cartoon saut
+25,7 → 0 (écart total 0 — uniforme parfait), photo animé 29,2 → 6,8
+(trame bayer, seuil 9) ; VLM : « the purple hills ridge correctly passes
+BEHIND both volcano cones… no line breaking across them ».
+
+**T3 — BULLES DE LA PARADE : FOND PLAT HAUT CONTRASTE + ÉTAGEMENT.**
+Revue VLM v1.13.3 : 3/10 — `Art.rr` passe par `MAT.shape` : en photo
+animé le crème devenait TEXTURE DE PIERRE teintée + modelé sombre (le
+texte bleu nuit se noyait), en réalisme/photo le modelé clippé striait
+la boîte, en feutre les hachures recouvraient le texte. Correctif :
+boîte et queue peintes EN DIRECT — crème uni `rgba(255,246,227,0.97)`,
+liseré `#241D33` 3·s, OMBRE PORTÉE douce — AUCUN matériau, contraste
+identique dans les 6 styles ; polices 21 px et repli 2 lignes v1.13.3
+inchangés. DEUXIÈME cause (VLM : « text is cut off ») : les boîtes
+agrandies v1.13.3 (313·s de large à 720p) dépassaient l'espacement des
+figurants (~211·s) — l'étagement ±30·s ne séparait plus rien : une bulle
+tronquait le texte de sa voisine. Étagement ±30·s → **±90·s** (pire cas
+garanti séparé : 38+90 = 128·s > 108·s). Preuves : crème pur 25 → 40 092
+px (photo animé) / 42 172 (cartoon, non-régression) ; VLM final : 8-9/10
+« high-contrast, comfortable », « no bubble covers another », étagement
+« comic-style », 9/10.
+
+**Recalages de suites (documentés)** : v1133 T1.1 — le garde-fou
+exigeait la conservation des scanlines, il vérifie désormais le retrait
+PROPRE (vignette conservée, scanlines ET grain absents). v1132 T1.5 —
+l'ancienne sonde (décompte ≈170, médiane < 500) mesurait l'ALIGNEMENT du
+scroll (52-84 / 168-180 / 1168-1220 sur trois exécutions d'un code prouvé
+fixe) : nouvelle sonde LIGNE_VS_DECORS, déterministe à tout alignement —
+classification des blocs /4 contre l'ALPHA des tuiles « loin » (rangées
+exactes du trait) et « mi » (cactus #C9C9C9 → ≈170 : ambiguïtés
+ignorées), exclusions avant-plan (dino, obstacles, items bas, portail),
+fenêtre limitée au bloc-pixel du trait (la bosselée dépasse
+légitimement au pied des dômes), 8 offsets par période de tuile :
+violations 0-2 tolérés (raccords AA) contre **1 695 sur v1.13.1**
+(preuve rouge par worktree git) + preuve ISOLÉE du trait (≥ 2 000 px sur
+canvas vierge, comparaison DYNAMIQUE à pal.contour ; cycle=1 JOUR FIXE
+et style=0 forcés — la trame damier du style pixel, laissée dans la
+sauvegarde par les sections précédentes, recouvre le trait mesuré
+sinon). v1132 T2.1/T2.2 — attente BORNÉE de la vedette (délai fixe
+1 400 ms : 0-6 pixels dorés selon la charge), réarmement de l'œuf.
+
+**Tests** : `scripts/test_v1134.py` (19 contrôles) VERT sur v1.13.4,
+ROUGE sur v1.13.3 (12 échecs — preuve de détection). Régressions
+complètes TOUT OK : 20 suites (v1134 + v1133, v1132 ×3, v1131, v113, …,
+difficulte), aucune erreur JS.
+
+**Livraison** : NSI/package 1.13.4.0 ; exes recompilés (règle nw.dll) ;
+release GitHub v1.13.4 (exes + LISEZMOI + zip source + SHA-256) ; Drive
+« Dinochrono - Livrables v1.13.4 » + miroir bundle/zip + REPRISE +
+TACHES-v1.13.4 ; ANCIENNES VERSIONS ARCHIVÉES (Livrables v1.13.3 →
+ARCHIVE/Livrables, TACHES-v1.13.3.md → ARCHIVE/TACHES, zip source
+v1.13.3 → ARCHIVE/Sources).
 
 ## ✅ v1.13.3 livrée (22/12/2026)
 **L'instruction 2.txt du dossier « Instructions » du Drive (déposée pendant
@@ -738,18 +820,25 @@ fichier permanent « Ne pas archiver ce fichier.txt » (22/12/2026) :
    (dossier « Dinochrono - Livrables vX », zip source, TACHES-vX.md) :
    la racine du Drive ne garde que le courant. Script :
    `scripts/nettoyage_drive.py` (listes à enrichir à chaque livraison).
-État des instructions :
-- **EN ATTENTE (22/12/2026, fichier « 1.txt ») — à traiter en v1.13.2** :
-  en mode 2D, la ligne d'horizon doit passer en ARRIÈRE-PLAN de tous les
-  décors ; les animations d'arrière-plan représentant des personnages ou
-  objets qui ne sont pas censés voler (par nature ou contexte) ne doivent
-  pas donner l'impression d'être suspendus en l'air.
+État des instructions (vérifié 23/12/2026 avant ET après la v1.13.4) :
+- **AUCUNE instruction en attente** — le dossier ne contient que le
+  fichier permanent « Ne pas archiver ce fichier.txt ». (Historique :
+  « 1.txt » traitée en v1.13.2, « 2.txt » traitée en v1.13.3, toutes
+  deux archivées dans ARCHIVE/« Instructions exécutées ».)
 
 ## Où tout se trouve
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.6.2 (3D : cause racine des obstacles sur les murets corrigée + zones de décor densifiées ; PHOTO ANIMÉ : contours des polices + même dino photo teinté menu/jeu — DERNIÈRE)** :
+  - **v1.13.4 (scanlines retirées du photo animé ; brume derrière tous les décors — fin du « calque ligne d'horizon » sur les volcans ; bulles de parade à fond plat haut contraste + étagement — DERNIÈRE)** :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.13.4
+  - v1.13.3 (grain argentique retiré du photo animé + polices des bulles agrandies) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.13.3
+  - v1.13.2 (ligne d'horizon derrière les décors + animations ancrées au sol) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.13.2
+  - v1.13.1 (couleurs intactes après défaite + gags orientés dans le sens du déplacement) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.13.1
+  - v1.6.2 (3D : cause racine des obstacles sur les murets corrigée + zones de décor densifiées ; PHOTO ANIMÉ : contours des polices + même dino photo teinté menu/jeu) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.2
   - v1.6.1 (murets + grands décors hors piste en 3D ; correctifs PHOTO ANIMÉ) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.1
@@ -780,19 +869,19 @@ fichier permanent « Ne pas archiver ce fichier.txt » (22/12/2026) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
 - **Racine = uniquement le nécessaire à la suite** (nettoyage 22/12/2026,
   règle du dossier « Instructions » ci-dessus) :
-  - **Livrables v1.13.1** (2 exe + LISEZMOI — DERNIÈRE) : dossier
-    « Dinochrono - Livrables v1.13.1 » à la racine du dossier projet Drive
+  - **Livrables v1.13.4** (2 exe + LISEZMOI — DERNIÈRE) : dossier
+    « Dinochrono - Livrables v1.13.4 » à la racine du dossier projet Drive
   - **Miroir Git** :
     https://drive.google.com/drive/folders/1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X
     - `dinochrono-miroir.git` : **bundle git complet** (historique + étiquettes),
       clonable directement : `git clone dinochrono-miroir.git dinochrono`
-    - `dinochrono-source-v1.13.1.zip` : archive de la source telle que livrée
+    - `dinochrono-source-v1.13.4.zip` : archive de la source telle que livrée
   - **Tokens** (identifiants — jamais commités ; `LE-GESTE-UNIQUE.html`
     sert à renouveler les jetons OAuth)
   - **Instructions** (règle permanente ci-dessus) :
     https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0
   - `REPRISE.md` (ce fichier, mis à jour par le script de synchronisation)
-    et `TACHES-v1.13.1.md` (TACHES courant)
+    et `TACHES-v1.13.4.md` (TACHES courant)
 - **ARCHIVE** (tout le reste — nettoyage du 22/12/2026) :
   https://drive.google.com/drive/folders/1YYn8cKeAP3LmPiGuDaSCJzBcp911YKgZ
   Sous-dossiers : « Livrables » (16 anciens dossiers v1.0 → v1.13.0),

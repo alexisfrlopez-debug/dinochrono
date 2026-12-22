@@ -944,10 +944,30 @@ const UI = {
     const st = styleIdx();
     const pal = J.ajusterStyle(era.pal, st) || J.pal;
     const gy = H * .8;
-    /* fond : ciel + sol de l'époque, assombris par le voile de défaite */
+    /* fond : ciel + sol de l'époque — v1.12 : PLUS DE VOILE DE DÉFAITE.
+       Retour client : « après un échec, le tableau redémarre avec des
+       couleurs sombres, je n'aime pas ça » — la scène qui revient après
+       la mort gardait un voile gris (0,45) hérité du deuil. La parade
+       reste FÊTE : les vainqueurs célèbrent dans la lumière du jour de
+       l'époque (palette jour, même si la mort a eu lieu de nuit). */
     StylesArt.ciel(ctx, W, gy + 4, s, pal, st);
+    /* v1.12 : en cartoon, StylesArt.sol ne repeint RIEN (le rendu normal
+       repasse par un fillRect de pal.sol) — sans lui, la parade laissait
+       voir le sol NOCTURNE du monde 3D sous-jacent après une mort de
+       nuit. On remplit donc le sol en palette jour, comme renduMonde. */
+    ctx.fillStyle = pal.sol;
+    ctx.fillRect(0, gy, W, H - gy);
     StylesArt.sol(ctx, W, H, s, gy, pal, st);
-    ctx.fillStyle = 'rgba(12,8,26,0.45)'; ctx.fillRect(0, 0, W, H);
+    /* deux confettis de fête discrets flottent : la défaite est un
+       spectacle, pas un enterrement */
+    for (let i = 0; i < 6; i++) {
+      const cf = ['#FF5E7E', '#FFB84D', '#FFE14D', '#4DE1A0', '#5EB1FF', '#C89BFF'][i];
+      const cx = (i * 173 + 61) % W;
+      const cy = (gy - 40 * s) - ((J.t * 24 + i * 97) % (gy * .8));
+      ctx.globalAlpha = .5;
+      Art.circ(ctx, cx, cy, 4.5 * s, cf, null);
+      ctx.globalAlpha = 1;
+    }
     /* le dino étalé à gauche (yeux en croix, petit nuage de honte) */
     ctx.save();
     ctx.translate(W * .15, gy);
@@ -960,8 +980,12 @@ const UI = {
         { police: F_LOGO, size: 26, fill: 'rgba(255,255,255,0.75)', lw: 4 * s, contour: 'rgba(36,29,51,0.8)', s });
     }
     /* le défilé : le tueur ouvre, les autres suivent, tous face au dino */
+    /* v1.12 : espacement 150 → 230 px (échelle) — à cadence lente, les
+       voisins ne doivent pas se marcher dessus (bulles jusqu'à ~420 px
+       de large) ; l'écart vertical alterné évite que deux bulles voisines
+       se recouvrent quand les hauteurs d'obstacles se ressemblent. */
     const n = c.liste.length;
-    const esp = Math.max(150 * s, (W - W * .34) / Math.max(1, n - 1));
+    const esp = Math.max(230 * s, (W - W * .34) / Math.max(1, n - 1));
     const dureeAvance = c.duree - 0.8;
     const vx = (W + 320 * s + (n - 1) * esp - W * .1) / dureeAvance;
     for (let j = 0; j < n; j++) {
@@ -986,7 +1010,7 @@ const UI = {
       /* bulle moqueuse au-dessus du figurant présent à l'écran — le texte
          est REPLIÉ SUR DEUX LIGNES : la moquerie tient toujours entière */
       if (x > 190 * s && x < W - 150 * s) {
-        const by = gy - 208 * s - Math.min(e.def.h, 110) * s;
+        const by = gy - 208 * s - Math.min(e.def.h, 110) * s - (j % 2) * 30 * s;
         const bw = Math.min(470 * s, W * .44);
         ctx.save();
         ctx.font = `700 ${15.5 * s}px ${F_UI}`;

@@ -43,9 +43,19 @@ public (**CC0**).
   triche.
 - **Cinématique de défaite (v1.11)** : à la mort, LA PARADE DES VAINQUEURS —
   le tueur en tête puis les derniers obstacles rencontrés défilent devant le
-  dino étalé, chacun avec SA bulle moqueuse. Courte (~5 s), skippable
-  (ESPACE court ou clic), en 2D comme en 3D ; en délire graphique, chaque
-  figurant est peint dans un style différent. Pas en JEU ORIGINAL (épuré).
+  dino étalé, chacun avec SA bulle moqueuse. Skippable (ESPACE court ou
+  clic), en 2D comme en 3D ; en délire graphique, chaque figurant est peint
+  dans un style différent. Pas en JEU ORIGINAL (épuré).
+  **v1.12** : plus de voile sombre (le tableau reste lumineux après un
+  échec, même la nuit) et défilé calibré à ~4,5 s de lecture par bulle.
+- **Gags bonus par tableau (v1.12)** : en course infinie (2D et 3D), chaque
+  époque a SON moment bonus — 1 GAG INTERACTIF garanti qui touche le dino
+  (largage du ptérodactyle, tampon CONFORME du bras robot, chapeau de
+  sorcier posé sur la tête…, avec son petit « boing » signature) + 2
+  EASTER EGGS rares (~45 %) en plan rapproché, halo doré, projecteur et
+  fanion « GAG ! » — l'effet goodies. Le folklore nocturne de la v1.11
+  défile toujours la nuit. Gags purement cosmétiques : records et succès
+  intacts.
 - **Gags nocturnes exclusifs (v1.11)** : la nuit tombée, le lointain change
   de voisins — raptors au coin du feu, momies en pyjama-party, louve qui
   lit aux louveteaux, loups-garous aux cartes, saloon des fantômes,

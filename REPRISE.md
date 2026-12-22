@@ -1,0 +1,655 @@
+# 🦖 DINOCHRONO — Fichier de reprise du projet
+
+**Dernière mise à jour : 22/12/2026 — v1.12.0 (retours du test client en 3D DÉLIRE) : TABLEAU LUMINEUX APRÈS ÉCHEC (voile de deuil retiré de la parade de défaite + sol repeint en palette jour — fin des « couleurs sombres » après un accident, même de nuit) + PARADE DES VAINQUEURS À VITESSE DE LECTURE (~4,5 s de lecture par bulle au lieu de ~2,7, durée dynamique, skippable) + GAGS BONUS PAR TABLEAU en course infinie (1 GAG INTERACTIF garanti par époque qui touche le dino — ptérodactyle, scarabée d'or, aigle impérial, vache catapultée, lasso, bras robot CONFORME, pince d'arcade, pigeon paparazzi, drone livreur, chapeau de sorcier — + 2 EASTER EGGS rares à ~45 % re-stylés « vedette » : plan rapproché, halo doré, projecteur, fanion GAG ! ; le tapis de jour est retiré, le folklore nocturne v1.11 reste ; gags purement cosmétiques). EXE : PAS recompilés dans ce bac à sable (makensis/nw.dll absents) — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.12.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.12.0 » ci-dessous. v1.11.0 : cinématique de défaite + gags nocturnes + mots cachés/codes déco + boss de fin d'époque + partage de record. Correctif v1.9.0 : RUNTIME NW.js COMPLET RESTAURÉ (exes complets ~155 Mo). Voir ci-dessous.**
+
+## ✅ v1.12.0 livrée (22/12/2026)
+**Les trois retours du test client en mode 3D « DÉLIRE GRAPHIQUE »** —
+(1) *TABLEAU LUMINEUX APRÈS ÉCHEC* : le voile sombre `rgba(12,8,26,0,45)`
+de `UI.rParadeDefaite` est SUPPRIMÉ (retour client : « après un échec,
+le tableau redémarre avec des couleurs sombres, je n'aime pas ça ») ;
+diagnostic : le REJOUEUR était déjà toujours clair (sondés les 10
+tableaux, 2D/3D, morts de jour et de nuit), le « sombre » était la
+scène qui revient après la mort. Correctif associé : en cartoon
+`StylesArt.sol` ne repeint rien → le sol de la parade est désormais
+rempli en palette jour avant le peintre (sinon le bas restait nocturne
+en 3D après une mort de nuit). (2) *PARADE À VITESSE DE LECTURE* :
+`Jeu.mort()` calcule une durée DYNAMIQUE calibrée sur la zone lisible
+de `rParadeDefaite` — ~4,5 s de lecture par bulle (~2,7 avant), 10-11 s
+pour 5-6 figurants ; espacement des figurants 150→230 px et bulles
+étagées ±30 px (jamais deux bulles superposées) ; skippable, pas en
+JEU ORIGINAL. (3) *GAGS BONUS PAR TABLEAU* : nouveau sous-système dans
+`gags.js` — `GAGS.INTERACTIFS` (10 peintres, 1 par époque, ancrés sur
+le dino : pieds + tête, 2D comme 3D, avec bang de cartoon auto-ajusté,
+bulle « ! »/« ? » et son `Au.gag` distinct du gameplay) + ordonnanceur
+`GAGS.maj()` croché dans `Jeu.majPartie`/`M3D.majPartie` (plan par
+époque : interactif garanti à 320-1450 m de l'époque, 2 easter eggs à
+~45 % dans les bornes, jamais dans la zone du boss) + easter eggs
+« vedette » (échelle ×2,05/×1,85, halo doré pulsant, projecteur au
+sol, fanion « GAG ! », étoiles) ; le TAPIS DE JOUR est retiré
+(`_liste` → null le jour), le folklore NOCTURNE v1.11 reste ;
+`GAGS.resetEpoque()` dans `demarrer` ; crochets de rendu
+`dessineInteractif` après le dino (2D et 3D) ; i18n FR/EN des
+onomatopées. Gags PUREMENT COSMÉTIQUES (aucune collision, aucune
+triche, aucun record touché — tests dédiés). Revue VLM en 4 passes →
+corrections : sol nocturne, bras robot articulé (se lisait « poteau »),
+câble de pince chainetté, ancre tête 3D (vue de dos), Rome et Far West
+redessinés en versions aériennes (aigle impérial ; lasso venu de
+nulle part + chapeau vexé). Tests : `scripts/test_v112.py` (35
+contrôles, TOUS PASSENT) + régressions complètes (v111, v110, v15 58
+contrôles, v19, v17, styles_v16, i18n, saut, difficulte, dinos,
+nav_difficulte, antiplantage, rejouer_3d, verif_cycle_court — tout
+OK). Versions : NSI/package 1.12.0.0/1.12.0, LISEZMOI/README à jour,
+TACHES-v1.12.md. Exe : recompilation à faire hors bac à sable (cf.
+en-tête).
+
+## ✅ v1.11.0 livrée (22/12/2026)
+**Cinq demandes client livrées (« go tout ça »)** — (1) *CINÉMATIQUE DE
+DÉFAITE* : `Jeu.mort()` construit `Jeu.defaiteCine` (tueur en tête +
+derniers rencontrés du journal `vusList`, chacun avec SA moquerie tirée des
+`MOQUERIES` de ui.js) ; rendu `UI.rParadeDefaite` — dino étalé à gauche,
+défilé face au perdant, bulles moqueuses REPLIÉES SUR 2 LIGNES (mesure
+de texte) ; ~5,4 s, skippable (tap court/clic → carte OH NON !) ; en
+DÉLIRE chaque figurant est peint dans un style différent ; jamais en JEU
+ORIGINAL ni à la fin glorieuse. (2) *GAGS NOCTURNES* : `GAGS.nuit` (10
+scènes d'époque : raptors au coin du feu, momies en pyjama-party, louve qui
+lit, loups-garous aux cartes, saloon des fantômes, robots en recharge,
+bornathon nocturne, opéra des chats, chat hacker, goblins au clair de
+lune) + `GAGS.nuitPartage` (livraison de nuit par CHAUVES-SOURIS à colis,
+CONVOI D'OVNIS) ; sélection par `GAGS._liste(rang, J)` dès `nuit > 0,5`
+(scènes de jour remplacées, non re-assombries via `_alpha`) ; sondes
+`_dbgNuit2d/3d`. (3) *MOTS CACHÉS* : nouveau module `game/js/secrets.js`
+— 6 mots peints sur panneaux de bois au lointain de la course infinie
+(GRRR/SPHINX/CHAT/DRAGON/ROBOT/BOUM, un par époque, pose ~toutes les 500 m
+tant que non trouvé, parallaxe 0,2 en 2D / billboard en 3D) ; passer devant
+= TROUVÉ (`Save.data.mots`, bandeau + étincelles) → DÉVERROUILLE le CODE
+DÉCO correspondant du menu « cheat » (cadenas sinon, hint d'époque) :
+GROSSE TÊTE (tête ×1,5 dans Char.draw), LUNETTES, CHAPEREAU MELON (2D+dos
+3D), DINO GÉANT/MINUS (échelle du dessin uniquement, boîte inchangée),
+BOÎTE DE NUIT (teinte qui tourne, main.js) — codes purement cosmétiques,
+ABSENTS de `CHEATS.triche()` (records/succès intacts, vérifié par test) ;
+succès « LECTEUR DU LOINTAIN » (6 mots). (4) *BOSS DE FIN D'ÉPOQUE* :
+nouveau module `game/js/boss.js` — à 260 m de chaque frontière (infinie,
+une fois/run/époque, jamais original/tableau), un GARDIEN couronné :
+version GÉANTE du dernier obstacle RENCONTRÉ (`vusList`), 2D géant qui
+approche / 3D billboard posé sur la frontière (d = reste×10 u) ; PARADES
+personnalisées par le journal (`BOSS._parades` : cite 2 noms croisés,
+leur nombre, réplique d'époque `BOSS_LINES`) ; survivre = +75 pts +
+succès « GARDIEN D'ÉPOQUE » (jamais sous triche). (5) *PARTAGE DE
+RECORD* : nouveau module `game/js/partage.js` — touche **S** sur l'écran
+de mort (infini) ou la carte MERCI de la cinématique : CARTE PNG carré
+1080 (logo, époque, DISTANCE 150 px, points·pièces, dino avec codes déco,
+badge RECORD PERSONNEL en podium, pied STYLE·DINO·mots·version) — NW.js :
+`captures/` à côté de l'exe ; navigateur : téléchargement ;
+`Partage.carteDataURL()` pour les tests. Sauvegarde : `Save.data.mots`
+(+ def/load). Succès +2 (19) : lexique, boss. i18n FR/EN complet.
+Vérifs : `scripts/test_v111.py` **44 contrôles TOUS LES TESTS PASSENT** ;
+régression complète OK (v110 36 c. recalé codes 14 entrées + marathonien
+index -3 ; rejouer_3d recalé 1er tap = skip parade ; styles_v16 réparé
+chemin obsolète + dino photo = canvas v1.8 + navigation OPTIONS/GRAPHISMES
+courantes ; v19, v17, v15 58 c., i18n, saut, difficulté, dinos, nav,
+antiplantage, cycle) ; captures `captures_v111.py` + double revue VLM
+(défauts corrigés : bulles 2 lignes, répliques boss courtes, badge
+podium, lettres panneau agrandies) ; FPS 61. Cahier :
+`docs/TACHES-v1.11.md`. Livraison exes : à recompiler (NSIS 1.11.0.0,
+règle nw.dll > 140 Mo).
+
+## ✅ v1.10.0 livrée (22/12/2026)
+**Quatre demandes client livrées** — (1) *DÉLIRE GRAPHIQUE = 7e STYLE* :
+plus une entrée de menu mais un style du menu GRAPHISMES (menu principal
+retour à 10 entrées) — sélectionnable pour TOUS les modes, COURSE 3D
+comprise : la partie démarre en cartoon, les PALETTES ramassées font
+tourner les 6 styles, le style est mémorisé/restitué (`STYLES[6]`,
+`styleIdx()` normalise le rendu — jamais de 6 dans les peintres ;
+`Jeu.demarrer` active le délire si style 6 ; i18n FR/EN). (2) *GAGS
+d'ARRIÈRE-PLAN* : nouveau module `game/js/gags.js` — 20 scènes
+humoristiques (2 par époque) dessinées au lointain, visibles EN COURSE
+INFINIE uniquement (2D entre couche « loin » et brume ; 3D en billboards
+hors piste) : météorite du Chixculub + dinos horrifiés, abduction de
+vaches par OVNI, grand combat de cowboys et d'indiens, catapulte à
+vaches, chat géant du pharaon, gladiateurs arbitrés par un lion, robots
+en grève, battle de cassettes, pigeon à la baguette, trottinettes
+sauvages, drone-pizza-chat, rodéo de licorne, magicien raté… (3)
+*CINÉMATIQUE DE FIN* : la course infinie se TERMINE — après un tour
+complet des époques (`Jeu.FIN_DIST` = 28 600 m), le PORTAIL DE FIN
+apparaît (2D+3D) ; le franchir déclenche `finCourseInfinie()` : carte
+d'ouverture, LA PARADE DU TEMPS (tous les obstacles/personnages
+RENCONTRÉS — journal `Jeu.vusList` par époque — dessinés dans le style
+choisi ; en délire, `majCine` fait tourner le style à chaque vignette :
+la cinématique MÉLANGE tous les styles), carte MERCI avec les 6 dinos +
+licorne ; succès « MARATHONIEN DU TEMPS » ; ESPACE court = passer,
+maintenu = menu ; debug `?cine=1`. (4) *CODES SECRETS* : frapper
+« cheat » au clavier (tampon silencieux dans main.js) ouvre l'écran
+CODES SECRETS — 7 codes (DIEU LOCAL, GRAVITÉ LUNAIRE, SUPER SAUT,
+RALENTI, PLUIE DE PIÈCES, POUVOIRS INFINIS, SÉANCE DE FIN) ;
+`CHEATS.triche()` suspend records + succès, pastille TRICHE au HUD.
+Correctif latent : l'époque JEU ORIGINAL en course infinie (>26 km) ne
+plante plus la musique (bpm null) ni le bandeau (anachros undefined).
+Vérifs : `scripts/test_v110.py` (36 contrôles) TOUS LES TESTS PASSENT ;
+régression complète OK (v19, v17, v15, i18n, nav, dinos, rejouer_3d,
+saut, difficulté, antiplantage, styles v14/v16, cycle — suites recalées
+sur le menu 10 entrées) ; 14 captures + revue VLM (gags, cinématique,
+mélanges photo-animé confirmés, TRICHE + pluie) ; FPS 61 (infini 2D/3D,
+cinématique). Ex : NSIS 1.10.0.0, release GitHub v1.10.0, dossier Drive
+« Livrables v1.10.0 », zip source v1.10.0, LISEZMOI à jour. Cahier :
+`docs/TACHES-v1.10.md`.
+
+## ✅ Correctif v1.9.0 du 22/12/2026 — exes v1.7→v1.9 sans runtime (nw.dll perdue)
+**Problème** : les Installateur/Portable **v1.7.0, v1.8.0 et v1.9.0 ne
+faisaient que 56-62 Mo** (les v1.6.x faisaient ~152 Mo) et **ne pouvaient
+pas démarrer sous Windows** (« nw.dll introuvable ») : `build/app_nw` avait
+perdu **nw.dll — 333 043 200 octets (317,6 Mo), le cœur Chromium/Node de
+NW.js v0.122.0** — seul fichier manquant sur les 476 de la distribution
+officielle (tout le reste était conforme octet pour octet, vérifié par
+listing à distance du zip nwjs-v0.122.0-win-x64.zip : 552 Mo décompressés
+dont nw.dll = 317,6 Mo ; dépendance binaire prouvée : node.dll importe
+nw.dll ; journaux NSIS : 508 Mo de données installées en v1.6.1 contre
+178 Mo en v1.9). La perte remonte au recyclage du bac à sable entre la
+build v1.6.2 (21/12 00:39) et la build v1.7.0 (21/12 11:00) —
+l'extraction du runtime était incomplète et NSIS embarque aveuglément ce
+qui reste dans app_nw ; la chute de taille (150→59 Mo) était le seul
+symptôme visible côté livraison.
+**Correctif** : (1) nw.dll restaurée depuis le zip officiel (CRC vérifié
+par unzip) dans `build/app_nw` ; (2) contenu jeu ré-assemblé en **v1.9.0**
+(js, index.html, package.json, fonts, photos CC0, icône — le réagencement
+du bac à sable avait laissé des reliques v1.5.3/v1.6 : NSI « 1.5.3 »,
+LICENSE/README/docs absents, doublon nw.exe, photos dino.png/dino_dos.png
+v1.6 — tout nettoyé) ; (3) recompilation complète des 2 exes en
+arrière-plan (`scripts/recompiler_exes_v190corrige.sh`, journaux
+`build/nsis-*.log`) → **exes ~155 Mo** ; (4) exes remplacés dans
+`download/`, dossier Drive « Livrables v1.9.0 », et **release GitHub
+v1.9.0** (assets remplacés + empreintes SHA-256 corrigées + note de
+correctif dans le corps de la release) ; (5) `download/.sync-etat.json`
+mis à jour. **RÈGLE AJOUTÉE : avant toute publication d'exe, vérifier
+`ls -la build/app_nw/nw.dll` (333 043 200 octets) ET que l'installateur
+pèse > 140 Mo — sinon le runtime est incomplet.**
+
+## ✅ v1.9.0 livrée (21/12/2026)
+**Trois demandes client livrées** — (1) *DÉLIRE GRAPHIQUE* : nouveau mode du
+menu (11 entrées) — la course infinie qui **démarre en CARTOON**, avec des
+**PALETTES** bonus à ramasser qui **repeignent le monde** au style suivant
+(cartoon → pixel → réalisme → photo → enfant → photo animé → cartoon…)
+(`Jeu.demarrer('delire')`, item `palette`, `Jeu.changerStyle()`, HUD
+« STYLE : … », succès **KALÉIDOSCOPE**, i18n FR/EN complète ; le style du
+joueur est mis de côté au départ et **restitué** au menu/autre partie/QUITTER
+via `Jeu.restaurerStyle()` ; debug `?delire=1&etat=joue`). (2) *BONUS 3D* :
+les **ailes et la licorne** manquaient depuis la v1.5 (spawn exclu + vol
+non branché) — distribution 3D alignée sur la 2D (les 6 bonus tombent) et
+**vol 3D** : ESPACE = battement d'ailes (gravité douce + plafond 560 u +
+redécollage au sol). (3) *TRANSITIONS PROGRESSIVES* : en course infinie
+(2D, 3D et délire), `Jeu.setEreProgressif()` capture couches/palette/
+murets de l'ancienne époque puis fond la nouvelle pendant ~2,6 s —
+cross-fade des couches de parallaxe, palette interpolée couleur par
+couleur (ciel/sol/brume/accent), matière des murets et grands décors 3D en
+fondu, **plus de flash blanc**. Vérifs : `scripts/test_v19.py` (33 contrôles)
+**TOUS LES TESTS PASSENT** ; régression complète OK (v17, v15, dinos,
+nav_difficulte, rejouer_3d, saut, styles_v16, antiplantage 14/14,
+difficulte, verif_cycle_court — suites menu recalées sur 11 entrées) ;
+captures + revue VLM (menu 11 entrées, palette en cartoon, pixel/
+réalisme/photo animé sans glitch, cross-fade volcans+pyramides, 3D ailes
+en vol avec ombre, licorne en vol) ; FPS 1080p : délire 60, transitions
+60 (57 à vitesse 1,5), 3D 59-60. Ex : NSIS 1.9.0.0, release GitHub
+v1.9.0, dossier Drive « Livrables v1.9.0 », zip source v1.9.0, LISEZMOI
++ README à jour. Cahier : `docs/TACHES-v1.9.md`.
+
+## ✅ v1.8.0 livrée (21/12/2026)
+**Cinq demandes client livrées** — (1) *LICENCE* : **PolyForm
+Noncommercial 1.0.0** (`LICENSE` racine — ni MIT ni GPLv3 ne garantissent
+rémunération ; la PolyForm-NC laisse tout usage NON commercial libre et
+gratuit — jouer, copier, modifier, partager — et soumet l'usage
+commercial à une licence payante). `build/licence.txt` (page EULA NSIS) =
+intro humoristique + résumé + texte intégral ; les 2 `.nsi` installent
+licence.txt/LICENSE/LISEZMOI.txt à côté du jeu ; README FR/EN à jour.
+(2) *PHOTO ANIMÉ 100 % CC0* : TOUTES les images remplacées par des
+**créations originales générées pour le projet** (scripts
+`photos_cc0_*.sh` + pipeline `photos_mk_v3.py` → `game/assets/photos/`,
+~4,3 Mo) — zéro photo d'internet, dépôt public juridiquement serein.
+**Dino ARTICULÉ en stop-motion** : le même jouet photographié dans 5
+poses (3 foulées + envol + épuisé ; `photos.js` `CYCLE` [0,1,2,1] cadencé
+sur la phase), 3 poses de dos pour la 3D ; teinte « gélatine colorée »
+(désat + multiply + screen) par frame et par peau. Obstacles photo
+ÉTENDUS (cactus, rocher, crâne, palmier, colonne, tonneau, caisse,
+amphore, champignon, ptérodactyle profil 2D / DE FACE 3D) + ciel, sable,
+pierre, nuages. PERF : sprites pré-rétaillés à ~360 px → photo 2D
+mesurée 60 FPS en 1080p. (3) *ORIENTATION* : table `EraArt.profilDroite`
+(19 obstacles « de profil » — ptero, lion, dragon, vautour, voiture,
+pigeon, licorne, raptores/scorpions/loups/coyotes/rats nocturnes…) →
+miroir horizontal en 2D : ils REGARDENT le dino (bestiaire compris) ;
+les « de face » ne bougent pas. En 3D, bloc `DessinsObstaclesFace`
+(20 peintres dans `art_eras_b.js`) : `M3D` cherche `dessineFace[o.k]`
+en priorité → **tous les obstacles arrivent DE FACE**. (4) *3D brume* :
+la bande d'horizon, jadis plaquée EN DERNIER sur toute la scène, est
+dessinée juste après la piste et AVANT murets/décors/obstacles
+(`mode3d.js`) — elle voile le fond, plus d'effet brouillard au premier
+plan. (5) *CORRECTIFS* : flèches du bestiaire (triangle construit
+inversé → ◀/▶ au bon sens) ; coquilles (« APPUIE SUR ESPACE »,
+« ADOPTE TON DINO », « Vitesse × ») avec clés i18n ; **rat nocturne
+sans peintre** (clé `rat_ville` ≠ `rat_nuit` → bloc générique) corrigé ;
+**`TraitementTuiles.appliquer` non protégé** (SecurityError canvas
+tainted en file:// si les textures photo sont prêtes avant la
+construction des couches → écran figé au démarrage) blindé try/catch ;
+tests `test_dinos`/`test_nav_difficulte`/`test_v15` recalés sur le menu
+10 entrées. Vérifs : suites du dépôt TOUT OK (v17, v15, dinos,
+nav_difficulte, rejouer_3d, saut, styles_v14, styles_v16,
+antiplantage, difficulte) ; captures + revue VLM (bestiaire ◀/▶ +
+vignettes regardant à gauche ; lion/dragon/vautour face au dino en 2D ;
+char/lion/aigle DE FACE en 3D avec brume derrière ; photo jour/nuit,
+MON DINO teintes, original monochrome) sans défaut ; FPS 1080p : photo
+2D 60, photo 3D 60, cartoon 60. Ex : NSIS 1.8.0.0, release GitHub
+v1.8.0, dossier Drive « Livrables v1.8.0 », zip source v1.8.0, LISEZMOI
++ README à jour. Cahier : `docs/TACHES-v1.8.md`.
+
+## ✅ v1.7.0 livrée (21/12/2026)
+**Quatre demandes client livrées** — (1) *LANGUE FR/EN* : nouveau module
+`game/js/i18n.js` — `T("clé FR")` pour les chaînes en ligne (~330 clés :
+menus, HUD, aide, cartes, enseignes peintes SODA/FERMÉ/SALOON…, logo) +
+MUTATION EN PLACE des données (ERAS, DINO_SKINS, ITEMS, ACH, DIFFICULTES,
+CYCLES, STYLES, RESOLUTIONS) via tables EN structurées ; option LANGUE dans
+OPTIONS (11 entrées), `Save.opts.langue`, `?lang=en` ; formats numériques
+localisés ; reconstruction des couches pré-rendues à la bascule. (2)
+*ACCÉLÉRATION PROGRESSIVE* : option on/off, rampe 0,78→×1,5 jusqu'au portail
+(×1,49 en infini), facteur live « accél. ×N » au HUD, mesurée 1.48 vs 1.14
+à 1 200 m. (3) *JEU ORIGINAL* : 11e ère dédiée (désert monochrome 2014) +
+passe de rendu prioritaire pixelisé/gris (60 FPS à charge égale), vitesse
+progressive 340→660 px/s, nuit alternée toutes les 700 points, sans items
+ni étiquettes, record HI `originalRecord`, GAME OVER authentique, conservé
+en rejouant. (4) *OBSTACLES / LE BESTIAIRE DU TEMPS* : une carte par
+obstacle (sol/air/nuit) avec vignette du peintre lui-même (ctx.scale
+uniforme, enseignes comprises), nom + blague, badges AIR/NUIT, navigation
+◀▶/ESPACE entre les 10 époques, grille élargie. Menu principal à 10
+entrées. Vérifs : `scripts/test_v17.py` TOUS LES TESTS PASSENT (i18n,
+accélération mesurée, original de bout en bout, bestiaire ×10), test_v15 +
+test_nav_difficulte + test_dinos TOUT OK (attentes adaptées aux nouveaux
+index), captures + revue VLM sans défaut (2 itérations sur le bestiaire :
+grille élargie + ctx.scale), FPS 1080p : original 60 (55 en pleine action),
+bestiaire 60, cartoon 60. Le dépôt `dinochrono-repo/` avait de nouveau été
+perdu au recyclage du bac → RESTAURÉ une seconde fois depuis le bundle
+miroir Drive (git clone + origin GitHub) ; l'ancienne copie de travail
+`dinochrono/` (v1.6.2 périmée) a été SUPPRIMÉE : dinochrono-repo/ est LA
+référence (game/ du bac reste une copie de travail synchronisée).
+Ex : NSIS 1.7.0.0, release GitHub v1.7.0, dossier Drive « Livrables
+v1.7.0 », zip source v1.7.0, LISEZMOI + README (bilingue, prêt pour un
+dépôt public) à jour. Cahier : `docs/TACHES-v1.7.md`.
+
+## ✅ v1.6.2 livrée (21/12/2026)
+**SAUVEGARDE SYSTÉMATIQUE** — le cron de contrôle quotidien a été SUPPRIMÉ
+(demande client : « il faut une sauvegarde systématique après chaque tâche,
+sinon on risque de tout perdre au prochain recyclage du bac ») : la
+synchronisation GitHub + Drive suit IMMÉDIATEMENT chaque tâche via
+`scripts/sync_remotes.sh` (idempotent), plus rien ne dépend d'un passage
+programmé. (Le dépôt bac à sable `dinochrono-repo/`, perdu au recyclage, a
+été RESTAURÉ intégralement depuis le bundle miroir Drive — historique
+complet + étiquettes — puis origin re-pointé sur GitHub.) **COURSE 3D —
+obstacles hors piste (CAUSE RACINE)** : le hash de placement est calculé
+`>>> 0` (≥ 2³¹) puis décalé avec `>>` SIGNÉ → modulo NÉGATIF → sprites de
+décor posés SUR les murets, voire DANS la piste (« obstacles mal placés »
+du client). Correctif : décalages non signés `>>>` (tirage/marge/profondeur).
+**3D — zones de décor refondues** : (1) le « décor au bord » qui réutilisait
+les PEINTRES D'OBSTACLES (cactus/rochers/anachronismes juste derrière les
+murets — visuellement identiques aux obstacles de jeu) est SUPPRIMÉ ; (2)
+les grands décors DECORS3D sont DENSIFIÉS (rangs 760→500 u, trous 28→11 %,
+latéralisation dépendant de la largeur `off = 300+26+w/2+marge`) → empreinte
+au sol intégralement au-delà du muret (vérifié géométriquement : zéro
+conflit sur 3 époques) et zones peuplées près des murets comme au loin,
+toujours à l'échelle pk(d) (grandissent à l'approche). **PHOTO ANIMÉ —
+textes lisibles** : `Art.txt` ajoute en style 5 un CONTOUR automatique
+(`max(3·s, 0,16·taille)`) à tout texte sans épaisseur explicite — menus,
+HUD, valeurs, sous-titres, noms des dinos (lw:0 = toujours « aucun
+contour »). **PHOTO ANIMÉ — même dino au menu qu'en jeu** : le sprite photo
+est TEINTÉ par la peau choisie (`Photos.dinoTeinte` : multiplication couleur
+éclaircie + re-masquage silhouette, teinte quantifiée en cache, profil ET
+dos) — le menu « ADOPTES TON DINO », le jeu 2D et la course 3D (vue de dos)
+affichent exactement le MÊME jouet teinté (pouvoir licorne → teinte
+PAL_LICORNE ; nuit suivie). Vérifs : sonde géométrique `verif_decors3d.py`
+(zéro conflit), captures VLM (3D préhistoire/Far West : murets + décors
+denses + AUCUN obstacle-décor hors piste ; menu 6 teintes distinctes ;
+dino bleu identique en jeu 2D/3D ; options/HUD lisibles avec contours ; nuit
+profonde sans régression), suites test_rejouer_3d + test_styles_v16 +
+test_v15 + test_dinos TOUT OK, FPS 1080p 3D : cartoon 60 / photo animé 60.
+Ex : exes NSIS 1.6.2.0, release GitHub v1.6.2, dossier Drive « Livrables
+v1.6.2 », zip source v1.6.2, LISEZMOI/REPRISE/TACHES-v1.6.2 à jour.
+
+## ✅ v1.6.1 livrée (21/12/2026)
+**COURSE 3D plus incarnée** — (1) *murets* : la piste est délimitée du décor
+par deux murets bas en perspective (matériau par époque : pierre, bois, métal
+riveté, barrière à bandes jaunes, néon à liseré lumineux, bonbon rayé ;
+parement alterné = repère de vitesse, fondu dans la brume). (2) *grands
+décors hors piste* : les silhouettes des fonds 2D (volcans, pyramides,
+colisée, aqueducs, châteaux, mesas, usines, tours néon, mégatours, château
+bonbon…) refondues en peintres individuels (module game/js/decor3d.js,
+DECORS3D), posées au-delà des murets en billboards à l'échelle pk(d) →
+**vus de face, ils GRANDISSENT à l'approche puis s'estompent dans la
+brume** ; pré-rendu en cache par époque+style+nuit (perf : la photo-texture
+plein écran coûtait trop cher — photo 3D repassé à 56–60 FPS logiciel,
+60 sur les autres styles). **PHOTO ANIMÉ corrigé** — (1) en 3D le dino est
+enfin **vu de dos** : sprite photo arrière (assets/photos/dino_dos.png — même jouet
+re-photographié de derrière par IA + pipeline photos_mk) avec repli
+vectoriel drawDos ; (2) **nuit lisible** : ciel photo abaissé vers un bleu
+nuit profond (0,62·nuit), voile unifiant renforcé (0,30), étoiles
+maintenant visibles (dessinées sur le calque net, la posterisation 1/3 les
+effaçait) ; (3) **écritures nettes** : textes flottants + étiquettes
+humour dessinés APRÈS le post-traitement (Jeu.renduTextes appelé par
+main.js) — lisibles dans les 6 styles. Vérifs : captures VLM multi-époques
+(murets/décors/perspective/zéro glitch), jour vs nuit 2D+3D distincts,
+dino de dos confirmé, étiquette lisible ; FPS 56–60 ; suites
+test_rejouer_3d + test_styles_v16 + test_v15 TOUT OK. Ex: exes NSIS
+1.6.1.0, release GitHub v1.6.1, dossier Drive « Livrables v1.6.1 »,
+zip source v1.6.1, LISEZMOI/REPRISE/TACHES-v1.6.1 à jour.
+
+## ✅ Correctif v1.6.0 du 21/12/2026 — installateur tronqué (NSIS Error)
+**Problème** : l'installateur v1.6.0 téléversé ne faisait que 27,4 Mo au lieu
+de ~151 Mo — makensis avait été interrompu en cours de compression par un
+timeout d'outil → « NSIS Error / Installer integrity check has failed »
+chez l'utilisateur. Le fichier était tronqué AVANT l'upload : Drive
+(« Livrables v1.6.0 ») et la release GitHub v1.6.0 portaient le même exe
+de 27 378 209 octets (empreinte bbace218…) ; le portable, lui, était complet.
+**Correctif** : recompilation INTÉGRALE des 2 exes en arrière-plan nohup
+(`scripts/recompiler_exes_v160.sh` du bac à sable — journaux + code de sortie consignés dans `build/nsis-*.log` ; ne JAMAIS lancer makensis en
+avant-plan), versions internes NSIS passées à 1.6.0.0 (elles restaient à
+1.5.3), remplacement des fichiers sur Drive via `sync_remotes.sh livrables`
+et sur la release GitHub (assets remplacés + empreintes SHA-256 du corps
+corrigées — `scripts/corriger_release_v160.py` du bac à sable), état
+`.sync-etat.json` mis à jour. Vérif : tailles finales ≈ 151/152 Mo,
+signature NSIS en fin de fichier, empreintes recoupées local/Drive/GitHub.
+
+## ✅ v1.6.0 livrée (21/12/2026)
+**6e style graphique « PHOTO ANIMÉ »** — façon Mortal Kombat (photos
+digitisées) : vraies photos récupérées sur internet, retravaillées en
+sprites PNG (`game/assets/photos/`, scripts `photos_mk*.py` du bac à
+sable) — jouet T-Rex (personnage, animation 4 frames + pose saut/mort),
+saguaro et rocher (obstacles photo), sable + pierre (textures MAT),
+ciel photo + nuages découpés. Nouveau module `game/js/photos.js`
+(chargement tolérant : repli vectoriel si un asset manque). Le style
+agit partout : `MAT.shape` (remplissage photo-texturé), ciel/sol/nuages,
+tuiles posterisées, dino photo (2D + billboard 3D), obstacles photo
+(2D + 3D + bord de route), post-traitement écran = posterisation 6
+niveaux + trame ordonnée + scanlines CRT + vignette + grain (main.js).
+`STYLES[5]` + OPTIONS GRAPHISMES (6 styles). Ex: exes NSIS v1.6.0,
+release GitHub v1.6.0, dossier Drive « Livrables v1.6 ». Vérifs :
+`scripts/test_styles_v16.py` (2D/3D/nuit/sélection menu/blits/repli :
+TOUT OK, ~61 FPS ; captures VLM validées).
+
+## ✅ v1.5.3 livrée (21/12/2026)
+**Correctif mode 3D conservé** — après une défaite en 3D, la nouvelle
+partie repartait en 2D : `UI.rejouer()` (et 3 autres relances de session :
+pause→RECOMMENCER, `niveauSuivant()`, victoire→infini) appelaient
+`Jeu.demarrer(niveau)` SANS le 3e argument `mode3d` → `mode3d=false`.
+Désormais les 4 relances de session transmettent `Jeu.mode3d`
+(`game/js/ui.js`) ; les lancements volontaires depuis le menu restent
+inchangés (AVENTURE = 2D, COURSE 3D = 3D). Vérifs :
+`scripts/test_rejouer_3d.py` (mort réelle puis ESPACE court simulé) :
+rejouer/recommencer/suivant/infini → mode3d:true, contre-épreuve menu
+AVENTURE → 2D, zéro erreur de page ; exes recompilés 1.5.3, release
+GitHub v1.5.3, Drive à jour.
+
+## ✅ v1.5.2 livrée (21/12/2026)
+**Correctifs post-v1.5.0** — (1) *cycle jour/nuit en course infinie* : le
+cycle tournait bien partout (sondes Playwright) mais démarrait trop loin
+du crépuscule (96 s, nuit après ~28 s de survie) — désormais **64 s** en
+course infinie + départ en fin de matinée → nuit visible vers 17-24 s
+même sur un run court (`game.js` : `cyclePeriode()` ; tableaux 96 s
+inchangés). (2) *mode 3D* : le dino est désormais **vu de dos** en 3e
+personne (`art_core.js` : `Char.drawDos()` — occiput, crête d'épis dans
+l'axe, queue vers la caméra, 2 pattes latérales) et surtout **perspective
+VRAIE** : tous les billboards passent à l'échelle `pk(d)` des positions —
+les sprites étaient dessinés 2,3× trop petits en 3e pers. et 12× en 1re
+pers. (`k3` incohérent avec `pk`) → obstacles **visibles de loin, exacts
+au contact, qui grandissent à mesure qu'ils se rapprochent**, ombres au
+sol, whoosh des obstacles dépassés dessinés devant le dino. Vérifs :
+`scripts/verif_cycle_court.py` OK, revue VLM (« seen from behind »,
+« clear perspective scaling »), `test_v15.py` complet PASS, exes
+recompilés 1.5.2, release GitHub v1.5.2, Drive à jour.
+
+## ✅ v1.5.0 livrée (21/12/2026)
+**COURSE 3D** — nouveau mode pseudo-3D (`game/js/mode3d.js`, ~470 lignes) :
+route en perspective avec bandes qui défilent, décor au bord tiré des
+peintres d'obstacles de chaque époque, obstacles/items/portail en
+billboards (réutilisation intégrale de l'art existant), caméra 3e personne
+(poursuite amortie) et 1re personne (museau + pattes en bas d'écran,
+touche **V** pour basculer, choix sauvegardé). Contrôles : **←/→ pour
+esquiver latéralement** (déplacement continu borné à la piste), ESPACE
+pour sauter (physique CFG partagée, hauteur variable). Collisions
+3D profondeur+latéral+vertical ; les obstacles volants se sautent ou
+s'esquivent. Partagé avec le 2D : époques, difficulté, cycle jour/nuit
+(obstacles nocturnes compris), anachronismes, records, portail. Succès
+« Pilote du paradoxe » (800 m en 3D). · **RÉSOLUTION réglable** dans les
+OPTIONS (AUTO / 1080p / 720p / 540p) : plafonne la définition interne du
+canvas (dpr) pour gagner en fluidité sur petite machine, effet immédiat,
+persisté. · **QUITTER** au menu principal (8 entrées désormais, + COURSE
+3D) : sauvegarde puis `nw.Window.get().close()` (replis navigateur) —
+plus besoin d'Alt+F4. · Les 5 styles graphiques v1.4 sont TOUS conservés
+(le client a annulé leur suppression) et fonctionnent aussi en 3D. Note
+technique : le client avait d'abord demandé la suppression réalisme/photo
+— annulé le 21/12 (« laisse les modes réalisme et photo-réalisme…
+choisir la résolution à la place »). Correctif de dev notable : attention
+au signe de l'axe — `alt` est une altitude (haut positif) alors que
+`vy` suit la convention écran (négatif = monte). Cahier détaillé :
+`docs/TACHES-v1.5.md` (T0→T5 ✔).
+
+## ✅ v1.4.0 livrée (20/12/2026)
+**Refonte TOTALE des 5 styles graphiques** — le style n'est plus un filtre
+d'écran mais un système de MATÉRIAUX au niveau des primitives de dessin
+(`game/js/art_styles.js` : `MAT.shape`/`MAT.trait` appelés par toutes les
+formes `Art.*`) : réalisme = contours supprimés + modelé clippé + ombres de
+contact + écailles du dino + ciels/sols/décors atmosphériques ; pixel art =
+posterisation 4 niveaux + bandes tramées + nuages en blocs ; enfant =
+recolorage feutres des décors + traits doubles qui tremblent + dino chibi +
+soleil souriant + obstacles qui bougent comme un dessin animé ; photo =
+peinture + bloom/grain/flou avec dino maintenu lisible. Pipeline restructuré :
+monde → post-traitement → interface NETTE. **Correctifs de plantage** :
+rayons d'hélices négatifs (drone_colis époque 8, drone_surveillance époque 9),
+`const` manquant (distributeur2061), garde-fous `Art.ell`/`glow`/`rrp` et
+filet try/catch par obstacle — plus aucun dessin ne peut figer la boucle.
+Perf rendu logiciel 1080p : 60/60/60/48/60 FPS par style. 4 itérations de
+revue visuelle VLM (verdict final : « les 5 directions se distinguent
+clairement »). Cahier détaillé : `docs/TACHES-v1.4.md` (T0→T4 ✔).
+
+## ✅ v1.3.0 livrée (20/12/2026)
+**Cycle jour/nuit progressif** (96 s, crépuscule/aube en fondu, lune,
+étoiles, lucioles, option DYNAMIQUE/JOUR FIXE/NUIT FIXE) · **obstacles
+nocturnes différents par époque** (17 dessins, `game/js/art_nuit.js`,
+pool pondéré) · **5 styles graphiques** (CARTOON, PIXEL ART, RÉALISME,
+PHOTO-RÉALISME, DESSIN D'ENFANT — calques pré-rendus, passe sprite
+volumétrique du dino) · succès « Chauve-souris d'or » · correctif dpr
+(écrans 125 %/150 %) · perf : plus aucun `ctx.filter` (39-57 FPS en
+rendu logiciel sans GPU, 60 sur GPU). Cahier détaillé :
+`docs/TACHES-v1.3.md` (T0→T5 tous ✔).
+
+## Le projet en 30 secondes
+Jeu **Windows autonome** (10/11 ×64, zéro dépendance) inspiré du dinosaure de
+Chrome : plein écran, cartoon flat en couleurs, **une seule touche (ESPACE)**,
+**saut à hauteur variable** (v1.2 : appui court = petit bond, appui long =
+grand saut, étincelles de charge), **6 dinosaures adoptables** (v1.2 : REX,
+PIROLETTE, BLUB, CARAMEL, MENTHE, NOUGAT), **10 tableaux-décors** qui
+s'enrichissent (Préhistoire → Égypte → Rome → Moyen Âge → Far West → Usines →
+Années Néon → Époque actuelle → Futur 2199 → Royaume magique), **pouvoirs
+bonus** (ailes, feu, cornes, transformation en licorne volante, sablier),
+humour et anachronismes, **difficulté réglable BALADE / NORMAL / SPORTIF /
+FURIE** (v1.1 : espacement des obstacles de ~1,5 s à ~0,6 s), **vitesse
+réglable ×0,5 → ×1,5**, progression et records sauvegardés. Livré en
+**installateur** + **portable**. 60 FPS vérifiés en 1080p.
+Pile : NW.js v0.122.0 (Chromium) + NSIS 3.13 ; tout le graphisme et le son
+sont générés par le jeu (aucun asset externe hormis 2 polices).
+
+## RÈGLE PERMANENTE — synchronisation systématique
+**Toute modification du projet (code, docs, livrables) est synchronisée
+immédiatement après la livraison, sans attendre la fin de la session.**
+Un seul geste, à la fin de chaque tâche :
+
+    bash scripts/sync_remotes.sh
+
+Le script est idempotent (n'envoie que ce qui a changé ; empreintes dans
+`download/.sync-etat.json`) et :
+1. pousse `main` + étiquettes vers GitHub ;
+2. met à jour le miroir Drive : bundle `dinochrono-miroir.git` + archive
+   `dinochrono-source-vX.zip` dans « Dinochrono - Miroir Git », et
+   `docs/REPRISE.md` à la racine du dossier projet Drive ;
+3. téléverse les livrables modifiés (exe, LISEZMOI) dans
+   « Dinochrono - Livrables vX ».
+
+Chaque nouvelle version étiquetée reçoit aussi une **release GitHub** avec les
+exe et leurs empreintes SHA-256.
+
+**v1.6.2 : PLUS AUCUN CRON.** L'ancien contrôle automatique quotidien (21 h)
+a été supprimé à la demande du client — la sauvegarde est SYSTÉMATIQUE,
+immédiate après CHAQUE tâche, et rien ne dépend plus d'un passage programmé.
+Si le bac à sable est recyclé et que `dinochrono-repo/` manque : le
+restaurer depuis le bundle miroir (`git clone
+download/dinochrono-miroir.git dinochrono-repo` — historique complet +
+étiquettes), puis `git remote set-url origin
+https://github.com/alexisfrlopez-debug/dinochrono.git`.
+
+## Où tout se trouve
+### GitHub (code source + releases)
+- Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
+- Releases (exe + LISEZMOI + empreintes SHA-256) :
+  - **v1.6.2 (3D : cause racine des obstacles sur les murets corrigée + zones de décor densifiées ; PHOTO ANIMÉ : contours des polices + même dino photo teinté menu/jeu — DERNIÈRE)** :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.2
+  - v1.6.1 (murets + grands décors hors piste en 3D ; correctifs PHOTO ANIMÉ) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.1
+  - v1.6.0 (6e style graphique « PHOTO ANIMÉ » + correctif installateur) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.6.0
+  - v1.5.3 (correctif : le mode 3D est conservé après une défaite) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.3
+  - v1.5.2 (correctifs course infinie + perspective 3D) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.2
+  - v1.5.0 (course 3D + résolution réglable + bouton QUITTER) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.5.0
+  - v1.4.0 (refonte totale des styles + correctifs plantage) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.4.0
+  - v1.3.0 (cycle jour/nuit + 5 styles graphiques) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.3.0
+  - v1.2.0 (saut variable + 6 dinosaures) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.2.0
+  - **v1.1.0** (difficulté réglable — sans exe, voir v1.2.0) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.1.0
+  - **v1.0.0** (livraison initiale) :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.0.0
+- Clonage : `git clone https://github.com/alexisfrlopez-debug/dinochrono.git`
+  (PAT GitHub classique 40 car. → bac à sable : `/home/z/my-project/upload/token_git.txt`)
+- Branche `main`, étiquette `v1.0.0`.
+
+### Google Drive
+- Dossier projet (contient tout) :
+  https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
+- **Livrables v1.6.2** (2 exe v1.6.2 + LISEZMOI — DERNIÈRE) : dossier
+  « Dinochrono - Livrables v1.6.2 » à la racine du dossier projet Drive
+- **Livrables v1.6.1** (archive) : dossier
+  « Dinochrono - Livrables v1.6.1 » à la racine du dossier projet Drive
+- **Livrables v1.6.0** (archive) :
+  https://drive.google.com/drive/folders/1C6YF5AQS7VbyZHZXzBsm5FOIaGO4kTBx
+- Livrables v1.5.2 : dossier « Dinochrono - Livrables v1.5.2 »
+- Livrables v1.4 : dossier « Dinochrono - Livrables v1.4 »
+- Livrables v1.3 (archive) :
+  https://drive.google.com/drive/folders/1WYk4gs7P0LEE-6yUBVmvt2fwJXo4XVP1
+- Livrables v1.2 (archive de la version précédente) :
+  https://drive.google.com/drive/folders/1-0QuH485Szq-LxOYKE2xJAhipyo_ypIr
+- **Livrables v1.0** (archive de la livraison initiale) :
+  https://drive.google.com/drive/folders/1fmq2ay2DpVCtQf_vSOTKmQdFPSmeXK9B
+- **Miroir Git** :
+  https://drive.google.com/drive/folders/1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X
+  - `dinochrono-miroir.git` : **bundle git complet** (historique + étiquettes),
+    clonable directement : `git clone dinochrono-miroir.git dinochrono`
+  - `dinochrono-source-v1.2.0.zip` : archive de la source telle que livrée
+- Le présent fichier est aussi à la racine du Drive (mis à jour par le script
+  de synchronisation).
+- Accès programmatique :
+  - **Uploads : OAuth utilisateur** — `scripts/drive_upload_utilisateur.py`
+    (upload résumable, sans limite de taille). Les comptes de service n'ont
+    plus de quota de stockage Google (« Service Accounts do not have storage
+    quota ») : l'upload via la clé de service échoue en 403. Le refresh token
+    de l'utilisateur vit dans le dossier « Tokens » du Drive (copie locale :
+    `/home/z/my-project/upload/oauth_token_relais.json`, jamais commité) ;
+    les fichiers appartiennent au compte utilisateur (quota 200 Go).
+  - **Dossiers / lecture : clé de service** dans
+    `/home/z/my-project/upload/physichong-4b3b7222b48c.json` (création de
+    dossiers, listing, lecture) : `scripts/drive_test.py`.
+
+### Bac à sable (/home/z/my-project/)
+```
+(Le 21/12 18:59, le bac à sable a été réagencé : tout vit désormais à la
+RACINE — dinochrono-repo/ est vide et le .git de la racine EST le dépôt du
+projet (historique complet + étiquettes v1.0→v1.9). Correctif du 22/12 :
+racine remise en état canonique v1.9.0 + commit du correctif.)
+game/              ← code du jeu (v1.9.0)
+build/             ← scripts de packaging + app_nw (runtime NW.js COMPLET
+                      avec nw.dll 333 043 200 octets — à vérifier avant tout
+                      build) + exes compilés (régénérables)
+scripts/           ← tests (shot.py, perf.py, test_*.py) + outils Drive
+                      (drive_*.py) + sync_remotes.sh (LA synchro systématique)
+docs/              ← REPRISE.md + TACHES-v1.x.md
+tools/             ← NSIS extrait (régénérable) + makensis.sh
+download/          ← livrables (2 exe + LISEZMOI + zip source + bundle miroir)
+upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
+```
+
+## Reprendre en 5 minutes (nouvelle session)
+1. **Récupérer le code** (3 options) :
+   - GitHub : `git clone https://github.com/alexisfrlopez-debug/dinochrono.git`
+   - Bundle Drive : `git clone dinochrono-miroir.git dinochrono`
+   - Zip Drive : dézipper `dinochrono-source-v1.2.0.zip`
+2. **Reconstruire l'environnement** : `bash build/setup-env.sh`
+   (NSIS local sans sudo, NW.js v0.122.0 win-x64, polices Luckiest Guy +
+   Baloo 2, libs Python)
+3. **Lancer / tester** :
+   `python3 scripts/shot.py --url "file://$PWD/game/index.html" --out /tmp/t.png`
+   puis ouvrir /tmp/t.png. Paramètres d'URL : `?era=0..9` ·
+   `?etat=titre|menu|niveaux|options|succes|aide` · `?bot=1` (autopilote) ·
+   `?dieu=1` (invincible) · `?pouvoir=licorne|feu|ailes|cornes|sablier` ·
+   `?dist=2000` · `?vitesse=1.5`. FPS : `python3 scripts/perf.py "…"` (attendu : 60).
+   Tests fonctionnels (doivent tous finir par « TOUS LES TESTS PASSENT ») :
+   `test_nav_difficulte.py` (difficulté + persistance), `test_difficulte.py`
+   (espacement mesuré), `test_dinos.py` (6 dinosaures), `test_saut.py` (saut
+   variable)
+4. **Compiler** : `bash build/compiler.sh` → `download/Dinochrono-{Portable,Installateur}.exe`
+5. **Publier / synchroniser (RÈGLE PERMANENTE)** :
+   `bash scripts/sync_remotes.sh` — GitHub (main + étiquettes), miroir Drive,
+   livrables Drive. À chaque nouvelle étiquette vX.Y.0, créer en plus la
+   release GitHub avec les exe + empreintes (API : POST
+   /repos/alexisfrlopez-debug/dinochrono/releases puis uploads.github.com/…).
+   Les identifiants sont dans upload/ du bac à sable — jamais commités.
+
+## Architecture du jeu (game/js/)
+| Fichier | Rôle |
+|---|---|
+| `util.js` | maths, constantes CFG (physique du saut), difficultés DIFFICULTES (BALADE/NORMAL/SPORTIF/FURIE × espacement), sauvegarde (localStorage + `sauvegarde.json` à côté de l'exe), debug DBG |
+| `audio.js` | WebAudio synthétisé : effets + séquenceur musical 16 pas (un thème par époque) |
+| `art_core.js` | primitives cartoon, dino + licorne (`Char.draw`), items bonus, logo, portail |
+| `eras.js` | **DONNÉES des 10 époques** : palettes, obstacles + blagues, airs, anachronismes, morts, musique, distance objectif — LE fichier à éditer pour ajouter une époque |
+| `art_eras_a.js` / `art_eras_b.js` | décors parallaxe + dessins d'obstacles par époque (`EraArt.dessine`) |
+| `entities.js` | particules, textes flottants, boules de feu, étiquettes humour, collisions pardonnantes |
+| `game.js` | cœur : machine à états, physique, saut variable, générateur d'obstacles (espacement × difficulté), pouvoirs, progression, mode infini, bot de test — aiguille vers M3D quand `mode3d` |
+| `gags.js` | v1.10 **GAGS d'arrière-plan** (course infinie, 2D+3D) + v1.11 **GAGS NOCTURNES** (`GAGS.nuit`, 10 scènes d'époque + `nuitPartage` : livraison de chauves-souris, convoi d'OVNIS — sélection `_liste` dès `nuit > 0,5`) |
+| `secrets.js` | v1.11 **MOTS CACHÉS** : 6 panneaux peints au lointain de la course infinie → débloquent les 6 CODES DÉCO du menu « cheat » (pose/détection 2D+3D, `Save.data.mots`) |
+| `boss.js` | v1.11 **BOSS DE FIN D'ÉPOQUE** : gardien couronné géant (dernier `vusList`) à 260 m de chaque frontière — parades personnalisées par le journal, survie = +75 + succès |
+| `partage.js` | v1.11 **PARTAGE DE RECORD** : touche S en fin de course infinie → carte PNG 1080 (distance + style + dino) — téléchargement navigateur / `captures/` NW.js |
+| `mode3d.js` | **v1.5 COURSE 3D** : projection perspective, piste à bandes, billboards (obstacles/items/portail/dino), caméras 1re/3e pers. (V), latéral ←/→, collisions 3D, bot 3D |
+| `ui.js` | écrans + menus 1 bouton (appui court = naviguer, maintien 0,42 s = valider), HUD, bandeaux, écran MON DINO |
+| `main.js` | boucle + entrées (ESPACE, P pause, Échap, F11, souris) |
+
+## Réglages clés
+- Saut : `CFG` dans `util.js` (GRAVITE 3600, SAUT -1215, maintien max 0,275 s,
+  coyote 0,09 s, tampon 0,12 s)
+- Durée des tableaux : `dist` dans `eras.js` (2400 → 4920 m) ; vitesse de base :
+  `vitesseCourante()` dans `game.js` (400 + 30 par tableau, rampe 0,78 → 1,
+  ×0,55 sous sablier)
+- Musiques : bpm / gamme / ondes dans `eras.js`, séquenceur dans `audio.js`
+- Sauvegarde : `Save` dans `util.js` ; option « Amnésie temporelle » pour tout effacer
+
+## Recette : ajouter une époque
+1. `eras.js` : nouvelle entrée complète (id, nom, nomCourt, pal, obstacles,
+   airs, anachros, morts, musique, dist).
+2. `art_eras_a.js` ou `art_eras_b.js` : peintre `PeintresEpoques.<id>`
+   (fonctions loin/mi/sol) + dessins d'obstacles correspondants.
+3. `game.js` : ajouter l'id dans `ambType` (feuilles/sable/fumee/etoiles/pluie).
+4. `ui.js` : adapter `rNiveaux` si plus de 10 cartes (grille 5 colonnes).
+
+## Idées de suite (non faites)
+Époques pirates / océan / espace · deuxième joueur ·
+thèmes de couleur · mise à jour automatique.
+(boss de fin d'époque et traduction EN : FAITS — v1.11 / v1.7)
+
+## Confidentialité
+Jeton GitHub, clé de service Drive et secret OAuth vivent dans
+`/home/z/my-project/upload/` et sont **exclus par .gitignore** — vérifié :
+aucun identifiant n'est commité, ni dans le dépôt GitHub ni dans le bundle
+du Drive. Le dépôt GitHub est privé.

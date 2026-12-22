@@ -186,6 +186,9 @@ const M3D = {
        d'époque — cf. secrets.js / boss.js */
     if (typeof Secrets !== 'undefined') Secrets.maj3D(J, dt, vU);
     if (typeof BOSS !== 'undefined') BOSS.maj(J, dt);
+    /* v1.12 : gags premium — l'interactif garanti de l'époque + les
+       easter eggs tirés (course infinie uniquement, cf. gags.js) */
+    if (typeof GAGS !== 'undefined' && GAGS.maj) GAGS.maj(J, dt, vU);
 
     // ----- obstacles : approche + collisions 3D -----
     for (let i = J.obstacles.length - 1; i >= 0; i--) {
@@ -795,6 +798,9 @@ const M3D = {
       });
       }
       ctx.restore();
+      /* v1.12 — GAG INTERACTIF de l'époque : par-dessus le dino,
+         ancré sur sa projection (course infinie, cf. gags.js) */
+      if (typeof GAGS !== 'undefined' && GAGS.dessineInteractif) GAGS.dessineInteractif(ctx, J);
     } else {
       /* 1re personne : museau du dino en bas de l'écran + pattes qui pompongent */
       const bob = Math.sin(d.phase) * 8 * s;

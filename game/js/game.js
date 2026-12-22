@@ -349,6 +349,7 @@ const Jeu = {
     this.defaiteCine = null;   /* v1.11 : nouvelle course, plus de parade de défaite */
     if (typeof Secrets !== 'undefined') Secrets.reset(this);   /* v1.11 : mots cachés */
     if (typeof BOSS !== 'undefined') BOSS.reset();   /* v1.11 : boss de fin d'époque */
+    if (typeof GAGS !== 'undefined' && GAGS.resetEpoque) GAGS.resetEpoque();   /* v1.12 : gags premium */
     /* v1.10 : le portique de fin de course infinie = un TOUR COMPLET des
        époques (11 × 2 600 m). Codé ici car ERAS peut s'allonger. */
     this.FIN_DIST = ERAS.length * 2600;
@@ -654,6 +655,9 @@ const Jeu = {
        (course infinie — cf. secrets.js / boss.js) */
     if (typeof Secrets !== 'undefined') Secrets.maj2D(this, dt);
     if (typeof BOSS !== 'undefined') BOSS.maj(this, dt);
+    /* v1.12 : gags premium — l'interactif garanti de l'époque + les
+       easter eggs tirés (course infinie uniquement, cf. gags.js) */
+    if (typeof GAGS !== 'undefined' && GAGS.maj) GAGS.maj(this, dt, 0);
 
     // déplacement des obstacles & collisions
     const bd = this.boiteDino();
@@ -978,7 +982,20 @@ const Jeu = {
           ? MOQUERIE_TUEUR(e.def.nom)
           : MOQUERIES[(j + Math.floor(Math.random() * MOQUERIES.length)) % MOQUERIES.length](e.def.nom),
       }));
-      this.defaiteCine = { t: 0, duree: 5.4, fini: false, liste, eraIdx: this.eraIdx, delire: this.delire };
+      /* v1.12 — PARADE PLUS LENTE : retour client « la parade des
+         vainqueurs défile trop rapidement, on n'a pas le temps de lire
+         les gags dans les bulles ». La cadence est calibrée sur la
+         ZONE LISIBLE de rParadeDefaite (W − 340·s px de large) pour
+         garantir ~4,5 s de LECTURE par bulle, quelle que soit la
+         taille d'écran (avant : ~2,7 s). La durée totale se déduit de
+         la même géométrie que le rendu ; la parade reste skippable
+         d'un tap. (5-6 figurants : ~10-11 s ; 1 figurant : ~5 s.) */
+      const nbF = liste.length;
+      const espM = Math.max(230 * this.s, (this.W - this.W * .34) / Math.max(1, nbF - 1));
+      const zoneLisible = Math.max(1, this.W - 340 * this.s);
+      const vxM = zoneLisible / 4.5;                      /* px/s — lecture garantie */
+      const dureeM = .8 + (this.W + 320 * this.s + (nbF - 1) * espM - this.W * .1) / vxM;
+      this.defaiteCine = { t: 0, duree: dureeM, fini: false, liste, eraIdx: this.eraIdx, delire: this.delire };
     }
     // record — v1.10 : AUCUN record en cas de triche (codes secrets actifs)
     if (CHEATS.triche()) { Save.save(); return; }
@@ -1383,6 +1400,10 @@ const Jeu = {
       Char.draw(ctx, s, etatDino);
     }
     ctx.restore();
+    /* v1.12 — GAG INTERACTIF de l'époque : peint PAR-DESSUS le dino
+       (course infinie, 1 fois par tableau — chapeau sur la tête, flash
+       du paparazzi, tampon CONFORME… cf. gags.js) */
+    if (typeof GAGS !== 'undefined' && GAGS.dessineInteractif) GAGS.dessineInteractif(ctx, this);
     // boules de feu, particules — v1.6.1 : textes/étiquettes passent sur le
     // CALQUE NET (renduTextes, appelé par main.js APRÈS le post-traitement
     // de style) : le PHOTO ANIMÉ ne les rendait plus lisibles (posterisation

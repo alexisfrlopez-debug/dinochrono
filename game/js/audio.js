@@ -68,6 +68,16 @@ const Au = {
   briser() { if (!this.ensure()) return; const t = this.ctx.currentTime; this._noise(t, .18, .2, 1100); this._osc('square', 140, 60, t, .12, .12); },
   impact() { if (!this.ensure()) return; const t = this.ctx.currentTime; this._noise(t, .3, .28, 250); this._osc('sine', 120, 40, t, .35, .3); this._osc('sawtooth', 300, 70, t, .3, .1); },
   clic() { if (!this.ensure()) return; const t = this.ctx.currentTime; this._osc('square', 640, 640, t, .04, .1); },
+  /* v1.12 — GAG INTERACTIF : le petit « boing » de cartoon du moment
+     bonus (distinct de TOUS les sons de gameplay : le joueur ne le
+     confond jamais avec une pièce ou un pouvoir ramassés) */
+  gag() {
+    if (!this.ensure()) return;
+    const t = this.ctx.currentTime;
+    this._osc('sine', 220, 520, t, .16, .12);
+    this._osc('sine', 330, 660, t + .09, .14, .08);
+    this._noise(t, .05, .04, 2400);
+  },
   succes() { if (!this.ensure()) return; const t = this.ctx.currentTime; this._osc('sine', 1318, 1318, t, .12, .16); this._osc('sine', 1568, 1568, t + .09, .16, .16); },
   sablier() { if (!this.ensure()) return; const t = this.ctx.currentTime; this._osc('sine', 900, 200, t, .5, .14); this._osc('sine', 620, 140, t + .05, .5, .1); },
   niveauFini() { if (!this.ensure()) return; const t = this.ctx.currentTime; const seq = [[523, 0, .12], [523, .13, .12], [659, .27, .12], [784, .42, .18], [1046, .62, .3]]; seq.forEach(([f, dt, d]) => this._osc('square', f, f, t + dt, d, .15)); },

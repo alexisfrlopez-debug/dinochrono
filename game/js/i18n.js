@@ -372,6 +372,20 @@ I18N.EN = {
   '  ·  DINO : ': '  ·  DINO: ',
   'mots cachés : ': 'hidden words: ',
   'le paradoxe temporel du dinosaure': 'the dinosaur\'s time paradox',
+
+  /* ================ v1.12 — nouvelles phrases ================ */
+  /* — gags interactifs & easter eggs « vedette » (course infinie) — */
+  'GAG !': 'GAG!',
+  'PLOP !': 'SPLAT!',
+  'CLING !': 'DING!',
+  'IO TRIOMPHE !': 'IO TRIUMPH!',
+  'MANQUÉ !': 'MISSED!',
+  'TOC !': 'THUNK!',
+  'CONFORME': 'PASSED',
+  'GAGNÉ !': 'WINNER!',
+  'CLIC !': 'CLICK!',
+  'REFUSÉ !': 'REFUSED!',
+  'TA-DA !': 'TA-DAA!',
 };
 
 /* ===================== DONNÉES — TABLE ANGLAISE ===================== */

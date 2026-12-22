@@ -1177,7 +1177,17 @@ Object.assign(GAGS, {
   /* v1.11 — GAGS NOCTURNES : la liste effective par rang. La nuit tombée
      (nuit > 0,5), les scènes DE JOUR disparaissent au profit des scènes
      nocturnes : l'alternance A/B croise la scène d'époque et une scène
-     partagée (livraison de nuit, convoi d'OVNIS…). */
+     partagée (livraison de nuit, convoi d'OVNIS…).
+     v1.12 — RETOUR CLIENT : « il en faudrait 3 différents spécifiques à
+     chaque tableau… affichés plus rarement… de manière un peu plus
+     voyante… car sinon ça se remarque peu ». Le tapis de jour
+     (alternance A/B ininterrompue, petites silhouettes lointaines) est
+     RETIRÉ : le jour, les gags deviennent des ÉVÉNEMENTS rares et
+     VOYANTS — 1 gag INTERACTIF garanti par époque (il touche le dino)
+     + 2 easter eggs tirés à ~45 % chacun, re-stylés « vedette »
+     (halo doré, fanion GAG !, échelle ×1,45) — cf. GAGS.maj() et
+     GAGS.INTERACTIFS plus bas. La NUIT garde son folklore v1.11 :
+     les scènes nocturnes défilent comme avant. */
   _liste(rang, J) {
     const id = J.era && J.era.id;
     const nuitEra = (GAGS.nuit && GAGS.nuit[id]) || [];
@@ -1191,8 +1201,7 @@ Object.assign(GAGS, {
         : partage[Math.abs(rang) % partage.length];
       return peintre || nuitEra[0] || partage[0] || null;
     }
-    const liste = GAGS[id];
-    return liste ? liste[((rang % 2) + 2) % 2] : null;
+    return null;   /* v1.12 : plus de tapis de jour — place aux événements */
   },
 
   /* intensité d'un gag nocturne : peinte POUR la nuit, pas assombrie en
@@ -1201,78 +1210,823 @@ Object.assign(GAGS, {
     return (J.nuit || 0) > .5 ? .95 : GAGS._nuit(J);
   },
 
-  /* ---------- 2D : posées entre la couche « loin » et la brume ---------- */
+  /* ---------- 2D : la NUIT garde son folklore ; le JOUR, les easter
+     eggs « vedette » passent en gros plan (plus de tapis de fond) ---------- */
   dessine2D(ctx, J) {
     if (!GAGS._actif(J)) return;
     GAGS._dbg2d = (GAGS._dbg2d || 0) + 1;   /* sonde de test */
     if ((J.nuit || 0) > .5) GAGS._dbgNuit2d = (GAGS._dbgNuit2d || 0) + 1;   /* v1.11 : sonde nocturne */
     const s = J.s;
-    const parallax = .2;                 /* à peine plus vite que le fond */
-    const perio = 1600 * s;              /* une scène environ tous les écrans 1/2 */
-    const sw = J.scrollX * parallax;
-    const base = Math.floor(sw / perio);
-    const y = J.gy - 236 * s;            /* ligne de sol des gags (au-dessus des collines) */
     const alpha = GAGS._alpha(J);
-    /* transition d'époque : l'ancienne s'efface pendant que la nouvelle fond */
-    let ancienne = null, k = 1;
-    if (J.trans && J.trans.eraIdx !== J.eraIdx && GAGS[ERAS[J.trans.eraIdx] && ERAS[J.trans.eraIdx].id]) {
-      ancienne = GAGS[ERAS[J.trans.eraIdx].id];
-      k = U.easeInOut(J.transK());
+
+    /* — v1.11 : le TAPIS NOCTURNE, à l'identique (une scène ~ tous les
+       écrans 1/2, alternance scène d'époque / scène partagée) — */
+    if ((J.nuit || 0) > .5) {
+      const parallax = .2;                 /* à peine plus vite que le fond */
+      const perio = 1600 * s;
+      const sw = J.scrollX * parallax;
+      const base = Math.floor(sw / perio);
+      const y = J.gy - 236 * s;
+      for (let i = base; i <= base + 2; i++) {
+        const x = i * perio + perio * .5 - sw;
+        if (x < -460 * s || x > J.W + 460 * s) continue;
+        const peintre = GAGS._liste(i, J);
+        if (!peintre) continue;
+        ctx.save();
+        ctx.globalAlpha = alpha * .96;
+        ctx.translate(x, y);
+        try { peintre(ctx, J.pal, s, J.t); } catch (e) { /* un gag ne doit JAMAIS casser la boucle de rendu */ }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      return;   /* la nuit, pas de vedettes en même temps que le folklore */
     }
-    for (let i = base; i <= base + 2; i++) {
-      const x = i * perio + perio * .5 - sw;
-      if (x < -460 * s || x > J.W + 460 * s) continue;
-      const choix = ((i % 2) + 2) % 2;   /* alternance A/B des deux scènes */
+
+    /* — v1.12 : les EASTER EGGS « vedette » en cours (rares, gros,
+       fêtés d'un halo et d'un fanion — cf. GAGS.maj) — */
+    for (const a of GAGS._actifs) {
+      if (a.type !== 'egg' || a.eraIdx !== J.eraIdx) continue;
+      if (a.x < -700 * s || a.x > J.W + 700 * s) continue;
       ctx.save();
-      ctx.globalAlpha = alpha * .96;
-      ctx.translate(x, y);
-      try {
-        /* v1.11 : la scène du rang — jour, OU scène NOCTURNE si la nuit est
-           tombée (la nuit, ce ne sont juste plus les mêmes voisins) */
-        const peintre = GAGS._liste(i, J) || (GAGS[J.era.id] || [])[choix];
-        if (peintre) peintre(ctx, J.pal, s, J.t);
-        if (ancienne && ancienne[choix] && k < 1) {
-          ctx.globalAlpha = alpha * (1 - k) * .96;
-          ancienne[choix](ctx, J.pal, s, J.t);
-        }
-      } catch (e) { /* un gag ne doit JAMAIS casser la boucle de rendu */ }
+      ctx.globalAlpha = .97;
+      ctx.translate(a.x, J.gy - 190 * s);   /* v1.12a : plan rapproché, plus proche de la piste */
+      try { GAGS._vedette(ctx, J.pal, 2.05 * s, J.t, (GAGS[J.era.id] || [])[a.idx]);   /* v1.12a : 1,45 → 2,05 */ }
+      catch (e) { /* filet : jamais casser la boucle 2D */ }
       ctx.restore();
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
   },
 
-  /* ---------- 3D : billboards hors piste, derrière les murets ---------- */
+  /* ---------- 3D : la NUIT garde ses billboards ; le JOUR, les
+     easter eggs passent PRÈS DE LA PISTE, en grand — jamais dessus ---------- */
   dessine3D(ctx, m3d) {
     const J = Jeu;
     if (!GAGS._actif(J)) return;
     GAGS._dbg3d = (GAGS._dbg3d || 0) + 1;   /* sonde de test */
     if ((J.nuit || 0) > .5) GAGS._dbgNuit3d = (GAGS._dbgNuit3d || 0) + 1;   /* v1.11 : sonde nocturne */
-    if (J.trans) return;   /* pendant la transition d'époque, on laisse le fondu seul */
     const alpha = GAGS._alpha(J);
-    const KD = 1100;                     /* une scène tous les 1100 u de profondeur */
-    const u = m3d.u;
-    const k0 = Math.floor((u - 400) / KD), k1 = k0 + Math.ceil((m3d.FOG_D - 400) / KD);
-    for (let k = k1; k >= k0; k--) {
-      const d = k * KD - u + 240;
-      if (d < 400 || d > m3d.FOG_D + 100) continue;
+
+    /* — v1.11 : le TAPIS NOCTURNE, à l'identique — */
+    if ((J.nuit || 0) > .5) {
+      if (J.trans) return;   /* pendant la transition d'époque, on laisse le fondu seul */
+      const KD = 1100;                     /* une scène tous les 1100 u de profondeur */
+      const u = m3d.u;
+      const k0 = Math.floor((u - 400) / KD), k1 = k0 + Math.ceil((m3d.FOG_D - 400) / KD);
+      for (let k = k1; k >= k0; k--) {
+        const d = k * KD - u + 240;
+        if (d < 400 || d > m3d.FOG_D + 100) continue;
+        const fogA = m3d.fog(d);
+        if (fogA <= .03) continue;
+        const cote = (k & 1) ? 1 : -1;
+        const peintre = GAGS._liste(k, J);
+        if (!peintre) continue;
+        const off = m3d.TRACK_HW + 26 + 300 + (Math.abs(k * 7919) % 260);   /* empreinte hors piste */
+        const p = m3d.proj(cote * off, 0, d);
+        const sc = m3d.pk(d) * 1.05;
+        if (sc <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha = fogA * alpha;
+        ctx.translate(p.x, p.y);
+        try {
+          peintre(ctx, J.pal, sc, J.t);
+        } catch (e) { /* filet : jamais casser la boucle 3D */ }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+      return;
+    }
+
+    /* — v1.12 : les EASTER EGGS « vedette » — billboards plus proches de
+       la piste (mais toujours derrière les murets), plus grands, halo et
+       fanion : l'effet goodies tant demandé — */
+    for (const a of GAGS._actifs) {
+      if (a.type !== 'egg' || a.eraIdx !== J.eraIdx) continue;
+      const d = a.d;
+      if (d < 30 || d > m3d.FOG_D + 100) continue;
       const fogA = m3d.fog(d);
       if (fogA <= .03) continue;
-      /* côté alterné + scène alternée, déterminés par le rang k */
-      const cote = (k & 1) ? 1 : -1;
-      const peintre = GAGS._liste(k, J) || (GAGS[J.era.id] || [])[((Math.abs(k) >> 1) % 2 + 2) % 2];
-      if (!peintre) continue;
-      const off = m3d.TRACK_HW + 26 + 300 + (Math.abs(k * 7919) % 260);   /* empreinte hors piste */
-      const p = m3d.proj(cote * off, 0, d);
-      const sc = m3d.pk(d) * 1.05;
+      const off = m3d.TRACK_HW + 26 + 130 + (a.cote || 0);   /* proche, mais hors piste */
+      const p = m3d.proj((a.sens || 1) * off, 0, d);
+      const sc = m3d.pk(d) * 1.85;   /* v1.12a : 1,35 → 1,85 — la vedette se voit vraiment */
       if (sc <= 0) continue;
       ctx.save();
-      ctx.globalAlpha = fogA * alpha;
+      ctx.globalAlpha = fogA * .97;
       ctx.translate(p.x, p.y);
-      try {
-        peintre(ctx, J.pal, sc, J.t);
-      } catch (e) { /* filet : jamais casser la boucle 3D */ }
+      try { GAGS._vedette(ctx, J.pal, sc, J.t, (GAGS[J.era.id] || [])[a.idx]); }
+      catch (e) { /* filet : jamais casser la boucle 3D */ }
       ctx.restore();
       ctx.globalAlpha = 1;
+    }
+  },
+
+  /* ==================================================================
+     v1.12 — LES TROIS GAGS BONUS PAR TABLEAU (course infinie)
+     ==================================================================
+     Retour client : « pour les gags bonus d'arrière-plan, il en
+     faudrait 3 différents spécifiques à chaque tableau, dont 1 qui
+     interagit directement avec le dinosaure (1 fois par tableau),
+     affichés plus rarement (pour les 2 autres) et de manière un peu
+     plus voyante pour un effet plus goodies/easter egg ».
+     → chaque époque a désormais SON moment bonus :
+       • 1 GAG INTERACTIF garanti par époque (INTERACTIFS[era]) : une
+         créature ou un engin vient INTERAGIR AVEC LE DINO — largage
+         du ptérodactyle, couronne de lauriers du char romain, tampon
+         CONFORME du bras robot, chapeau de sorcier posé sur la tête…
+         Purement COSMÉTIQUE : aucune boîte de collision, aucun effet
+         sur records ni succès — ancré SUR le dino (pieds + tête).
+       • 2 EASTER EGGS (les scènes d'époque existantes) tirés à ~45 %
+         chacun par passage : rares, mais re-stylés « vedette » — halo
+         doré, fanion « GAG ! », échelle ×1,45, près de la piste en 3D.
+     La NUIT garde son folklore v1.11 (cf. _liste/dessine2D/3D). */
+
+  /* enveloppe temporelle d'un interactif : entrée, action, pic, sortie */
+  _env(p) {
+    const ent = U.clamp(p / .14, 0, 1);
+    const sor = U.clamp((1 - p) / .12, 0, 1);
+    const act = U.clamp((p - .18) / .62, 0, 1);
+    return { ent, sor, act, vis: Math.min(ent, sor) };
+  },
+
+  /* la bulle « ! »/« ? » du dino surpris — la réaction du gag */
+  _sursaut(ctx, x, y, s, t, k, sym) {
+    if (k <= .02) return;
+    const bob = Math.sin(t * 7) * 4 * s;
+    ctx.save();
+    ctx.globalAlpha = U.clamp(k, 0, 1);
+    Art.rr(ctx, x - 13 * s, y - 34 * s + bob, 26 * s, 26 * s, 9 * s, 'rgba(255,246,227,0.96)', '#241D33', 2.4 * s);
+    Art.poly(ctx, [[x - 6 * s, y - 10 * s + bob], [x + 6 * s, y - 10 * s + bob], [x, y + bob]], 'rgba(255,246,227,0.96)', '#241D33', 2.4 * s);
+    Art.txt(ctx, sym || '!', x, y - 21 * s + bob, { police: F_LOGO, size: 15, fill: '#241D33', s, gras: true, lw: 0 });
+    ctx.restore();
+  },
+
+  /* l'étoile de cartoon « PLOP ! / MEUH ! / TOC ! » — le bruit peint.
+     v1.12a : le texte s'AUTO-AJUSTE (« IO TRIOMPHE ! » débordait de
+     l'étoile et se chevauchait avec le décor derrière) */
+  _bang(ctx, x, y, s, txt, k) {
+    if (k <= .02) return;
+    const r = (17 + 26 * U.back(U.clamp(k, 0, 1))) * s;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-.12);
+    ctx.globalAlpha = U.clamp(k * 1.3, 0, 1);
+    const pts = [];
+    for (let i = 0; i < 22; i++) {
+      const rr = i % 2 ? r * .56 : r;
+      const a = i / 22 * Math.PI * 2;
+      pts.push([Math.cos(a) * rr, Math.sin(a) * rr * .8]);
+    }
+    Art.poly(ctx, pts, '#FFD23F', '#241D33', 2.2 * s);
+    /* taille de police qui tient DANS l'étoile, mesurée */
+    let fs = 12;
+    ctx.font = `700 ${fs * s}px ${F_LOGO}`;
+    const maxW = r * 1.7;
+    while (fs > 6 && ctx.measureText(txt).width > maxW) {
+      fs -= .5;
+      ctx.font = `700 ${fs * s}px ${F_LOGO}`;
+    }
+    Art.txt(ctx, txt, 0, 1 * s, { police: F_LOGO, size: fs, fill: '#241D33', s, gras: true, lw: 0 });
+    ctx.restore();
+  },
+
+  /* la mise en scène « vedette » d'un easter egg : halo doré pulsant,
+     fanion « GAG ! » qui se balance, étoiles qui piquillent — l'effet
+     goodies : rare, donc quand ÇA arrive, ça se VOIT */
+  _vedette(ctx, pal, s, t, peintre) {
+    /* v1.12a : mises en scène renforcées après revue — halo pulsant
+       BIEN visible, PROJECTEUR doré au sol (la scène est « sur scène »,
+       c'est un goodies) et pluie d'étoiles : impossible de le rater */
+    Art.glow(ctx, 0, -120 * s, 270 * s, '#FFD23F', .34 + Math.sin(t * 3) * .07);
+    /* le projecteur : ellipse dorée posée au pied de la scène */
+    const g2 = ctx.createRadialGradient(0, 4 * s, 10 * s, 0, 4 * s, 235 * s);
+    g2.addColorStop(0, 'rgba(255,226,120,0.58)');
+    g2.addColorStop(1, 'rgba(255,226,120,0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath();
+    ctx.ellipse(0, 4 * s, 235 * s, 62 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (peintre) peintre(ctx, pal, s, t);
+    ctx.save();
+    ctx.translate(0, -305 * s);
+    ctx.rotate(Math.sin(t * 2.4) * .07);
+    Art.rr(ctx, -3 * s, 0, 6 * s, 74 * s, 2.5 * s, '#8A6A4A', '#4A3347', 2 * s);
+    Art.poly(ctx, [[3 * s, 6 * s], [64 * s, 20 * s], [3 * s, 38 * s]], '#FFD23F', '#4A3347', 2.4 * s);
+    Art.txt(ctx, T('GAG !'), 30 * s, 24 * s, { police: F_LOGO, size: 14, fill: '#241D33', s, gras: true, lw: 0 });
+    ctx.restore();
+    for (let i = 0; i < 7; i++) {
+      const sx = Math.sin(t * 1.2 + i * 2.4) * (170 + i * 14) * s;
+      const sy = -70 * s - Math.abs(Math.cos(t * .9 + i * 1.7)) * 150 * s;
+      Art.star(ctx, sx, sy, (6 + (i % 3) * 2.4) * s, t * 2.5 + i, '#FFE14D', null);
+    }
+  },
+
+  /* ---------- LES 10 GAGS INTERACTIFS (1 par tableau) ----------
+     (ctx, pal, s, t, p, fx, fy, hx, hy) — (fx, fy) = pattes du dino,
+     (hx, hy) = centre de sa tête ; p = phase 0→1 de la scène. */
+  INTERACTIFS: {
+    /* PRÉHISTOIRE — le ptérodactyle rase-mottes lâche son largage
+       juste derrière le dino : PLOP ! */
+    prehistoire(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const px = fx - 540 * s + e.act * 1180 * s;
+      const py = fy - 235 * s + Math.sin(t * 2.6) * 9 * s;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.translate(px, py);
+      const flap = Math.sin(t * 9) * .55;
+      for (const cote of [-1, 1]) {
+        ctx.save();
+        ctx.scale(cote, 1);
+        ctx.rotate(-.3 + flap * cote * -.6);
+        Art.poly(ctx, [[-6 * s, -4 * s], [54 * s, -30 * s - flap * 10 * s], [30 * s, 6 * s]], pal.mi1, pal.contour, 2.4 * s);
+        ctx.restore();
+      }
+      Art.ell(ctx, 0, 0, 17 * s, 10 * s, pal.mi2, pal.contour, 2.4 * s);
+      Art.ell(ctx, 15 * s, -7 * s, 9 * s, 6 * s, pal.mi1, pal.contour, 2 * s);
+      Art.poly(ctx, [[22 * s, -7 * s], [40 * s, -3 * s], [22 * s, -1 * s]], '#E8DCC8', pal.contour, 1.6 * s);
+      Art.poly(ctx, [[12 * s, -12 * s], [4 * s, -21 * s], [11 * s, -9 * s]], pal.accent, pal.contour, 1.6 * s);
+      Art.eye(ctx, 16 * s, -8 * s, 1.8 * s, { vx: .3 });
+      ctx.restore();
+      /* le largage qui tombe derrière le dino */
+      const chute = U.clamp((p - .42) / .16, 0, 1);
+      if (chute > 0 && chute < 1) {
+        ctx.save(); ctx.globalAlpha = e.vis;
+        Art.ell(ctx, fx + 128 * s, fy - 220 * s + U.back(chute) * 224 * s, 7 * s, 9 * s, '#F4F0E4', '#B8B0A0', 1.6 * s);
+        ctx.restore();
+      }
+      /* le SPLAT + PLOP ! */
+      if (p > .58) {
+        const k = U.clamp((p - .58) / .1, 0, 1) * U.clamp((1 - p) / .18, 0, 1);
+        ctx.save(); ctx.globalAlpha = k;
+        ctx.translate(fx + 128 * s, fy + 2 * s);
+        Art.ell(ctx, 0, 0, 17 * s, 5 * s, '#F4F0E4', '#B8B0A0', 1.6 * s);
+        for (const dd of [[-14, -6, 3], [12, -5, 2.6], [4, -9, 2.2]])
+          Art.circ(ctx, dd[0] * s, dd[1] * s, dd[2] * s, '#F4F0E4', null);
+        ctx.restore();
+        GAGS._bang(ctx, fx + 172 * s, fy - 66 * s, s, T('PLOP !'), k);
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 60 * s, s, t,
+        U.clamp((p - .42) / .08, 0, 1) * U.clamp((.95 - p) / .12, 0, 1), '!');
+    },
+
+    /* ÉGYPTE — le scarabée d'or laisse tomber un petit ankh sur la
+       tête du dino : CLING ! (porte-bonheur éphémère) */
+    egypte(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const bx = fx + 460 * s - e.act * 900 * s;
+      const by = hy - 128 * s + Math.sin(t * 3) * 8 * s;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.translate(bx, by);
+      Art.glow(ctx, 0, 0, 42 * s, '#FFD23F', .3);
+      for (const pd of [[14, 10], [-14, 10]]) {
+        ctx.strokeStyle = '#1D5A48'; ctx.lineWidth = 2.2 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pd[0] * s, -2 * s); ctx.lineTo(pd[0] * s + (t % 2 - 1) * 5 * s, pd[1] * s); ctx.stroke();
+      }
+      Art.circ(ctx, 0, 0, 15 * s, '#37B89B', '#1D5A48', 2.2 * s);
+      Art.circ(ctx, 0, -13 * s, 8 * s, '#2F9B84', '#1D5A48', 2 * s);
+      Art.ell(ctx, 0, 2 * s, 6 * s, 10 * s, '#FFD23F', '#8A6A1A', 1.6 * s);
+      Art.eye(ctx, -5 * s, -14 * s, 1.6 * s, { vx: .3 });
+      ctx.restore();
+      /* l'ankh tombe sur la tête, rebondit en étincelles */
+      const ch = U.clamp((p - .4) / .18, 0, 1);
+      if (ch > 0 && ch < 1) {
+        const ay = hy - 118 * s + U.back(ch) * 80 * s;
+        ctx.save();
+        ctx.globalAlpha = e.vis;
+        ctx.translate(hx + 4 * s, ay);
+        ctx.rotate(Math.sin(ch * 9) * .25 * (1 - ch));
+        ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(0, -13 * s, 7 * s, 9 * s, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-11 * s, 0); ctx.lineTo(11 * s, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 20 * s); ctx.stroke();
+        ctx.restore();
+      }
+      if (p >= .58) {
+        const k = U.clamp((p - .58) / .08, 0, 1) * U.clamp((.9 - p) / .14, 0, 1);
+        for (let i = 0; i < 5; i++) {
+          const a = t * 2 + i * 1.3;
+          Art.star(ctx, hx + Math.cos(a) * 40 * s, hy - 44 * s + Math.sin(a * 1.3) * 18 * s, 4 * s, t * 3 + i, '#FFD23F', null);
+        }
+        GAGS._bang(ctx, hx + 76 * s, hy - 108 * s, s, T('CLING !'), k);
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 62 * s, s, t,
+        U.clamp((p - .5) / .08, 0, 1) * U.clamp((.92 - p) / .12, 0, 1), '!');
+    },
+
+    /* ROME — v1.12a : L'AIGLE IMPÉRIAL survole le dino, une couronne de
+       lauriers aux serres, et la lui dépose sur la tête : IO TRIOMPHE !
+       (le char au premier plan se lisait mal en 3D — l'aigle est aérien,
+       comme les autres gags) */
+    rome(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const ex = fx + 620 * s - e.act * 1300 * s;
+      const ey = hy - 175 * s + Math.sin(t * 3) * 9 * s;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.translate(ex, ey);
+      const batt = Math.sin(t * 4.5) * .28;
+      for (const cote of [-1, 1]) {           /* les deux ailes déployées */
+        ctx.save();
+        ctx.scale(cote, 1);
+        ctx.rotate(-.18 + batt * cote * -.7);
+        Art.poly(ctx, [[-8 * s, -10 * s], [-92 * s, -34 * s], [-74 * s, -12 * s], [-88 * s, 2 * s], [-14 * s, 2 * s]],
+          '#B8905A', pal.contour, 2.4 * s);
+        ctx.restore();
+      }
+      Art.ell(ctx, 0, 0, 22 * s, 12 * s, '#8A6A3A', pal.contour, 2.4 * s);          /* corps */
+      Art.ell(ctx, 0, 8 * s, 12 * s, 9 * s, '#E8DCC8', pal.contour, 2 * s);        /* queue blanche */
+      Art.circ(ctx, 16 * s, -10 * s, 9 * s, '#F4F0E4', pal.contour, 2 * s);        /* tête blanche */
+      Art.poly(ctx, [[23 * s, -10 * s], [36 * s, -6 * s], [23 * s, -4 * s]], '#FFC93C', pal.contour, 1.6 * s);  /* bec impérial */
+      Art.eye(ctx, 18 * s, -12 * s, 1.7 * s, { vx: .3 });
+      /* la couronne tenue dans les serres */
+      if (p < .38) {
+        ctx.save();
+        ctx.translate(0, 34 * s);
+        const tourn = t * 1.4;
+        ctx.strokeStyle = '#2E8B57'; ctx.lineWidth = 4.2 * s;
+        ctx.beginPath(); ctx.ellipse(0, 0, 15 * s, 7 * s, .2 + Math.sin(tourn) * .06, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const a = i / 6 * Math.PI * 2 + tourn * .4;
+          Art.ell(ctx, Math.cos(a) * 15 * s, Math.sin(a) * 7 * s - 2 * s, 3.6 * s, 2.2 * s, '#3FA76A', '#1D5A34', 1);
+        }
+        ctx.restore();
+        /* les serres dorées qui la tiennent */
+        ctx.strokeStyle = '#FFC93C'; ctx.lineWidth = 2.6 * s; ctx.lineCap = 'round';
+        for (const cote of [-1, 1]) {
+          ctx.beginPath(); ctx.moveTo(cote * 8 * s, 8 * s); ctx.lineTo(cote * 12 * s, 30 * s); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      /* la couronne de lauriers : lâchée, tournoyante, posée sur la tête */
+      const lance = U.clamp((p - .38) / .16, 0, 1);
+      if (lance > 0 && lance < 1) {
+        const lx = ex + (hx - ex) * U.easeInOut(lance);
+        const ly = (ey + 34 * s) + ((hy - 46 * s) - (ey + 34 * s)) * lance;
+        ctx.save();
+        ctx.globalAlpha = e.vis;
+        ctx.translate(lx, ly);
+        ctx.rotate(lance * 5);
+        ctx.strokeStyle = '#2E8B57'; ctx.lineWidth = 4.2 * s;
+        ctx.beginPath(); ctx.ellipse(0, 0, 14 * s, 14 * s, 0, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const a = i / 6 * Math.PI * 2;
+          Art.ell(ctx, Math.cos(a) * 14 * s, Math.sin(a) * 14 * s, 3.6 * s, 2.2 * s, '#3FA76A', '#1D5A34', 1);
+        }
+        ctx.restore();
+      } else if (lance >= 1 && p < .8) {
+        const k = U.clamp((.8 - p) / .1, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = k;
+        ctx.translate(hx + 2 * s, hy - 44 * s);
+        ctx.strokeStyle = '#2E8B57'; ctx.lineWidth = 4.2 * s;
+        ctx.beginPath(); ctx.ellipse(0, 0, 15 * s, 8 * s, -.1, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 7; i++) {
+          const a = i / 7 * Math.PI * 2;
+          Art.ell(ctx, Math.cos(a) * 15 * s, Math.sin(a) * 8 * s - 2 * s, 3.4 * s, 2 * s, '#3FA76A', '#1D5A34', 1);
+        }
+        ctx.restore();
+        GAGS._bang(ctx, hx + 76 * s, hy - 110 * s, s, T('IO TRIOMPHE !'),
+          k * U.clamp((p - .56) / .08, 0, 1));
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 62 * s, s, t,
+        U.clamp((p - .52) / .08, 0, 1) * U.clamp((.95 - p) / .12, 0, 1), '!');
+    },
+
+    /* MOYEN ÂGE — une vache catapultée décrit un arc au-dessus du
+       dino : MEUH ! (elle vient d'on ne sait où, elle n'en dira rien) */
+    moyenage(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const k = U.clamp((p - .12) / .74, 0, 1);
+      const cx = fx + 520 * s + (fx - 560 * s - (fx + 520 * s)) * k;
+      const cy = fy - 40 * s - Math.sin(k * Math.PI) * 250 * s;
+      const ombr = 1 - Math.sin(k * Math.PI) * .6;
+      ctx.save();
+      ctx.globalAlpha = e.vis * .3;
+      Art.ell(ctx, cx, fy + 6 * s, 30 * s * ombr, 7 * s * ombr, '#241D33', null);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.sin(k * Math.PI * 2) * .22);
+      GagFig.vache(ctx, 0, 0, 1.25 * s, '#F4EFE0', '#4A3347', true, t * 2.2);
+      ctx.restore();
+      if (k > .38 && k < .66)
+        GAGS._bang(ctx, fx + 60 * s, fy - 296 * s, s, T('MEUH !'), Math.sin((k - .38) / .28 * Math.PI));
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 62 * s, s, t,
+        U.clamp((p - .4) / .08, 0, 1) * U.clamp((.82 - p) / .12, 0, 1), '!');
+    },
+
+    /* FAR WEST — v1.12a : LE LASSO VENU DE NULLE PART — la corde
+       survole la queue du dino depuis le bord droit (le lanceur reste
+       hors champ, western oblige), glisse : MANQUÉ ! … et le chapeau
+       du rancher, vexé, roule au sol en attendant le générique. */
+    farwest(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const W = (typeof Jeu !== 'undefined' && Jeu.W) ? Jeu.W : 1280;
+      const departX = Math.max(W + 40 * s, fx + 700 * s);   /* hors champ, à droite */
+      const departY = fy - 150 * s;
+      const m3d = (typeof Jeu !== 'undefined' && Jeu.mode3d);
+      const tx = fx - (m3d ? 24 : 66) * s, ty = fy - (m3d ? 34 : 58) * s;   /* la queue du dino (vue de dos en 3D) */
+      const lance = U.clamp((p - .24) / .22, 0, 1);
+      /* le lasso vole : boucle tournante + corde tendue jusqu'au hors-champ */
+      if (lance > 0 && lance < 1) {
+        const lx = departX + (tx - departX) * U.easeInOut(lance);
+        const ly = departY * (1 - lance) + ty * lance - Math.sin(lance * Math.PI) * 60 * s;
+        ctx.save();
+        ctx.globalAlpha = e.vis;
+        ctx.strokeStyle = '#D8B878'; ctx.lineWidth = 2.6 * s;
+        ctx.beginPath(); ctx.moveTo(departX, departY + 30 * s); ctx.lineTo(lx, ly); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(lx, ly, 22 * s, 13 * s, lance * 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      /* la boucle encercle un instant la queue, puis glisse et tombe */
+      if (p >= .46 && p < .62) {
+        const puls = 1 + Math.sin(t * 9) * .1;
+        ctx.save();
+        ctx.globalAlpha = e.vis;
+        ctx.strokeStyle = '#D8B878'; ctx.lineWidth = 2.8 * s;
+        ctx.beginPath(); ctx.ellipse(tx, ty, 22 * s * puls, 11 * s * puls, .1, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tx + 18 * s, ty + 4 * s); ctx.lineTo(tx + 90 * s, ty - 26 * s); ctx.stroke();
+        ctx.restore();
+      }
+      if (p >= .62 && p < .86) {
+        const k = U.clamp((p - .62) / .08, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = e.vis * (1 - k * .4);
+        ctx.strokeStyle = '#D8B878'; ctx.lineWidth = 2.6 * s;
+        ctx.beginPath(); ctx.ellipse(tx, ty + k * 50 * s, 20 * s, 8 * s, k * 1.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(tx + 20 * s, ty + k * 50 * s);
+        ctx.quadraticCurveTo(tx + 60 * s, ty + k * 40 * s, tx + 110 * s, ty + 10 * s);
+        ctx.stroke();
+        ctx.restore();
+        GAGS._bang(ctx, fx - 140 * s, fy - 152 * s, s, T('MANQUÉ !'), k * U.clamp((.86 - p) / .12, 0, 1));
+      }
+      /* le chapeau du rancher roule au sol, vexé (dès que la corde a glissé) */
+      if (p >= .68) {
+        const roule = U.clamp((p - .68) / .32, 0, 1);
+        const chx = Math.min(W + 60 * s, fx + 560 * s) - roule * (Math.min(W + 60 * s, fx + 560 * s) - (fx - 420 * s));
+        const bond = Math.abs(Math.sin(roule * 9)) * 22 * s;   /* v1.12a : bondi plus haut, roulé plus lent */
+        ctx.save();
+        ctx.globalAlpha = e.vis * U.clamp((1 - p) / .12, 0, 1);
+        ctx.translate(chx, fy - 14 * s - bond);
+        ctx.rotate(Math.sin(roule * 9) * .8);   /* bascule d'avant en arrière : on lit le chapeau */
+        Art.ell(ctx, 0, 0, 20 * s, 12 * s, '#8A6A4A', '#3A2418', 2.4 * s);        /* calotte bombée */
+        Art.ell(ctx, 0, 8 * s, 26 * s, 4.6 * s, '#6A4A2E', '#3A2418', 2 * s);    /* bord large */
+        Art.ell(ctx, -6 * s, -4 * s, 5 * s, 3 * s, '#5A3E26', null);             /* tache de cuir */
+        ctx.restore();
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 62 * s, s, t,
+        U.clamp((p - .5) / .08, 0, 1) * U.clamp((.92 - p) / .12, 0, 1), '!');
+    },
+
+    /* USINES — le bras robot du contrôle-qualité tamponne le dino :
+       TOC ! CONFORME. (il repartira sans payer) */
+    usines(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const desce = U.clamp((p - .15) / .3, 0, 1);
+      const frappe = U.clamp((p - .5) / .08, 0, 1);
+      const remonte = U.clamp((p - .62) / .3, 0, 1);
+      /* v1.12a : le bras est ARTICULÉ (deux segments + coude en biais) —
+         une simple ligne verticale passant devant le dino se lisait
+         « poteau ». Il arrive du haut-GAUCHE, coude marqué, rivets. */
+      const yArrive = -132 * s;
+      const yBras = -460 * s + U.back(desce) * (yArrive + 460 * s) + frappe * 46 * s - remonte * 240 * s;
+      const bx = fx - 4 * s;
+      const coudeX = fx - 96 * s, coudeY = fy - 300 * s + (yBras + 460 * s) * .35;
+      const sommetX = fx - 260 * s, sommetY = fy - 760 * s;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.strokeStyle = '#5A6272'; ctx.lineWidth = 13 * s; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(sommetX, sommetY); ctx.lineTo(coudeX, coudeY); ctx.stroke();
+      ctx.strokeStyle = '#434A58'; ctx.lineWidth = 10 * s;
+      ctx.beginPath(); ctx.moveTo(coudeX, coudeY); ctx.lineTo(bx, fy + yBras); ctx.stroke();
+      for (const [jx, jy] of [[sommetX, sommetY], [coudeX, coudeY]])
+        Art.circ(ctx, jx, jy, 8 * s, '#8A93A8', '#333A48', 2.4 * s);
+      Art.circ(ctx, bx, fy + yBras - 26 * s, 7 * s, '#8A93A8', '#333A48', 2.2 * s);
+      Art.rr(ctx, bx - 24 * s, fy + yBras, 48 * s, 26 * s, 7 * s, '#D8DEE8', '#333A48', 2.6 * s);
+      Art.rr(ctx, bx - 17 * s, fy + yBras + 6 * s, 34 * s, 14 * s, 4 * s, '#FF5E7E', '#333A48', 2 * s);
+      ctx.restore();
+      /* l'étiquette CONFORME imprimée au-dessus du dos */
+      if (p >= .55 && p < .9) {
+        const k = U.clamp((p - .55) / .07, 0, 1) * U.clamp((.9 - p) / .1, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = k;
+        Art.rr(ctx, fx - 46 * s, fy - 170 * s, 92 * s, 30 * s, 8 * s, 'rgba(77,225,160,0.95)', '#1D5A34', 2.4 * s);
+        Art.txt(ctx, T('CONFORME'), fx, fy - 154 * s, { police: F_LOGO, size: 13, fill: '#12341F', gras: true, s, lw: 0 });
+        ctx.restore();
+        GAGS._bang(ctx, fx + 78 * s, fy - 152 * s, s, T('TOC !'), k);
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 62 * s, s, t,
+        U.clamp((p - .52) / .08, 0, 1) * U.clamp((.95 - p) / .1, 0, 1), '!');
+    },
+
+    /* NÉON — la pince du salon d'arcade tente le dino, referme sur une
+       pièce à la place : GAGNÉ ! (consolation, catégorie jackpot) */
+    neon(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const desce = U.clamp((p - .15) / .32, 0, 1);
+      const serre = U.clamp((p - .54) / .1, 0, 1);
+      const remonte = U.clamp((p - .68) / .3, 0, 1);
+      const cx = hx + 8 * s;
+      const yArrive = hy - 96 * s;
+      const cy = fy - 480 * s + U.back(desce) * (yArrive - (fy - 480 * s)) - remonte * 330 * s;
+      /* v1.12a : le câble de la pince d'arcade — chainettes (tirets) et
+         léger balancement : il se lit « griffe suspendue », plus « poteau » */
+      const bal = Math.sin(t * 1.8) * 14 * s;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.strokeStyle = '#8A93A8'; ctx.lineWidth = 3 * s;
+      ctx.setLineDash([9 * s, 7 * s]);
+      ctx.beginPath(); ctx.moveTo(cx + bal * 2.4, cy - 500 * s); ctx.lineTo(cx + bal, cy); ctx.stroke();
+      ctx.setLineDash([]);
+      Art.glow(ctx, cx, cy + 10 * s, 48 * s, '#FF7AD9', .28 + Math.sin(t * 6) * .06);
+      Art.rr(ctx, cx - 14 * s, cy - 10 * s, 28 * s, 18 * s, 5 * s, '#C9D4EE', '#5E6E8E', 2.4 * s);
+      for (const cote of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cx + cote * 10 * s, cy + 6 * s);
+        ctx.rotate(cote * (.55 - serre * .42));
+        ctx.strokeStyle = '#C9D4EE'; ctx.lineWidth = 7 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cote * 9 * s, 38 * s); ctx.stroke();
+        ctx.strokeStyle = '#FF7AD9'; ctx.lineWidth = 2.6 * s;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cote * 9 * s, 38 * s); ctx.stroke();
+        ctx.restore();
+      }
+      /* elle repart avec une pièce à la place du dino */
+      if (serre > 0) {
+        Art.glow(ctx, cx, cy + 46 * s, 24 * s, '#FFD23F', .5);
+        Art.circ(ctx, cx, cy + 46 * s, 11 * s, '#FFD84D', '#B8860B', 2.4 * s);
+        Art.txt(ctx, '$', cx, cy + 46 * s, { police: F_LOGO, size: 10, fill: '#8A6A1A', s, gras: true, lw: 0 });
+      }
+      ctx.restore();
+      if (serre > 0)
+        GAGS._bang(ctx, cx + 84 * s, cy + 40 * s, s, T('GAGNÉ !'),
+          U.clamp((p - .58) / .08, 0, 1) * U.clamp((.95 - p) / .12, 0, 1));
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 64 * s, s, t,
+        U.clamp((p - .5) / .08, 0, 1) * U.clamp((.92 - p) / .12, 0, 1), '!');
+    },
+
+    /* VILLE — le pigeon paparazzi mitraille le dino : CLIC ! la photo
+       s'envole avec lui (une dans la lucarne, c'est déjà trop) */
+    ville(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const arrive = U.clamp(p / .3, 0, 1);
+      const part = U.clamp((p - .6) / .4, 0, 1);
+      const px = fx + 420 * s - arrive * 320 * s + U.back(part) * 560 * s;
+      const py = hy - 118 * s + Math.sin(t * 4) * 6 * s - part * 170 * s;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.translate(px, py);
+      const flap = Math.sin(t * 14) * .7;
+      ctx.save();
+      ctx.rotate(-.3 + flap * .5);
+      Art.ell(ctx, -10 * s, -14 * s, 22 * s, 9 * s, '#9A94B8', '#4A4468', 2.2 * s);
+      ctx.restore();
+      Art.ell(ctx, 0, 0, 15 * s, 11 * s, '#B8B2D0', '#4A4468', 2.2 * s);
+      Art.circ(ctx, 12 * s, -8 * s, 7 * s, '#C9C4E0', '#4A4468', 2 * s);
+      Art.poly(ctx, [[17 * s, -8 * s], [26 * s, -5 * s], [17 * s, -3 * s]], '#E8A0B8', '#4A4468', 1.4 * s);
+      Art.eye(ctx, 13 * s, -9 * s, 1.6 * s, { vx: .3 });
+      ctx.save();
+      ctx.translate(2 * s, 4 * s);
+      ctx.rotate(.15);
+      Art.rr(ctx, -7 * s, -6 * s, 16 * s, 12 * s, 3 * s, '#3A3450', '#241D33', 1.8 * s);
+      Art.circ(ctx, 11 * s, 0, 5 * s, '#5E6E8E', '#241D33', 1.6 * s);
+      ctx.restore();
+      ctx.restore();
+      /* LE FLASH */
+      if (p > .46 && p < .6) {
+        const k = Math.max(0, 1 - Math.abs(p - .5) / .05);
+        ctx.save();
+        ctx.globalAlpha = k * .85;
+        Art.glow(ctx, hx + 16 * s, hy - 30 * s, 130 * s, '#FFFFFF', .8);
+        ctx.fillStyle = 'rgba(255,255,255,' + (k * .18).toFixed(2) + ')';
+        ctx.fillRect(fx - 700 * s, fy - 700 * s, 1400 * s, 800 * s);
+        ctx.restore();
+        GAGS._bang(ctx, hx + 84 * s, hy - 118 * s, s, T('CLIC !'), k);
+      }
+      /* la photo s'envole avec le pigeon */
+      if (p >= .6) {
+        const k = U.clamp((p - .6) / .06, 0, 1) * U.clamp((1 - p) / .12, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = k;
+        Art.rr(ctx, px + 14 * s, py + 8 * s, 22 * s, 18 * s, 2 * s, '#FFFFFF', '#8A93A8', 1.8 * s);
+        GagFig.dino(ctx, px + 25 * s, py + 24 * s, .3 * s, pal.accent, pal.contour);
+        ctx.restore();
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 64 * s, s, t,
+        U.clamp((p - .48) / .07, 0, 1) * U.clamp((.9 - p) / .12, 0, 1), '!');
+    },
+
+    /* CYBERPUNK — le drone livreur descend un colis sous le museau du
+       dino… puis se ravise et remporte tout : REFUSÉ ! (signature manquante) */
+    cyberpunk(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const desce = U.clamp((p - .12) / .3, 0, 1);
+      const remonte = U.clamp((p - .72) / .28, 0, 1);
+      const dx = hx + 66 * s;
+      const yArrive = hy - 150 * s;
+      const dy = fy - 420 * s + U.back(desce) * (yArrive - (fy - 420 * s)) - remonte * 400 * s;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.translate(dx, dy);
+      Art.glow(ctx, 0, 0, 42 * s, '#7EE0FF', .25 + Math.sin(t * 8) * .05);
+      Art.rr(ctx, -22 * s, -12 * s, 44 * s, 22 * s, 8 * s, '#3A4458', '#1A2234', 2.4 * s);
+      Art.circ(ctx, 0, 4 * s, 6 * s, '#7EE0FF', '#1A2234', 2 * s);
+      for (const rt of [[-30, -14], [30, -14], [-30, 8], [30, 8]]) {
+        Art.rr(ctx, rt[0] * s - 2 * s, rt[1] * s - 1.4 * s, 4 * s, 2.8 * s, 1.4 * s, '#8A93A8', null);
+        ctx.save();
+        ctx.translate(rt[0] * s, rt[1] * s);
+        ctx.rotate(t * 30);
+        ctx.strokeStyle = 'rgba(126,224,255,0.6)'; ctx.lineWidth = 2 * s;
+        ctx.beginPath(); ctx.moveTo(-11 * s, 0); ctx.lineTo(11 * s, 0); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      /* le fil + le colis : descend vers le museau, puis repart */
+      const bas = U.clamp((p - .4) / .2, 0, 1);
+      const repart = U.clamp((p - .62) / .18, 0, 1);
+      if ((bas > 0 && bas < 1) || (repart > 0 && repart < 1)) {
+        const y0c = dy + 16 * s, y1c = hy - 30 * s;
+        const cy2 = repart > 0 ? y1c + (y0c - y1c) * U.back(repart) : y0c + (y1c - y0c) * bas;
+        ctx.save();
+        ctx.globalAlpha = e.vis;
+        ctx.strokeStyle = '#8A93A8'; ctx.lineWidth = 1.8 * s;
+        ctx.beginPath(); ctx.moveTo(dx, dy + 12 * s); ctx.lineTo(dx, cy2 - 12 * s); ctx.stroke();
+        Art.rr(ctx, dx - 15 * s, cy2 - 12 * s, 30 * s, 24 * s, 4 * s, '#C8985A', '#6A4A24', 2.2 * s);
+        Art.line(ctx, dx - 15 * s, cy2, dx + 15 * s, cy2, '#6A4A24', 1.8 * s);
+        Art.line(ctx, dx, cy2 - 12 * s, dx, cy2 + 12 * s, '#6A4A24', 1.8 * s);
+        Art.rr(ctx, dx + 8 * s, cy2 - 8 * s, 18 * s, 10 * s, 2 * s, '#FF7AD9', '#241D33', 1.2 * s);
+        ctx.restore();
+        if (repart > .5)
+          GAGS._bang(ctx, dx + 84 * s, cy2 - 44 * s, s, T('REFUSÉ !'),
+            U.clamp((repart - .5) / .3, 0, 1) * U.clamp((1 - p) / .1, 0, 1));
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 64 * s, s, t,
+        U.clamp((p - .5) / .08, 0, 1) * U.clamp((.9 - p) / .12, 0, 1), '?');
+    },
+
+    /* MAGIQUE — un mini portail lâche un chapeau de sorcier qui se pose
+       sur la tête du dino : TA-DA ! (puis le portail le récupère) */
+    magique(ctx, pal, s, t, p, fx, fy, hx, hy) {
+      const e = GAGS._env(p);
+      const px = hx + 2 * s, pyTop = hy - 192 * s;
+      const ouvre = U.clamp(p / .18, 0, 1) * U.clamp((1 - p) / .16, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = ouvre;
+      Art.glow(ctx, px, pyTop, 62 * s, '#C89BFF', .35);
+      ctx.strokeStyle = '#C89BFF'; ctx.lineWidth = 5 * s;
+      ctx.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const a = i / 26 * Math.PI * 2;
+        const rr2 = (46 + Math.sin(a * 3 + t * 4) * 6) * s;
+        const X = px + Math.cos(a + t * 2.2) * rr2, Y = pyTop + Math.sin(a + t * 2.2) * rr2 * .6;
+        i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.closePath(); ctx.stroke();
+      for (let i = 0; i < 4; i++)
+        Art.star(ctx, px + Math.cos(t * 2 + i * 1.6) * 54 * s, pyTop + Math.sin(t * 1.7 + i * 2.3) * 30 * s, 5 * s, t * 3 + i, '#FFE14D', null);
+      ctx.restore();
+      /* le chapeau : chute, pose sur la tête, remontée */
+      const ch = U.clamp((p - .22) / .24, 0, 1);
+      const env2 = U.clamp((p - .58) / .26, 0, 1);
+      const yStart = pyTop + 6 * s, yTete = hy - 46 * s;
+      let hyC = yStart + (yTete - yStart) * U.back(ch);
+      if (env2 > 0) hyC = yTete + (yStart - yTete) * U.back(env2);
+      const pose = ch >= 1 && env2 <= 0;
+      ctx.save();
+      ctx.globalAlpha = e.vis;
+      ctx.translate(px, hyC);
+      ctx.rotate(pose ? Math.sin(t * 5) * .05 : ch * .35 * (1 - ch * .5));
+      Art.glow(ctx, 0, -12 * s, 34 * s, '#C89BFF', .18);
+      Art.ell(ctx, 0, 0, 34 * s, 8 * s, '#6A3EA8', '#241D33', 2.4 * s);
+      ctx.beginPath();
+      ctx.moveTo(-22 * s, -2 * s);
+      ctx.quadraticCurveTo(-6 * s, -16 * s, 4 * s, -52 * s);
+      ctx.quadraticCurveTo(16 * s, -22 * s, 22 * s, -2 * s);
+      ctx.closePath();
+      ctx.fillStyle = '#7E4EC4'; ctx.fill();
+      ctx.strokeStyle = '#241D33'; ctx.lineWidth = 2.4 * s; ctx.stroke();
+      Art.star(ctx, 2 * s, -24 * s, 5 * s, .4, '#FFE14D', null);
+      Art.circ(ctx, -8 * s, -34 * s, 2.6 * s, '#FFE14D', null);
+      ctx.restore();
+      if (pose) {
+        const k = U.clamp((p - .46) / .08, 0, 1) * U.clamp((.86 - p) / .12, 0, 1);
+        GAGS._bang(ctx, hx + 82 * s, hy - 116 * s, s, T('TA-DA !'), k);
+        for (let i = 0; i < 5; i++) {
+          const a = t * 3 + i * 1.3;
+          Art.star(ctx, hx + Math.cos(a) * 46 * s, hy - 46 * s + Math.sin(a * 1.4) * 26 * s, 4 * s, t * 2 + i, '#C89BFF', null);
+        }
+      }
+      GAGS._sursaut(ctx, hx + 34 * s, hy - 76 * s, s, t,
+        U.clamp((p - .5) / .08, 0, 1) * U.clamp((.92 - p) / .12, 0, 1), '!');
+    },
+  },
+
+  /* ---------- l'ordonnanceur des événements ----------
+     _plan : ce que l'époque en cours a tiré (interactif garanti + easter
+     eggs à ~45 %) ; _actifs : les scènes en cours de déroulement. */
+  _plan: null,
+  _actifs: [],
+
+  resetEpoque() {
+    GAGS._plan = null;
+    GAGS._actifs = [];
+  },
+
+  _majPlan(J) {
+    const eraId = J.era && J.era.id;
+    const scenes = GAGS[eraId] || [];
+    const plan = { eraIdx: J.eraIdx, interact: null, eggs: [] };
+    if (eraId !== 'original' && scenes.length >= 2 && GAGS.INTERACTIFS && GAGS.INTERACTIFS[eraId]) {
+      /* frontières d'époque : tous les 2600 m (cf. Jeu.majPartie) — on
+         planifie dans la première moitié de l'époque, loin du boss des
+         260 derniers mètres et de la transition d'entrée */
+      const debut = Math.floor(J.dist / 2600) * 2600;
+      const itDist = debut + U.rand(320, 1450);
+      plan.interact = { dist: itDist, fait: false };
+      for (let i = 0; i < 2; i++) {
+        if (U.chance(.45)) {
+          let d = debut + U.rand(450, 1650);
+          if (Math.abs(d - itDist) < 260) d += 260;   /* pas deux événements collés */
+          if (plan.eggs.length && Math.abs(d - plan.eggs[0].dist) < 260) d += 260;
+          d = Math.min(d, debut + 1650);              /* jamais dans la zone du boss */
+          plan.eggs.push({ idx: i, dist: d, fait: false });
+        }
+      }
+    }
+    GAGS._plan = plan;
+    GAGS._dbgPlan = (GAGS._dbgPlan || 0) + 1;   /* sonde de test */
+  },
+
+  /* appelé par Jeu.majPartie (2D) et M3D.majPartie (3D) — vU = vitesse
+     en unités monde/s (3D uniquement) */
+  maj(J, dt, vU) {
+    if (!J.infini || J.original || J.etat !== 'joue') return;
+    if (!GAGS._plan || GAGS._plan.eraIdx !== J.eraIdx) GAGS._majPlan(J);
+    const plan = GAGS._plan;
+    if (!plan) return;
+    /* l'interactif garanti de l'époque : 1 fois par tableau */
+    if (plan.interact && !plan.interact.fait && J.dist >= plan.interact.dist) {
+      plan.interact.fait = true;
+      GAGS._actifs.push({ type: 'it', eraIdx: J.eraIdx, t: 0, duree: U.rand(5.2, 6) });
+      GAGS._dbgIt = (GAGS._dbgIt || 0) + 1;   /* sonde de test */
+      try { Au.gag(); } catch (err) { }
+    }
+    /* les easter eggs tirés au sort de l'époque */
+    for (const eg of plan.eggs) {
+      if (eg.fait || J.dist < eg.dist) continue;
+      eg.fait = true;
+      GAGS._actifs.push({
+        type: 'egg', eraIdx: J.eraIdx, idx: eg.idx, t: 0,
+        sens: U.chance(.5) ? 1 : -1, cote: U.rand(0, 90),        /* 3D : côté + écart */
+        d: 2350,                                                  /* 3D : profondeur d'apparition */
+        x: J.W + 480 * J.s,                                       /* 2D : hors écran à droite */
+      });
+      GAGS._dbgEgg = (GAGS._dbgEgg || 0) + 1;   /* sonde de test */
+    }
+    /* l'avancement des scènes en cours */
+    for (const a of GAGS._actifs) {
+      a.t += dt;
+      if (a.type === 'egg') {
+        if (J.mode3d && vU) a.d -= vU * dt;
+        else a.x -= J.v * .55 * dt;   /* v1.12a : parallaxe premier plan — ça passe VITE, en grand */
+      }
+    }
+    GAGS._actifs = GAGS._actifs.filter((a) => {
+      if (a.eraIdx !== J.eraIdx) return false;   /* époque tournée : on laisse filer */
+      if (a.type === 'it') return a.t < a.duree;
+      return J.mode3d ? a.d > 30 : a.x > -640 * J.s;
+    });
+  },
+
+  /* le gag interactif : dessiné PAR-DESSUS le dino (chapeau sur la
+     tête, flash dans les yeux…), ancré pattes + tête, 2D comme 3D */
+  dessineInteractif(ctx, J) {
+    if (!J.infini || J.original) return;
+    for (const a of GAGS._actifs) {
+      if (a.type !== 'it' || a.eraIdx !== J.eraIdx) continue;
+      const peintre = GAGS.INTERACTIFS && GAGS.INTERACTIFS[J.era && J.era.id];
+      if (!peintre) continue;
+      const p = U.clamp(a.t / a.duree, 0, 1);
+      let fx, fy, hx, hy, sc;
+      const g = (typeof CHEATS !== 'undefined' && CHEATS.geant) ? 1.35
+        : ((typeof CHEATS !== 'undefined' && CHEATS.minus) ? .72 : 1);   /* codes déco suivis */
+      if (J.mode3d && typeof M3D !== 'undefined') {
+        const d = J.dino;
+        const pf = M3D.proj(d.zw, d.alt, 0);
+        const ph = M3D.proj(d.zw, d.alt + 112 * g, 0);   /* v1.12a : 100 → 112 — tête vue de dos */
+        fx = pf.x; fy = pf.y; hx = ph.x; hy = ph.y;
+        sc = M3D.pk(0) * 1.05 * g;
+      } else {
+        fx = J.dino.x; fy = J.dino.y;
+        hx = J.dino.x + 30 * J.s * g; hy = J.dino.y - 92 * J.s * g;
+        sc = J.s * g;
+      }
+      GAGS._dbgItDessin = (GAGS._dbgItDessin || 0) + 1;   /* sonde de test */
+      ctx.save();
+      try { peintre(ctx, J.pal, sc, J.t, p, fx, fy, hx, hy); }
+      catch (err) { /* filet : un gag ne casse JAMAIS le rendu */ }
+      ctx.restore();
     }
   },
 });

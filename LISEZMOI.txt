@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.11.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.12.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -13,14 +13,48 @@ du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
 
+NOUVEAUTÉS 1.12 (retours du test client en 3D DÉLIRE GRAPHIQUE) :
++ TABLEAU LUMINEUX APRÈS ÉCHEC — fin du voile de deuil : la PARADE
+  DES VAINQUEURS se joue désormais dans la lumière du jour de
+  l'époque (palette vive, même si l'accident a eu lieu de nuit —
+  et le sol est repeint avec le ciel). Les couleurs sombres après
+  un échec, c'était un veuf déguisé en fête : c'est fini.
++ PARADE À VITESSE DE LECTURE — le défilé moqueur est calibré sur
+  SA zone lisible : ~4,5 s de lecture PAR bulle (contre ~2,7 s
+  avant), durée totale dynamique (~10-11 s pour 5-6 figurants),
+  figurants espacés et bulles étagées pour ne jamais se chevaucher.
+  Toujours skippable d'un ESPACE court ou d'un clic.
++ GAGS BONUS PAR TABLEAU (course infinie, 2D et 3D) — chaque époque
+  a désormais SON moment bonus, un par tableau :
+  · 1 GAG INTERACTIF GARANTI qui interagit DIRECTEMENT avec le dino —
+    largage du ptérodactyle (PLOP !), scarabée d'or qui dépose un
+    ankh (CLING !), aigle impérial et couronne de lauriers (IO
+    TRIOMPHE !), vache catapultée (MEUH !), lasso venu de nulle
+    part (MANQUÉ !), bras robot du contrôle qualité (TOC ! CONFORME),
+    pince d'arcade qui console d'une pièce (GAGNÉ !), pigeon
+    paparazzi et son flash (CLIC !), drone livreur qui se ravise
+    (REFUSÉ !), chapeau de sorcier posé sur la tête (TA-DA !).
+    Purement cosmétique : aucune collision, records et succès
+    intacts.
+  · 2 EASTER EGGS RARES (~45 % chacun par passage) — les grandes
+    scènes d'époque (Chixculub, abduction de vache, catapulte…)
+    deviennent des ÉVÉNEMENTS : plan rapproché, échelle ×2, halo
+    doré pulsant, projecteur au sol, fanion « GAG ! » et pluie
+    d'étoiles — l'effet « goodies » tant demandé.
+  · Le petit « boing » du gag (Au.gag) est distinct de tous les sons
+    de gameplay ; le folklore NOCTURNE de la v1.11 (livraison de
+    nuit, convoi d'OVNIS…) défile toujours la nuit tombée.
+
 NOUVEAUTÉS 1.11 :
 + CINÉMATIQUE DE DÉFAITE — à la mort (hors JEU ORIGINAL, en 2D comme
   en course 3D), LA PARADE DES VAINQUEURS : le tueur en tête, puis
   les derniers obstacles/personnages rencontrés dans l'époque,
   défilent devant le dino étalé (yeux en croix, « HA HA »), chacun
   avec SA bulle moqueuse (« tu m'as vu arriver, quand même ? »…).
-  Courte (~5 s), skippable (ESPACE court ou clic) ; en DÉLIRE
+  Skippable (ESPACE court ou clic) ; en DÉLIRE
   GRAPHIQUE, chaque figurant est peint dans un style différent.
+  (v1.12 : le voile sombre est retiré et le défilé ralenti à
+  ~4,5 s de lecture par bulle — cf. NOUVEAUTÉS 1.12.)
 + GAGS NOCTURNES EXCLUSIFS — quand la nuit tombe (course infinie,
   2D et 3D), le lointain ne montre plus les mêmes voisins : raptors
   au coin du feu, momies en pyjama-party, la louve qui lit aux

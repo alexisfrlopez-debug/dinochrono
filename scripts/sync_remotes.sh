@@ -116,19 +116,9 @@ phase_miroir() {
   sync_fichier "$DRIVE_MIROIR"  "$BUNDLE"                miroir_bundle "Miroir     : bundle"
   sync_fichier "$DRIVE_MIROIR"  "$SRCZIP"                miroir_zip    "Miroir     : zip source"
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/REPRISE.md"  reprise       "Drive      : REPRISE.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.3.md" taches_v13  "Drive      : TACHES-v1.3.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.4.md" taches_v14  "Drive      : TACHES-v1.4.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.5.md" taches_v15  "Drive      : TACHES-v1.5.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.md" taches_v16  "Drive      : TACHES-v1.6.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.1.md" taches_v161 "Drive      : TACHES-v1.6.1.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.6.2.md" taches_v162 "Drive      : TACHES-v1.6.2.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.7.md"   taches_v17   "Drive      : TACHES-v1.7.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.8.md"   taches_v18   "Drive      : TACHES-v1.8.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.9.md"   taches_v19   "Drive      : TACHES-v1.9.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.10.md"  taches_v110  "Drive      : TACHES-v1.10.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.11.md"  taches_v111  "Drive      : TACHES-v1.11.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.12.md"  taches_v112  "Drive      : TACHES-v1.12.md (racine)"
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.13.md"  taches_v113  "Drive      : TACHES-v1.13.md (racine)"
+  # Nettoyage 22/12/2026 (règle du dossier « Instructions » du Drive) : les
+  # anciens TACHES-vX.md sont archivés sur le Drive (ARCHIVE/TACHES) — ne
+  # synchroniser que le TACHES COURANT à la racine du dossier projet.
   sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.13.1.md" taches_v1131 "Drive      : TACHES-v1.13.1.md (racine)"
 }
 

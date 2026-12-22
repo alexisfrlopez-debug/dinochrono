@@ -1,6 +1,8 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
-**Dernière mise à jour : 22/12/2026 — v1.13.1 (correctifs retours client) : CORRECTIF COULEURS APRÈS DÉFAITE (la parade des vainqueurs + la cinématique de fin + la carte de partage appelaient `Jeu.ajusterStyle(era.pal, st)` qui MUTAIT la palette CONSTANTE de l'époque en place, à CHAQUE image — la teinte du style se cumulait : assombrissement/dérive des couleurs, et la course suivante démarrait altérée ; `ajusterStyle` est désormais PURE : copie profonde d'abord, aucun appelant ne peut plus corrompre `era.pal` ; sonde : ciel 189→6 sur v1.13.0 contre 189→189 sur v1.13.1) + GAGS INTERACTIFS ORIENTÉS DANS LE SENS DU DÉPLACEMENT (aigle romain MIROIR bec en avant, vache catapultée MIROIR, pigeon paparazzi FACE GAUCHE à l'arrivée / RETOURNÉ face droite au départ à p=0,6 + photo du dino retournée face à la course, scarabée ROTÉ d'un quart de tour tête en avant ; ptérodactyle déjà conforme, vérifié). Tests `scripts/test_v1131.py` (25 contrôles) verts sur v1.13.1, ROUGES sur v1.13.0 (preuve de détection : palette mutée, ciel 189→6, orientations à contresens) + régressions complètes TOUT OK (v113, v112, v111, v110, v19, v17, v15, dinos, nav, antiplantage, saut, i18n, styles_v16, rejouer_3d, verif_cycle_court, difficulte, sonde_redemarrage_sombre : ciel parade 215 = ciel rejoué 215 dans les 3 modes ; smoke_v113 : 1 contrôle PHOTO_PIECES flaky identique sur v1.13.0, sonde_cycle témoin KO préexistant — fenêtre 39 s < cycle 96 s des tableaux). Revue VLM sur captures zoomées (captures_v1131) : vache gauche, ptéro droite, aigle gauche, pigeon arrivée gauche / départ droite — conforme. Exes v1.13.1 recompilés (installateur + portable > 140 Mo, nw.dll 333 043 200 o), release GitHub v1.13.1 + dossier Drive « Livrables v1.13.1 » via sync_remotes.sh. Voir « v1.13.1 » ci-dessous. v1.13.0 (nouveaux retours client) : 6 ESPÈCES DE DINO (au-delà des couleurs : T-Rex, ptérodactyle, vélociraptor, tricératops, stégosaure, ankylosaure — silhouettes cartoon dédiées `EspeceArt` + POSES PHOTO par espèce générées par image-to-image depuis une base unique, dont la PAIRE bouche fermée/ouverte `f0/f1` qui fait claquer la mâchoire, l'envol HORIZONTAL `f4` et l'épuisé `f5`) + PHOTO ANIMÉ RÉPARÉE (le teintage multiply+screen lavait TOUTE la plage de luminance — passage en overlay, normalisation des assets au régime des frames historiques, posterisation 12 niveaux, découpe tolérance 130 contre les halos ; plus AUCUNE rotation au saut/vol ; cinématiques = MÊME acteur photo partout ; ailes Pégasaure/ptérodactyle visibles aussi en 3D) + BRUITAGE (pas alternés, grognements rares, RUGISSEMENTS aux grands moments — départ, époque nouvelle, gardien —, battements d'ailes doux, AMBIANCES par époque très discrètes via un lit dédié, foule des parades ; JEU ORIGINAL toujours épuré). Token relais OAuth Drive remplacé (expiration 7 jours du mode testing Google). EXE : PAS recompilés dans ce bac à sable — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.13.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.13.0 » ci-dessous. v1.12.0 : tableau lumineux après échec + parade à vitesse de lecture + 3 gags par tableau (1 interactif garanti).
+**Dernière mise à jour : 22/12/2026 — NOUVELLE RÈGLE PERMANENTE : dossier « Instructions » du Drive, à consulter AVANT CHAQUE TÂCHE (https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0 — exécuter les instructions qui s'y trouvent, archiver les fichiers d'instruction exécutés SAUF « Ne pas archiver ce fichier.txt » permanent, et archiver les anciennes versions à chaque nouvelle livraison) + NETTOYAGE DU DRIVE EFFECTUÉ : 45 éléments archivés dans « ARCHIVE » (https://drive.google.com/drive/folders/1YYn8cKeAP3LmPiGuDaSCJzBcp911YKgZ — 16 anciens dossiers Livrables v1.0→v1.13.0, 13 anciens TACHES-vX.md, 15 anciens zip source, sonde-jetable-labo.txt ; sous-dossiers Livrables/TACHES/Sources). La racine du Drive ne garde plus que le nécessaire à la suite : Livrables v1.13.1, Miroir Git, Tokens, Instructions, REPRISE.md, TACHES-v1.13.1.md. Script réutilisable : scripts/nettoyage_drive.py. Instructions EN ATTENTE (fichier « 1.txt », à traiter en v1.13.2) : en mode 2D la ligne d'horizon doit passer en arrière-plan de TOUS les décors ; les animations d'arrière-plan représentant des personnages/objets non volants ne doivent pas donner l'impression d'être suspendus en l'air.**
+
+**v1.13.1 (correctifs retours client) : CORRECTIF COULEURS APRÈS DÉFAITE (la parade des vainqueurs + la cinématique de fin + la carte de partage appelaient `Jeu.ajusterStyle(era.pal, st)` qui MUTAIT la palette CONSTANTE de l'époque en place, à CHAQUE image — la teinte du style se cumulait : assombrissement/dérive des couleurs, et la course suivante démarrait altérée ; `ajusterStyle` est désormais PURE : copie profonde d'abord, aucun appelant ne peut plus corrompre `era.pal` ; sonde : ciel 189→6 sur v1.13.0 contre 189→189 sur v1.13.1) + GAGS INTERACTIFS ORIENTÉS DANS LE SENS DU DÉPLACEMENT (aigle romain MIROIR bec en avant, vache catapultée MIROIR, pigeon paparazzi FACE GAUCHE à l'arrivée / RETOURNÉ face droite au départ à p=0,6 + photo du dino retournée face à la course, scarabée ROTÉ d'un quart de tour tête en avant ; ptérodactyle déjà conforme, vérifié). Tests `scripts/test_v1131.py` (25 contrôles) verts sur v1.13.1, ROUGES sur v1.13.0 (preuve de détection : palette mutée, ciel 189→6, orientations à contresens) + régressions complètes TOUT OK (v113, v112, v111, v110, v19, v17, v15, dinos, nav, antiplantage, saut, i18n, styles_v16, rejouer_3d, verif_cycle_court, difficulte, sonde_redemarrage_sombre : ciel parade 215 = ciel rejoué 215 dans les 3 modes ; smoke_v113 : 1 contrôle PHOTO_PIECES flaky identique sur v1.13.0, sonde_cycle témoin KO préexistant — fenêtre 39 s < cycle 96 s des tableaux). Revue VLM sur captures zoomées (captures_v1131) : vache gauche, ptéro droite, aigle gauche, pigeon arrivée gauche / départ droite — conforme. Exes v1.13.1 recompilés (installateur + portable > 140 Mo, nw.dll 333 043 200 o), release GitHub v1.13.1 + dossier Drive « Livrables v1.13.1 » via sync_remotes.sh. Voir « v1.13.1 » ci-dessous. v1.13.0 (nouveaux retours client) : 6 ESPÈCES DE DINO (au-delà des couleurs : T-Rex, ptérodactyle, vélociraptor, tricératops, stégosaure, ankylosaure — silhouettes cartoon dédiées `EspeceArt` + POSES PHOTO par espèce générées par image-to-image depuis une base unique, dont la PAIRE bouche fermée/ouverte `f0/f1` qui fait claquer la mâchoire, l'envol HORIZONTAL `f4` et l'épuisé `f5`) + PHOTO ANIMÉ RÉPARÉE (le teintage multiply+screen lavait TOUTE la plage de luminance — passage en overlay, normalisation des assets au régime des frames historiques, posterisation 12 niveaux, découpe tolérance 130 contre les halos ; plus AUCUNE rotation au saut/vol ; cinématiques = MÊME acteur photo partout ; ailes Pégasaure/ptérodactyle visibles aussi en 3D) + BRUITAGE (pas alternés, grognements rares, RUGISSEMENTS aux grands moments — départ, époque nouvelle, gardien —, battements d'ailes doux, AMBIANCES par époque très discrètes via un lit dédié, foule des parades ; JEU ORIGINAL toujours épuré). Token relais OAuth Drive remplacé (expiration 7 jours du mode testing Google). EXE : PAS recompilés dans ce bac à sable — recompiler via scripts/recompiler_exes_v111.sh adapté (NSI 1.13.0.0 en place) ; en attendant, jouer via game/index.html. Voir « v1.13.0 » ci-dessous. v1.12.0 : tableau lumineux après échec + parade à vitesse de lecture + 3 gags par tableau (1 interactif garanti).
 
 
 ## ✅ v1.13.1 livrée (22/12/2026)
@@ -602,6 +604,26 @@ download/dinochrono-miroir.git dinochrono-repo` — historique complet +
 étiquettes), puis `git remote set-url origin
 https://github.com/alexisfrlopez-debug/dinochrono.git`.
 
+## RÈGLE PERMANENTE — dossier « Instructions » du Drive (avant chaque tâche)
+**AVANT CHAQUE TÂCHE, consulter le dossier « Instructions » du Drive :**
+https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0
+Le client y dépose des instructions à exécuter. Règles énoncées par le
+fichier permanent « Ne pas archiver ce fichier.txt » (22/12/2026) :
+1. **Exécuter** les instructions présentes dans ce dossier.
+2. Fichiers d'instruction **archivés une fois exécutés** (dossier ARCHIVE
+   du Drive) — **SAUF « Ne pas archiver ce fichier.txt »**, permanent,
+   jamais archivé.
+3. **À chaque nouvelle livraison, archiver les anciennes versions**
+   (dossier « Dinochrono - Livrables vX », zip source, TACHES-vX.md) :
+   la racine du Drive ne garde que le courant. Script :
+   `scripts/nettoyage_drive.py` (listes à enrichir à chaque livraison).
+État des instructions :
+- **EN ATTENTE (22/12/2026, fichier « 1.txt ») — à traiter en v1.13.2** :
+  en mode 2D, la ligne d'horizon doit passer en ARRIÈRE-PLAN de tous les
+  décors ; les animations d'arrière-plan représentant des personnages ou
+  objets qui ne sont pas censés voler (par nature ou contexte) ne doivent
+  pas donner l'impression d'être suspendus en l'air.
+
 ## Où tout se trouve
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
@@ -635,27 +657,28 @@ https://github.com/alexisfrlopez-debug/dinochrono.git`.
 ### Google Drive
 - Dossier projet (contient tout) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
-- **Livrables v1.6.2** (2 exe v1.6.2 + LISEZMOI — DERNIÈRE) : dossier
-  « Dinochrono - Livrables v1.6.2 » à la racine du dossier projet Drive
-- **Livrables v1.6.1** (archive) : dossier
-  « Dinochrono - Livrables v1.6.1 » à la racine du dossier projet Drive
-- **Livrables v1.6.0** (archive) :
-  https://drive.google.com/drive/folders/1C6YF5AQS7VbyZHZXzBsm5FOIaGO4kTBx
-- Livrables v1.5.2 : dossier « Dinochrono - Livrables v1.5.2 »
-- Livrables v1.4 : dossier « Dinochrono - Livrables v1.4 »
-- Livrables v1.3 (archive) :
-  https://drive.google.com/drive/folders/1WYk4gs7P0LEE-6yUBVmvt2fwJXo4XVP1
-- Livrables v1.2 (archive de la version précédente) :
-  https://drive.google.com/drive/folders/1-0QuH485Szq-LxOYKE2xJAhipyo_ypIr
-- **Livrables v1.0** (archive de la livraison initiale) :
-  https://drive.google.com/drive/folders/1fmq2ay2DpVCtQf_vSOTKmQdFPSmeXK9B
-- **Miroir Git** :
-  https://drive.google.com/drive/folders/1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X
-  - `dinochrono-miroir.git` : **bundle git complet** (historique + étiquettes),
-    clonable directement : `git clone dinochrono-miroir.git dinochrono`
-  - `dinochrono-source-v1.2.0.zip` : archive de la source telle que livrée
-- Le présent fichier est aussi à la racine du Drive (mis à jour par le script
-  de synchronisation).
+- **Racine = uniquement le nécessaire à la suite** (nettoyage 22/12/2026,
+  règle du dossier « Instructions » ci-dessus) :
+  - **Livrables v1.13.1** (2 exe + LISEZMOI — DERNIÈRE) : dossier
+    « Dinochrono - Livrables v1.13.1 » à la racine du dossier projet Drive
+  - **Miroir Git** :
+    https://drive.google.com/drive/folders/1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X
+    - `dinochrono-miroir.git` : **bundle git complet** (historique + étiquettes),
+      clonable directement : `git clone dinochrono-miroir.git dinochrono`
+    - `dinochrono-source-v1.13.1.zip` : archive de la source telle que livrée
+  - **Tokens** (identifiants — jamais commités ; `LE-GESTE-UNIQUE.html`
+    sert à renouveler les jetons OAuth)
+  - **Instructions** (règle permanente ci-dessus) :
+    https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0
+  - `REPRISE.md` (ce fichier, mis à jour par le script de synchronisation)
+    et `TACHES-v1.13.1.md` (TACHES courant)
+- **ARCHIVE** (tout le reste — nettoyage du 22/12/2026) :
+  https://drive.google.com/drive/folders/1YYn8cKeAP3LmPiGuDaSCJzBcp911YKgZ
+  Sous-dossiers : « Livrables » (16 anciens dossiers v1.0 → v1.13.0),
+  « TACHES » (13 anciens TACHES-vX.md), « Sources » (15 anciens zip source,
+  v1.2.0 → v1.13.0) ; à la racine d'ARCHIVE : `sonde-jetable-labo.txt`.
+  À CHAQUE nouvelle livraison, la version remplacée rejoint ARCHIVE
+  (script `scripts/nettoyage_drive.py`).
 - Accès programmatique :
   - **Uploads : OAuth utilisateur** — `scripts/drive_upload_utilisateur.py`
     (upload résumable, sans limite de taille). Les comptes de service n'ont

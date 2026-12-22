@@ -14,3 +14,6 @@
 [v1.13.0 2026-12-22] INSTALLATEUR=168675898 PORTABLE=168487447 octets — règle > 140 Mo OK
 [v1.13.0 2026-12-22] test_v113 34 contrôles revalidés dans le bac à sable neuf : TOUS OK
 [v1.13.0 2026-12-22] TERMINÉ 07:53
+[v1.13.1 2026-12-22 09:21:13] assemblage + compilation des 2 exe
+INSTALLATEUR=168667038 PORTABLE=168496191 octets
+[v1.13.1 2026-12-22 09:29:42] fin — installateur 168667038 o, portable 168496191 o

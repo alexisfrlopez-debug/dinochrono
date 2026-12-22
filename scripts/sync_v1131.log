@@ -1,3 +1,15 @@
+# sync v1.13.1 — journal de synchronisation
+# Livraison v1.13.1 (22/12/2026) — le PREMIER passage de sync_remotes.sh a
+# publié 8 changements :
+#   GitHub       : d9eedb8 poussé (main + étiquette v1.13.1)
+#   Miroir       : bundle dinochrono-miroir.git + zip source v1.13.1
+#   Drive racine : REPRISE.md (v1.13.1) + TACHES-v1.13.1.md
+#   Livrables    : dossier « Dinochrono - Livrables v1.13.1 »
+#                  (1cnnyGx-FdsRVrQnAqj… — LISEZMOI + Installateur 168 667 038 o
+#                   + Portable 168 496 191 o, règle v1.9 > 140 Mo OK)
+#   Release      : https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.13.1
+#                  (exes + LISEZMOI + zip source + SHA-256)
+# Le passage ci-dessous (idempotent) confirme que tout est à jour :
 AVERTISSEMENT : modifications locales non commitées (non publiées) :
  M build/compilation-suivi.log
 ?? build/recompil-v1131.log

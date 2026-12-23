@@ -345,18 +345,43 @@ const UI = {
     Art.rr(ctx, x, y, w, h, 22, `rgba(20,14,38,${alpha || .82})`, '#241D33', 4);
   },
 
-  /* ---------- Titre ---------- */
+  /* ---------- Titre ----------
+     v1.15.2 (retour client) : « l'affiche de film » fait office
+     d'ÉCRAN TITRE — en style PHOTO ANIMÉ, la grande affiche (le dino
+     melon-lunettes face à son casting hostile) remplace le décor défilant
+     derrière le logo : zoom avant très lent (effet « bande-annonce »),
+     logo et consigne par-dessus. Les autres styles gardent le décor
+     défilant classique (l'affiche EST une photo du style 5). */
   rTitre(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
-    ctx.fillStyle = 'rgba(18,10,34,0.35)'; ctx.fillRect(0, 0, W, H);
-    const cy = H * 0.34;
+    const affiche = typeof Photos !== 'undefined' && Photos.ok && Photos.img.affiche
+      && styleIdx() === 5;
+    if (affiche) {
+      const im = Photos.img.affiche;
+      /* zoom avant très lent, en boucle sur ~75 s : de 1.18 à 1.0 puis
+         retour imperceptible (breathing de générique) */
+      const cyc = (J.t % 75) / 75;
+      const zoom = 1.18 - .18 * (cyc < .85 ? (cyc / .85) : (1 - cyc) / .15 * 0);
+      const sc = Math.max(W / im.width, H / im.height) * zoom;
+      const dw = im.width * sc, dh = im.height * sc;
+      ctx.drawImage(im, (W - dw) / 2 + Math.sin(J.t * .35) * 10 * s,
+        (H - dh) / 2 + Math.cos(J.t * .27) * 7 * s, dw, dh);
+    } else {
+      ctx.fillStyle = 'rgba(18,10,34,0.35)'; ctx.fillRect(0, 0, W, H);
+    }
+    /* v1.15.2 : sur l'affiche, le museau du dino star occupe le haut-centre
+       (retour du contrôle visuel : le logo recouvrait ses lunettes) — le
+       logo remonte sur le ciel de l'affiche, la consigne descend sous le
+       ventre, la vedette reste dégagée */
+    const cy = affiche ? H * 0.13 : H * 0.34;
     const taille = Logo.texte(ctx, W / 2, cy, s, J.t, W);
     Logo.sousTitre(ctx, W / 2, cy + taille * 0.72, s, J.t);
     // dino qui court déjà dans le décor
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
-    Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
-    Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.15.1 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    const yAction = affiche ? H * .80 : H * .66;
+    Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, yAction, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
+    Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, yAction + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
+    Art.txt(ctx, 'v1.15.2 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */

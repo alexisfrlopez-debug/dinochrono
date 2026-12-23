@@ -72,8 +72,10 @@ i5 = mjs.find("st === 5")
 blk5 = mjs[i5:mjs.find('overlayCv = cv2', i5)]
 check("T1.1 SOURCE : le calque st 5 n'a plus de boucle de scanlines (y += 3)",
       'y += 3' not in blk5 and 'rgba(6,8,20' not in blk5, 'bloc overlay st 5')
-check('T1.1 SOURCE : le vignettage d\'objectif du st 5 est conservé (.26)',
-      'vignette(c2, W, H, .26)' in blk5)
+# v1.15.2 — RECALAGE (retour client) : la vignette st 5 est retirée —
+# plus AUCUN calque devant l'image de jeu (netteté = cinématique).
+check('T1.1 SOURCE : v1.15.2 — le vignettage du st 5 est retiré (plus de calque)',
+      'vignette(c2, W, H, .26)' not in blk5)
 i3 = mjs.find('PHOTO (v1.4)')
 blk3 = mjs[i3-200:mjs.find('} else if (st === 4', i3)]
 check('T1.1 SOURCE : garde-fou — le grain argentique du st 3 est conservé',

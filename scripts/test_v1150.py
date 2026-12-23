@@ -116,10 +116,14 @@ blk5 = mai[i5:i5 + 2400] if i5 >= 0 else ''
 check('T2.1 la trame ordonnée bayer est retirée de la passe st 5',
       'const bayer' not in blk5 and 'b * 6 - 9' not in blk5
       and 'd[i + c] + b' not in blk5)
-check('T2.1 la posterisation 12 niveaux est conservée (identité du style)',
-      'Math.round(d[i + c] / 22) * 22' in blk5)
-check('T2.1 le tampon /2,4 et le blit overlay (vignette) sont conservés',
-      'W / 2.4' in blk5 and 'obtenirOverlay(5, W, H)' in blk5)
+# v1.15.2 (retour client) : la passe st 5 est retirée ENTIÈREMENT (le jeu
+# doit être exactement aussi net que la cinématique de défaite) — la
+# posterisation vit désormais dans les ASSETS (quantification 56 à la
+# source). Ces assertions évoluent avec le style :
+check('T2.1 v1.15.2 : la passe st 5 est retirée (plus de posterisation ni de tampon /2,4)',
+      'Math.round(d[i + c] / 22) * 22' not in blk5 and 'W / 2.4' not in blk5)
+check('T2.1 v1.15.2 : plus de blit overlay (vignette) en st 5',
+      'obtenirOverlay(5, W, H)' not in blk5 and 'vignette(c2, W, H, .26)' not in mai)
 check('T2.2 le rendu des AUTRES styles est intact (st 3 grain, st 1 pixel)',
       'obtenirOverlay(3, W, H)' in mai and 'W / 4' in mai)
 

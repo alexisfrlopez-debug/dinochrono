@@ -62,8 +62,13 @@
          niveaux) vit dans postTraitement — v1.15 : la trame ordonnée
          qui l'accompagnait est retirée (retour client : le
          « quadrillage » ternissait l'image), le style reste photo
-         digitisée, mais plus RIEN ne se pose entre l'image et l'œil. */
-      vignette(c2, W, H, .26);
+         digitisée, mais plus RIEN ne se pose entre l'image et l'œil.
+         v1.15.2 (retour client) : LA VIGNETTE EST SUPPRIMÉE À SON TOUR —
+         elle assombrissait les bords de l'image de jeu quand la
+         cinématique de défaite (calque net) n'en subissait aucune.
+         Plus AUCUN calque en style photo animé : le monde est peint
+         net, exactement comme la parade de défaite. */
+      return cv2;
     }
     overlayCv = cv2; overlayCle = cle;
     return cv2;
@@ -253,23 +258,23 @@
          TOUTE l'image, absent de la cinématique d'échec peinte sur le
          calque net). Il ne reste de la digitisation que la POSTERISATION
          12 niveaux : les photos gardent leur rendu « illustration
-         imprimée » sans aucun motif devant les yeux. */
-      const pw = Math.max(2, Math.round(W / 2.4)), ph = Math.max(2, Math.round(H / 2.4));
-      const p = canvasPost(pw, ph), pc = p.getContext('2d');
-      pc.imageSmoothingEnabled = true;
-      pc.clearRect(0, 0, pw, ph);
-      pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
-      try {
-        const im = pc.getImageData(0, 0, pw, ph), d = im.data;
-        for (let i = 0; i < d.length; i += 4) {
-          for (let c = 0; c < 3; c++)
-            d[i + c] = Math.round(d[i + c] / 22) * 22;   /* posterisation seule */
-        }
-        pc.putImageData(im, 0, 0);
-      } catch (e) { }
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(p, 0, 0, pw, ph, 0, 0, W, H);
-      ctx.drawImage(obtenirOverlay(5, W, H), 0, 0);
+         imprimée » sans aucun motif devant les yeux.
+         v1.15.2 (retour client) : LA PASSE EST SUPPRIMÉE ENTIÈREMENT —
+         « j'aimerais que le mode graphique "photo animée" en jeu soit
+         exactement de la même qualité que la cinématique de défaite de
+         ce mode graphique, je ne comprends pas pourquoi il y a une
+         différence (la cinématique est beaucoup plus belle) ». La cause
+         était ICI : le monde de jeu repassait par posterisation 12
+         niveaux + ré-étalage depuis un tampon /2,4 (perte de netteté
+         mesurée sur les détails) + vignette 0,26 — quand la parade de
+         défaite, peinte sur le calque NET (après cette passe), ne subiss
+         RIEN de tout ça. Or les sprites photo sont déjà « digitisés » à
+         LA SOURCE (quantification 56 couleurs au pipeline des assets),
+         le ciel photo est teinté par la palette, le sol est texturé :
+         la repasse plein écran n'ajoutait que de la dégradation. Le
+         monde de jeu vit désormais COMME LA CINÉMATIQUE : peint net,
+         zéro filtre devant l'image. (Bénéfice : la passe getImageData
+         plein écran disparaît — gains FPS en style photo.) */
       return;
     }
   }

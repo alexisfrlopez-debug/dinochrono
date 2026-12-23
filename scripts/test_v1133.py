@@ -66,7 +66,7 @@ def check(nom, cond, detail=''):
 # T1.1 / T2.1 — sondes SOURCE (le dépôt vit sous game/ → work/dinochrono)
 # ---------------------------------------------------------------------------
 src_main = open(f'{REPO}/js/main.js', encoding='utf-8').read()
-bloc5_ovl = src_main.split('else if (st === 5) {', 1)[1].split('vignette(c2, W, H, .26)', 1)[0]
+bloc5_ovl = src_main.split('else if (st === 5) {', 1)[1].split('return cv2;', 1)[0]
 bloc3_ovl = src_main.split('else if (st === 3) {', 1)[1].split('} else if (st === 4)', 1)[0]
 check('T1.1 SOURCE : overlay st 5 sans grainTile (calque premier plan retiré)',
       'grainTile' not in bloc5_ovl)
@@ -74,8 +74,13 @@ check('T1.1 SOURCE : overlay st 5 sans grainTile (calque premier plan retiré)',
 # n'est toujours pas assez net ») ; le garde-fou v1.13.3 exigeait leur
 # conservation, il vérifie désormais que le retrait est PROPRE : vignette
 # d'objectif conservée, scanlines ET grain absents du calque (cf. test_v1134).
-check("T1.1 SOURCE : vignette conservée, scanlines retirées (recalage v1.13.4)",
-      'rgba(6,8,20,.16)' not in bloc5_ovl and 'grainTile' not in bloc5_ovl)
+# v1.15.2 — RECALAGE : retour client « le jeu doit être exactement aussi
+# net que la cinématique de défaite » : la VIGNETTE est retirée à son
+# tour (plus AUCUN calque en st 5). Le garde-fou vérifie le retrait
+# propre : plus de grain, plus de scanlines, plus de vignette.
+check("T1.1 SOURCE : plus aucun calque st 5 (grain/scanlines/vignette retirés — recalage v1.15.2)",
+      'rgba(6,8,20,.16)' not in bloc5_ovl and 'grainTile' not in bloc5_ovl
+      and 'vignette(c2, W, H, .26)' not in src_main)
 check('T1.2 SOURCE (garde-fou) : overlay st 3 garde son grain',
       'grainTile' in bloc3_ovl)
 

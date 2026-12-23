@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.15.1 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.15.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,19 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.15.2 (l'affiche a pris le pouvoir !) :
++ L'AFFICHE EST L'ÉCRAN TITLE — en style « photo animée », le jeu
+  s'ouvre directement sur l'affiche de film : le dino star (melon,
+  lunettes baissées) face à son casting hostile, avec un zoom très
+  lent de générique derrière le grand logo. Un tap sur ESPACE et la
+  brèche temporelle s'ouvre.
++ JEU = CINÉMATIQUE, ENFIN — vous vous demandiez pourquoi la parade
+  de défaite était plus belle que le jeu en photo animé : le jeu
+  subissait encore un filtre plein écran (posterisation + vignette)
+  que la cinématique ne connaissait pas. C'est retiré : la course est
+  désormais EXACTEMENT aussi nette que la cinématique — et le style
+  photo tourne même plus vite.
 
 NOUVEAUTÉS 1.15.1 (l'affiche de film !) :
 + UNE AFFICHE DE FILM POUR L'INTRO — en style « photo animé », chaque

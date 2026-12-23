@@ -1,0 +1,11 @@
+— Assemblage de l'application…
+— Compilation de l'exe portable…
+CRC (0x8FCF9E0A):                  4 / 4 bytes
+
+Total size:                169142981 / 518714538 bytes (32.6%)
+— Compilation de l'installateur…
+CRC (0xA38C867B):                  4 / 4 bytes
+
+Total size:                169324013 / 519061998 bytes (32.6%)
+
+OK → /home/z/my-project/download/Dinochrono-Portable.exe + /home/z/my-project/download/Dinochrono-Installateur.exe

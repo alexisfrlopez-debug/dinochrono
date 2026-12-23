@@ -3,7 +3,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 
-url = sys.argv[1] if len(sys.argv) > 1 else "file:///home/z/my-project/game/index.html?etat=joue&era=6&bot=1&dieu=1"
+url = sys.argv[1] if len(sys.argv) > 1 else "file:///home/z/my-project/work/dinochrono/game/index.html?etat=joue&era=6&bot=1&dieu=1"
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'])
     ctx = b.new_context(viewport={'width': 1920, 'height': 1080})

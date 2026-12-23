@@ -4,7 +4,7 @@ conservent le mode 3D (bug : après une défaite 3D, la partie repartait en 2D).
 import json
 from playwright.sync_api import sync_playwright
 
-URL = "file:///home/z/my-project/game/index.html?era=0&etat=joue&mode3d=1&dist=300"
+URL = "file:///home/z/my-project/work/dinochrono/game/index.html?era=0&etat=joue&mode3d=1&dist=300"
 
 def presse_espace_court(page):
     page.evaluate("UI.espaceBas()")

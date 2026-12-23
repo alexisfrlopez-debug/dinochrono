@@ -15,7 +15,7 @@ with sync_playwright() as p:
     page = ctx.new_page()
     errs = []
     page.on('pageerror', lambda e: errs.append(str(e)))
-    url = "file:///home/z/my-project/game/index.html?cycle=0&bot=1&dieu=1&vitesse=1.5"
+    url = "file:///home/z/my-project/work/dinochrono/game/index.html?cycle=0&bot=1&dieu=1&vitesse=1.5"
     page.goto(url)
     page.wait_for_timeout(600)
     page.evaluate("Jeu.demarrer('infini'" + (", undefined, true" if MODE3D else "") + ")")

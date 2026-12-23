@@ -6,7 +6,7 @@ pour contrôle visuel de l'orientation."""
 import sys
 from playwright.sync_api import sync_playwright
 
-URL = "file:///home/z/my-project/game/index.html?era=2&etat=joue&mode3d=1&bot=1&dieu=1"
+URL = "file:///home/z/my-project/work/dinochrono/game/index.html?era=2&etat=joue&mode3d=1&bot=1&dieu=1"
 OUT = "/tmp/sonde_face.png"
 
 with sync_playwright() as p:

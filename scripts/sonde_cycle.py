@@ -12,7 +12,7 @@ Si la nuit tombe (nuit → 1) puis se lève (nuit → 0), le cycle fonctionne.
 import json, sys
 from playwright.sync_api import sync_playwright
 
-BASE = "file:///home/z/my-project/game/index.html"
+BASE = "file:///home/z/my-project/work/dinochrono/game/index.html"
 PAS = 3.0          # secondes entre échantillons
 DUREE = 42.0        # durée d'observation après le placement de l'horloge
 

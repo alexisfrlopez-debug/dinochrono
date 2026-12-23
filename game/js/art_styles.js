@@ -60,7 +60,7 @@ const MAT = {
 
   /* ---------- MATÉRIAU FORME (le chemin est déjà construit dans ctx) ----------
      box = {x, y, w, h} en pixels canvas (décision d'ombrage des grandes formes) */
-  shape(ctx, box, fill, stroke, lw) {
+  shape(ctx, box, fill, stroke, lw, matiere) {
     const st = this.st();
     const aire = box ? box.w * box.h : 0;
 
@@ -106,8 +106,27 @@ const MAT = {
 
     if (st === 5) {                       // PHOTO ANIMÉ : remplissage photo-texturée
       if (fill) {
-        if (typeof Photos !== 'undefined' && Photos.ok)
-          Photos.fill(ctx, fill);           /* texture de pierre teintée par la couleur d'origine */
+        if (typeof Photos !== 'undefined' && Photos.ok) {
+          /* v1.15.3 : Photos.fill(teinte, matière) — chaque élément
+             reçoit SA texture (buisson→feuillage, caisse→bois, borne→
+             métal…), pas la pierre générique (retour client) */
+          /* nuits néon/cyberpunk : les tours ont des teintes si sombres
+             que le multiply écrase le grain de la texture — on relève
+             la teinte vers un ton lisible (l'éclairage urbain révèle
+             la matière, même la nuit). Retourne un #hex (requis par
+             Photos.texture pour le multiply). */
+          let fc = fill;
+          if (fc && fc[0] === '#' && fc.length === 7) {
+            const rgb = U.hex2rgb(fc);
+            const l = .3 * rgb[0] + .59 * rgb[1] + .11 * rgb[2];
+            if (l < 96) {
+              const k = Math.min(.55, (96 - l) / 200);
+              const hx = (v) => Math.round(v + (150 - v) * k).toString(16).padStart(2, '0');
+              fc = '#' + hx(rgb[0]) + hx(rgb[1]) + hx(rgb[2]);
+            }
+          }
+          Photos.fill(ctx, fc, matiere);
+        }
         else { ctx.fillStyle = fill; }
         ctx.fill();
         /* modelé digitisé léger sur les grandes formes (claire en haut, sombre en bas) */

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture d'écran d'une page HTML pour les tests visuels du jeu.
 Usage:
-  python3 scripts/shot.py --url file:///home/z/my-project/game/index.html \
+  python3 scripts/shot.py --url file:///home/z/my-project/work/dinochrono/game/index.html \
       --out /tmp/shot.png --w 1280 --h 720 --wait 2.0 \
       [--press "space,wait:600,space"] [--hold 800]
 --press : liste séparée par des virgules : 'space' (impulsion), 'hold' (espace maintenu selon --hold ms),

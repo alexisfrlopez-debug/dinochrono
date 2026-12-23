@@ -31,6 +31,8 @@ const DessinsObstaclesNuit = {
   },
 
   champi_lum(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s, c = o.c || '#5B8F6E', n = pal.contour;
     const pulse = .6 + Math.sin(t * 2.6) * .25;
     // pied
@@ -45,6 +47,7 @@ const DessinsObstaclesNuit = {
       Art.glow(ctx, px, py, 10 * s, o.lum || '#7CFFB0', .55 * pulse);
       Art.circ(ctx, px, py, 4.2 * s, o.lum || '#7CFFB0', null);
     }
+    Art.matiere(null);
   },
 
   chauvesouris(ctx, o, pal, s, t) {
@@ -100,6 +103,8 @@ const DessinsObstaclesNuit = {
   },
 
   momie(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « tissu » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('tissu');
     const w = o.w * s, h = o.h * s, c = '#E8E0C8', n = pal.contour;
     const bal = Math.sin(t * 2.2) * .12;
     ctx.save(); ctx.rotate(bal * .5); ctx.translate(0, Math.abs(bal) * h * .03);
@@ -119,6 +124,7 @@ const DessinsObstaclesNuit = {
     Art.glow(ctx, w * .08, -h * .78, 9 * s, '#8AFFE0', .85);
     Art.circ(ctx, w * .08, -h * .78, 3.6 * s, '#8AFFE0', null);
     ctx.restore();
+    Art.matiere(null);
   },
 
   loup_nuit(ctx, o, pal, s, t) {
@@ -148,6 +154,8 @@ const DessinsObstaclesNuit = {
   },
 
   lanterne_nuit(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « metal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     const flam = .7 + Math.sin(t * 9) * .3;
     // anse
@@ -164,9 +172,12 @@ const DessinsObstaclesNuit = {
     Art.ell(ctx, 0, -h * .42, w * .08, h * .1, '#FFE14D', null);
     // reflet lune
     Art.circ(ctx, w * .16, -h * .72, w * .07, 'rgba(255,255,255,.7)', null);
+    Art.matiere(null);
   },
 
   fantome(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « tissu » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('tissu');
     const w = o.w * s, h = o.h * s, c = o.c || '#DCE6F8', n = pal.contour;
     const ond = Math.sin(t * 3.4);
     // corps flottant
@@ -195,6 +206,7 @@ const DessinsObstaclesNuit = {
     // bouche en O surprise
     Art.circ(ctx, 0, -h * .3, w * .08, '#8AA4CC', null);
     ctx.restore();
+    Art.matiere(null);
   },
 
   chouette(ctx, o, pal, s, t) {
@@ -319,6 +331,8 @@ const DessinsObstaclesNuit = {
   },
 
   hologramme_nuit(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « cristal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('cristal');
     const w = o.w * s, h = o.h * s, c = o.c || '#40E0FF';
     const flick = U.chance(.12) ? .4 : 1; // scintillement
     // socle émetteur
@@ -342,9 +356,12 @@ const DessinsObstaclesNuit = {
     ctx.restore();
     // halo
     Art.glow(ctx, 0, -h * .54, h * .5, c, .3 * flick);
+    Art.matiere(null);
   },
 
   drone_nuit(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « metal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, c = o.c || '#FF5E5E';
     const flot = Math.sin(t * 5) * h * .06;
     ctx.save(); ctx.translate(0, flot);
@@ -368,9 +385,12 @@ const DessinsObstaclesNuit = {
     ctx.lineTo(w * .26, h * .5); ctx.lineTo(-w * .26, h * .5); ctx.closePath(); ctx.fill();
     ctx.restore();
     ctx.restore();
+    Art.matiere(null);
   },
 
   esprit_lum(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « cristal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('cristal');
     const w = o.w * s, h = o.h * s, c = o.c || '#9BE8FF';
     const pulse = .75 + Math.sin(t * 3.1) * .25;
     ctx.save();
@@ -390,9 +410,12 @@ const DessinsObstaclesNuit = {
     Art.circ(ctx, -w * .08, -h * .56, 2.6 * s, '#243040', null);
     Art.circ(ctx, w * .08, -h * .56, 2.6 * s, '#243040', null);
     ctx.restore();
+    Art.matiere(null);
   },
 
   lampe_lava(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « verre » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('verre');
     const w = o.w * s, h = o.h * s, c = o.c || '#FF5E9E';
     // socle + capuchon
     Art.rr(ctx, -w * .3, -h * .1, w * .6, h * .1, w * .05, '#3C3444', pal.contour, 2.6 * s);
@@ -413,5 +436,6 @@ const DessinsObstaclesNuit = {
     }
     // reflet
     Art.line(ctx, -w * .2, -h * .85, -w * .26, -h * .2, 'rgba(255,255,255,.35)', 2.4 * s);
+    Art.matiere(null);
   },
 };

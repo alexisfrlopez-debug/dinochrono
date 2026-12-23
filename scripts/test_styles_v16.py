@@ -4,7 +4,7 @@ sprites photo réellement blittés, zéro erreur de page."""
 import sys
 from playwright.sync_api import sync_playwright
 
-JEU = 'file:///home/z/my-project/game/index.html'
+JEU = 'file:///home/z/my-project/work/dinochrono/game/index.html'
 echecs = 0
 
 with sync_playwright() as p:

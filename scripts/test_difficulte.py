@@ -9,7 +9,7 @@ import json
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE = 'file:///home/z/my-project/game/index.html'
+BASE = 'file:///home/z/my-project/work/dinochrono/game/index.html'
 
 def mesure(difficulte, out_png, w=1280, h=720):
     url = f'{BASE}?era=0&bot=1&dieu=1&etat=joue&difficulte={difficulte}'

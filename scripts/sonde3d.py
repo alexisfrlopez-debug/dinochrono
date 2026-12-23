@@ -3,7 +3,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "file:///home/z/my-project/game/index.html?era=0&etat=joue&bot=1&dieu=1&mode3d=1&dist=500"
+URL = sys.argv[1] if len(sys.argv) > 1 else "file:///home/z/my-project/work/dinochrono/game/index.html?era=0&etat=joue&bot=1&dieu=1&mode3d=1&dist=500"
 DUREE = float(sys.argv[2]) if len(sys.argv) > 2 else 3.5
 
 with sync_playwright() as p:

@@ -21,7 +21,7 @@ with sync_playwright() as p:
     errs = []
     pg.on('pageerror', lambda e: errs.append('PAGEERROR: ' + str(e)))
     pg.on('console', lambda m: errs.append('CONSOLE: ' + m.text) if m.type == 'error' else None)
-    pg.goto('file:///home/z/my-project/game/index.html?' + params)
+    pg.goto('file:///home/z/my-project/work/dinochrono/game/index.html?' + params)
     pg.wait_for_timeout(600)
     pg.wait_for_timeout(duree)
     st = pg.evaluate("() => Jeu.etat + ' dist=' + Math.round(Jeu.dist) + ' obst=' + Jeu.obstacles.length")

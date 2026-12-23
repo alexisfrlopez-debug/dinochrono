@@ -3,7 +3,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 
-URL_BASE = "file:///home/z/my-project/game/index.html"
+URL_BASE = "file:///home/z/my-project/work/dinochrono/game/index.html"
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=['--force-device-scale-factor=1', '--mute-audio', '--autoplay-policy=no-user-gesture-required'])

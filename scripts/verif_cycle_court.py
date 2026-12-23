@@ -4,7 +4,7 @@
 - tableau normal : rythme d'origine (96 s) préservé"""
 from playwright.sync_api import sync_playwright
 
-BASE = "file:///home/z/my-project/game/index.html"
+BASE = "file:///home/z/my-project/work/dinochrono/game/index.html"
 
 def sonde(page, lancer, duree, pas):
     page.goto(BASE + "?cycle=0&bot=1&dieu=1")

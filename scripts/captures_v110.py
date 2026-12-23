@@ -2,7 +2,7 @@
 """DINOCHRONO v1.10 — captures des nouveaux écrans (revue visuelle)."""
 from playwright.sync_api import sync_playwright
 
-BASE = 'file:///home/z/my-project/game/index.html'
+BASE = 'file:///home/z/my-project/work/dinochrono/game/index.html'
 OUT = '/tmp/cap-v110'
 
 import os

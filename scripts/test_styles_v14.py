@@ -21,7 +21,7 @@ with sync_playwright() as p:
         h = lambda e: errs.append(str(e)); pg.on('pageerror', h)
         params = f'era={era}&etat=joue&bot=1&dieu=1&style={st}'
         if nuit: params += '&nuit=0.9'
-        pg.goto('file:///home/z/my-project/game/index.html?' + params)
+        pg.goto('file:///home/z/my-project/work/dinochrono/game/index.html?' + params)
         pg.wait_for_timeout(4200)
         tag = f'st{st}-e{era}' + ('-nuit' if nuit else '')
         pg.screenshot(path=f'/tmp/v14-{tag}.png')

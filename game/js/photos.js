@@ -53,6 +53,33 @@ const Photos = {
     nuage1: 'assets/photos/nuage1.png',
     nuage2: 'assets/photos/nuage2.png',
     affiche: 'assets/photos/affiche.png',   /* v1.15.1 : affiche de film de l'introduction */
+    /* v1.15.3 : BIBLIOTHÈQUE DE TEXTURES PAR MATIÈRE (retour client :
+       « des textures réalistes partout, en rapport avec l'élément ») —
+       tuiles grises 512×512 tuilables (photos réelles pour les matières
+       organiques, procédural pour le reste), multipliées par la teinte
+       d'origine de l'élément au rendu — même mécanique que pierre.png. */
+    tex_feuillage: 'assets/photos/tex/feuillage.png',
+    tex_herbe: 'assets/photos/tex/herbe.png',
+    tex_bois: 'assets/photos/tex/bois.png',
+    tex_ecorce: 'assets/photos/tex/ecorce.png',
+    tex_lune: 'assets/photos/tex/lune.png',
+    tex_metal: 'assets/photos/tex/metal.png',
+    tex_or: 'assets/photos/tex/or.png',
+    tex_dunes: 'assets/photos/tex/dunes.png',
+    tex_brique: 'assets/photos/tex/brique.png',
+    tex_beton: 'assets/photos/tex/beton.png',
+    tex_tissu: 'assets/photos/tex/tissu.png',
+    tex_papyrus: 'assets/photos/tex/papyrus.png',
+    tex_neige: 'assets/photos/tex/neige.png',
+    tex_cristal: 'assets/photos/tex/cristal.png',
+    /* v1.15.3 : matières des créatures et objets particuliers */
+    tex_cactus: 'assets/photos/tex/cactus.png',
+    tex_cuir: 'assets/photos/tex/cuir.png',
+    tex_os: 'assets/photos/tex/os.png',
+    tex_plastique: 'assets/photos/tex/plastique.png',
+    tex_plume: 'assets/photos/tex/plume.png',
+    tex_terre: 'assets/photos/tex/terre.png',
+    tex_verre: 'assets/photos/tex/verre.png',
   },
 
   /* ---------- v1.13 : les 6 espèces — POSES STOP-MOTION + ailes ----------
@@ -111,7 +138,21 @@ const Photos = {
        en vol, sable peut arriver APRÈS dino0 et l'ancien testeur s'arrêtait
        au premier chargé (ok jamais mis, style photo mort) */
     const testeur = () => {
-      if (this.img.dino0 && this.img.sable) { this.ok = true; return; }
+      /* v1.15.3 : on attend AUSSI la première texture de matière — la
+         reconstruction des couches ne doit pas rater tex_brique/tex_bois
+         arrivées en retard (sinon pyramides/immeubles restent aplats). */
+      if (this.img.dino0 && this.img.sable && this.img.tex_bois) {
+        this.ok = true;
+        /* v1.15.3 : les COUCHES de décor pré-rendues (pyramides, arbres…)
+           ont été peintes AVANT les textures de matière — on prévient le
+           jeu de les reconstruire pour qu'elles reçoivent leurs textures
+           photo (retour client : textures réalistes partout). */
+        if (typeof Jeu !== 'undefined' && Jeu && !Jeu._texPretes) {
+          Jeu._texPretes = true;
+          try { if (Jeu.era) Jeu.construireCouches(); } catch (e) { }
+        }
+        return;
+      }
       setTimeout(testeur, 120);
     };
     setTimeout(testeur, 60);
@@ -557,12 +598,19 @@ const Photos = {
     return true;
   },
 
-  /* ---------- texture pierre teintée (cache par teinte quantifiée) ---------- */
-  texture(teinte) {
-    const base = this.img.pierre;
+  /* ---------- texture MATIÈRE teintée (cache par teinte × matière) ----------
+     v1.15.3 (retour client : « textures réalistes en rapport avec
+     l'élément ») : chaque matière a SA tuile (tex_bois, tex_feuillage…),
+     grisée, multipliée par la teinte d'origine de l'élément — le buisson
+     reçoit du FEUILLAGE vert, la caisse du BOIS, la lune du RÉGOLITHE.
+     Repli : matière inconnue ou tuile manquante → pierre.png (l'ancien
+     comportement universel, qui reste correct pour la pierre vraie). */
+  texture(teinte, matiere) {
+    const cleM = matiere ? ('tex_' + matiere) : 'pierre';
+    const base = this.img[cleM] || this.img.pierre;
     if (!base) return null;
-    const cle = MAT.quant(teinte && teinte[0] === '#' && teinte.length === 7 ? teinte : '#FFFFFF');
-    let cv = this._tex.get('P|' + cle);
+    const cle = (cleM + '|') + MAT.quant(teinte && teinte[0] === '#' && teinte.length === 7 ? teinte : '#FFFFFF');
+    let cv = this._tex.get(cle);
     if (cv) return cv;
     const T = 128;
     cv = document.createElement('canvas'); cv.width = cv.height = T;
@@ -571,17 +619,17 @@ const Photos = {
     /* multiplication par la teinte : la texture grisée prend la couleur
        d'origine de l'obstacle — le monde garde sa palette d'époque */
     c.globalCompositeOperation = 'multiply';
-    c.fillStyle = cle;
+    c.fillStyle = cle.split('|')[1];
     c.fillRect(0, 0, T, T);
     c.globalCompositeOperation = 'source-over';
-    this._tex.set('P|' + cle, cv);
+    this._tex.set(cle, cv);
     return cv;
   },
 
   pattern(ctx, teinte, tex) {
-    const cv = tex || this.texture(teinte);
+    const cv = tex || this.texture(teinte, tex ? null : this._matiere);
     if (!cv) return null;
-    const cle = (tex ? 'S' : 'P') + '|' + (tex ? 'sable' : MAT.quant(teinte || '#FFF'));
+    const cle = (tex ? 'S' : 'P') + '|' + (tex ? 'sable' : (this._matiere || '') + MAT.quant(teinte || '#FFF'));
     let p = this._pat.get(cle);
     if (p) return p;
     p = ctx.createPattern(cv, 'repeat');
@@ -589,10 +637,15 @@ const Photos = {
     return p;
   },
 
-  /* ---------- remplissage MAT du style 5 : photo-texture ---------- */
-  fill(ctx, fill) {
+  /* ---------- remplissage MAT du style 5 : photo-texture ----------
+     v1.15.3 : fill(ctx, couleur, matière) — la matière est déclarée par
+     le PEINTRE de l'élément ('bois', 'feuillage', 'metal'…) ; par défaut
+     pierre (obstacles minéraux). */
+  fill(ctx, fill, matiere) {
     if (this.ok && fill) {
+      this._matiere = matiere || null;
       const p = this.pattern(ctx, fill);
+      this._matiere = null;
       if (p) { ctx.fillStyle = p; return; }
     }
     ctx.fillStyle = fill;
@@ -634,9 +687,21 @@ const Photos = {
   },
 
   /* ---------- SOL : texture de sable photo ---------- */
+  /* v1.15.3 : texture de SOL par époque (retour client : textures en
+     rapport avec l'élément) — le sol des prairies est de l'HERBE, celui
+     des déserts du SABLE, celui des villes du BÉTON ; la teinte
+     pal.sol de l'époque (et son cycle jour/nuit) teinte la texture. */
+  SOL_EPOQUES: {
+    prehistoire: 'herbe', rome: 'herbe', moyenage: 'herbe', ville: 'herbe', magique: 'herbe',
+    egypte: 'dunes', farwest: 'dunes',
+    usines: 'beton', neon: 'beton', cyberpunk: 'beton',
+  },
   sol(ctx, W, H, s, gy, pal) {
     if (!this.ok || !this.img.sable) return;
-    const p = this.pattern(ctx, null, this.img.sable);
+    const ep = (typeof Jeu !== 'undefined' && Jeu.era) ? Jeu.era.id : '';
+    const texSol = (ep && this.SOL_EPOQUES[ep] && this.img['tex_' + this.SOL_EPOQUES[ep]])
+      ? this.img['tex_' + this.SOL_EPOQUES[ep]] : this.img.sable;
+    const p = this.pattern(ctx, null, texSol);
     if (!p) return;
     ctx.save();
     ctx.fillStyle = p;

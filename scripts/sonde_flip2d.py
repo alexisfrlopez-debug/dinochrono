@@ -3,7 +3,7 @@
 Force des obstacles de profil près du dino, capture, contrôle VLM."""
 from playwright.sync_api import sync_playwright
 
-URL = "file:///home/z/my-project/game/index.html?era=0&etat=joue&bot=1&dieu=1"
+URL = "file:///home/z/my-project/work/dinochrono/game/index.html?era=0&etat=joue&bot=1&dieu=1"
 OUT = "/tmp/sonde_flip2d.png"
 
 with sync_playwright() as p:

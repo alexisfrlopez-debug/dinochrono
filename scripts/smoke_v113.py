@@ -11,7 +11,7 @@
 """
 from playwright.sync_api import sync_playwright
 
-BASE = 'file:///home/z/my-project/game/index.html?bot=1'
+BASE = 'file:///home/z/my-project/work/dinochrono/game/index.html?bot=1'
 ok = True
 
 

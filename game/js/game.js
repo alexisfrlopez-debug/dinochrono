@@ -1305,10 +1305,33 @@ const Jeu = {
         ctx.save(); ctx.globalAlpha = nuit;
         const mx = W * .3, my = H * .16, mr = 52 * s;
         Art.glow(ctx, mx, my, mr * 2.4, '#DFE8FF', .3);
-        Art.circ(ctx, mx, my, mr, '#E6ECFC', null);
-        Art.circ(ctx, mx - mr * .3, my - mr * .2, mr * .22, '#C9D4EE', null);
-        Art.circ(ctx, mx + mr * .25, my + mr * .3, mr * .16, '#C9D4EE', null);
-        Art.circ(ctx, mx + mr * .1, my - mr * .45, mr * .11, '#C9D4EE', null);
+        /* v1.15.3 (retour client : « texture de lune sur la lune ») : en
+           style PHOTO ANIMÉ, le disque reçoit la VRAIE texture de régolithe
+           (cratères concaves, mers sombres) CLIPPÉE au cercle — fini
+           l'aplat avec pastilles. Les autres styles gardent la lune
+           vectorielle (contour + pastilles) de toujours. */
+        if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.tex_lune) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.clip();
+          /* la tuile grise est multipliée par la teinte lunaire ; petite
+             dérive du motif (la lune tourne imperceptiblement) */
+          const tex = Photos.texture('#E6ECFC', 'lune');
+          if (tex) {
+            ctx.translate(mx, my);
+            ctx.rotate(this.t * .02);
+            ctx.drawImage(tex, -mr * 1.4, -mr * 1.4, mr * 2.8, mr * 2.8);
+          }
+          ctx.restore();
+          /* liseré de limb (bord lumineux d'atmosphère) */
+          ctx.strokeStyle = 'rgba(214,226,252,0.8)';
+          ctx.lineWidth = 2 * s;
+          ctx.beginPath(); ctx.arc(mx, my, mr - 1, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          Art.circ(ctx, mx, my, mr, '#E6ECFC', null);
+          Art.circ(ctx, mx - mr * .3, my - mr * .2, mr * .22, '#C9D4EE', null);
+          Art.circ(ctx, mx + mr * .25, my + mr * .3, mr * .16, '#C9D4EE', null);
+          Art.circ(ctx, mx + mr * .1, my - mr * .45, mr * .11, '#C9D4EE', null);
+        }
         ctx.restore();
       }
     }

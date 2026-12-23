@@ -3,7 +3,7 @@
 import base64, os
 from playwright.sync_api import sync_playwright
 
-BASE = 'file:///home/z/my-project/game/index.html'
+BASE = 'file:///home/z/my-project/work/dinochrono/game/index.html'
 OUT = '/tmp/cap111'
 os.makedirs(OUT, exist_ok=True)
 

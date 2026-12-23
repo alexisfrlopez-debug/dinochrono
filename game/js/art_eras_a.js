@@ -7,8 +7,8 @@ const PeintresEpoques = {};
 /* ---------- 1. PRÉHISTOIRE ---------- */
 PeintresEpoques.prehistoire = {
   loin(ctx, pal, s) {
-    // collines volcaniques
-    ctx.fillStyle = pal.loin2;
+    // collines volcaniques — v1.15.3 : texture HERBE (retour client)
+    EraArt.remplir(ctx, pal.loin2, 'herbe');
     ctx.beginPath(); ctx.moveTo(0, 440 * s);
     ctx.lineTo(0, 300 * s); ctx.quadraticCurveTo(200 * s, 200 * s, 420 * s, 310 * s);
     ctx.quadraticCurveTo(600 * s, 380 * s, 800 * s, 320 * s); ctx.quadraticCurveTo(1000 * s, 240 * s, 1200 * s, 330 * s);
@@ -16,7 +16,7 @@ PeintresEpoques.prehistoire = {
     ctx.quadraticCurveTo(2200 * s, 370 * s, 2400 * s, 310 * s); ctx.lineTo(2400 * s, 440 * s); ctx.closePath(); ctx.fill();
     // volcans
     const volc = (x, echelle) => {
-      ctx.fillStyle = pal.loin1;
+      EraArt.remplir(ctx, pal.loin1, 'pierre');   /* v1.15.3 : basalte texturé */
       ctx.beginPath(); ctx.moveTo(x - 260 * s * echelle, 440 * s);
       ctx.lineTo(x - 60 * s * echelle, 130 * s * echelle);
       ctx.quadraticCurveTo(x, 80 * s * echelle, x + 60 * s * echelle, 130 * s * echelle);
@@ -51,7 +51,11 @@ PeintresEpoques.prehistoire = {
     };
     fougere(160 * s, 360 * s, 1); fougere(560 * s, 340 * s, .8); fougere(980 * s, 355 * s, 1.1); fougere(1400 * s, 345 * s, .9);
     // rochers mousseux
-    const roc = (x, y, r) => { Art.ell(ctx, x, y, r, r * .7, pal.mi2, pal.mi1, 4 * s); Art.circ(ctx, x - r * .3, y - r * .35, r * .3, U.hexA('#9EDB6F', .8), null); };
+    /* v1.15.3 : rocher = pierre, touffe de mousse = feuillage (retour client) */
+    const roc = (x, y, r) => {
+      Art.matiere('pierre'); Art.ell(ctx, x, y, r, r * .7, pal.mi2, pal.mi1, 4 * s);
+      Art.matiere('feuillage'); Art.circ(ctx, x - r * .3, y - r * .35, r * .3, U.hexA('#9EDB6F', .8), null);
+      Art.matiere(null); };
     roc(330 * s, 350 * s, 46 * s); roc(1180 * s, 352 * s, 34 * s); roc(1580 * s, 356 * s, 40 * s);
     // petits dinos en fond
     const sil = (x, y, ech) => {
@@ -82,17 +86,18 @@ PeintresEpoques.prehistoire = {
 /* ---------- 2. ÉGYPTE ---------- */
 PeintresEpoques.egypte = {
   loin(ctx, pal, s) {
-    // dunes chaudes
-    ctx.fillStyle = pal.loin2;
+    // dunes chaudes — v1.15.3 : texture SABLE
+    EraArt.remplir(ctx, pal.loin2, 'dunes');
     ctx.beginPath(); ctx.moveTo(0, 440 * s); ctx.lineTo(0, 360 * s);
     ctx.quadraticCurveTo(400 * s, 300 * s, 900 * s, 366 * s);
     ctx.quadraticCurveTo(1500 * s, 415 * s, 2400 * s, 352 * s); ctx.lineTo(2400 * s, 440 * s); ctx.closePath(); ctx.fill();
-    // pyramides
+    // pyramides — v1.15.3 : texture de SABLE (retour client : « comme
+    // sur les pyramides », la pierre des couches de Giza est sablonneuse)
     const pyr = (x, t2, ech) => {
       const w = 340 * s * ech, h = 240 * s * ech;
-      ctx.fillStyle = pal.loin1;
+      EraArt.remplir(ctx, pal.loin1, 'dunes');
       ctx.beginPath(); ctx.moveTo(x - w / 2, 440 * s); ctx.lineTo(x, 440 * s - h); ctx.lineTo(x + w / 2, 440 * s); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = U.shade(pal.loin1, -0.18);
+      EraArt.remplir(ctx, U.shade(pal.loin1, -0.18), 'dunes');
       ctx.beginPath(); ctx.moveTo(x, 440 * s - h); ctx.lineTo(x + w / 2, 440 * s); ctx.lineTo(x + w * .12, 440 * s); ctx.closePath(); ctx.fill();
     };
     pyr(340 * s, 0, .8); pyr(760 * s, 0, 1.15); pyr(1140 * s, 0, .6);
@@ -162,17 +167,18 @@ PeintresEpoques.rome = {
       ctx.beginPath(); ctx.moveTo(x + w, 440 * s); ctx.lineTo(x + w, 440 * s - h); ctx.stroke();
       ctx.beginPath(); ctx.arc(x + w / 2, 440 * s - h, w / 2, Math.PI, 0); ctx.stroke();
     };
-    ctx.fillStyle = pal.loin2; ctx.fillRect(0, 220 * s, 2400 * s, 44 * s);
+    EraArt.remplir(ctx, pal.loin2, 'pierre'); ctx.fillRect(0, 220 * s, 2400 * s, 44 * s);   /* v1.15.3 : aqueduc texturé */
     ctx.fillStyle = U.shade(pal.loin2, -0.15); ctx.fillRect(0, 216 * s, 2400 * s, 10 * s);
     for (let i = 0; i < 6; i++) arche(i * 420 * s + 160 * s, 300 * s, 180 * s);
-    // collines
-    ctx.fillStyle = U.hexA(pal.loin2, .7);
+    // collines — v1.15.3 : texture herbe
+    EraArt.remplir(ctx, pal.loin2, 'herbe'); ctx.globalAlpha = .7;
     ctx.beginPath(); ctx.moveTo(0, 440 * s); ctx.quadraticCurveTo(500 * s, 340 * s, 1100 * s, 430 * s);
     ctx.quadraticCurveTo(1800 * s, 480 * s, 2400 * s, 380 * s); ctx.lineTo(2400 * s, 440 * s); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
     // colisée miniature
     ctx.save(); ctx.translate(2100 * s, 440 * s); ctx.scale(s, s);
     ctx.fillStyle = pal.loin1;
-    Art.rr(ctx, -130, -170, 260, 170, 12, pal.loin1, null);
+    Art.rr(ctx, -130, -170, 260, 170, 12, pal.loin1, null);   /* (les arcades se textureront via MAT : pal.loin1 pierre par défaut) */
     for (let r = 0; r < 3; r++)
       for (let c = 0; c < 6; c++) {
         ctx.fillStyle = '#D8C9A8';
@@ -184,7 +190,7 @@ PeintresEpoques.rome = {
   },
   mi(ctx, pal, s) {
     const cyprès = (x, y, ech) => {
-      ctx.fillStyle = '#3E6B4E';
+      EraArt.remplir(ctx, '#3E6B4E', 'feuillage');   /* v1.15.3 : cyprès feuillus */
       ctx.beginPath(); ctx.moveTo(x, y - 160 * s * ech);
       ctx.quadraticCurveTo(x + 46 * s * ech, y - 80 * s * ech, x + 22 * s * ech, y);
       ctx.lineTo(x - 22 * s * ech, y);
@@ -219,15 +225,17 @@ PeintresEpoques.rome = {
 PeintresEpoques.moyenage = {
   loin(ctx, pal, s) {
     const chateau = (x, ech) => {
-      ctx.fillStyle = pal.loin1;
+      /* v1.15.3 : pierre de château texturée (retour client) */
+      Art.matiere('brique');
       const w = 90 * s * ech, h = 170 * s * ech;
       Art.rr(ctx, x - w, 440 * s - h, w * 2, h, 4 * s, pal.loin1, null);
       for (const tx of [x - w, x, x + w * .55]) Art.rr(ctx, tx - 14 * s * ech, 440 * s - h - 60 * s * ech, 28 * s * ech, 62 * s * ech, 3 * s, pal.loin1, null);
       ctx.fillStyle = U.shade(pal.loin1, .25);
       Art.tri(ctx, x - w - 16 * s * ech, 440 * s - h - 58 * s * ech, 40 * s * ech, 30 * s * ech, U.shade(pal.loin1, .25), null);
+      Art.matiere(null);
     };
-    // collines
-    ctx.fillStyle = pal.loin2;
+    // collines — v1.15.3 : herbe
+    EraArt.remplir(ctx, pal.loin2, 'herbe');
     ctx.beginPath(); ctx.moveTo(0, 440 * s); ctx.lineTo(0, 330 * s);
     ctx.quadraticCurveTo(350 * s, 250 * s, 750 * s, 330 * s);
     ctx.quadraticCurveTo(1150 * s, 400 * s, 1550 * s, 300 * s);
@@ -237,10 +245,12 @@ PeintresEpoques.moyenage = {
   mi(ctx, pal, s) {
     const sapin = (x, y, ech) => {
       const L = 66 * s * ech;
-      ctx.fillStyle = '#3A5A44';
+      Art.matiere('feuillage');   /* v1.15.3 : sapins feuillus */
       for (let i = 0; i < 3; i++)
         Art.tri(ctx, x, y - i * L * .55, L * (1.5 - i * .32), L, i === 2 ? '#4E7A5A' : '#3A5A44', null);
+      Art.matiere('bois');        /* tronc */
       Art.rr(ctx, x - 6 * s * ech, y, 12 * s * ech, 16 * s * ech, 3 * s, '#5B4423', null);
+      Art.matiere(null);
     };
     sapin(180 * s, 360 * s, 1); sapin(300 * s, 352 * s, .7); sapin(1180 * s, 360 * s, .9); sapin(1560 * s, 356 * s, 1.05);
     // bannière wifi (anachronisme)
@@ -276,7 +286,7 @@ PeintresEpoques.moyenage = {
 PeintresEpoques.farwest = {
   loin(ctx, pal, s) {
     const mesa = (x, w, h) => {
-      ctx.fillStyle = pal.loin1;
+      EraArt.remplir(ctx, pal.loin1, 'dunes');   /* v1.15.3 : mesa de grès */
       ctx.beginPath(); ctx.moveTo(x - w / 2, 440 * s);
       ctx.lineTo(x - w * .42, 440 * s - h); ctx.lineTo(x + w * .42, 440 * s - h);
       ctx.lineTo(x + w / 2, 440 * s); ctx.closePath(); ctx.fill();
@@ -284,7 +294,7 @@ PeintresEpoques.farwest = {
       ctx.fillRect(x - w * .42, 440 * s - h, w * .84, 18 * s);
     };
     mesa(320 * s, 380 * s, 200 * s); mesa(1080 * s, 300 * s, 150 * s); mesa(1980 * s, 420 * s, 240 * s);
-    ctx.fillStyle = pal.loin2;
+    EraArt.remplir(ctx, pal.loin2, 'dunes');   /* v1.15.3 : prairie sablonneuse */
     ctx.beginPath(); ctx.moveTo(0, 440 * s); ctx.quadraticCurveTo(600 * s, 380 * s, 1300 * s, 415 * s);
     ctx.quadraticCurveTo(1900 * s, 440 * s, 2400 * s, 400 * s); ctx.lineTo(2400 * s, 440 * s); ctx.closePath(); ctx.fill();
   },
@@ -329,6 +339,8 @@ PeintresEpoques.farwest = {
 const DessinsObstaclesA = {
   /* PRÉHISTOIRE */
   cactus1(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « cactus » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('cactus');
     const w = o.w * s, h = o.h * s, c = '#4E9E5E', c2 = '#3E8A50', n = pal.contour;
     Art.rr(ctx, -w * .4, -h, w * .8, h, w * .4, c, n, 3 * s);
     Art.rr(ctx, -w * .92, -h * .62, w * .38, h * .38, w * .19, c, n, 3 * s);
@@ -336,8 +348,11 @@ const DessinsObstaclesA = {
     for (let i = 0; i < 4; i++) Art.line(ctx, -w * .28, -h * .18 - i * h * .2, w * .2, -h * .22 - i * h * .2, c2, 2.5 * s);
     Art.eye(ctx, -w * .1, -h * .68, 5 * s, { vx: .3 }); Art.eye(ctx, w * .22, -h * .68, 5 * s, { vx: .3 });
     ctx.beginPath(); ctx.arc(w * .06, -h * .5, w * .16, .3, 2.8); ctx.strokeStyle = '#1E4A28'; ctx.lineWidth = 2.6 * s; ctx.stroke();
+    Art.matiere(null);
   },
   cactus2(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « cactus » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('cactus');
     const w = o.w * s, h = o.h * s, c = '#3E8A50', n = pal.contour;
     Art.rr(ctx, -w * .38, -h, w * .76, h, w * .38, c, n, 3.4 * s);
     Art.rr(ctx, -w * .9, -h * .68, w * .34, h * .3, w * .17, c, n, 3 * s);
@@ -348,6 +363,7 @@ const DessinsObstaclesA = {
     Art.line(ctx, w * .34, -h * .74, w * .1, -h * .66, n, 3 * s);
     Art.eye(ctx, -w * .16, -h * .6, 4.4 * s, { vx: .3 }); Art.eye(ctx, w * .18, -h * .6, 4.4 * s, { vx: .3 });
     for (let i = 0; i < 5; i++) Art.line(ctx, -w * .26, -h * .1 - i * h * .15, w * .22, -h * .14 - i * h * .15, '#2E6E3E', 2.6 * s);
+    Art.matiere(null);
   },
   rocher(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s;
@@ -360,6 +376,8 @@ const DessinsObstaclesA = {
     Art.ell(ctx, -w * .22, -h * .62, w * .16, h * .12, '#C9BDB2', null);
   },
   crane(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « os » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('os');
     const w = o.w * s, h = o.h * s, b = '#F0E8D0', n = pal.contour;
     Art.ell(ctx, 0, -h * .62, w * .42, h * .42, b, n, 3.4 * s);
     Art.rr(ctx, -w * .1, -h * .46, w * .5, h * .34, w * .14, b, n, 3 * s);
@@ -368,8 +386,11 @@ const DessinsObstaclesA = {
     Art.poly(ctx, [[-w * .46, -h * .86], [-w * .28, -h * 1.08], [-w * .18, -h * .84]], b, n, 2.6 * s);
     Art.line(ctx, w * .12, -h * .3, w * .34, -h * .3, n, 2.4 * s);
     for (let i = 0; i < 3; i++) Art.circ(ctx, w * .1 + i * w * .1, -h * .26, 1.6 * s, n, null);
+    Art.matiere(null);
   },
   distributeur(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « metal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.rr(ctx, -w * .46, -h, w * .92, h, 6 * s, '#E85A5A', n, 3.4 * s);
     Art.rr(ctx, -w * .46, -h, w * .92, h * .12, 6 * s, '#C93A3A', n, 3 * s);
@@ -382,8 +403,11 @@ const DessinsObstaclesA = {
     Art.circ(ctx, 0, -h * .2, w * .12, '#FFDD55', n, 2.6 * s);
     Art.txt(ctx, T('SODA'), 0, -h * .06, { size: 15 * s / s, fill: '#FFFFFF', gras: true, s: 1, police: F_UI });
     Art.rr(ctx, -w * .4, -h * .18, w * .8, 6 * s, 3 * s, '#C93A3A', null);
+    Art.matiere(null);
   },
   borne_wifi(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « metal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     ctx.beginPath(); ctx.moveTo(-w * .5, 0); ctx.lineTo(-w * .3, -h * .5); ctx.lineTo(w * .3, -h * .5); ctx.lineTo(w * .5, 0); ctx.closePath();
     ctx.fillStyle = '#9E8E7E'; ctx.fill(); ctx.strokeStyle = n; ctx.lineWidth = 3.2 * s; ctx.stroke();
@@ -396,6 +420,7 @@ const DessinsObstaclesA = {
     }
     Art.circ(ctx, -w * .16, -h * .3, 5 * s, '#241D33', null);
     Art.circ(ctx, w * .16, -h * .3, 5 * s, '#241D33', null);
+    Art.matiere(null);
   },
   ptero(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, c = '#8A5CC9', n = pal.contour;
@@ -444,6 +469,8 @@ const DessinsObstaclesA = {
     ctx.restore();
   },
   palmier_egypte(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s;
     ctx.strokeStyle = '#8A6238'; ctx.lineWidth = w * .22; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(w * .12, -h * .5, 0, -h * .78); ctx.stroke();
@@ -456,14 +483,18 @@ const DessinsObstaclesA = {
     }
     Art.circ(ctx, -w * .1, -h * .74, w * .12, '#8A5A2A', '#5B4423', 2 * s);
     Art.circ(ctx, w * .1, -h * .76, w * .12, '#8A5A2A', '#5B4423', 2 * s);
+    Art.matiere(null);
   },
   pyramide_vente(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « dunes » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('dunes');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.poly(ctx, [[-w * .5, 0], [0, -h * .8], [w * .5, 0]], '#E0AC66', n, 3.4 * s);
     Art.poly(ctx, [[0, -h * .8], [w * .5, 0], [w * .12, 0]], '#D0954E', null);
     Art.rr(ctx, -w * .36, -h * .96, w * .72, h * .2, 4 * s, '#FFF6E3', n, 2.6 * s);
     Art.txt(ctx, T('À SAISIR'), 0, -h * .86, { size: 21, fill: '#C0392B', gras: true, s: 1 });
     Art.txt(ctx, T('3 pièces'), 0, -h * .68, { size: 14, fill: '#5B4423', s: 1 });
+    Art.matiere(null);
   },
   ibis(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -480,6 +511,8 @@ const DessinsObstaclesA = {
     ctx.restore();
   },
   scarabee(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « or » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('or');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.ell(ctx, 0, -h * .5, w * .34, h * .42, '#3FA3C9', n, 3.2 * s);
     Art.line(ctx, 0, -h * .86, 0, -h * .16, n, 2.4 * s);
@@ -490,6 +523,7 @@ const DessinsObstaclesA = {
       Art.ell(ctx, w * .52, -h * .1, w * .24, h * .14, U.hexA('#D8F5FF', .8), n, 2 * s);
       ctx.restore();
     }
+    Art.matiere(null);
   },
 
   /* ROME */
@@ -510,6 +544,8 @@ const DessinsObstaclesA = {
     Art.txt(ctx, T('SPQR'), 0, -h * .43, { size: 11, fill: '#FFE9B8', gras: true, s: 1 });
   },
   char(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     // cheval stylisé devant le char
     Art.ell(ctx, -w * .32, -h * .52, w * .2, h * .3, '#8A6A4A', n, 3 * s);
@@ -525,6 +561,7 @@ const DessinsObstaclesA = {
       Art.circ(ctx, rx, -h * .12, h * .13, '#8A6A4A', n, 3 * s);
       Art.circ(ctx, rx, -h * .12, h * .05, '#6E4A26', null);
     }
+    Art.matiere(null);
   },
   lion(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -542,6 +579,8 @@ const DessinsObstaclesA = {
     Art.rr(ctx, -w * .3, -h * .2, w * .26, h * .2, 6 * s, '#D0954E', n, 2.8 * s);
   },
   caminus_pizza(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « metal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.rr(ctx, -w * .5, -h * .8, w, h * .62, 5 * s, '#E8B84D', n, 3.4 * s);
     Art.rr(ctx, -w * .5, -h * .3, w, h * .3, 5 * s, '#C96A3D', n, 3 * s);
@@ -554,6 +593,7 @@ const DessinsObstaclesA = {
     Art.circ(ctx, -w * .34, -h * .96, 12 * s, '#E8A94D', n, 2.4 * s);
     Art.circ(ctx, -w * .38, -h * 1, 2.6 * s, '#E85A5A', null);
     Art.circ(ctx, -w * .28, -h * .92, 2.6 * s, '#E85A5A', null);
+    Art.matiere(null);
   },
   aigle(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
@@ -570,6 +610,8 @@ const DessinsObstaclesA = {
     Art.eye(ctx, w * .16, -h * .74, 3 * s, { vx: .4 });
   },
   javelot(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s;
     ctx.save(); ctx.rotate(-.5);
     Art.rr(ctx, -w * .5, -h * .4, w, h * .28, h * .14, '#8A6A4A', '#4A3A28', 2.6 * s);
@@ -577,18 +619,24 @@ const DessinsObstaclesA = {
     ctx.restore();
     ctx.strokeStyle = U.hexA('#FFFFFF', .5); ctx.lineWidth = 3 * s;
     for (let i = 0; i < 3; i++) { const y = -h * .26 - i * h * .3; Art.line(ctx, -w * .55, y, -w * .8, y, U.hexA('#FFFFFF', .5), 3 * s); }
+    Art.matiere(null);
   },
 
   /* MOYEN ÂGE */
   tonneau(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.rr(ctx, -w * .42, -h * .92, w * .84, h * .92, w * .3, '#A8763E', n, 3.4 * s);
     for (const yy of [-h * .8, -h * .28]) Art.rr(ctx, -w * .46, yy, w * .92, h * .12, 3 * s, '#6E6E7E', n, 2.6 * s);
     Art.line(ctx, 0, -h * .18, 0, -h * .44, '#5B4423', 4 * s);
     Art.circ(ctx, 0, -h * .2, h * .07, '#C9C9C9', n, 2 * s);
     ctx.beginPath(); ctx.arc(0, -h * .5, w * .1, Math.PI, 0); ctx.fillStyle = '#8A5A2A'; ctx.fill();
+    Art.matiere(null);
   },
   chevalier(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « metal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, n = pal.contour, g = '#9EA8B4';
     Art.rr(ctx, -w * .4, -h * .55, w * .8, h * .45, 8 * s, g, n, 3.4 * s); // armure
     Art.circ(ctx, w * .06, -h * .78, w * .26, g, n, 3.2 * s); // heaume
@@ -599,8 +647,11 @@ const DessinsObstaclesA = {
     Art.rr(ctx, w * .1, -h * .35, w * .22, h * .35, 4 * s, g, n, 3 * s);
     Art.ell(ctx, w * .38, -h * .5, w * .16, h * .28, '#4A5A8A', n, 3 * s); // bouclier
     Art.tri(ctx, w * .38, -h * .62, w * .2, h * .16, '#E8C37E', n, 2 * s);
+    Art.matiere(null);
   },
   mur_pierre(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « brique » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('brique');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.rr(ctx, -w / 2, -h, w, h, 3 * s, '#AEB8A6', n, 3.6 * s);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
@@ -613,8 +664,11 @@ const DessinsObstaclesA = {
     Art.line(ctx, w * .34, -h, w * .34, -h - 46 * s, '#6E4A26', 4 * s);
     Art.tri(ctx, w * .34, -h - 44 * s, 34 * s, 20 * s, '#E85A5A', n, 2 * s);
     for (let c = 0; c < 4; c++) Art.rr(ctx, -w / 2 + c * w * .25 + w * .06, -h - h * .2, w * .14, h * .22, 2 * s, '#B9C4AC', n, 2.4 * s);
+    Art.matiere(null);
   },
   catapulte(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s, n = pal.contour, b = '#8A6A4A';
     Art.line(ctx, -w * .4, 0, -w * .1, -h * .6, b, 7 * s);
     Art.line(ctx, w * .4, 0, w * .1, -h * .6, b, 7 * s);
@@ -624,8 +678,11 @@ const DessinsObstaclesA = {
     Art.poly(ctx, [[w * .62, -16 * s], [w * .62, 16 * s], [w * .8, 0]], '#4A3A28', n, 2.4 * s);
     ctx.restore();
     for (const rx of [-w * .3, w * .3]) { Art.circ(ctx, rx, -h * .1, h * .1, b, n, 3 * s); Art.circ(ctx, rx, -h * .1, h * .04, '#6E4A26', null); }
+    Art.matiere(null);
   },
   guichet(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « papyrus » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('papyrus');
     const w = o.w * s, h = o.h * s, n = pal.contour, b = '#A8763E';
     Art.rr(ctx, -w * .5, -h, w, h, 4 * s, b, n, 3.4 * s);
     Art.poly(ctx, [[-w * .55, -h], [0, -h * 1.25], [w * .55, -h]], '#8A5A2A', n, 3 * s);
@@ -633,8 +690,11 @@ const DessinsObstaclesA = {
     for (let i = 0; i < 3; i++) Art.line(ctx, -w * .24 + i * w * .24, -h * .78, -w * .24 + i * w * .24, -h * .44, '#C9B08A', 3 * s);
     Art.rr(ctx, -w * .3, -h * .34, w * .6, h * .18, 3 * s, '#FFF6E3', n, 2.6 * s);
     Art.txt(ctx, T('FERMÉ'), 0, -h * .25, { size: 16, fill: '#C0392B', gras: true, s: 1 });
+    Art.matiere(null);
   },
   dragon(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « ecorce » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('ecorce');
     const w = o.w * s, h = o.h * s, n = '#2A3A26', c = '#5FAF4E';
     Art.ell(ctx, 0, -h * .5, w * .38, h * .42, c, n, 4 * s);
     Art.circ(ctx, w * .3, -h * .72, h * .2, c, n, 3.6 * s);
@@ -644,17 +704,23 @@ const DessinsObstaclesA = {
     Art.ell(ctx, -w * .42, -h * .34, w * .2, h * .12, '#3E7A34', n, 3 * s); // queue
     for (const cx of [-w * .12, w * .1]) Art.tri(ctx, cx, -h * .92, w * .1, h * .14, '#E8A94D', n, 2 * s);
     for (const cx of [-w * .24, w * .18]) Art.ell(ctx, cx, -h * .56, 14 * s, 8 * s, '#FFB84D', n, 2.4 * s); // ventre doré
+    Art.matiere(null);
   },
   hache(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s;
     ctx.save(); ctx.rotate(-.8 + Math.sin(t * 5) * .1);
     Art.rr(ctx, -w * .06, -h * 1.6, w * .12, h * 1.6, 4 * s, '#8A6A4A', '#4A3A28', 2.6 * s);
     Art.poly(ctx, [[-w * .06, -h * 1.6], [-w * .5, -h * 1.5], [-w * .44, -h * 1.05], [-w * .06, -h * 1.1]], '#9EA8B4', '#4A3A28', 2.6 * s);
     ctx.restore();
+    Art.matiere(null);
   },
 
   /* FAR WEST */
   cactus_cowboy(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « cactus » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('cactus');
     const w = o.w * s, h = o.h * s, n = pal.contour, c = '#4E8E5E';
     Art.rr(ctx, -w * .38, -h, w * .76, h, w * .38, c, n, 3.4 * s);
     Art.rr(ctx, -w * .9, -h * .6, w * .34, h * .3, w * .17, c, n, 3 * s);
@@ -667,8 +733,11 @@ const DessinsObstaclesA = {
     Art.rr(ctx, -w * .24, -h * .9, w * .48, h * .06, 0, '#8A4A26', null);
     // foulard
     Art.poly(ctx, [[-w * .2, -h * .56], [w * .2, -h * .56], [0, -h * .4]], '#E85A5A', n, 2.4 * s);
+    Art.matiere(null);
   },
   chariot(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.rr(ctx, -w * .4, -h * .62, w * .8, h * .36, 4 * s, '#A8763E', n, 3.4 * s);
     ctx.beginPath(); ctx.moveTo(-w * .4, -h * .62);
@@ -682,14 +751,20 @@ const DessinsObstaclesA = {
       Art.circ(ctx, rx, -h * .14, h * .05, '#6E4A26', null);
     }
     Art.line(ctx, -w * .3, -h * .6, -w * .46, -h * .78, '#8A6A4A', 4 * s);
+    Art.matiere(null);
   },
   rocher_desert(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « dunes » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('dunes');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.poly(ctx, [[-w * .5, 0], [-w * .4, -h * .55], [-w * .1, -h], [w * .3, -h * .85], [w * .5, -h * .3], [w * .44, 0]], '#D97E4A', n, 3.4 * s);
     Art.poly(ctx, [[-w * .1, -h], [w * .3, -h * .85], [w * .1, -h * .5]], '#E09A57', null);
     Art.ell(ctx, -w * .2, -h * .5, w * .12, h * .1, '#C96A3D', null);
+    Art.matiere(null);
   },
   botte(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « cuir » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, n = pal.contour, c = '#C96A3D';
     Art.rr(ctx, -w * .3, -h * .98, w * .5, h * .62, 6 * s, c, n, 3.4 * s);
     Art.rr(ctx, -w * .3, -h * .48, w * .86, h * .48, 8 * s, c, n, 3.4 * s);
@@ -697,8 +772,11 @@ const DessinsObstaclesA = {
     Art.line(ctx, -w * .26, -h * .2, w * .5, -h * .2, '#8A4A26', 3 * s);
     Art.circ(ctx, -w * .06, -h * .64, 3.4 * s, '#8A4A26', null);
     for (let i = 0; i < 3; i++) Art.ell(ctx, w * .1, -h * .3 + i * h * .08, w * .12, h * .03, '#E0A060', null);
+    Art.matiere(null);
   },
   espresso(ctx, o, pal, s, t) {
+    /* v1.15.3 : texture « metal » — chaque élément reçoit SA matière (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.rr(ctx, -w * .46, -h, w * .92, h * .82, 6 * s, '#8A5A3A', n, 3.4 * s);
     Art.rr(ctx, -w * .34, -h * .82, w * .68, h * .3, 4 * s, '#E8D9B0', n, 3 * s);
@@ -710,6 +788,7 @@ const DessinsObstaclesA = {
     Art.line(ctx, w * .1, -h * .76, w * .34, -h * .76, '#5B4423', 3.4 * s);
     Art.rr(ctx, -w * .44, -h * .66, w * .88, h * .14, 3 * s, '#E8B84D', '#5B4423', 2 * s);
     Art.txt(ctx, T('SALOON'), 0, -h * .59, { size: 14, fill: '#5B4423', gras: true, s: 1 });
+    Art.matiere(null);
   },
   vautour(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour, c = '#5B4423';
@@ -725,7 +804,16 @@ const DessinsObstaclesA = {
   },
   buisson(ctx, o, pal, s, t) {
     const w = o.w * s, h = o.h * s, n = pal.contour;
+    /* v1.15.3 (retour client) : le buisson reçoit de la TEXTURE
+       FEUILLAGE, pas de la pierre — Art.matiere règle le curseur pour
+       tous les Art.* du peintre */
     ctx.save(); ctx.rotate(Math.sin(t * 6) * .15);
+    /* le CORPS du buisson : boule de feuillage texturée (retour client :
+       « texture buisson sur les buissons ») — EraArt.remplir donne le
+       pattern feuillage multiplié par le vert d'origine */
+    ctx.beginPath(); ctx.arc(0, -h * .5, w * .34, 0, 7);
+    EraArt.remplir(ctx, '#4E8F3E', 'feuillage'); ctx.fill();
+    /* brins qui dépassent */
     ctx.strokeStyle = '#8A6A3A'; ctx.lineWidth = 3.4 * s;
     for (let i = 0; i < 8; i++) {
       const a = i * Math.PI * 2 / 8;
@@ -733,7 +821,8 @@ const DessinsObstaclesA = {
       ctx.quadraticCurveTo(Math.cos(a) * w * .4, -h * .5 + Math.sin(a) * h * .5 - h * .2, Math.cos(a) * w * .46, -h * .5 + Math.sin(a) * h * .46);
       ctx.stroke();
     }
-    ctx.beginPath(); ctx.arc(0, -h * .5, w * .2, 0, 7); ctx.fillStyle = '#9E7E4E'; ctx.fill(); ctx.strokeStyle = n; ctx.stroke();
+    /* cœur terreux */
+    ctx.beginPath(); ctx.arc(0, -h * .5, w * .2, 0, 7); EraArt.remplir(ctx, '#9E7E4E', 'terre'); ctx.fill(); ctx.strokeStyle = n; ctx.stroke();
     ctx.restore();
   },
 };

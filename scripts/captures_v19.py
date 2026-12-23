@@ -3,7 +3,7 @@
 Sorties dans /tmp/cap19-*.png (revue VLM ensuite)."""
 from playwright.sync_api import sync_playwright
 
-BASE = 'file:///home/z/my-project/game/index.html'
+BASE = 'file:///home/z/my-project/work/dinochrono/game/index.html'
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--force-device-scale-factor=1', '--mute-audio', '--autoplay-policy=no-user-gesture-required'])

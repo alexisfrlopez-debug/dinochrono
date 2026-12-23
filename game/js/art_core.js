@@ -17,10 +17,12 @@ const Art = {
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   },
-  rr(ctx, x, y, w, h, r, fill, stroke, lw) {
+  rr(ctx, x, y, w, h, r, fill, stroke, lw, matiere) {
     this.rrp(ctx, x, y, w, h, r);
-    /* v1.4 : le remplissage/contour passent par le MATÉRIAU du style */
-    MAT.shape(ctx, { x, y, w, h }, fill, stroke, lw);
+    /* v1.4 : le remplissage/contour passent par le MATÉRIAU du style ;
+       v1.15.3 : matière optionnelle (bois, feuillage, métal…) — texture
+       réaliste EN RAPPORT AVEC L'ÉLÉMENT, en PHOTO ANIMÉ */
+    MAT.shape(ctx, { x, y, w, h }, fill, stroke, lw, matiere || this._matiere);
   },
   /* ---------- v1.13.5 : LA BULLE « INTERFACE » EN DIRECT (retour client) —
      « je veux que l'image soit aussi propre en jeu que celle de la
@@ -74,13 +76,18 @@ const Art = {
      parade — F_UI BOLD, corps CLAIREMENT plus grand que le picto de
      l'époque, assiette crème à fort contraste. */
   BULLE_FS: 21,
+  /* v1.15.3 : curseur de MATIÈRE — le peintre le règle avant ses formes
+     ('bois', 'feuillage', 'metal'…) et le relâche après ; ell/poly/star
+     le routent vers MAT.shape (texture réaliste en PHOTO ANIMÉ). */
+  _matiere: null,
+  matiere(m) { this._matiere = m || null; },
   ell(ctx, x, y, rx, ry, fill, stroke, lw) {
     /* garde-fou : un rayon négatif (ex. rayon animé par sinus) ferait
        planter ctx.ellipse et tuerait la boucle de jeu (v1.4-T1) */
     rx = Math.abs(rx) || .01; ry = Math.abs(ry) || .01;
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    MAT.shape(ctx, { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 }, fill, stroke, lw);
+    MAT.shape(ctx, { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 }, fill, stroke, lw, this._matiere);
   },
   circ(ctx, x, y, r, fill, stroke, lw) { this.ell(ctx, x, y, r, r, fill, stroke, lw); },
   poly(ctx, pts, fill, stroke, lw) {
@@ -92,7 +99,7 @@ const Art = {
       if (p[1] < my) my = p[1]; if (p[1] > My) My = p[1];
     });
     ctx.closePath();
-    MAT.shape(ctx, { x: mx, y: my, w: Mx - mx, h: My - my }, fill, stroke, lw);
+    MAT.shape(ctx, { x: mx, y: my, w: Mx - mx, h: My - my }, fill, stroke, lw, this._matiere);
   },
   tri(ctx, x, y, w, h, fill, stroke, lw) {
     this.poly(ctx, [[x - w / 2, y], [x + w / 2, y], [x, y - h]], fill, stroke, lw);
@@ -107,7 +114,7 @@ const Art = {
       i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
     }
     ctx.closePath();
-    MAT.shape(ctx, { x: x - r, y: y - r, w: r * 2, h: r * 2 }, fill, stroke, lw);
+    MAT.shape(ctx, { x: x - r, y: y - r, w: r * 2, h: r * 2 }, fill, stroke, lw, this._matiere);
     ctx.restore();
   },
   glow(ctx, x, y, r, color, a) {

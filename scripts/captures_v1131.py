@@ -10,7 +10,7 @@
 import os
 from playwright.sync_api import sync_playwright
 
-BASE = 'file:///home/z/my-project/game/index.html'
+BASE = 'file:///home/z/my-project/work/dinochrono/game/index.html'
 OUT = '/home/z/my-project/download/captures_v1131'
 os.makedirs(OUT, exist_ok=True)
 

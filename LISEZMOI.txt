@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.15.2 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.15.3 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,15 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.15.3 (chaque chose à SA matière !) :
++ TEXTURES PAR ÉLÉMENT EN PHOTO ANIMÉE — fini le « mur de pierre »
+  universel : les buissons ont du feuillage, la lune son régolithe à
+  cratères, les pyramides du sable, les châteaux et les usines de
+  vraies briques, les tours du béton, les robots du métal brossé, les
+  momies des bandes de lin — 21 matières photographiques.
++ LE SOL SUIT L'ÉPOQUE — herbe tendre au Moyen Âge, sable fin en
+  Égypte, béton en ville ; et la nuit néon ne noie plus la matière.
 
 NOUVEAUTÉS 1.15.2 (l'affiche a pris le pouvoir !) :
 + L'AFFICHE EST L'ÉCRAN TITLE — en style « photo animée », le jeu

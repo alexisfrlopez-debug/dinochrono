@@ -5,7 +5,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE = "file:///home/z/my-project/game/index.html"
+BASE = "file:///home/z/my-project/work/dinochrono/game/index.html"
 OUTS = ["/tmp/photo_obs.png", "/tmp/photo_3d.png", "/tmp/photo_menu.png"]
 errs_all = []
 

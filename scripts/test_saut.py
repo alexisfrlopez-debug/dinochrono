@@ -10,7 +10,7 @@ Mesure la hauteur d'apex (gy - y min) en px et en unités de référence (px / s
 import json
 from playwright.sync_api import sync_playwright
 
-URL = 'file:///home/z/my-project/game/index.html?era=2&etat=joue&dieu=1'
+URL = 'file:///home/z/my-project/work/dinochrono/game/index.html?era=2&etat=joue&dieu=1'
 ok = True
 
 def check(nom, cond, detail=''):

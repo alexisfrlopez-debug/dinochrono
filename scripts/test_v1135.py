@@ -95,8 +95,11 @@ par = ujs[ip:ujs.find('rFinNiveau', ip)]
 check('T1.4 SOURCE : garde-fou — la parade v1.13.4 reste peinte en direct',
       'rgba(255,246,227,0.97)' in par and 'shadowColor' in par)
 # garde-fou : MAT.shape continue de texturer le MONDE (obstacles/décors)
-check('T1.4 SOURCE : garde-fou — MAT.shape garde sa texture pierre pour le monde',
-      'Photos.fill(ctx, fill)' in src('game/js/art_styles.js'))
+# v1.15.3 — RECALAGE : la texture est désormais PAR MATIÈRE (retour
+# client : feuillage pour les buissons, bois pour les caisses…) —
+# pierre reste le repli par défaut. Le garde-fou vérifie le routage.
+check('T1.4 SOURCE : garde-fou — MAT.shape texture le monde (matière v1.15.3, pierre par défaut)',
+      'Photos.fill(ctx, fc, matiere)' in src('game/js/art_styles.js'))
 
 # ---- T2 : polices agrandies au régime lisible de la parade (21 px)
 check('T2.1 SOURCE : sursaut — police du « ! » portée à 21 px (était 15)',

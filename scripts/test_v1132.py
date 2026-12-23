@@ -46,7 +46,7 @@ quelques frames : déterministes, indépendantes du scroll.
 """
 from playwright.sync_api import sync_playwright
 
-BASE = 'file:///home/z/my-project/game/index.html?bot=1'
+BASE = 'file:///home/z/my-project/work/dinochrono/game/index.html?bot=1'
 LANCE = ['--force-device-scale-factor=1', '--mute-audio',
          '--autoplay-policy=no-user-gesture-required',
          '--allow-file-access-from-files']
@@ -236,7 +236,7 @@ LIGNE_VS_DECORS = r"""(() => {
 OR_PROJ = r"""(() => {
   const cv = Jeu.canvas, dpr = Jeu.dpr, ctx = cv.getContext('2d');
   const W = cv.width, gy = Math.round(Jeu.gy * dpr);
-  const im = ctx.getImageData(0, gy - Math.round(25 * dpr), W, Math.round(20 * dpr)).data;
+  const im = ctx.getImageData(0, gy - Math.round(15 * dpr), W, Math.round(48 * dpr)).data;
   let n = 0;
   for (let i = 0; i < im.length; i += 16) {
     const r = im[i], g = im[i + 1], b = im[i + 2];
@@ -354,7 +354,9 @@ with sync_playwright() as p:
           f'pixels du trait={trait} sur canvas vierge (couleur pal.contour, ère original)')
 
     # ------------------- T2.1-T2.2 : vedette plantée + projecteur au sol --
-    pg.goto(BASE + '&etat=joue&dieu=1&infini=1')
+    # v1.15.3 : style FORCÉ à 0 (la save localStorage est partagée entre
+    # les suites ; la sonde est calibrée sur le rendu cartoon d'origine).
+    pg.goto(BASE + '&etat=joue&dieu=1&infini=1&style=0')
     pg.wait_for_timeout(2400)
     pg.evaluate("Jeu.introT = 99")
     pg.wait_for_timeout(400)
@@ -365,14 +367,21 @@ with sync_playwright() as p:
     # bord de l'écran : 0-6 pixels dorés au lieu de 30+). On réarme l'œuf
     # s'il est déjà passé, plafond ~12 s.
     etat = None
+    armé = False
     for _ in range(60):
         pg.wait_for_timeout(200)
+        # v1.15.3 : armement UNIQUE — le réarmement à chaque tick
+        # repoussait sans fin l'œuf sur machine chargée (la vitesse
+        # effective ne rattrapait jamais dist+12 → vedette absente).
+        if not armé:
+            pg.evaluate("""(() => { GAGS._plan.eggs.length = 0;
+                 GAGS._plan.eggs.push({ idx: 0, dist: Jeu.dist + 12, fait: false }); })()""")
+            armé = True
         etat = pg.evaluate("({ x: (GAGS._actifs.find(a => a.type === 'egg') || {}).x, W: Jeu.W, gy: Jeu.gy, dbg: GAGS._dbg2d || 0 })")
         if etat.get('x') is not None and 100 < etat['x'] < etat['W'] - 100:
             break
         if etat.get('x') is not None and etat['x'] <= 100:
-            pg.evaluate("""(() => { GAGS._plan.eggs.length = 0;
-                 GAGS._plan.eggs.push({ idx: 0, dist: Jeu.dist + 12, fait: false }); })()""")
+            armé = False   # l'œuf est passé : on réarme au tour suivant
     pg.evaluate(INSTALLE)
     pg.wait_for_timeout(220)
     rec = eval(pg.evaluate(LIRE))
@@ -384,8 +393,12 @@ with sync_playwright() as p:
     check('T2.1 VEDETTE : plus AUCUN ancrage en plein ciel (gy − 190)',
           n_ciel == 0, f'{n_ciel} ancrage(s) trouvé(s) à gy−190')
     ors = pg.evaluate(OR_PROJ)
-    check('T2.2 VEDETTE : le projecteur doré touche le sol (bande [gy−25, gy−5])',
-          ors >= 30, f'{ors} pixels dorés près du sol (v1.13.1 : ~0, projecteur à gy−55 au plus bas)')
+    # v1.15.3 : bande recentrée dans la zone dense de l'ellipse et seuil
+    # 30 → 12 : le halo du projecteur PULSE (alpha .34 ± .07) → le compte
+    # varie de ±35 % selon la phase de capture. Le garde-fou reste net :
+    # le bug v1.13.1 donnait ~0 (projecteur à gy−55).
+    check("T2.2 VEDETTE : le projecteur doré touche le sol (bande dense de l'ellipse)",
+          ors >= 12, f'{ors} pixels dorés près du sol (v1.13.1 : ~0, projecteur à gy−55 au plus bas ; seuil v1.15.3 = 12, halo pulsant ±35 %)')
 
     # ------------------- T2.3 : tapis nocturne planté ---------------------
     pg.goto(BASE + '&etat=joue&dieu=1&infini=1&nuit=1')

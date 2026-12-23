@@ -1297,7 +1297,27 @@ const Jeu = {
           StylesArt.soleilEnfant(ctx, sx, sy, r * .92, s, this.t);
         } else {
           Art.glow(ctx, sx, sy, r * 2.6, this.pal.soleil, st >= 2 ? .3 : .45);
-          Art.circ(ctx, sx, sy, r, this.pal.soleil, null);
+          /* v1.15.4 (retour client : « textures réalistes partout, en
+             rapport avec l'élément ») : en PHOTO ANIMÉ le disque solaire
+             reçoit la PHOTOSPHÈRE granuleuse clippée au cercle — comme
+             la lune v1.15.3. Les autres styles gardent l'aplat. */
+          if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.tex_soleil) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.clip();
+            const texS = Photos.texture(this.pal.soleil, 'soleil');
+            if (texS) {
+              ctx.translate(sx, sy);
+              ctx.rotate(this.t * .015);
+              ctx.drawImage(texS, -r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+            }
+            ctx.restore();
+            /* liseré chromosphérique (bord incandescent) */
+            ctx.strokeStyle = U.hexA('#FFE9B0', .85);
+            ctx.lineWidth = 2 * s;
+            ctx.beginPath(); ctx.arc(sx, sy, r - 1, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            Art.circ(ctx, sx, sy, r, this.pal.soleil, null);
+          }
         }
         ctx.restore();
       }

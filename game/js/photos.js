@@ -80,6 +80,10 @@ const Photos = {
     tex_plume: 'assets/photos/tex/plume.png',
     tex_terre: 'assets/photos/tex/terre.png',
     tex_verre: 'assets/photos/tex/verre.png',
+    /* v1.15.4 : le SOLEIL reçoit sa matière (photosphère granuleuse) —
+       même mécanique que la lune v1.15.3 (retour client : textures
+       réalistes partout, en rapport avec l'élément) */
+    tex_soleil: 'assets/photos/tex/soleil.png',
   },
 
   /* ---------- v1.13 : les 6 espèces — POSES STOP-MOTION + ailes ----------
@@ -622,6 +626,24 @@ const Photos = {
     c.fillStyle = cle.split('|')[1];
     c.fillRect(0, 0, T, T);
     c.globalCompositeOperation = 'source-over';
+    /* v1.15.4 : CONTRASTE de matière — le multiply + la posterisation
+       du style photo animé écrasaient le grain des grandes façades
+       (tours ville/cyberpunk lues comme des aplats par le contrôle
+       vision). Un étirement léger (suréxposition claire / sous-exposition
+       sombre autour du gris moyen) redonne du relief SANS toucher à la
+       teinte d'origine. */
+    try {
+      const im = c.getImageData(0, 0, T, T), d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        for (const ch of [0, 1, 2]) {
+          const v = d[i + ch];
+          d[i + ch] = v > 176 ? Math.min(255, v + (v - 176) * .35)
+                              : Math.max(0, v - (176 - v) * .18);
+        }
+      }
+      c.putImageData(im, 0, 0);
+    } catch (e) { }   /* canvas tainted (file://) : on garde le simple multiply */
     this._tex.set(cle, cv);
     return cv;
   },

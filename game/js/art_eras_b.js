@@ -43,19 +43,22 @@ PeintresEpoques.usines = {
       ctx.fillStyle = U.hexA('#FFD9A0', .5); Art.circ(ctx, x, 226 * s, 26 * s, U.hexA('#FFD9A0', .35), null);
     };
     lampe(680 * s); lampe(1650 * s);
-    // engrenage planté
+    // engrenage planté — v1.15.4 : acier
     const eng = (x, y, r, rot) => {
       ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-      ctx.fillStyle = pal.mi1;
+      Art.matiere('metal');
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; Art.rr(ctx, Math.cos(a) * r - 7 * s, Math.sin(a) * r - 7 * s, 14 * s, 14 * s, 3 * s, pal.mi1, null); }
-      Art.circ(ctx, 0, 0, r, pal.mi1, null); Art.circ(ctx, 0, 0, r * .4, U.hexA('#E8E4D9', .2), null);
+      Art.circ(ctx, 0, 0, r, pal.mi1, null);
+      Art.matiere(null);
+      Art.circ(ctx, 0, 0, r * .4, U.hexA('#E8E4D9', .2), null);
       ctx.restore();
     };
     eng(1150 * s, 348 * s, 30 * s, .4);
   },
   sol(ctx, pal, s) {
-    ctx.fillStyle = pal.sol; ctx.fillRect(0, 0, 760 * s, 120 * s);
-    ctx.fillStyle = pal.sol2; ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
+    /* v1.15.4 : sol industriel en PAVÉS de pierre (retour client) */
+    EraArt.remplir(ctx, pal.sol, 'pierre'); ctx.fillRect(0, 0, 760 * s, 120 * s);
+    EraArt.remplir(ctx, pal.sol2, 'pierre'); ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
     // pavés
     ctx.strokeStyle = U.hexA(pal.tache, .6); ctx.lineWidth = 2 * s;
     for (let i = 0; i < 8; i++) { const x = i * 96 * s; Art.line(ctx, x, 10 * s, x, 120 * s, U.hexA(pal.tache, .5), 2 * s); Art.line(ctx, x + 48 * s, 10 * s, x + 48 * s, 60 * s, U.hexA(pal.tache, .4), 2 * s); }
@@ -77,11 +80,24 @@ PeintresEpoques.neon = {
         if ((i + r + c) % 4 === 0) ctx.fillRect(x + 14 * s + c * 30 * s, 440 * s - h + 16 * s + r * 30 * s, 12 * s, 12 * s);
       ctx.fillStyle = pal.loin2;
     }
-    // grand soleil rétro
+    // grand soleil rétro — v1.15.4 : PHOTOSPHÈRE texturée (retour client :
+    // le soleil néon n'est plus un aplat — même matière que l'astre du
+    // cycle jour/nuit), bandes rétro par-dessus
     const cx = 600 * s, cy = 210 * s, R = 130 * s;
-    const g = ctx.createLinearGradient(0, cy - R, 0, cy + R);
-    g.addColorStop(0, '#FFB84D'); g.addColorStop(1, '#FF3FA4');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+    if (typeof Photos !== 'undefined' && Photos.ok && Photos.img.tex_soleil) {
+      const texS = Photos.texture('#FFB84D', 'soleil');
+      if (texS) ctx.drawImage(texS, cx - R, cy - R, R * 2, R * 2);
+      const g2 = ctx.createLinearGradient(0, cy - R, 0, cy + R);
+      g2.addColorStop(0, U.hexA('#FFB84D', .55)); g2.addColorStop(1, U.hexA('#FF3FA4', .55));
+      ctx.fillStyle = g2; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    } else {
+      const g2 = ctx.createLinearGradient(0, cy - R, 0, cy + R);
+      g2.addColorStop(0, '#FFB84D'); g2.addColorStop(1, '#FF3FA4');
+      ctx.fillStyle = g2; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    }
+    ctx.restore();
     ctx.fillStyle = pal.ciel && '#2A1A54' ? '#2A1A54' : '#2A1A54';
     for (let i = 0; i < 6; i++) Art.rr(ctx, cx - R, cy + 20 * s + i * 22 * s, R * 2, 9 * s, 0, '#2A1A54', null);
   },
@@ -99,23 +115,27 @@ PeintresEpoques.neon = {
       }
     };
     palmNeon(340 * s, 1); palmNeon(1400 * s, .8);
-    // disquette monument (anachronisme)
+    // disquette monument (anachronisme) — v1.15.4 : PLASTIQUE des années 80
     ctx.save(); ctx.translate(900 * s, 330 * s); ctx.scale(s, s);
+    Art.matiere('plastique');
     Art.rr(ctx, -40, -40, 80, 80, 6, '#3A3A5E', '#120A2E', 4);
     Art.rr(ctx, -22, -34, 44, 44, 3, '#C9D9E8', '#120A2E', 3);
     Art.rr(ctx, -18, 4, 36, 28, 2, '#8A8AAE', '#120A2E', 3);
+    Art.matiere(null);
     Art.rr(ctx, -30, -30, 12, 8, 1, '#120A2E', null);
     Art.txt(ctx, T('SAUVEGARDE'), 0, -22, { size: 8, fill: '#120A2E', gras: true, s: 1 });
     ctx.restore();
   },
   sol(ctx, pal, s) {
-    ctx.fillStyle = pal.sol; ctx.fillRect(0, 0, 760 * s, 120 * s);
+    /* v1.15.4 : bitume néon — le sol reçoit le BÉTON sombre texturé
+       (retour client : textures partout), la grille néon reste par-dessus */
+    EraArt.remplir(ctx, pal.sol, 'beton'); ctx.fillRect(0, 0, 760 * s, 120 * s);
     // grille perspective
     ctx.strokeStyle = '#00E9FF'; ctx.lineWidth = 2.4 * s; ctx.globalAlpha = .8;
     for (let i = 0; i < 9; i++) { const x = i * 95 * s; Art.line(ctx, x + 47 * s, 8 * s, x + 47 * s, 120 * s, '#00E9FF', 2 * s); }
     for (let i = 0; i < 3; i++) Art.line(ctx, 0, (14 + i * 40) * s, 760 * s, (14 + i * 40) * s, '#FF3FA4', 2.2 * s);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = pal.sol2; ctx.fillRect(0, 8 * s, 760 * s, 6 * s);
+    EraArt.remplir(ctx, pal.sol2, 'beton'); ctx.fillRect(0, 8 * s, 760 * s, 6 * s);
   },
 };
 
@@ -124,7 +144,10 @@ PeintresEpoques.ville = {
   loin(ctx, pal, s) {
     for (let i = 0; i < 14; i++) {
       const x = i * 175 * s, h = (170 + (i * 97 % 220)) * s, w = 140 * s;
-      Art.matiere('brique');   /* v1.15.3 : façades d'immeubles */
+      /* v1.15.4 : alternance brique/béton PAR IMMEUBLE — la même tuile
+         brique répétée sur 14 façades se lisait comme un papier peint
+         (retour client : les aplats « motif répétitif plat ») */
+      Art.matiere(i % 3 === 1 ? 'beton' : 'brique');
       Art.rr(ctx, x, 440 * s - h, w, h, 3 * s, i % 4 ? pal.loin2 : pal.loin1, null);
       Art.matiere(null);
       ctx.fillStyle = U.hexA('#FFE9A0', .8);
@@ -143,27 +166,32 @@ PeintresEpoques.ville = {
       Art.matiere(null);
     };
     arbre(260 * s, 360 * s, 1); arbre(1300 * s, 360 * s, 1.1);
-    // arrêt de bus avec affichage absurde
+    // arrêt de bus avec affichage absurde — v1.15.4 : abribus MÉTAL/VERRE
     ctx.save(); ctx.translate(760 * s, 360 * s); ctx.scale(s, s);
+    Art.matiere('metal');
     Art.rr(ctx, -70, -110, 140, 110, 6, '#8A9EAF', '#3A3A42', 4);
+    Art.matiere('verre');
     Art.rr(ctx, -58, -100, 116, 60, 4, '#C9D9E8', '#3A3A42', 3);
+    Art.matiere(null);
     Art.rr(ctx, -40, -30, 80, 24, 3, '#1A1A24', '#3A3A42', 2.5);
     Art.txt(ctx, T('Bus : 2087'), 0, -18, { size: 13, fill: '#FFDD55', gras: true, s: 1 });
-    Art.rr(ctx, -70, -124, 140, 16, 4, '#E74C3C', '#3A3A42', 3);
+    Art.matiere('plastique'); Art.rr(ctx, -70, -124, 140, 16, 4, '#E74C3C', '#3A3A42', 3); Art.matiere(null);
     ctx.restore();
-    // bouche d'incendie
+    // bouche d'incendie — v1.15.4 : fonte METAL
     ctx.save(); ctx.translate(1560 * s, 362 * s); ctx.scale(s, s);
+    Art.matiere('metal');
     Art.rr(ctx, -12, -34, 24, 34, 6, '#E74C3C', '#3A3A42', 3);
     Art.circ(ctx, 0, -36, 8, '#E74C3C', '#3A3A42', 3);
+    Art.matiere(null);
     Art.circ(ctx, -14, -22, 5, '#C0392B', null); Art.circ(ctx, 14, -22, 5, '#C0392B', null);
     ctx.restore();
   },
   sol(ctx, pal, s) {
-    ctx.fillStyle = pal.sol; ctx.fillRect(0, 0, 760 * s, 120 * s);
-    ctx.fillStyle = pal.sol2; ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
-    ctx.fillStyle = '#E8E8E8';
-    for (let i = 0; i < 6; i++) Art.rr(ctx, (i * 130 + 20) * s, 46 * s, 60 * s, 8 * s, 4 * s, '#E8E8E8', null);
-    for (let i = 0; i < 5; i++) Art.circ(ctx, (i * 167 + 80) * s, (88 + i % 2 * 14) * s, 9 * s, '#6E6A60', null);
+    /* v1.15.4 : trottoir de ville en BÉTON (retour client) */
+    EraArt.remplir(ctx, pal.sol, 'beton'); ctx.fillRect(0, 0, 760 * s, 120 * s);
+    EraArt.remplir(ctx, pal.sol2, 'beton'); ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
+    for (let i = 0; i < 6; i++) { Art.matiere('beton'); Art.rr(ctx, (i * 130 + 20) * s, 46 * s, 60 * s, 8 * s, 4 * s, '#E8E8E8', null); Art.matiere(null); }
+    for (let i = 0; i < 5; i++) { Art.matiere('beton'); Art.circ(ctx, (i * 167 + 80) * s, (88 + i % 2 * 14) * s, 9 * s, '#6E6A60', null); Art.matiere(null); }
   },
 };
 
@@ -192,19 +220,22 @@ PeintresEpoques.cyberpunk = {
       ctx.beginPath(); ctx.moveTo(x, y - 5 * s); ctx.lineTo(x + 55 * s, y - 5 * s); ctx.lineTo(x + 55 * s, y - 118 * s); ctx.stroke();
     };
     tuyaux(420 * s, 360 * s); tuyaux(1520 * s, 356 * s);
-    // borne holo : pub Colisée
+    // borne holo : pub Colisée — v1.15.4 : caisson MÉTAL, écran VERRE
     ctx.save(); ctx.translate(950 * s, 360 * s); ctx.scale(s, s);
+    Art.matiere('metal');
     Art.rr(ctx, -60, -160, 120, 160, 6, '#12263E', '#081226', 4);
+    Art.matiere(null);
     const gl = ctx.createLinearGradient(0, -160, 0, 0); gl.addColorStop(0, U.hexA('#FF00AA', .4)); gl.addColorStop(1, U.hexA('#00D9FF', .25));
-    Art.rr(ctx, -52, -152, 104, 144, 4, gl, '#081226', 3);
+    Art.matiere('verre'); Art.rr(ctx, -52, -152, 104, 144, 4, gl, '#081226', 3); Art.matiere(null);
     Art.txt(ctx, T('COLISÉE'), 0, -120, { size: 18, fill: '#FFDD55', gras: true, s: 1 });
     Art.txt(ctx, T('départ 2199'), 0, -96, { size: 12, fill: '#FFFFFF', s: 1 });
     for (let i = 0; i < 5; i++) Art.line(ctx, -44, -80 + i * 8, 44, -80 + i * 8, U.hexA('#00D9FF', .35), 2);
     ctx.restore();
   },
   sol(ctx, pal, s) {
-    ctx.fillStyle = pal.sol; ctx.fillRect(0, 0, 760 * s, 120 * s);
-    ctx.fillStyle = pal.sol2; ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
+    /* v1.15.4 : bitume cyberpunk en BÉTON texturé (retour client) */
+    EraArt.remplir(ctx, pal.sol, 'beton'); ctx.fillRect(0, 0, 760 * s, 120 * s);
+    EraArt.remplir(ctx, pal.sol2, 'beton'); ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
     ctx.fillStyle = '#FF00AA'; ctx.globalAlpha = .7;
     for (let i = 0; i < 4; i++) Art.rr(ctx, (i * 190 + 40) * s, 24 * s, 90 * s, 4 * s, 2 * s, '#FF00AA', null);
     ctx.globalAlpha = 1;
@@ -240,10 +271,13 @@ PeintresEpoques.magique = {
   mi(ctx, pal, s) {
     const cols = PAL_LICORNE.criniere;
     const sucette = (x, y, ech) => {
-      // arbres guimauve (décor, distinct des berlingots-obstacles)
-      Art.line(ctx, x, y, x, y - 120 * s * ech, '#B89AD9', 9 * s * ech);
+      // arbres guimauve (décor, distinct des berlingots-obstacles) —
+      // v1.15.4 : tronc BOIS, houppier guimauve CRISTAL sucré
+      Art.matiere('bois'); Art.line(ctx, x, y, x, y - 120 * s * ech, '#B89AD9', 9 * s * ech); Art.matiere(null);
+      Art.matiere('cristal');
       Art.circ(ctx, x, y - 150 * s * ech, 44 * s * ech, U.hexA('#F0E1FA', 1), '#8A5FB5', 3 * s * ech);
       Art.circ(ctx, x - 24 * s * ech, y - 130 * s * ech, 20 * s * ech, '#F8EEFF', null);
+      Art.matiere(null);
       Art.star(ctx, x + 26 * s * ech, y - 170 * s * ech, 9 * s * ech, .3, '#FFD23F', null);
     };
     sucette(300 * s, 360 * s, 1); sucette(1200 * s, 356 * s, .8); sucette(1600 * s, 362 * s, 1.1);
@@ -254,22 +288,25 @@ PeintresEpoques.magique = {
       Art.eye(ctx, x + 50 * s * ech, y - 8 * s * ech, 2.6 * s * ech, { vx: .3 });
     };
     nuageMouton(760 * s, 300 * s, 1); nuageMouton(1420 * s, 280 * s, .7);
-    // arche de berlingots
+    // arche de berlingots — v1.15.4 : bonbon CRISTAL
     ctx.save(); ctx.translate(1010 * s, 356 * s); ctx.scale(s, s);
+    Art.matiere('cristal');
     for (let i = 0; i < 6; i++) {
       ctx.save(); ctx.translate(-75 + i * 30, -Math.sin(i / 5 * Math.PI) * 55);
       ctx.rotate(.6 + i * .1);
       Art.rr(ctx, -5, -26, 10, 52, 5, cols[i % 5], '#5B3A82', 2.5);
       ctx.restore();
     }
+    Art.matiere(null);
     ctx.restore();
   },
   sol(ctx, pal, s) {
-    ctx.fillStyle = pal.sol; ctx.fillRect(0, 0, 760 * s, 120 * s);
-    ctx.fillStyle = pal.sol2; ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
+    /* v1.15.4 : sol magique en HERBE douce (retour client) */
+    EraArt.remplir(ctx, pal.sol, 'herbe'); ctx.fillRect(0, 0, 760 * s, 120 * s);
+    EraArt.remplir(ctx, pal.sol2, 'terre'); ctx.fillRect(0, 8 * s, 760 * s, 8 * s);
     for (let i = 0; i < 16; i++) {
       const x = (i * 89 + 30) % 760 * s, y = 30 + (i * 37 % 70) * s;
-      Art.circ(ctx, x, y, 5 * s, ['#FF5E7E', '#FFE14D', '#4DE1A0', '#C89BFF', '#5EB1FF'][i % 5], null);
+      Art.matiere('cristal'); Art.circ(ctx, x, y, 5 * s, ['#FF5E7E', '#FFE14D', '#4DE1A0', '#C89BFF', '#5EB1FF'][i % 5], null); Art.matiere(null);
     }
     Art.star(ctx, 200 * s, 60 * s, 9 * s, .4, '#FFE14D', null);
     Art.star(ctx, 560 * s, 90 * s, 7 * s, 1.2, '#FF5E7E', null);
@@ -293,6 +330,8 @@ const DessinsObstaclesB = {
     Art.matiere(null);
   },
   barricade(ctx, o, pal, s, t) {
+    /* v1.15.4 : « bois » — pieds et planches de la barricade (retour client) */
+    Art.matiere('bois');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     for (const lx of [-w * .3, w * .3]) {
       ctx.save(); ctx.translate(lx, 0); ctx.rotate(lx < 0 ? -0.14 : 0.14);
@@ -301,6 +340,7 @@ const DessinsObstaclesB = {
     }
     for (let i = 0; i < 4; i++)
       Art.rr(ctx, -w / 2 + i * w * .25, -h * .82 + (i % 2) * h * .28, w * .25, h * .28, 0, i % 2 ? '#E8B84D' : '#3A3A42', n, 2.6 * s);
+    Art.matiere(null);
     Art.rr(ctx, -w * .32, -h * 1.12, w * .64, h * .3, 3 * s, '#FFF6E3', n, 2.6 * s);
     Art.txt(ctx, T('1874'), 0, -h * .97, { size: 13, fill: '#5B4423', gras: true, s: 1 });
   },
@@ -552,6 +592,8 @@ const DessinsObstaclesB = {
     Art.matiere(null);
   },
   pigeon(ctx, o, pal, s, t) {
+    /* v1.15.4 : « plume » — pigeon emplumé, attaché-case en CUIR */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = '#3A3A42', c = '#8A94A8';
     const bat = Math.sin(t * 9) * .5;
     ctx.save(); ctx.rotate(bat * .2);
@@ -561,8 +603,9 @@ const DessinsObstaclesB = {
     Art.circ(ctx, w * .18, -h * .66, h * .16, c, n, 2.8 * s);
     Art.eye(ctx, w * .2, -h * .68, 3.4 * s, { vx: .3 });
     Art.poly(ctx, [[w * .28, -h * .66], [w * .42, -h * .6], [w * .28, -h * .56]], '#E8A94D', n, 2 * s);
+    Art.matiere(null);
     // attaché-case
-    Art.rr(ctx, -w * .38, -h * .4, w * .22, h * .16, 2 * s, '#6E4A26', n, 2.2 * s);
+    Art.matiere('cuir'); Art.rr(ctx, -w * .38, -h * .4, w * .22, h * .16, 2 * s, '#6E4A26', n, 2.2 * s); Art.matiere(null);
     // lunettes + nœud papillon
     Art.circ(ctx, w * .14, -h * .68, 4.6 * s, null, n, 2 * s);
     Art.circ(ctx, w * .27, -h * .66, 4.6 * s, null, n, 2 * s);
@@ -728,18 +771,25 @@ const DessinsObstaclesB = {
     Art.matiere(null);
   },
   gateau(ctx, o, pal, s, t) {
+    /* v1.15.4 : « cristal » — glaçage sucrée du gâteau royal (retour client) */
+    Art.matiere('cristal');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     const etage = (yw, ww, cc, hh) => { Art.rr(ctx, -ww, yw - hh, ww * 2, hh, 6 * s, cc, n, 3 * s); Art.rr(ctx, -ww, yw - hh, ww * 2, hh * .18, 4 * s, '#FFF6E3', n, 2.4 * s); };
     etage(-h * .36, w * .5, '#F5A0C9', h * .36);
     etage(-h * .64, w * .38, '#C9A7E8', h * .3);
     etage(-h * .88, w * .26, '#F5C0DC', h * .26);
     Art.circ(ctx, 0, -h * .94, 8 * s, '#E85A5A', n, 2.6 * s);
+    Art.matiere(null);
     for (let i = 0; i < 4; i++) Art.circ(ctx, -w * .36 + i * w * .24, -h * .78 + (i % 2) * 8 * s, 4 * s, '#FFE14D', null);
   },
   nuage_mouton(ctx, o, pal, s, t) {
+    /* v1.15.4 : tête en « plume » — laine du mouton-nuage (le corps
+       reste le VRAI nuage photo découpé, la tête est un pelage laineux) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.nuage(ctx, 0, -h * .55, w * .5, '#FFFFFF', 1);
     Art.circ(ctx, w * .34, -h * .6, h * .18, '#FDF6FF', n, 3 * s);
+    Art.matiere(null);
     Art.eye(ctx, w * .38, -h * .64, 4 * s, { vx: .3 });
     Art.line(ctx, -w * .16, -h * .18, -w * .16, 0, '#E8C9A8', 4.4 * s);
     Art.line(ctx, w * .12, -h * .18, w * .12, 0, '#E8C9A8', 4.4 * s);
@@ -759,6 +809,8 @@ const DessinsObstaclesB = {
     Art.matiere(null);
   },
   licorne_concurrente(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière adaptée (retour client : textures en rapport avec l'élément) */
+    Art.matiere('cristal');
     const w = o.w * s, h = o.h * s, n = '#5B3A82', c = '#FDF6FF';
     const bat = Math.sin(t * 8) * .4;
     ctx.save(); ctx.rotate(bat * .2);
@@ -773,8 +825,11 @@ const DessinsObstaclesB = {
     Art.line(ctx, w * .2, -h * .78, w * .28, -h * .84, n, 2 * s);
     // petite valise (elle voyage aussi)
     Art.rr(ctx, -w * .34, -h * .36, w * .14, h * .14, 2 * s, '#FFB84D', n, 2 * s);
+    Art.matiere(null);
   },
   papillon(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière adaptée (retour client : textures en rapport avec l'élément) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = '#5B3A82';
     const bat = Math.sin(t * 10) * .35;
     ctx.save(); ctx.rotate(bat * .3);
@@ -785,14 +840,17 @@ const DessinsObstaclesB = {
     Art.ell(ctx, 0, -h * .46, w * .06, h * .22, '#5B3A82', null);
     Art.line(ctx, 0, -h * .66, -w * .06, -h * .82, n, 2.4 * s);
     Art.line(ctx, 0, -h * .66, w * .06, -h * .82, n, 2.4 * s);
+    Art.matiere(null);
   },
 };
 
 /* ---------- 11. JEU ORIGINAL (v1.7) — désert monochrome de 2014 ---------- */
 PeintresEpoques.original = {
   loin(ctx, pal, s) {
-    // dômes lointains, silhouettes pâles
-    ctx.fillStyle = pal.loin2;
+    // dômes lointains, silhouettes pâles — v1.15.4 : pierre des dômes et
+    // grès des mesas (la passe monochrome 2014 du mode ORIGINAL reste
+    // prioritaire par-dessus, cf. main.js postTraitement)
+    EraArt.remplir(ctx, pal.loin2, 'pierre');
     ctx.beginPath(); ctx.moveTo(0, 440 * s);
     ctx.quadraticCurveTo(260 * s, 360 * s, 520 * s, 408 * s);
     ctx.quadraticCurveTo(820 * s, 448 * s, 1180 * s, 372 * s);
@@ -800,23 +858,23 @@ PeintresEpoques.original = {
     ctx.quadraticCurveTo(2160 * s, 440 * s, 2400 * s, 386 * s);
     ctx.lineTo(2400 * s, 440 * s); ctx.closePath(); ctx.fill();
     // petites mesas plates
-    ctx.fillStyle = pal.loin1;
+    EraArt.remplir(ctx, pal.loin1, 'dunes');
     for (const [x, w, h] of [[300, 130, 46], [1120, 180, 58], [1980, 120, 40]]) {
       ctx.fillRect(x * s, (440 - h) * s, w * s, h * s);
     }
   },
   mi(ctx, pal, s) {
-    // cactus géants lointains (silhouettes grises, dessinés à la main)
+    // cactus géants lointains (silhouettes grises) — v1.15.4 : matière cactus
     const cactus = (x, h, ech) => {
       const w = 14 * s * ech;
-      ctx.fillStyle = pal.mi1;
+      EraArt.remplir(ctx, pal.mi1, 'cactus');
       ctx.fillRect(x - w / 2, 368 * s - h * s, w, h * s);
       ctx.fillRect(x - w * 2.1, 368 * s - h * .62 * s, w * .75, h * .34 * s);
       ctx.fillRect(x + w * 1.35, 368 * s - h * .55 * s, w * .75, h * .3 * s);
     };
     cactus(420 * s, 64, 1); cactus(980 * s, 46, .8); cactus(1560 * s, 72, 1.1); cactus(2100 * s, 40, .7);
-    // rochers roulés
-    ctx.fillStyle = pal.mi2;
+    // rochers roulés — v1.15.4 : pierre
+    EraArt.remplir(ctx, pal.mi2, 'pierre');
     for (const [x, r] of [[240, 8], [760, 6], [1360, 9], [1880, 7], [2280, 6]]) {
       ctx.beginPath(); ctx.arc(x * s, 366 * s, r * s, Math.PI, 0); ctx.fill();
     }
@@ -826,7 +884,9 @@ PeintresEpoques.original = {
        DÉMÉNAGÉ dans Jeu.ligneHorizon (game.js) — peintes AVANT la couche
        « loin », elles passent désormais derrière mesas et cactus au lieu
        de les trancher (retour client). La tuile ne garde que les cailloux. */
-    ctx.fillStyle = pal.tache;
+    /* v1.15.4 : cailloux en pierre (le mode ORIGINAL garde sa passe
+       monochrome dédiée par-dessus — cf. main.js) */
+    EraArt.remplir(ctx, pal.tache, 'pierre');
     for (let i = 0; i < 16; i++) {
       const x = (i * 127 + 43) % 760;
       const y = 8 + ((i * 53) % 40);
@@ -846,6 +906,8 @@ PeintresEpoques.original = {
 const DessinsObstaclesFace = {
   /* — PRÉHISTOIRE — */
   ptero(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (plume) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, c = '#8A5CC9', n = pal.contour;
     const bat = Math.sin(t * 9) * .5;
     for (const cote of [-1, 1]) {
@@ -858,9 +920,12 @@ const DessinsObstaclesFace = {
     Art.eye(ctx, -w * .08, -h * .76, 3.4 * s, { vx: .3 });
     Art.eye(ctx, w * .08, -h * .76, 3.4 * s, { vx: .3 });
     Art.poly(ctx, [[-w * .06, -h * .66], [w * .06, -h * .66], [0, -h * .52]], '#E8A94D', n, 2 * s);
+    Art.matiere(null);
   },
   /* — ÉGYPTE — */
   ibis(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (plume) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     const bat = Math.sin(t * 8) * .6;
     for (const cote of [-1, 1]) {
@@ -876,6 +941,7 @@ const DessinsObstaclesFace = {
     ctx.beginPath(); ctx.moveTo(-w * .05, -h * .68);
     ctx.quadraticCurveTo(0, -h * .46, w * .1, -h * .4);
     ctx.strokeStyle = '#E8A94D'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round'; ctx.stroke();
+    Art.matiere(null);
   },
   scarabee(ctx, o, pal, s, t) {
     /* v1.15.3 : texture « or » — chaque élément reçoit SA matière (retour client) */
@@ -897,6 +963,8 @@ const DessinsObstaclesFace = {
   },
   /* — ROME — */
   lion(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (plume) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     /* crinière de face */
     for (let i = 0; i < 10; i++) {
@@ -916,8 +984,11 @@ const DessinsObstaclesFace = {
     Art.poly(ctx, [[w * .26, -h * .78], [w * .4, -h * .96], [w * .12, -h * .86]], '#C9862E', n, 2 * s);
     Art.rr(ctx, -w * .24, -h * .26, w * .18, h * .26, 6 * s, '#D0954E', n, 2.8 * s);
     Art.rr(ctx, w * .06, -h * .26, w * .18, h * .26, 6 * s, '#D0954E', n, 2.8 * s);
+    Art.matiere(null);
   },
   aigle(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (plume) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     const bat = Math.sin(t * 7) * .5;
     for (const cote of [-1, 1]) {
@@ -930,6 +1001,7 @@ const DessinsObstaclesFace = {
     Art.eye(ctx, -w * .07, -h * .7, 3 * s, { vx: .3 });
     Art.eye(ctx, w * .07, -h * .7, 3 * s, { vx: .3 });
     Art.poly(ctx, [[-w * .07, -h * .62], [w * .07, -h * .62], [0, -h * .48]], '#E8A94D', n, 2 * s);
+    Art.matiere(null);
   },
   javelot(ctx, o, pal, s, t) {
     /* v1.15.3 : texture « bois » — chaque élément reçoit SA matière (retour client) */
@@ -1011,6 +1083,8 @@ const DessinsObstaclesFace = {
   },
   /* — FAR WEST — */
   vautour(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (plume) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = pal.contour, c = '#5B4423';
     const bat = Math.sin(t * 5) * .4;
     for (const cote of [-1, 1]) {
@@ -1026,9 +1100,12 @@ const DessinsObstaclesFace = {
     Art.poly(ctx, [[-w * .05, -h * .64], [w * .05, -h * .64], [0, -h * .54]], '#C96A3D', n, 2 * s);
     /* collier de plumes */
     Art.ell(ctx, 0, -h * .58, w * .12, h * .06, '#E8E4D9', n, 2 * s);
+    Art.matiere(null);
   },
   /* — ÉPOQUE ACTUELLE — */
   voiture(ctx, o, pal, s, t) {
+    /* v1.15.4 : carrosserie MÉTAL, vitres VERRE (retour client) */
+    Art.matiere('metal');
     const w = o.w * s, h = o.h * s, n = '#3A3A42', c = '#E85A5A';
     Art.rr(ctx, -w * .3, -h * .52, w * .6, h * .5, 10 * s, c, n, 3.4 * s);
     Art.rr(ctx, -w * .2, -h * .88, w * .4, h * .4, 12 * s, U.shade(c, .15), n, 3 * s);
@@ -1037,8 +1114,11 @@ const DessinsObstaclesFace = {
     Art.rr(ctx, -w * .26, -h * .5, w * .52, h * .16, 4 * s, '#C9C9C9', n, 2.4 * s);
     for (const rx of [-w * .26, w * .26]) { Art.circ(ctx, rx, -h * .3, w * .07, '#FFF6E3', n, 2.4 * s); Art.glow(ctx, rx, -h * .3, 14 * s, '#FFE98A', .4); }
     for (const rx of [-w * .18, w * .18]) { Art.circ(ctx, rx, -h * .08, h * .12, '#3A3A42', n, 3 * s); Art.circ(ctx, rx, -h * .08, h * .05, '#C9C9C9', null); }
+    Art.matiere(null);
   },
   pigeon(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (plume) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = '#3A3A42', c = '#8A94A8';
     const bat = Math.sin(t * 9) * .5;
     for (const cote of [-1, 1]) {
@@ -1054,9 +1134,12 @@ const DessinsObstaclesFace = {
     Art.line(ctx, -w * .04, -h * .66, w * .04, -h * .66, n, 1.8 * s);
     Art.rr(ctx, -w * .12, -h * .34, w * .24, h * .16, 2 * s, '#6E4A26', n, 2.2 * s);
     Art.tri(ctx, 0, -h * .5, w * .1, h * .08, '#E85A5A', n, 1.6 * s);
+    Art.matiere(null);
   },
   /* — ROYAUME MAGIQUE — */
   nuage_mouton(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (plume) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, n = pal.contour;
     Art.nuage(ctx, 0, -h * .52, w * .46, '#FFFFFF', 1);
     /* face de mouton au centre du nuage */
@@ -1068,8 +1151,11 @@ const DessinsObstaclesFace = {
     Art.circ(ctx, w * .02, -h * .48, 1.6 * s, '#B85C7A', null);
     Art.line(ctx, -w * .18, -h * .2, -w * .18, 0, '#E8C9A8', 4.4 * s);
     Art.line(ctx, w * .18, -h * .2, w * .18, 0, '#E8C9A8', 4.4 * s);
+    Art.matiere(null);
   },
   licorne_concurrente(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (cristal) */
+    Art.matiere('cristal');
     const w = o.w * s, h = o.h * s, n = '#5B3A82', c = '#FDF6FF';
     const bat = Math.sin(t * 8) * .4;
     for (const cote of [-1, 1]) {
@@ -1087,6 +1173,7 @@ const DessinsObstaclesFace = {
     Art.eye(ctx, -w * .07, -h * .68, 3.6 * s, { vx: .3 });
     Art.eye(ctx, w * .07, -h * .68, 3.6 * s, { vx: .3 });
     Art.rr(ctx, -w * .3, -h * .3, w * .14, h * .12, 2 * s, '#FFB84D', n, 2 * s);
+    Art.matiere(null);
   },
   momie(ctx, o, pal, s, t) {
     /* v1.15.3 : texture « tissu » — chaque élément reçoit SA matière (retour client) */
@@ -1116,6 +1203,8 @@ const DessinsObstaclesFace = {
   },
   /* — NOCTURNES DE PROFIL — */
   raptor_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (cuir) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = o.c || '#2C3A5E', c2 = o.c2 || '#222E4E', n = pal.contour;
     const pas = Math.sin(t * 11);
     /* silhouette qui court droit sur la caméra */
@@ -1136,8 +1225,11 @@ const DessinsObstaclesFace = {
       ctx.restore();
     }
     for (const cote of [-1, 1]) Art.line(ctx, cote * w * .2, -h * .62, cote * w * .34, -h * .48, c2, 4 * s);
+    Art.matiere(null);
   },
   scorpion_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (cuir) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#3A2E52', c2 = '#2C2242', n = pal.contour;
     /* queue dressée au-dessus, dard en plein ciel */
     ctx.save();
@@ -1162,8 +1254,11 @@ const DessinsObstaclesFace = {
     Art.circ(ctx, w * .07, -h * .62, 2.4 * s, '#FFE14D', null);
     for (let i = 0; i < 3; i++)
       for (const cote of [-1, 1]) Art.line(ctx, cote * (w * .1 + i * w * .06), -h * .2, cote * (w * .24 + i * w * .1), 0, c2, 3 * s);
+    Art.matiere(null);
   },
   loup_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (cuir) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = o.c || '#3A4258', c2 = o.c2 || '#2C3346', n = pal.contour;
     /* assis, gueule levée vers le ciel (vue de face) */
     Art.ell(ctx, 0, -h * .3, w * .26, h * .3, c, n, 3 * s);
@@ -1183,8 +1278,11 @@ const DessinsObstaclesFace = {
     Art.line(ctx, -w * .1, -h * .3, -w * .08, 0, c2, 5 * s);
     Art.line(ctx, w * .1, -h * .3, w * .08, 0, c2, 5 * s);
     Art.poly(ctx, [[-w * .26, -h * .18], [-w * .4, -h * .34], [-w * .22, -h * .1]], c2, n, 2.6 * s);  // queue
+    Art.matiere(null);
   },
   coyote(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (cuir) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#8A745A', c2 = '#6E5C46', n = pal.contour;
     Art.ell(ctx, 0, -h * .3, w * .24, h * .28, c, n, 2.8 * s);
     Art.rr(ctx, -w * .18, -h * .56, w * .36, h * .36, w * .1, c, n, 2.6 * s);
@@ -1200,8 +1298,11 @@ const DessinsObstaclesFace = {
     Art.line(ctx, -w * .09, -h * .28, -w * .07, 0, c2, 4.6 * s);
     Art.line(ctx, w * .09, -h * .28, w * .07, 0, c2, 4.6 * s);
     Art.poly(ctx, [[-w * .24, -h * .16], [-w * .38, -h * .4], [-w * .2, -h * .06]], c2, n, 2.6 * s);  // queue touffue
+    Art.matiere(null);
   },
   rat_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : même matière que le portrait de profil (cuir) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#4E4458', c2 = '#3E3648', n = pal.contour;
     Art.ell(ctx, 0, -h * .32, w * .3, h * .28, c, n, 2.8 * s);
     /* tête de face : grandes oreilles + museau vers la caméra */
@@ -1217,6 +1318,7 @@ const DessinsObstaclesFace = {
     }
     for (let i = 0; i < 3; i++) for (const cote of [-1, 1])
       Art.line(ctx, cote * (w * .08 + i * w * .08), -h * .1, cote * (w * .16 + i * w * .08), 0, c2, 3 * s);
+    Art.matiere(null);
   },
 };
 
@@ -1253,7 +1355,21 @@ const EraArt = {
     if (typeof Photos !== 'undefined' && Photos.ok && matiere
       && typeof styleIdx === 'function' && styleIdx() === 5
       && Photos.img['tex_' + matiere]) {
-      const t = Photos.texture(teinte, matiere);
+      /* v1.15.4 : même relevage des teintes sombres que MAT.shape st 5 —
+         les tours néon/cyberpunk (loin1 #1A0E3E) sortaient du multiply
+         presque NOIRES : le grain disparaissait (aplats violets vus par
+         le contrôle vision). On éclaircit la teinte AVANT la texture. */
+      let tc = teinte;
+      if (tc && tc[0] === '#' && tc.length === 7) {
+        const rgb = U.hex2rgb(tc);
+        const l = .3 * rgb[0] + .59 * rgb[1] + .11 * rgb[2];
+        if (l < 96) {
+          const k = Math.min(.55, (96 - l) / 200);
+          const hx = (v) => Math.round(v + (150 - v) * k).toString(16).padStart(2, '0');
+          tc = '#' + hx(rgb[0]) + hx(rgb[1]) + hx(rgb[2]);
+        }
+      }
+      const t = Photos.texture(tc, matiere);
       if (t) {
         const pat = ctx.createPattern(t, 'repeat');
         if (pat) { ctx.fillStyle = pat; return; }

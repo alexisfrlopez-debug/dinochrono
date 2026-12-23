@@ -8,6 +8,8 @@ const DessinsObstaclesNuit = {
 
   /* ---- silhouettes à yeux luisants (partagées entre époques via def.c) ---- */
   raptor_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière cuir sur la silhouette nocturne (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = o.c || '#2C3A5E', c2 = o.c2 || '#222E4E', n = pal.contour;
     const pas = Math.sin(t * 11);
     // queue
@@ -28,6 +30,7 @@ const DessinsObstaclesNuit = {
     Art.line(ctx, w * .14, -h * .3, w * .14 - pas * w * .14, 0, c2, 5 * s);
     // bras courts
     Art.line(ctx, w * .16, -h * .6, w * .34, -h * .44, c2, 4 * s);
+    Art.matiere(null);
   },
 
   champi_lum(ctx, o, pal, s, t) {
@@ -51,6 +54,8 @@ const DessinsObstaclesNuit = {
   },
 
   chauvesouris(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière plume sur la silhouette nocturne (retour client) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, c = o.c || '#3A4668', c2 = o.c2 || '#2C3752', n = pal.contour;
     const bat = Math.sin(t * 12) * .55;
     // ailes
@@ -73,9 +78,12 @@ const DessinsObstaclesNuit = {
     Art.circ(ctx, w * .06, -h * .88, 2.6 * s, '#8AFFE0', null);
     // crocs
     Art.poly(ctx, [[-w * .04, -h * .76], [0, -h * .68], [w * .04, -h * .76]], '#FFFFFF', null, 1.6 * s);
+    Art.matiere(null);
   },
 
   scorpion_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière cuir sur la silhouette nocturne (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#3A2E52', c2 = '#2C2242', n = pal.contour;
     // corps segmenté
     Art.ell(ctx, -w * .08, -h * .42, w * .3, h * .3, c, n, 2.8 * s);
@@ -100,6 +108,7 @@ const DessinsObstaclesNuit = {
     // pattes
     for (let i = 0; i < 3; i++)
       Art.line(ctx, -w * .1 + i * w * .12, -h * .2, -w * .24 + i * w * .2, 0, c2, 3 * s);
+    Art.matiere(null);
   },
 
   momie(ctx, o, pal, s, t) {
@@ -128,6 +137,8 @@ const DessinsObstaclesNuit = {
   },
 
   loup_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière cuir sur la silhouette nocturne (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = o.c || '#3A4258', c2 = o.c2 || '#2C3346', n = pal.contour;
     // arrière-train assis
     Art.ell(ctx, -w * .22, -h * .34, w * .26, h * .34, c, n, 3 * s);
@@ -151,6 +162,7 @@ const DessinsObstaclesNuit = {
     // pattes avant
     Art.line(ctx, -w * .06, -h * .5, -w * .04, 0, c2, 5 * s);
     Art.line(ctx, -w * .2, -h * .34, -w * .24, 0, c2, 5 * s);
+    Art.matiere(null);
   },
 
   lanterne_nuit(ctx, o, pal, s, t) {
@@ -210,6 +222,8 @@ const DessinsObstaclesNuit = {
   },
 
   chouette(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière plume sur la silhouette nocturne (retour client) */
+    Art.matiere('plume');
     const w = o.w * s, h = o.h * s, c = o.c || '#5A4A72', c2 = o.c2 || '#483A5E', n = pal.contour;
     const bat = Math.sin(t * 6) * .3;
     // ailes
@@ -236,9 +250,12 @@ const DessinsObstaclesNuit = {
     // serres
     Art.line(ctx, -w * .12, -h * .06, -w * .12, 0, '#E8A94D', 3.6 * s);
     Art.line(ctx, w * .12, -h * .06, w * .12, 0, '#E8A94D', 3.6 * s);
+    Art.matiere(null);
   },
 
   coyote(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière cuir sur la silhouette nocturne (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#8A745A', c2 = '#6E5C46', n = pal.contour;
     // arrière-train
     Art.ell(ctx, -w * .26, -h * .3, w * .24, h * .3, c, n, 2.8 * s);
@@ -258,9 +275,12 @@ const DessinsObstaclesNuit = {
     // pattes
     Art.line(ctx, -w * .34, -h * .12, -w * .34, 0, c2, 4.6 * s);
     Art.line(ctx, w * .1, -h * .26, w * .12, 0, c2, 4.6 * s);
+    Art.matiere(null);
   },
 
   bandit(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière cuir sur la silhouette nocturne (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#5A4A38', n = pal.contour;
     // jambes / manteau
     Art.rr(ctx, -w * .3, -h * .5, w * .6, h * .5, w * .1, c, n, 2.8 * s);
@@ -279,9 +299,12 @@ const DessinsObstaclesNuit = {
     // chapeau
     Art.rr(ctx, -w * .32, -h * 1.0, w * .64, h * .06, w * .03, '#2C241C', n, 2 * s);
     Art.rr(ctx, -w * .16, -h * 1.22, w * .32, h * .24, w * .06, '#2C241C', n, 2.4 * s);
+    Art.matiere(null);
   },
 
   chat_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière cuir sur la silhouette nocturne (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#2E2A3E', c2 = '#241F32', n = pal.contour;
     const bal = Math.sin(t * 2.8) * .16;
     // queue qui balance
@@ -306,9 +329,12 @@ const DessinsObstaclesNuit = {
     Art.line(ctx, w * .16, -h * .56, w * .4, -h * .5, 'rgba(255,255,255,.6)', 1.6 * s);
     // pattes
     Art.rr(ctx, w * .06, -h * .12, w * .2, h * .12, w * .05, c2, n, 2.2 * s);
+    Art.matiere(null);
   },
 
   rat_nuit(ctx, o, pal, s, t) {
+    /* v1.15.4 : matière cuir sur la silhouette nocturne (retour client) */
+    Art.matiere('cuir');
     const w = o.w * s, h = o.h * s, c = '#4E4458', c2 = '#3E3648', n = pal.contour;
     // queue
     ctx.save(); ctx.strokeStyle = '#C98A94'; ctx.lineWidth = 3.6 * s; ctx.lineCap = 'round';
@@ -328,6 +354,7 @@ const DessinsObstaclesNuit = {
     // moustaches + pattes
     Art.line(ctx, w * .48, -h * .32, w * .66, -h * .36, 'rgba(255,255,255,.55)', 1.4 * s);
     for (let i = 0; i < 3; i++) Art.line(ctx, -w * .2 + i * w * .16, -h * .1, -w * .24 + i * w * .16, 0, c2, 3 * s);
+    Art.matiere(null);
   },
 
   hologramme_nuit(ctx, o, pal, s, t) {

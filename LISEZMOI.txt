@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.13.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.14.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,28 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+CORRECTIFS 1.14.0 (les bulles de dialogue parlent !) :
++ TOUTES LES BULLES DE DIALOGUE SONT DICTÉES À VOIX HAUTE — l'obstacle
+  se présente à la première rencontre (« Cactus Placide… Il sourit.
+  Enfin, il essaie. »), les moqueurs de la parade de défaite récitent
+  leurs répliques, et le gardien de fin d'époque PARADE à voix haute
+  (citations, compteur, réplique d'époque). Idem en course 3D, où le
+  bandeau de première rencontre est dicté.
++ DEUX VOIX NEURALES FRANÇAISES PIPER — SIWIS (féminine, claire et
+  moqueuse) et TOM (masculin, complice, un brin grave) ; chaque
+  personnage a SON réglage : sa famille de voix, son propre débit
+  (±7 %), et le gardien un profil dédié (Tom posé, lent, autoritaire).
++ RÉGLAGES : OPTIONS -> VOIX DICTÉES (activées par défaut, coupables
+  d'un clic), VOLUME à 0 pour tout taire, et en ANGLAIS la dictée se
+  coupe d'office (les voix sont françaises : elles ne liraient pas
+  l'anglais correctement ; les bulles écrites, elles, restent
+  bilingues). Passer la parade de défaite (ESPACE) coupe les voix
+  immédiatement.
++ Techniquement : 453 petits clips audio pré-fabriqués (14 minutes de
+  voix, 5,8 Mo) avec Piper Siwis et Tom, lus par le jeu comme les
+  autres sons — aucune synthèse à la volée, donc le jeu reste aussi
+  rapide et fonctionne hors ligne, navigateur comme exe.
 
 CORRECTIFS 1.13.5 (bulles en jeu propres et lisibles, tous styles) :
 + FINI LE FOND « MUR DE PIERRE » DANS LES BULLES — en mode photo animé,

@@ -140,8 +140,7 @@ synthétique, les clips disent le bon texte.
 
 453 clips OGG (14,2 min de voix, 5,8 Mo) ; zip source v1.14.0 ;
 REPRISE.md (v1.14.0) ; TACHES-v1.14.0.md ; LISEZMOI v1.14.0 ;
-NSI/package 1.14.0 (à recompiler hors bac à sable — NSIS absent,
-cf. REPRISE) ; commit + tag v1.14.0 ; GITHUB RESYNCHRONISÉ le
+commit + tag v1.14.0 ; GITHUB RESYNCHRONISÉ le
 23/12/2026 — le client a déposé un PAT à jour dans le dossier
 « Tokens » du Drive (token_git.txt 00:04 UTC, testé VALIDE sur
 l'API ET git ; l'ancien upload/token_git.txt du bac à sable
@@ -149,3 +148,34 @@ restait périmé) : main poussé 686c38a → 907e434 + étiquettes
 v1.13.5 et v1.14.0, 453 clips OGG et manifeste vérifiés sur le
 dépôt distant ; MIROIR GIT DRIVE régénéré ; anciennes versions
 archivées sur le Drive (règle du dossier « Instructions »).
+
+## Exes v1.14.0 — COMPILÉS le 23/12/2026 (complément de livraison)
+
+Demande : « compile les exe ». Environnement RECONSTRUIT dans le bac
+à sable recyclé (NSIS absent au départ) : NSIS 3.13 extrait des paquets
+Debian (tools/nsis/) + NW.js v0.122.0 win-x64 (build/app_nw/, nw.dll
+333 043 200 o — RÈGLE v1.9) via build/setup-env.sh ; compilation par
+scripts/recompiler_exes_v1140.sh (modèle v1134) → build/compiler.sh.
+**CORRECTIF CRITIQUE du pipeline** : compiler.sh copiait photos mais
+PAS assets/tts — les exe seraient sortis MUETS (aucune voix dictée).
+Corrigé : `cp -r game/assets/tts app_nw/assets/tts` (453 clips + le
+manifeste vérifiés DANS le runtime assemblé). Recalages de version :
+NSI portable + installateur 1.13.5.0 → **1.14.0.0** (VIProductVersion +
+!define VERSION), pied de menu en jeu v1.11.0 → **v1.14.0** (oublié
+depuis 3 versions ; aucun test ne dépend de la chaîne). LISEZMOI.txt
+racine restauré depuis le Drive (v1.14.0, 35 469 o — le commit TTS
+l'avait livré au Drive sans le committer au dépôt, le dépôt restait
+à 1.13.5).
+
+Résultat (règles v1.9 toutes vertes) :
+  • Dinochrono-Portable.exe : 172 738 562 o, SHA-256 5d11891a…a438 ;
+  • Dinochrono-Installateur.exe : 172 791 384 o, SHA-256 1c688343…2df8 ;
+  • versions internes (blocs VERSIONINFO) : 1.14.0.0 dans les deux ;
+  • régression COMPLETE re-passée après compilation : 22 suites
+    TOUT OK (v1140, v1135…v110, v19, v17, v15, styles×2, dinos, nav,
+    antiplantage, saut, i18n, rejouer_3d, difficulte).
+
+Livraison des exes : dossier Drive « Livrables v1.14.0 » (installateur
++ portable + LISEZMOI remplacés aux côtés du zip source) ; release
+GitHub v1.14.0 avec les 2 exe + LISEZMOI en assets et empreintes
+SHA-256 dans le corps.

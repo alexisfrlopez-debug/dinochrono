@@ -14,6 +14,9 @@ cp -r "$RACINE/game/index.html" "$RACINE/game/js" app_nw/
 mkdir -p app_nw/assets
 cp "$RACINE"/game/assets/*.ttf app_nw/assets/
 cp -r "$RACINE/game/assets/photos" app_nw/assets/photos   # v1.6 : sprites du style PHOTO ANIMÉ
+# v1.14 : les 453 clips de dictée (Piper Siwis/Tom) + manifeste — SANS eux
+# l'exe n'aurait AUCUNE voix (les bulles resteraient muettes).
+cp -r "$RACINE/game/assets/tts" app_nw/assets/tts
 cp icon.png app_nw/assets/icon.png
 cp package.json app_nw/
 if [ -f app_nw/nw.exe ]; then mv app_nw/nw.exe app_nw/Dinochrono.exe; fi

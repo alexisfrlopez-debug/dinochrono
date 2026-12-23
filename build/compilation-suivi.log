@@ -20,3 +20,6 @@ INSTALLATEUR=168667038 PORTABLE=168496191 octets
 [v1.13.4 2026-12-22 20:24:10] assemblage + compilation des 2 exe
 INSTALLATEUR=168618440 PORTABLE=168548746 octets
 [v1.13.4 2026-12-22 20:31:45] fin — installateur 168618440 o, portable 168548746 o
+[v1.14.0 2026-12-23 00:18:03] assemblage + compilation des 2 exe
+INSTALLATEUR=172791384 PORTABLE=172738562 octets
+[v1.14.0 2026-12-23 00:26:30] fin — installateur 172791384 o, portable 172738562 o

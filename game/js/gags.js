@@ -1361,8 +1361,10 @@ Object.assign(GAGS, {
      ANIMÉ l'ancien Art.rr/Art.poly crème passaient par MAT.shape : fond
      « MUR DE PIERRE » teinté (6 930 px pierre, 0 crème pur en sonde).
      Recette parade v1.13.4 : boîte + queue SANS matériau, crème uni,
-     liseré, ombre douce — identique dans les 6 styles ; police du « ! »
-     portée au régime lisible (15 → 21 px, la parade lit à 21 px). */
+     liseré, ombre douce — identique dans les 6 styles.
+     v1.15.5 (retour client : « certaines bulles encore illisibles, police
+     trop petite ») : 21 → 24 px et boîte 26 → 30 — même régime lisible que
+     la famille étiquette/parade/gardien. */
   _sursaut(ctx, x, y, s, t, k, sym) {
     if (k <= .02) return;
     const bob = Math.sin(t * 7) * 4 * s;
@@ -1370,17 +1372,36 @@ Object.assign(GAGS, {
     ctx.globalAlpha = U.clamp(k, 0, 1);
     ctx.translate(x, y + bob);
     ctx.scale(s, s);
-    Art.bulleDirecte(ctx, -13, -34, 26, 26, 9, true);
-    Art.txt(ctx, sym || '!', 0, -21, { police: F_LOGO, size: 21, fill: '#241D33', gras: true, lw: 0 });
+    Art.bulleDirecte(ctx, -15, -38, 30, 30, 9, true);
+    Art.txt(ctx, sym || '!', 0, -22, { police: F_LOGO, size: 24, fill: '#241D33', gras: true, lw: 0 });
     ctx.restore();
   },
 
   /* l'étoile de cartoon « PLOP ! / MEUH ! / TOC ! » — le bruit peint.
      v1.12a : le texte s'AUTO-AJUSTE (« IO TRIOMPHE ! » débordait de
-     l'étoile et se chevauchait avec le décor derrière) */
+     l'étoile et se chevauchait avec le décor derrière)
+     v1.15.5 (retour client : « certaines bulles encore illisibles, police
+     trop petite ») : l'étoile GRANDIT pour porter son texte à taille
+     LISIBLE — 14-16 px (elle démarrant à 12 et se comprimant jusqu'à 6 px :
+     illisible). Rayon qui pousse (26 → 64·s plafond), repli fs 12 seulement
+     pour les textes vraiment longs (« IO TRIOMPHE ! » en FR). */
   _bang(ctx, x, y, s, txt, k) {
     if (k <= .02) return;
-    const r = (17 + 26 * U.back(U.clamp(k, 0, 1))) * s;
+    let fs = 19;
+    ctx.font = `700 ${fs * s}px ${F_LOGO}`;
+    let tw = ctx.measureText(txt).width;
+    /* repli mesuré : l'étoile pousse jusqu'à son plafond (88·s) ; si le
+       texte ne tient pas encore, la police descend — 13 px plancher */
+    while (fs > 13 && tw > (88 * s - 10 * s) * 1.35) {
+      fs -= 1;
+      ctx.font = `700 ${fs * s}px ${F_LOGO}`;
+      tw = ctx.measureText(txt).width;
+    }
+    /* rayon : l'animation d'origine (17+26·k) MAIS jamais plus petit que
+       ce qu'il faut pour porter le texte mesuré */
+    const rAnim = (17 + 26 * U.back(U.clamp(k, 0, 1))) * s;
+    const rTxt = (tw / 1.35 + 10) * s;
+    const r = Math.min(88 * s, Math.max(rAnim, rTxt));
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-.12);
@@ -1391,15 +1412,20 @@ Object.assign(GAGS, {
       const a = i / 22 * Math.PI * 2;
       pts.push([Math.cos(a) * rr, Math.sin(a) * rr * .8]);
     }
-    Art.poly(ctx, pts, '#FFD23F', '#241D33', 2.2 * s);
-    /* taille de police qui tient DANS l'étoile, mesurée */
-    let fs = 12;
-    ctx.font = `700 ${fs * s}px ${F_LOGO}`;
-    const maxW = r * 1.7;
-    while (fs > 6 && ctx.measureText(txt).width > maxW) {
-      fs -= .5;
-      ctx.font = `700 ${fs * s}px ${F_LOGO}`;
-    }
+    /* v1.15.5 : l'étoile est peinte EN DIRECT (comme les bulles interface
+       v1.13.5) — par MAT.shape, son remplissage jaune devenait TEXTURE DE
+       PIERRE × jaune en PHOTO ANIMÉ : fond bruité, texte illisible (retour
+       client : « certaines bulles encore illisibles »). Aplat #FFD23F uni
+       + liseré : contraste maximal dans les 6 styles. */
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fillStyle = '#FFD23F';
+    ctx.fill();
+    ctx.strokeStyle = '#241D33';
+    ctx.lineWidth = 2.2 * s;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
     Art.txt(ctx, txt, 0, 1 * s, { police: F_LOGO, size: fs, fill: '#241D33', s, gras: true, lw: 0 });
     ctx.restore();
   },

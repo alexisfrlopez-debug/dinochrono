@@ -101,13 +101,14 @@ check('T1.4 SOURCE : garde-fou — la parade v1.13.4 reste peinte en direct',
 check('T1.4 SOURCE : garde-fou — MAT.shape texture le monde (matière v1.15.3, pierre par défaut)',
       'Photos.fill(ctx, fc, matiere)' in src('game/js/art_styles.js'))
 
-# ---- T2 : polices agrandies au régime lisible de la parade (21 px)
-check('T2.1 SOURCE : sursaut — police du « ! » portée à 21 px (était 15)',
-      'size: 21' in sur and 'size: 15' not in sur)
-check('T2.2 SOURCE : gardien — réplique à 21 px (était 17), boîte 108·s (était 96)',
-      '${21 * s}px' in bub and 'bh = 108 * s' in bub and 'size: 21' in bub)
-check('T2.3 SOURCE : étiquette — titre 24 px, sous-ligne 21 px (était 22/17)',
-      'size: 24' in zone and 'size: 21' in zone and 'size: 17' not in zone)
+# ---- T2 : polices agrandies au régime lisible de la parade (21 px puis
+# 24 px — v1.15.5, retour client « certaines bulles encore illisibles »)
+check('T2.1 SOURCE : sursaut — police du « ! » au régime 24 px (était 15 → 21 → 24)',
+      'size: 24' in sur and 'size: 15' not in sur)
+check('T2.2 SOURCE : gardien — réplique à 24 px, boîte 120·s (était 17 → 21 → 24)',
+      '${24 * s}px' in bub and 'bh = 120 * s' in bub and 'size: 24' in bub)
+check('T2.3 SOURCE : étiquette — titre 26 px, sous-ligne 24 px (était 22/17 → 24/21 → 26/24)',
+      'size: 26' in zone and 'size: 24' in zone and 'size: 17' not in zone)
 
 print('--- RUNTIME ---')
 E = []

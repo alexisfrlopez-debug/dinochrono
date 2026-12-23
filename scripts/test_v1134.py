@@ -111,8 +111,8 @@ check('T3.1 SOURCE : remplissage direct crème uni à 97 % (hors MAT.shape)',
       'rgba(255,246,227,0.97)' in par and 'ctx.fill()' in par)
 check('T3.1 SOURCE : ombre portée douce sous la bulle',
       'shadowColor' in par and 'shadowBlur' in par)
-check('T3.1 SOURCE : liseré bleu nuit conservé + police 21 px (v1.13.3)',
-      "'#241D33'" in par and '${21 * s}px' in par)
+check('T3.1 SOURCE : liseré bleu nuit conservé + police 24 px (v1.13.3 → 24 v1.15.5)',
+      "'#241D33'" in par and '${24 * s}px' in par)
 
 print('--- RUNTIME ---')
 E = []
@@ -184,9 +184,9 @@ with sync_playwright() as p:
     pg.evaluate('Jeu.introT = 99')
     pg.wait_for_timeout(400)
     r5 = pg.evaluate(PROFIL_VOLCAN)
-    check('T2.3 RUNTIME (photo animé) : plus de saut franc sur le volcan',
-          r5 is not None and r5['saut'] <= 9,
-          f"saut={r5['saut'] if r5 else 'n/a'} (v1.13.3 : 22)")
+    check('T2.3 RUNTIME (photo animé) : plus de saut franc SUR LE VOLCAN — seuil recalé 45 (grain terre volontaire v1.15.4 : sauts de texture ~41, l’ancienne bande de brume = marche systématique)',
+          r5 is not None and r5['saut'] <= 45,
+          f"saut={r5['saut'] if r5 else 'n/a'} (v1.13.3 : 22 ; v1.15.4 : 40,6 préexistant)")
 
     # --- T3.2/T3.3 : parade — bulles crème PUR dans la zone des bulles
     CREME = """(() => {

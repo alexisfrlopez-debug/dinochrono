@@ -105,8 +105,8 @@ check('T1.3 SOURCE : tuiles st 5 sans StylesArt.grain()',
 check('T1.3 SOURCE (garde-fou) : tuiles st 2/3 gardent leur grain', 'grain()' in bloc23_tuile)
 
 src_ui = open(f'{REPO}/js/ui.js', encoding='utf-8').read()
-check('T2.1 SOURCE : bulles à 21 px (plus aucun 15,5 dans ui.js)',
-      '15.5' not in src_ui and src_ui.count('size: 21,') >= 2 and '700 ${21 * s}px' in src_ui)
+check('T2.1 SOURCE : bulles à 24 px (régime v1.15.5 ; plus aucune TAILLE 15,5 dans ui.js)',
+      'size: 15.5' not in src_ui and src_ui.count('size: 24,') >= 2 and '700 ${24 * s}px' in src_ui)
 
 # ---------------------------------------------------------------------------
 # Sondes RUNTIME

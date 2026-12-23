@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.15.4 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.15.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,22 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.15.5 (la 3D entre dans la matière !) :
++ LA COURSE 3D EST TEXTURÉE — piste, terre-plein et murets reçoivent
+  la matière de leur époque (herbe, sable, pierre, bois, métal) ; le
+  soleil a sa photosphère et la lune son régolithe ; les décors
+  hors piste (pyramides, colisée, aqueduc rempli, châteaux, tours
+  néon, mégatours, bonbons…) suivent enfin la même règle qu'en 2D.
++ LES BONUS FONT « POUVOIR MAGIQUE » — nouvelle matière MAGIE (étoiles
+  à quatre branches, halo lumineux) sur les bulles de pouvoir et le
+  portail de fin de tableau ; la pièce est en or, les ailes en plume,
+  le sablier en verre : fini le « mur de pierre » sur les bonus.
++ BULLES PLUS LISIBLES — les étoiles « PLOP ! / MEUH ! » des gags ont
+  un fond plat propre et une police agrandie ; étiquettes, parade et
+  cartouche du gardien passent à 24 px.
++ DINOS 3D TOUJOURS DE DOS — deux poses fautives (tricératops et
+  ptérodactyle) régénérées vues strictement de derrière.
 
 NOUVEAUTÉS 1.15.4 (chaque chose à SA matière !) :
 + TEXTURES PAR ÉLÉMENT EN PHOTO ANIMÉE — fini le « mur de pierre »

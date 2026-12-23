@@ -15,18 +15,22 @@ const DECORS3D = {
   /* ================= MURETS DE PISTE (matériau par époque) =================
      Dessinés en mode3d.js (quadrilatères projetés) ; ici : les couleurs et
      le type de détail. c1/c2 = parement alterné des segments (repère de
-     défilement), haut = face supérieure, néon = liseré lumineux éventuel. */
+     défilement), haut = face supérieure, néon = liseré lumineux éventuel.
+     v1.15.5 : mat = MATIÈRE PHOTO ANIMÉ de la tuile (retour client :
+     « il manque encore des textures réalistes à certains endroits, surtout
+     en mode 3D ») — les faces des murets reçoivent la texture de leur
+     matériau, pas un aplat. */
   MURETS: {
-    prehistoire: { c1: '#A9805B', c2: '#8F6A4A', haut: '#C49A6E', type: 'pierre' },
-    egypte:      { c1: '#D9AE6E', c2: '#C19355', haut: '#E8C386', type: 'pierre', grave: true },
-    rome:        { c1: '#D8C9A8', c2: '#C4B28C', haut: '#E4D9BC', type: 'pierre' },
-    moyenage:    { c1: '#8E8E9E', c2: '#74748A', haut: '#A6A6BC', type: 'pierre' },
-    farwest:     { c1: '#9A6A3C', c2: '#7E5430', haut: '#B48352', type: 'bois' },
-    usines:      { c1: '#7A828E', c2: '#646C78', haut: '#98A2AE', type: 'metal' },
-    neon:        { c1: '#3A3A5E', c2: '#2A2A48', haut: '#4E4E78', type: 'neon', liseré: '#00E9FF' },
-    ville:       { c1: '#B4B8BE', c2: '#9CA0A8', haut: '#D0D4DA', type: 'barriere' },
-    cyberpunk:   { c1: '#1E2A44', c2: '#16203A', haut: '#2E3E5E', type: 'neon', liseré: '#FF00AA' },
-    magique:     { c1: '#F5A0C9', c2: '#E88ABE', haut: '#FFC0DC', type: 'bonbon' },
+    prehistoire: { c1: '#A9805B', c2: '#8F6A4A', haut: '#C49A6E', type: 'pierre', mat: 'pierre' },
+    egypte:      { c1: '#D9AE6E', c2: '#C19355', haut: '#E8C386', type: 'pierre', mat: 'pierre', grave: true },
+    rome:        { c1: '#D8C9A8', c2: '#C4B28C', haut: '#E4D9BC', type: 'pierre', mat: 'pierre' },
+    moyenage:    { c1: '#8E8E9E', c2: '#74748A', haut: '#A6A6BC', type: 'pierre', mat: 'pierre' },
+    farwest:     { c1: '#9A6A3C', c2: '#7E5430', haut: '#B48352', type: 'bois', mat: 'bois' },
+    usines:      { c1: '#7A828E', c2: '#646C78', haut: '#98A2AE', type: 'metal', mat: 'metal' },
+    neon:        { c1: '#3A3A5E', c2: '#2A2A48', haut: '#4E4E78', type: 'neon', liseré: '#00E9FF', mat: 'beton' },
+    ville:       { c1: '#B4B8BE', c2: '#9CA0A8', haut: '#D0D4DA', type: 'barriere', mat: 'beton' },
+    cyberpunk:   { c1: '#1E2A44', c2: '#16203A', haut: '#2E3E5E', type: 'neon', liseré: '#FF00AA', mat: 'beton' },
+    magique:     { c1: '#F5A0C9', c2: '#E88ABE', haut: '#FFC0DC', type: 'bonbon', mat: 'cristal' },
   },
 
   /* ================= GRANDS DÉCORSS HORS PISTE (peintres par époque) ======
@@ -91,7 +95,15 @@ const DECORS3D = {
   _cache: new Map(),
   sprite(ent, st, nq) {
     const J = Jeu, eraId = J.era.id;
-    const cle = eraId + '|' + ent.fn + '|' + st + '|' + nq;
+    /* v1.15.5 : la clé intègre la DISPONIBILITÉ des textures PHOTO ANIMÉ —
+       les billboards peuvent être pré-rendus AVANT que les 81 images du
+       style photo arrivent (chargement asynchrone) : ils étaient alors
+       cachés EN APLAT pour toute la session (pyramides 3D plates alors
+       que leur peintre est annoté). Avec le marqueur |T, la mise en
+       cache ultérieure (textures prêtes) re-rend le sprite texturé ; le
+       testeur de Photos.init vide AUSSI le cache au basculement ok. */
+    const cle = eraId + '|' + ent.fn + '|' + st + '|' + nq
+      + ((typeof Photos !== 'undefined' && Photos.ok) ? '|T' : '');
     let e = this._cache.get(cle);
     if (e) return e;
     if (this._cache.size > 48) this._cache.clear();   // garde-fou mémoire
@@ -104,6 +116,11 @@ const DECORS3D = {
     c.translate(W2 / 2, H2 - 12);           // origine = sol, centré en x
     const fn = this.dessin[ent.fn];
     if (fn) fn(c, J.pal, Sc0, 0);           // rendu statique (t figé)
+    /* v1.15.5 : les peintres posent le curseur Art.matiere pour leurs
+       textures PHOTO ANIMÉ — on le RELÂCHE TOUJOURS ici, même si un peintre
+       a rendu en cours de route (sinon le curseur fuiterait vers le
+       dessin d'obstacles suivant). */
+    if (typeof Art !== 'undefined' && Art.matiere) Art.matiere(null);
     e = { cv, sc0: Sc0 };
     this._cache.set(cle, e);
     return e;
@@ -157,30 +174,46 @@ const DECORS3D = {
     return list[0];
   },
 
-  /* ================= LES PEINTRES (un objet par appel) ================= */
+  /* ================= LES PEINTRES (un objet par appel) =================
+     v1.15.5 (retour client : « il manque encore des textures réalistes à
+     certains endroits, surtout en mode 3D ») : ces peintres passaient par
+     Art.rr/poly/ell/circ → repli PIERRE générique en PHOTO ANIMÉ (la
+     pyramide 3D sortait en mur de pierre) et laissaient les ctx.fillStyle
+     directs en aplats. Désormais CHAQUE peintre déclare SA matière (même
+     choix que son homologue 2D de art_eras_a/b.js) et les grandes zones
+     brutes passent par EraArt.remplir — cohérence 2D/3D. */
   dessin: {
 
     /* -------- PRÉHISTOIRE -------- */
     volcan(ctx, pal, sc, t) {
-      /* cône du volcan, éboulement irrégulier à la base */
+      /* cône du volcan, éboulement irrégulier à la base — TERRE CRAQUELÉE
+         (comme le volcan 2D v1.15.4) */
+      Art.matiere('terre');
       Art.poly(ctx, [[-310 * sc, 0], [-120 * sc, -300 * sc], [-60 * sc, -440 * sc],
         [60 * sc, -440 * sc], [120 * sc, -300 * sc], [310 * sc, 0]], pal.loin1, null);
       /* flanc éclairé */
       Art.poly(ctx, [[-310 * sc, 0], [-120 * sc, -300 * sc], [-60 * sc, -440 * sc],
         [-10 * sc, -440 * sc], [-90 * sc, 0]], U.shade(pal.loin1, .18), null);
-      /* cratère de lave */
+      Art.matiere(null);
+      /* cratère de lave — PHOTOSSPHÈRE en fusion (comme le 2D) */
+      Art.matiere('soleil');
       Art.poly(ctx, [[-60 * sc, -440 * sc], [-10 * sc, -470 * sc], [10 * sc, -470 * sc], [60 * sc, -440 * sc]], '#FF5A3C', null);
-      /* deux coulures de lave sur le flanc */
+      Art.matiere(null);
+      /* deux coulures de lave (glossy : aplat) */
       ctx.fillStyle = '#FF7A4C';
       ctx.fillRect(-46 * sc, -440 * sc, 10 * sc, 90 * sc);
       ctx.fillRect(24 * sc, -430 * sc, 8 * sc, 60 * sc);
       /* (panache de fumée : animé → DECORS3D.anim.volcan) */
     },
     rochersMousse(ctx, pal, sc) {
+      Art.matiere('pierre');
       Art.ell(ctx, -60 * sc, -34 * sc, 74 * sc, 46 * sc, pal.mi2, pal.mi1, 4 * sc);
       Art.ell(ctx, 58 * sc, -26 * sc, 52 * sc, 34 * sc, pal.mi2, pal.mi1, 4 * sc);
+      Art.matiere(null);
+      Art.matiere('feuillage');
       Art.circ(ctx, -78 * sc, -56 * sc, 20 * sc, U.hexA('#9EDB6F', .8), null);
       Art.circ(ctx, 46 * sc, -44 * sc, 14 * sc, U.hexA('#9EDB6F', .65), null);
+      Art.matiere(null);
     },
     fougeres(ctx, pal, sc) {
       ctx.strokeStyle = pal.mi1; ctx.lineWidth = 6 * sc; ctx.lineCap = 'round';
@@ -198,19 +231,22 @@ const DECORS3D = {
     /* -------- ÉGYPTE -------- */
     pyramide(ctx, pal, sc) {
       const w = 230 * sc, h = 330 * sc;
+      /* SABLE / GRÈS STRIÉ — comme la pyramide 2D (dunes) */
+      Art.matiere('dunes');
       Art.poly(ctx, [[-w, 0], [0, -h], [w, 0]], pal.loin1, null);
       Art.poly(ctx, [[0, -h], [w, 0], [w * .12, 0]], U.shade(pal.loin1, -.18), null);
+      /* socle de grès */
+      Art.rr(ctx, -w * 1.1, -14 * sc, w * 2.2, 14 * sc, 3 * sc, U.shade(pal.loin2, -.1), null);
+      Art.matiere(null);
       /* arête éclairée côté soleil */
       ctx.strokeStyle = U.hexA('#FFEFC0', .5); ctx.lineWidth = 2.5 * sc;
       ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(-w, 0); ctx.stroke();
-      /* socle de grès */
-      Art.rr(ctx, -w * 1.1, -14 * sc, w * 2.2, 14 * sc, 3 * sc, U.shade(pal.loin2, -.1), null);
     },
     palmierOasis(ctx, pal, sc) {
       ctx.strokeStyle = '#8A6238'; ctx.lineWidth = 12 * sc; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(0, 0);
       ctx.quadraticCurveTo(14 * sc, -140 * sc, 2 * sc, -250 * sc); ctx.stroke();
-      ctx.fillStyle = '#4E9E4E';
+      /* frondaisons — FEUILLAGE (remplir au lieu du fillStyle brut) */
       for (let i = 0; i < 6; i++) {
         const a = -Math.PI / 2 + (i - 2.5) * .45;
         const bx = 2 * sc, by = -250 * sc;
@@ -218,11 +254,15 @@ const DECORS3D = {
         ctx.quadraticCurveTo(bx + Math.cos(a) * 62 * sc, by + Math.sin(a) * 62 * sc - 22 * sc,
           bx + Math.cos(a) * 96 * sc, by + Math.sin(a) * 96 * sc + 24 * sc);
         ctx.quadraticCurveTo(bx + Math.cos(a) * 52 * sc, by + Math.sin(a) * 52 * sc + 10 * sc, bx, by - 4 * sc);
+        if (typeof EraArt !== 'undefined' && EraArt.remplir) EraArt.remplir(ctx, '#4E9E4E', 'feuillage');
+        else { ctx.fillStyle = '#4E9E4E'; }
         ctx.fill();
       }
     },
     blocGrave(ctx, pal, sc) {
+      Art.matiere('pierre');
       Art.rr(ctx, -46 * sc, -120 * sc, 92 * sc, 120 * sc, 6 * sc, '#D9A963', '#5B4423', 3 * sc);
+      Art.matiere(null);
       ctx.strokeStyle = '#5B4423'; ctx.lineWidth = 2 * sc;
       for (let i = 0; i < 3; i++) Art.line(ctx, -30 * sc, -96 * sc + i * 30 * sc, 30 * sc, -96 * sc + i * 30 * sc, '#5B4423', 2 * sc);
       Art.circ(ctx, -20 * sc, -104 * sc, 4 * sc, '#5B4423', null);
@@ -231,31 +271,45 @@ const DECORS3D = {
 
     /* -------- ROME -------- */
     colisee(ctx, pal, sc) {
+      Art.matiere('pierre');
       Art.rr(ctx, -200 * sc, -230 * sc, 400 * sc, 230 * sc, 14 * sc, pal.loin1, null);
       Art.rr(ctx, -200 * sc, -230 * sc, 400 * sc, 26 * sc, 8 * sc, U.shade(pal.loin1, .22), null);
       for (let r = 0; r < 3; r++)
         for (let c = 0; c < 7; c++) {
-          ctx.fillStyle = '#D8C9A8';
-          const ax = -168 + c * 52, ay = -190 + r * 62;
           ctx.beginPath();
+          const ax = -168 + c * 52, ay = -190 + r * 62;
           ctx.arc(ax * sc, ay * sc, 14 * sc, Math.PI, 0);
           ctx.lineTo((ax + 14) * sc, (ay + 26) * sc); ctx.lineTo((ax - 14) * sc, (ay + 26) * sc);
-          ctx.closePath(); ctx.fill();
+          ctx.closePath();
+          if (typeof EraArt !== 'undefined' && EraArt.remplir) EraArt.remplir(ctx, '#D8C9A8', 'pierre');
+          else ctx.fillStyle = '#D8C9A8';
+          ctx.fill();
         }
       /* brèche d'arcature (le côté ruiné) */
       Art.rr(ctx, 96 * sc, -230 * sc, 104 * sc, 230 * sc, 10 * sc, U.shade(pal.loin1, -.16), null);
+      Art.matiere(null);
     },
     archeAqueduc(ctx, pal, sc) {
-      ctx.strokeStyle = pal.loin1; ctx.lineWidth = 22 * sc;
-      Art.line(ctx, -130 * sc, 0, -130 * sc, -170 * sc, pal.loin1, 22 * sc);
-      Art.line(ctx, 130 * sc, 0, 130 * sc, -170 * sc, pal.loin1, 22 * sc);
-      ctx.beginPath(); ctx.arc(0, -170 * sc, 130 * sc, Math.PI, 0); ctx.stroke();
+      /* v1.15.5 : PILES et ARCS REMPLIS de pierre — l'aqueduc 3D était tracé
+      en TRAITS nus comme le 2D avant v1.15.4 (la matière ne pouvait pas
+      s'appliquer). Piles en rects remplis + anneau d'arc en bande remplie. */
+      Art.matiere('pierre');
+      Art.rr(ctx, -141 * sc, -170 * sc, 22 * sc, 170 * sc, 2 * sc, pal.loin1, null);
+      Art.rr(ctx, 119 * sc, -170 * sc, 22 * sc, 170 * sc, 2 * sc, pal.loin1, null);
+      /* anneau : bande d'arc remplie (externe − interne) */
+      ctx.beginPath();
+      ctx.arc(0, -170 * sc, 130 * sc, Math.PI, 0);
+      ctx.arc(0, -170 * sc, 108 * sc, 0, Math.PI, true);
+      ctx.closePath();
+      ctx.fill();
       Art.rr(ctx, -150 * sc, -212 * sc, 300 * sc, 30 * sc, 4 * sc, pal.loin1, null);
       Art.rr(ctx, -150 * sc, -14 * sc, 300 * sc, 14 * sc, 4 * sc, U.shade(pal.loin1, -.12), null);
+      Art.matiere(null);
     },
     cypres3(ctx, pal, sc) {
       for (const [x, ech] of [[-46, 1], [6, .8], [50, 1.1]]) {
-        ctx.fillStyle = '#3E6B4E';
+        if (typeof EraArt !== 'undefined' && EraArt.remplir) EraArt.remplir(ctx, '#3E6B4E', 'feuillage');
+        else ctx.fillStyle = '#3E6B4E';
         ctx.beginPath();
         ctx.moveTo(x * sc, -170 * ech * sc);
         ctx.quadraticCurveTo((x + 30) * sc, -80 * ech * sc, (x + 15) * sc, 0);
@@ -268,6 +322,8 @@ const DECORS3D = {
     /* -------- MOYEN ÂGE -------- */
     chateauForts(ctx, pal, sc) {
       const c = pal.loin1;
+      /* BRIQUE — comme le château 2D (châteaux→brique v1.15.3) */
+      Art.matiere('brique');
       /* corps + donjon central + deux tours latérales */
       Art.rr(ctx, -110 * sc, -150 * sc, 220 * sc, 150 * sc, 4 * sc, c, null);
       Art.rr(ctx, -14 * sc, -250 * sc, 28 * sc, 100 * sc, 3 * sc, c, null);
@@ -279,6 +335,7 @@ const DECORS3D = {
       Art.tri(ctx, -110 * sc, -200 * sc, 44 * sc, 56 * sc, U.shade(c, .25), null);
       Art.tri(ctx, 110 * sc, -200 * sc, 44 * sc, 56 * sc, U.shade(c, .25), null);
       Art.tri(ctx, 0, -250 * sc, 34 * sc, 66 * sc, U.shade(c, .3), null);
+      Art.matiere(null);
       Art.poly(ctx, [[0, -316 * sc], [26 * sc, -308 * sc], [0, -300 * sc]], '#E85A5A', null);
       /* porte + créneaux */
       Art.rr(ctx, -16 * sc, -52 * sc, 32 * sc, 52 * sc, 14 * sc, '#2E3448', null);
@@ -287,14 +344,19 @@ const DECORS3D = {
     sapins(ctx, pal, sc) {
       for (const [x, ech] of [[-42, .85], [8, 1], [46, .7]]) {
         const L = 62 * sc * ech;
+        Art.matiere('feuillage');
         ctx.fillStyle = '#3A5A44';
         for (let i = 0; i < 3; i++)
           Art.tri(ctx, x * sc, -i * L * .5 * sc, L * (1.5 - i * .32), L, i === 2 ? '#4E7A5A' : '#3A5A44', null);
+        Art.matiere('bois');
         Art.rr(ctx, (x - 5) * sc, 0, 10 * sc * ech, 14 * sc * ech, 3 * sc, '#5B4423', null);
+        Art.matiere(null);
       }
     },
     meuleFoin(ctx, pal, sc) {
+      Art.matiere('terre');       /* v1.15.5 : comme la meule 2D (terre) */
       Art.ell(ctx, 0, -28 * sc, 64 * sc, 44 * sc, '#E0C060', '#8A6E2E', 3 * sc);
+      Art.matiere(null);
       Art.line(ctx, -56 * sc, -28 * sc, 56 * sc, -28 * sc, '#8A6E2E', 2.4 * sc);
       Art.line(ctx, -48 * sc, -42 * sc, 48 * sc, -42 * sc, '#8A6E2E', 2.4 * sc);
     },
@@ -302,18 +364,22 @@ const DECORS3D = {
     /* -------- FAR WEST -------- */
     mesa(ctx, pal, sc) {
       const w = 220 * sc, h = 260 * sc;
+      /* GRÈS STRIÉ — comme la mesa 2D (dunes) */
+      Art.matiere('dunes');
       Art.poly(ctx, [[-w, 0], [-w * .84, -h], [w * .84, -h], [w, 0]], pal.loin1, null);
       Art.rr(ctx, -w * .84, -h, w * 1.68, 16 * sc, 3 * sc, U.shade(pal.loin1, .22), null);
-      /* strates */
+      Art.matiere(null);
+      /* strates (bandes translucides : aplat assumé) */
       ctx.fillStyle = U.hexA(pal.loin1, .6);
       ctx.fillRect(-w * .7, -h + 52 * sc, w * 1.4, 7 * sc);
       ctx.fillRect(-w * .5, -h + 96 * sc, w * 1.0, 6 * sc);
     },
     cactusSil(ctx, pal, sc) {
-      ctx.fillStyle = '#4E8E5E';
+      Art.matiere('cactus');    /* v1.15.5 : cactus 3D en CACTUS */
       Art.rr(ctx, -12 * sc, -190 * sc, 24 * sc, 190 * sc, 11 * sc, '#4E8E5E', null);
       Art.rr(ctx, -38 * sc, -140 * sc, 16 * sc, 74 * sc, 8 * sc, '#4E8E5E', null);
       Art.rr(ctx, 22 * sc, -120 * sc, 16 * sc, 62 * sc, 8 * sc, '#4E8E5E', null);
+      Art.matiere(null);
       Art.circ(ctx, 0, -190 * sc, 5 * sc, '#E86A6A', null);
     },
     poteauTele(ctx, pal, sc) {
@@ -326,21 +392,27 @@ const DECORS3D = {
 
     /* -------- USINES -------- */
     usineFumee(ctx, pal, sc, t) {
+      Art.matiere('brique');     /* v1.15.5 : corps BRIQUE comme le 2D */
       Art.rr(ctx, -190 * sc, -170 * sc, 380 * sc, 170 * sc, 4 * sc, pal.loin1, null);
       /* toit en dents de scie */
       for (let i = 0; i < 5; i++) Art.tri(ctx, (-150 + i * 76) * sc, -170 * sc, 76 * sc, 42 * sc, U.shade(pal.loin1, -.15), null);
-      /* deux cheminées (fumée animée → DECORS3D.anim.usineFumee) */
+      Art.matiere(null);
+      /* deux cheminées MÉTAL (fumée animée → DECORS3D.anim.usineFumee) */
+      Art.matiere('metal');
       for (const cx of [-120, 118]) {
         Art.rr(ctx, (cx - 14) * sc, -300 * sc, 28 * sc, 130 * sc, 3 * sc, U.shade(pal.loin1, -.15), null);
         Art.rr(ctx, (cx - 18) * sc, -300 * sc, 36 * sc, 10 * sc, 2 * sc, U.shade(pal.loin1, .25), null);
       }
-      /* baies vitrées chaudes */
+      Art.matiere(null);
+      /* baies vitrées chaudes (fenêtres allumées : aplat lumineux) */
       ctx.fillStyle = U.hexA('#FFD9A0', .5);
       for (let i = 0; i < 4; i++) ctx.fillRect((-160 + i * 84) * sc, -120 * sc, 54 * sc, 40 * sc);
     },
     caissesPile(ctx, pal, sc) {
+      Art.matiere('bois');       /* v1.15.5 : caisses en BOIS */
       Art.rr(ctx, -70 * sc, -64 * sc, 140 * sc, 64 * sc, 4 * sc, pal.mi2, pal.mi1, 4 * sc);
       Art.rr(ctx, -52 * sc, -120 * sc, 104 * sc, 56 * sc, 4 * sc, U.shade(pal.mi2, .1), pal.mi1, 4 * sc);
+      Art.matiere(null);
       Art.line(ctx, -60 * sc, -56 * sc, 60 * sc, -56 * sc, pal.mi1, 2.4 * sc);
       Art.line(ctx, -44 * sc, -108 * sc, 44 * sc, -108 * sc, pal.mi1, 2.4 * sc);
     },
@@ -354,8 +426,10 @@ const DECORS3D = {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, cy, R, 0, 7); ctx.fill();
       ctx.fillStyle = '#2A1A54';
       for (let i = 0; i < 5; i++) ctx.fillRect(-R, cy + 16 * sc + i * 20 * sc, R * 2, 8 * sc);
-      /* la tour elle-même */
+      /* la tour elle-même — BÉTON (comme les tours 2D) */
+      Art.matiere('beton');
       Art.rr(ctx, -110 * sc, -430 * sc, 220 * sc, 430 * sc, 4 * sc, pal.loin1, null);
+      Art.matiere(null);
       ctx.fillStyle = U.hexA('#00E9FF', .5);
       for (let r = 0; r < 9; r++)
         for (let c = 0; c < 3; c++)
@@ -379,31 +453,41 @@ const DECORS3D = {
 
     /* -------- ÉPOQUE ACTUELLE -------- */
     immeubleFen(ctx, pal, sc) {
+      Art.matiere('beton');      /* v1.15.5 : façade BÉTON comme le 2D */
       Art.rr(ctx, -100 * sc, -390 * sc, 200 * sc, 390 * sc, 4 * sc, pal.loin2, null);
       Art.rr(ctx, -100 * sc, -390 * sc, 200 * sc, 18 * sc, 3 * sc, pal.loin1, null);
-      /* fenêtres — certaines allumées */
+      Art.matiere(null);
+      /* fenêtres — certaines allumées (interfaces lumineuses : aplat) */
       for (let r = 0; r < 9; r++)
         for (let c = 0; c < 4; c++) {
           const lit = ((r * 3 + c * 2) % 5) === 0;
           Art.rr(ctx, (-78 + c * 42) * sc, (-360 + r * 40) * sc, 22 * sc, 26 * sc, 2 * sc,
             lit ? U.hexA('#FFE9A0', .9) : U.hexA('#33402A', .35), null);
         }
-      /* château d'eau sur le toit */
+      /* château d'eau sur le toit — MÉTAL */
+      Art.matiere('metal');
       Art.rr(ctx, -26 * sc, -424 * sc, 52 * sc, 34 * sc, 4 * sc, pal.loin1, null);
+      Art.matiere(null);
       Art.line(ctx, -18 * sc, -390 * sc, -18 * sc, -424 * sc, pal.loin1, 4 * sc);
       Art.line(ctx, 18 * sc, -390 * sc, 18 * sc, -424 * sc, pal.loin1, 4 * sc);
     },
     arbreRue(ctx, pal, sc) {
+      Art.matiere('ecorce');     /* v1.15.5 : tronc ÉCORCE */
       Art.rr(ctx, -6 * sc, -90 * sc, 12 * sc, 90 * sc, 3 * sc, '#6E4A26', '#3A3A42', 3 * sc);
+      Art.matiere(null);
+      Art.matiere('feuillage');  /* v1.15.5 : houppier FEUILLAGE */
       Art.circ(ctx, 0, -130 * sc, 44 * sc, '#4E9E5E', '#3A3A42', 3 * sc);
       Art.circ(ctx, -26 * sc, -108 * sc, 26 * sc, '#5FB26C', null);
+      Art.matiere(null);
     },
 
     /* -------- CYBERPUNK -------- */
     megatour(ctx, pal, sc, t) {
+      Art.matiere('beton');      /* v1.15.5 : mégatour BÉTON comme le 2D */
       Art.rr(ctx, -130 * sc, -540 * sc, 260 * sc, 540 * sc, 5 * sc, pal.loin1, null);
       Art.rr(ctx, -130 * sc, -540 * sc, 260 * sc, 22 * sc, 4 * sc, pal.loin2, null);
-      /* enseignes */
+      Art.matiere(null);
+      /* enseignes (néon : aplats lumineux) */
       const cc = ['#FF00AA', '#00D9FF', '#9D4EDD'];
       for (let i = 0; i < 3; i++) {
         Art.rr(ctx, (-96 + i * 66) * sc, (-490 + i * 60) * sc, 56 * sc, 22 * sc, 4 * sc, cc[i], null);
@@ -429,17 +513,21 @@ const DECORS3D = {
     /* -------- ROYAUME MAGIQUE -------- */
     chateauBonbon(ctx, pal, sc) {
       const cols = ['#FF5E7E', '#FFB84D', '#FFE14D', '#4DE1A0', '#5EB1FF'];
+      Art.matiere('cristal');    /* v1.15.5 : bonbons en CRISTAL comme le 2D */
       for (const [tx, th, tc] of [[-90, 160, '#F5A0C9'], [90, 130, '#C9A7E8'], [0, 220, '#F5C0DC']]) {
         Art.rr(ctx, (tx - 20) * sc, -th * sc, 40 * sc, th * sc, 10 * sc, tc, '#5B3A82', 3 * sc);
         Art.tri(ctx, tx * sc, -th * sc, 50 * sc, 40 * sc, cols[(tx + 90) / 90 % 5 | 0], '#5B3A82', 3 * sc);
       }
+      Art.matiere(null);
       Art.rr(ctx, -16 * sc, -46 * sc, 32 * sc, 46 * sc, 15 * sc, '#5B3A82', '#5B3A82', 2 * sc);
       Art.circ(ctx, 0, -120 * sc, 6 * sc, '#5B3A82', null);
     },
     sucetteGuimauve(ctx, pal, sc) {
       Art.line(ctx, 0, 0, 0, -150 * sc, '#B89AD9', 9 * sc);
+      Art.matiere('cristal');    /* v1.15.5 : guimauve en CRISTAL */
       Art.circ(ctx, 0, -180 * sc, 46 * sc, '#F0E1FA', '#8A5FB5', 3 * sc);
       Art.circ(ctx, -22 * sc, -160 * sc, 20 * sc, '#F8EEFF', null);
+      Art.matiere(null);
       Art.star(ctx, 26 * sc, -200 * sc, 9 * sc, .3, '#FFD23F', null);
     },
   },

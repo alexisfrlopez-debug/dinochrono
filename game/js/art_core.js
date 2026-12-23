@@ -74,8 +74,11 @@ const Art = {
      paraissaient d'autant plus brouillon que leur fond était « mur de
      pierre ». Ces bulles sont des interfaces : même échelle que la
      parade — F_UI BOLD, corps CLAIREMENT plus grand que le picto de
-     l'époque, assiette crème à fort contraste. */
-  BULLE_FS: 21,
+     l'époque, assiette crème à fort contraste.
+     v1.15.5 (retour client : « certaines bulles encore illisibles,
+     police trop petite ») : régime porté à 24 px (21 → 24), boîtes à
+     l'échelle. */
+  BULLE_FS: 24,
   /* v1.15.3 : curseur de MATIÈRE — le peintre le règle avant ses formes
      ('bois', 'feuillage', 'metal'…) et le relâche après ; ell/poly/star
      le routent vers MAT.shape (texture réaliste en PHOTO ANIMÉ). */
@@ -851,13 +854,23 @@ const ITEMS = {
 
 const ItemsArt = {
   rayon: 30,
+  /* v1.15.5 (retour client : « les bonus ont une texture "mur de pierre",
+     je voudrais plutôt quelque chose qui fasse plus lumineux ou "pouvoir
+     magique" ») : la BULLE reçoit la nouvelle matière MAGIE (étoiles à 4
+     branches, fond clair — lumineuse après multiply), et chaque ICÔNE sa
+     matière propre (pièce→or, ailes→plume, sablier→verre, palette→bois,
+     les POUVOIRS feu/cornes/licorne→magie/cristal) — plus de repli
+     « pierre » générique sur les bonus. Annotations actives en PHOTO
+     ANIMÉ seul (MAT.shape ignore la matière hors st 5). */
   bulle(ctx, k, s, t) {
     const it = ITEMS[k];
     const R = 34 * s;
     const bob = Math.sin(t * 3 + (k.charCodeAt(0) % 5)) * 5 * s;
     ctx.save(); ctx.translate(0, bob);
     Art.glow(ctx, 0, 0, R * 2.1, it.couleur, .30 + Math.sin(t * 5) * .08);
+    Art.matiere('magie');
     Art.circ(ctx, 0, 0, R, '#FFFFFF', it.couleur, 3.4 * s);
+    Art.matiere(null);
     this.icone(ctx, k, s, t);
     ctx.restore();
   },
@@ -865,38 +878,47 @@ const ItemsArt = {
     const c = ITEMS[k].couleur;
     switch (k) {
       case 'piece': {
+        Art.matiere('or');          /* v1.15.5 : pièce en OR martelé */
         Art.circ(ctx, 0, 0, 20 * s, '#FFD84D', '#B8860B', 3 * s);
         Art.star(ctx, 0, 0, 11 * s, t, '#FFEB99', '#B8860B', 2 * s);
+        Art.matiere(null);
         break;
       }
       case 'ailes': {
+        Art.matiere('plume');        /* v1.15.5 : ailes en PLUME */
         for (const cote of [-1, 1]) {
           ctx.save(); ctx.scale(cote, 1); ctx.rotate(Math.sin(t * 6) * .12 - .15);
           Art.ell(ctx, -14 * s, 0, 15 * s, 7 * s, '#EFD9FF', '#241D33', 2.5 * s);
           Art.ell(ctx, -9 * s, 7 * s, 10 * s, 5 * s, '#FFFFFF', '#241D33', 2 * s);
           ctx.restore();
         }
+        Art.matiere(null);
         break;
       }
       case 'feu': {
         Art.glow(ctx, 0, 0, 26 * s, '#FF8A2A', .5);
+        Art.matiere('magie');        /* v1.15.5 : pouvoir de feu MAGIQUE */
         Art.poly(ctx, [[-2, -22], [10, -6], [6, 2], [14, 6], [4, 22], [-8, 12], [-14, 4], [-10, -8]]
           .map(p => [p[0] * s, p[1] * s]), '#FF9E3D', '#D14E14', 2.6 * s);
         Art.poly(ctx, [[-2, -10], [5, 0], [1, 4], [4, 12], [-5, 6], [-7, -2]]
           .map(p => [p[0] * s, p[1] * s]), '#FFDD55', null);
+        Art.matiere(null);
         break;
       }
       case 'cornes': {
+        Art.matiere('magie');        /* v1.15.5 : cornes de POUVOIR */
         for (const cote of [-1, 1]) {
           ctx.save(); ctx.scale(cote, 1);
           Art.ell(ctx, 8 * s, -8 * s, 6 * s, 15 * s, '#E0485E', '#241D33', 2.4 * s);
           Art.circ(ctx, 11 * s, -21 * s, 5 * s, '#FFC93C', '#241D33', 2 * s);
           ctx.restore();
         }
+        Art.matiere(null);
         break;
       }
       case 'licorne': {
         const cols = PAL_LICORNE.criniere;
+        Art.matiere('cristal');      /* v1.15.5 : magie licorne en CRISTAL */
         for (let i = 0; i < 5; i++) {
           const a = t * 2 + i * Math.PI * 2 / 5;
           Art.circ(ctx, Math.cos(a) * 13 * s, Math.sin(a) * 13 * s, 5.5 * s, cols[i], null);
@@ -904,20 +926,25 @@ const ItemsArt = {
         Art.circ(ctx, 0, 0, 9 * s, '#FFFFFF', '#4A3358', 2.4 * s);
         Art.tri(ctx, 0, -20 * s, 9 * s, 14 * s, '#FFD23F', '#4A3358', 2 * s);
         Art.star(ctx, 12 * s, -14 * s, 5 * s, t * 2, '#FFD23F', null);
+        Art.matiere(null);
         break;
       }
       case 'sablier': {
+        Art.matiere('verre');        /* v1.15.5 : sablier en VERRE dépoli */
         Art.rr(ctx, -14 * s, -22 * s, 28 * s, 44 * s, 8 * s, U.hexA('#BEEFFF', .9), '#241D33', 2.6 * s);
         Art.poly(ctx, [[-9 * s, -17 * s], [9 * s, -17 * s], [-9 * s, 17 * s], [9 * s, 17 * s]], U.hexA('#6FDCFF', .35), null);
         Art.tri(ctx, 0, 2 * s, 16 * s, 12 * s, '#FFD23F', '#241D33', 2 * s);
         Art.tri(ctx, 0, -4 * s, 16 * s, -12 * s, '#FFD23F', '#241D33', 2 * s);
+        Art.matiere(null);
         break;
       }
       case 'palette': {
         /* v1.9 : la palette du peintre — planchette ovale + pâtées de
            couleur qui tournent + coup de pinceau : impossible à manquer */
+        Art.matiere('bois');        /* v1.15.5 : planchette en BOIS */
         Art.ell(ctx, 0, 0, 22 * s, 17 * s, '#F4ECD9', '#241D33', 2.6 * s);
         Art.ell(ctx, 10 * s, 8 * s, 6 * s, 5 * s, '#241D33', null);       // trou de pouce
+        Art.matiere(null);
         const cols = PAL_LICORNE.criniere;
         for (let i = 0; i < 5; i++) {
           const a = t * 1.4 + i * Math.PI * 2 / 5;
@@ -989,7 +1016,18 @@ const Portail = {
     g.addColorStop(0, U.hexA('#FFFFFF', .85));
     g.addColorStop(.5, U.hexA(era.pal.accent, .75));
     g.addColorStop(1, U.hexA(era.pal.accent, .55));
-    ctx.fillStyle = g; ctx.fill();
+    /* v1.15.5 (retour client : les bonus doivent lire « pouvoir magique »)
+       : en PHOTO ANIMÉ l'arche reçoit la matière MAGIE (étoiles à 4
+       branches, fond clair) SOUS son dégradé translucide — le portail
+       étincelle au lieu d'être un aplat. */
+    if (typeof MAT !== 'undefined' && MAT.st() === 5
+      && typeof Photos !== 'undefined' && Photos.ok && Photos.img.tex_magie) {
+      const tm = Photos.texture(era.pal.accent, 'magie');
+      if (tm) { ctx.fillStyle = ctx.createPattern(tm, 'repeat'); ctx.fill(); }
+      ctx.globalAlpha = .62; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = g; ctx.fill();
+    }
     ctx.strokeStyle = era.pal.contour || '#243038'; ctx.lineWidth = 5 * s; ctx.stroke();
     // tourbillon
     for (let i = 0; i < 7; i++) {

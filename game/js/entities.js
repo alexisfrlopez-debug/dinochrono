@@ -143,7 +143,7 @@ class Etiquettes {
       ctx.globalAlpha = U.clamp(k * 3, 0, 1);
       // centré sur l'obstacle, clampé dans l'écran, et visible seulement si l'obstacle l'est
       let bx = o.x + o.w * s / 2;
-      const demi = 170 * s;
+      const demi = 190 * s;
       bx = U.clamp(bx, demi + 16 * s, W - demi - 16 * s);
       if (o.x > W + 40) { ctx.globalAlpha = 1; continue; }
       const by = o.y - (o.bob || 0) - o.h * s - 90 * s * pop;
@@ -155,16 +155,19 @@ class Etiquettes {
          queue SANS matériau de style, crème uni, liseré, ombre douce ;
          POLICE AGRANDIE au régime lisible de la parade (21 px v1.13.3,
          était 17) : titre 24 px gras, sous-ligne 21 px, boîte et interlignes
-         à la même échelle (260/62 → 340/86, repli absorbé par le bord). */
-      const bw = 340 * s, bh = 86 * s;
+         à la même échelle (260/62 → 340/86, repli absorbé par le bord).
+         v1.15.5 (retour client : « certaines bulles encore illisibles,
+         police trop petite ») : titre 24 → 26, sous-ligne 21 → 24, boîte
+         340/86 → 380/96 à la même échelle. */
+      const bw = 380 * s, bh = 96 * s;
       ctx.save();
       ctx.translate(bx, by);
       ctx.scale(s, s);
       Art.bulleDirecte(ctx, -bw / 2, -bh / 2 - 12, bw, bh, 12, true);
-      Art.txt(ctx, e.titre, 0, e.sous ? -bh / 2 + 4 + 22 : -bh / 2 + 4 + bh / 2,
-        { police: F_UI, gras: true, size: 24, fill: '#241D33', lw: 0 });
-      if (e.sous) Art.txt(ctx, e.sous, 0, -bh / 2 + 4 + 22 + 24,
-        { police: F_UI, gras: true, size: 21, fill: '#4A4034', lw: 0 });
+      Art.txt(ctx, e.titre, 0, e.sous ? -bh / 2 + 4 + 23 : -bh / 2 + 4 + bh / 2,
+        { police: F_UI, gras: true, size: 26, fill: '#241D33', lw: 0 });
+      if (e.sous) Art.txt(ctx, e.sous, 0, -bh / 2 + 4 + 23 + 25,
+        { police: F_UI, gras: true, size: 24, fill: '#4A4034', lw: 0 });
       ctx.restore();
       ctx.globalAlpha = 1;
     }

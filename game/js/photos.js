@@ -84,6 +84,12 @@ const Photos = {
        même mécanique que la lune v1.15.3 (retour client : textures
        réalistes partout, en rapport avec l'élément) */
     tex_soleil: 'assets/photos/tex/soleil.png',
+    /* v1.15.5 : matière des POUVOIRS BONUS (retour client : « les bonus
+       ont une texture "mur de pierre", je voudrais plutôt quelque chose
+       qui fasse plus lumineux ou "pouvoir magique" ») — champ d'étoiles
+       à 4 branches + halo, fond gris CLAIR (192) : après le multiply par
+       la teinte du bonus, la matière reste LUMINEUSE, éclats ~blancs. */
+    tex_magie: 'assets/photos/tex/magie.png',
   },
 
   /* ---------- v1.13 : les 6 espèces — POSES STOP-MOTION + ailes ----------
@@ -150,11 +156,14 @@ const Photos = {
         /* v1.15.3 : les COUCHES de décor pré-rendues (pyramides, arbres…)
            ont été peintes AVANT les textures de matière — on prévient le
            jeu de les reconstruire pour qu'elles reçoivent leurs textures
-           photo (retour client : textures réalistes partout). */
+           photo (retour client : textures réalistes partout).
+           v1.15.5 : les SPRITES 3D (DECORS3D) ont le même piège — on vide
+           leur cache pour re-rendre les billboards texturés. */
         if (typeof Jeu !== 'undefined' && Jeu && !Jeu._texPretes) {
           Jeu._texPretes = true;
           try { if (Jeu.era) Jeu.construireCouches(); } catch (e) { }
         }
+        if (typeof DECORS3D !== 'undefined' && DECORS3D._cache) DECORS3D._cache.clear();
         return;
       }
       setTimeout(testeur, 120);

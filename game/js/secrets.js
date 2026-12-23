@@ -134,8 +134,12 @@ const Secrets = {
     const ph = fs + 40;
     ctx.save();
     ctx.rotate(-.035);
-    /* planche */
+    /* planche — v1.15.5 : matière BOIS en PHOTO ANIMÉ (sortait du repli
+       « mur de pierre » — retour client : textures en rapport avec
+       l'élément) */
+    Art.matiere('bois');
     Art.rr(ctx, -pw / 2, -ph, pw, ph, 6, '#8A6A4A', '#4A3347', 2.6);
+    Art.matiere(null);
     ctx.strokeStyle = 'rgba(74,51,71,0.55)'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(-pw / 2 + 8, -ph * .35); ctx.lineTo(pw / 2 - 8, -ph * .35); ctx.stroke();
     /* les deux clous */

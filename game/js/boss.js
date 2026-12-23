@@ -198,12 +198,6 @@ const BOSS = {
     const parades = BOSS._parades(J);
     const idx = Math.floor(a.t / 2.4) % parades.length;
     const txt = parades[idx];
-    const bw = Math.min(560 * s, J.W * .52);
-    const bh = 108 * s;
-    const bx = U.clamp(x - bw / 2, 10 * s, J.W - bw - 10 * s);
-    const by = U.clamp(y - bh - 10 * s, 96 * s, J.H * .62);
-    ctx.save();
-    ctx.globalAlpha = alpha;
     /* v1.13.5 (retour client) : cartouche « interface » EN DIRECT — en PHOTO
        ANIMÉ l'ancien Art.rr passait par MAT.shape : le bleu nuit devenait
        TEXTURE DE PIERRE teintée + modelé (4 061 px pierre, 0 px pur). La
@@ -211,7 +205,16 @@ const BOSS = {
        queue peints SANS matériau (recette parade v1.13.4) — bleu nuit uni
        0,92 + liseré rose + ombre portée douce, identiques dans les 6
        styles ; POLICE AGRANDIE au régime lisible de la parade (17 → 21 px,
-       boîte 96 → 108·s, interlignes à l'échelle). */
+       boîte 96 → 108·s, interlignes à l'échelle).
+       v1.15.5 (retour client : « certaines bulles encore illisibles, police
+       trop petite ») : 21 → 24 px, titre 20 → 22, boîte 108 → 120·s,
+       interlignes à l'échelle. */
+    const bw = Math.min(560 * s, J.W * .52);
+    const bh = 120 * s;
+    const bx = U.clamp(x - bw / 2, 10 * s, J.W - bw - 10 * s);
+    const by = U.clamp(y - bh - 10 * s, 96 * s, J.H * .62);
+    ctx.save();
+    ctx.globalAlpha = alpha;
     Art.rrp(ctx, bx, by, bw, bh, 14 * s);
     ctx.save();
     ctx.shadowColor = 'rgba(12,8,24,0.45)';
@@ -224,10 +227,10 @@ const BOSS = {
     ctx.lineWidth = 3 * s;
     ctx.lineJoin = 'round';
     ctx.stroke();
-    Art.txt(ctx, T('LE GARDIEN : ') + a.def.nom, bx + 16 * s, by + 24 * s,
-      { police: F_LOGO, size: 20, fill: '#FFD23F', align: 'left', s });
+    Art.txt(ctx, T('LE GARDIEN : ') + a.def.nom, bx + 16 * s, by + 26 * s,
+      { police: F_LOGO, size: 22, fill: '#FFD23F', align: 'left', s });
     /* sa réplique (2 lignes si besoin) */
-    ctx.font = `700 ${21 * s}px ${F_UI}`;
+    ctx.font = `700 ${24 * s}px ${F_UI}`;
     const mots = txt.split(' ');
     let l1 = '', l2 = '';
     for (const m2 of mots) {
@@ -235,8 +238,8 @@ const BOSS = {
       if (ctx.measureText(test).width < bw - 32 * s) l1 = test;
       else l2 = (l2 + ' ' + m2).trim();
     }
-    Art.txt(ctx, l1, bx + 16 * s, by + 56 * s, { police: F_UI, gras: true, size: 21, fill: '#FFF6E3', align: 'left', s });
-    if (l2) Art.txt(ctx, l2, bx + 16 * s, by + 82 * s, { police: F_UI, gras: true, size: 21, fill: '#FFF6E3', align: 'left', s });
+    Art.txt(ctx, l1, bx + 16 * s, by + 62 * s, { police: F_UI, gras: true, size: 24, fill: '#FFF6E3', align: 'left', s });
+    if (l2) Art.txt(ctx, l2, bx + 16 * s, by + 92 * s, { police: F_UI, gras: true, size: 24, fill: '#FFF6E3', align: 'left', s });
     /* la petite pointe de la bulle vers le gardien (peinte en direct :
        couture invisible, le remplissage recouvre le liseré du bas) */
     const qy = by + bh;

@@ -23,6 +23,74 @@ const M3D = {
   SPAWN_D: 2800,     // profondeur d'apparition des obstacles
   FOG_D: 2400,       // début du voile de brume
   camX: 0, u: 0, dir: 0, vue: 0,
+  /* v1.15.5 : cache des patterns PHOTO ANIMÉ pour les quads projetés
+     (murets, piste, terrain) — clé (matière | teinte quantifiée) ; la
+     nuit est quantifiée en 8 pas par l'appelant → jeu borné de teintes. */
+  _pat3d: new Map(),
+  /* v1.15.5 : pattern de tuile BRUTE (non teintée) — la recette du sol
+     2D (Photos.sol) : tuile grise + voile translucide de teinte. Elle
+     garde son grain même sur les teintes NOIRES (nuit, néon, cyberpunk)
+     là où le multiply écraserait tout (tuile 176 × teinte 33/255 → 23 :
+     invisible, σ 2.7 mesuré). Cache clé 'RAW|matière'. */
+  _patBrut(ctx, matiere, dy) {
+    const t = Photos.img['tex_' + matiere];
+    if (!t) return null;
+    const cle = 'RAW|' + matiere;
+    let p = this._pat3d.get(cle);
+    if (!p) { p = ctx.createPattern(t, 'repeat'); this._pat3d.set(cle, p); }
+    if (p && dy !== undefined && p.setTransform) {
+      try { p.setTransform(new DOMMatrix().translate(0, dy)); } catch (e) { }
+    }
+    return p;
+  },
+  /* v1.15.5 : REMPLIT LE CHEMIN COURANT du caller (beginPath déjà posé) :
+     - teinte claire/moyenne (luma ≥ 96, après relevage) → TEXTURE TEINTÉE
+       par multiply (l'authentique « photo animée », validé v1.15.4) ;
+     - teinte SOMBRE (luma < 96 — nuits, néon #3A3A5E, cyberpunk #132438)
+       → TUILE BRUTE puis VOILE TRANSLUCIDE 0.62 : le grain reste VISIBLE
+       (mêmes règles que le sol 2D, qui n'a jamais eu de zones noires
+       plates la nuit). */
+  _remplitChemin(ctx, coul, matiere, st, dy) {
+    if (st !== 5 || typeof Photos === 'undefined' || !Photos.ok
+      || !coul || coul[0] !== '#' || coul.length !== 7
+      || !Photos.img['tex_' + matiere]) {
+      ctx.fillStyle = coul; ctx.fill(); return;
+    }
+    let tc = coul;
+    const rgb = U.hex2rgb(coul);
+    let l = .3 * rgb[0] + .59 * rgb[1] + .11 * rgb[2];
+    if (l < 96) {
+      const k = Math.min(.55, (96 - l) / 200);
+      const hx = (v) => Math.round(v + (150 - v) * k).toString(16).padStart(2, '0');
+      tc = '#' + hx(rgb[0]) + hx(rgb[1]) + hx(rgb[2]);
+      l = .3 * parseInt(tc.slice(1, 3), 16) + .59 * parseInt(tc.slice(3, 5), 16)
+        + .11 * parseInt(tc.slice(5, 7), 16);
+    }
+    if (l >= 96) {
+      const t = Photos.texture(tc, matiere);
+      if (t) {
+        const cle = matiere + '|' + MAT.quant(tc);
+        let p = this._pat3d.get(cle);
+        if (!p) { p = ctx.createPattern(t, 'repeat'); this._pat3d.set(cle, p); }
+        if (p) {
+          if (dy !== undefined && p.setTransform) {
+            try { p.setTransform(new DOMMatrix().translate(0, dy)); } catch (e) { }
+          }
+          ctx.fillStyle = p; ctx.fill(); return;
+        }
+      }
+      ctx.fillStyle = coul; ctx.fill();
+    } else {
+      /* tuile brute + voile léger (recette sol 2D, voile .38) : le grain
+         survit à la nuit même sur les tuiles douces (béton σ 13 : un voile
+         épais le mangerait) ; l'alternance c1/c2 des murets reste lisible
+         par les joints et le dessus clair. */
+      const p = this._patBrut(ctx, matiere, dy);
+      if (p) { ctx.fillStyle = p; ctx.fill(); }
+      ctx.fillStyle = U.hexA(coul, .45);
+      ctx.fill();
+    }
+  },
 
   reset() {
     this.camX = 0; this.u = 0; this.dir = 0;
@@ -383,13 +451,21 @@ const M3D = {
   /* ---------- v1.6.1 : MURETS latéraux en perspective ----------
      La piste est désormais DÉLIMITÉE du décor par deux murets bas
      (hauteur MURET_H unités) dont le parement alterne par segment →
-     repère de défilement. Matériau par époque (DECORS3D.MURETS). */
+     repère de défilement. Matériau par époque (DECORS3D.MURETS).
+     v1.15.5 : en PHOTO ANIMÉ les faces des murets reçoivent la TEXTURE
+     de leur matériau (pierre/bois/métal/béton/cristal — retour client :
+     textures manquantes « surtout en mode 3D »), qui COULE vers le
+     joueur avec le défilement (dy) ; la nuit est quantifiée en 8 pas
+     pour borner les teintes mises en cache. */
   dessineMurets(ctx, pal, nuit) {
     if (typeof DECORS3D === 'undefined') return;
+    const st = styleIdx();
     const conf = DECORS3D.MURETS[Jeu.era.id] || DECORS3D.MURETS.prehistoire;
     const H = 44, WW = 26, L2 = 150;      // hauteur / épaisseur / segment (unités)
     const u = this.u;
-    const mixN = (c) => nuit > 0 ? hmix(c, '#242C50', .62 * nuit) : c;
+    const nq = Math.round(nuit * 8) / 8;   /* v1.15.5 : nuit quantifiée → teintes bornées en cache */
+    const mixN = (c) => nq > 0 ? hmix(c, '#242C50', .62 * nq) : c;
+    const dyTex = (u * 0.45) % 128;        /* v1.15.5 : la texture coule avec le défilement */
     /* v1.9 : pendant une transition d'époque, la MATIÈRE des murets glisse
        de l'ancienne couleur vers la nouvelle (pierre → sable → bois…) */
     let c1 = conf.c1, c2 = conf.c2, cH = conf.haut;
@@ -412,19 +488,20 @@ const M3D = {
         const p1 = this.proj(xi, 0, a), p2 = this.proj(xi, 0, b);
         const p3 = this.proj(xi, H, b), p4 = this.proj(xi, H, a);
         ctx.globalAlpha = fogA;
-        /* face intérieure du muret */
-        ctx.fillStyle = coul;
+        /* face intérieure du muret — v1.15.5 : TEXTURE de la matière
+           (teintée par multiply, ou tuile brute + voile la nuit) */
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
         ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
-        ctx.closePath(); ctx.fill();
-        /* dessus du muret (visible, caméra plus haute) */
+        ctx.closePath();
+        this._remplitChemin(ctx, coul, conf.mat || 'pierre', st, dyTex);
+        /* dessus du muret (visible, caméra plus haute) — texture aussi */
         const q3 = this.proj(xo, H, b), q4 = this.proj(xo, H, a);
-        ctx.fillStyle = cHM;
         ctx.beginPath();
         ctx.moveTo(p4.x, p4.y); ctx.lineTo(p3.x, p3.y);
         ctx.lineTo(q3.x, q3.y); ctx.lineTo(q4.x, q4.y);
-        ctx.closePath(); ctx.fill();
+        ctx.closePath();
+        this._remplitChemin(ctx, cHM, conf.mat || 'pierre', st, dyTex);
         /* détails de matière — seulement si le segment est assez gros */
         const hpx = Math.abs(p4.y - p1.y);
         if (hpx > 14 && fogA > .25) {
@@ -596,7 +673,24 @@ const M3D = {
         if (st === 4) StylesArt.soleilEnfant(ctx, sx, sy, r * .92, s, J.t);
         else {
           Art.glow(ctx, sx, sy, r * 2.6, pal.soleil, st >= 2 ? .3 : .45);
-          Art.circ(ctx, sx, sy, r, pal.soleil, null);
+          /* v1.15.5 : en PHOTO ANIMÉ 3D, le soleil reçoit sa PHOTOSPHÈRE
+             (comme le 2D v1.15.4 — fin des astres en aplat en 3D) */
+          if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.tex_soleil) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.clip();
+            const texS = Photos.texture(pal.soleil, 'soleil');
+            if (texS) {
+              ctx.translate(sx, sy);
+              ctx.rotate(J.t * .015);
+              ctx.drawImage(texS, -r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+            }
+            ctx.restore();
+            ctx.strokeStyle = U.hexA('#FFE9B0', .85);
+            ctx.lineWidth = 2 * s;
+            ctx.beginPath(); ctx.arc(sx, sy, r - 1, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            Art.circ(ctx, sx, sy, r, pal.soleil, null);
+          }
         }
         ctx.restore();
       }
@@ -604,9 +698,26 @@ const M3D = {
         ctx.save(); ctx.globalAlpha = nuit;
         const mx = W * .3, my = H * .16, mr = 52 * s;
         Art.glow(ctx, mx, my, mr * 2.4, '#DFE8FF', .3);
-        Art.circ(ctx, mx, my, mr, '#E6ECFC', null);
-        Art.circ(ctx, mx - mr * .3, my - mr * .2, mr * .22, '#C9D4EE', null);
-        Art.circ(ctx, mx + mr * .25, my + mr * .3, mr * .16, '#C9D4EE', null);
+        /* v1.15.5 : en PHOTO ANIMÉ 3D, la lune reçoit son RÉGOLITHE
+             (comme le 2D v1.15.3) */
+        if (st === 5 && typeof Photos !== 'undefined' && Photos.ok && Photos.img.tex_lune) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.clip();
+          const tex = Photos.texture('#E6ECFC', 'lune');
+          if (tex) {
+            ctx.translate(mx, my);
+            ctx.rotate(J.t * .02);
+            ctx.drawImage(tex, -mr * 1.4, -mr * 1.4, mr * 2.8, mr * 2.8);
+          }
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(214,226,252,0.8)';
+          ctx.lineWidth = 2 * s;
+          ctx.beginPath(); ctx.arc(mx, my, mr - 1, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          Art.circ(ctx, mx, my, mr, '#E6ECFC', null);
+          Art.circ(ctx, mx - mr * .3, my - mr * .2, mr * .22, '#C9D4EE', null);
+          Art.circ(ctx, mx + mr * .25, my + mr * .3, mr * .16, '#C9D4EE', null);
+        }
         ctx.restore();
       }
     }
@@ -631,10 +742,33 @@ const M3D = {
     const solBas = hshade(pal.sol, -.32), solHaut = hshade(pal.sol, -.16);
     const gTer = ctx.createLinearGradient(0, hy, 0, H);
     gTer.addColorStop(0, solHaut); gTer.addColorStop(1, solBas);
-    ctx.fillStyle = gTer;
-    ctx.fillRect(0, hy, W, H - hy);
+    /* v1.15.5 (retour client : « il manque encore des textures réalistes à
+       certains endroits, surtout en mode 3D ») : le TERRAIN de la course 3D
+       reçoit la texture du SOL de son époque (herbe/dunes/béton — même
+       Photos.SOL_EPOQUES que le 2D), puis le dégradé d'origine par-dessus
+       en voile translucide — la teinte garde son modelé, la matière son
+       grain. Repli : dégradé pur hors PHOTO ANIMÉ. */
+    const matSol = (typeof Photos !== 'undefined' && Photos.ok
+      && Photos.SOL_EPOQUES && Photos.SOL_EPOQUES[J.era.id]) || null;
+    if (st === 5 && matSol) {
+      /* la recette du SOL 2D (Photos.sol) : TUILE BRUTE + voile translucide
+         — le grain reste visible sur toute teinte, même nuit profonde */
+      const pB = this._patBrut(ctx, Photos.SOL_EPOQUES[J.era.id]);
+      if (pB) { ctx.fillStyle = pB; ctx.fillRect(0, hy, W, H - hy); }
+      else { ctx.fillStyle = gTer; ctx.fillRect(0, hy, W, H - hy); }
+      ctx.fillStyle = gTer; ctx.globalAlpha = .5;
+      ctx.fillRect(0, hy, W, H - hy);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = gTer;
+      ctx.fillRect(0, hy, W, H - hy);
+    }
     // bandes de piste alternées (défilent avec la distance parcourue)
+    /* v1.15.5 : les bandes reçoivent AUSSI la texture du sol, teintée par
+       leur teinte alternée, et le motif COULE vers le joueur avec le
+       défilement (dyTex) — plus de piste en aplat plat en PHOTO ANIMÉ. */
     const L = 300, u = this.u;
+    const dyTex = (u * 0.45) % 128;
     const kMin = Math.floor((u - L) / L), kMax = Math.ceil((u + this.FOG_D + 600) / L);
     for (let k = kMin; k <= kMax; k++) {
       const d1 = k * L - u, d2 = d1 + L;
@@ -642,11 +776,13 @@ const M3D = {
       if (d1 > this.FOG_D + 500) break;
       const a1 = this.proj(-this.TRACK_HW, 0, Math.max(0, d1)), a2 = this.proj(this.TRACK_HW, 0, Math.max(0, d1));
       const b1 = this.proj(-this.TRACK_HW, 0, Math.max(0, d2)), b2 = this.proj(this.TRACK_HW, 0, Math.max(0, d2));
-      ctx.fillStyle = (k & 1) ? hshade(pal.sol, -.07) : pal.sol2;
+      const coulB = (k & 1) ? hshade(pal.sol, -.07) : pal.sol2;
       ctx.beginPath();
       ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y);
       ctx.lineTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y);
-      ctx.closePath(); ctx.fill();
+      ctx.closePath();
+      if (st === 5 && matSol) this._remplitChemin(ctx, coulB, Photos.SOL_EPOQUES[J.era.id], st, dyTex);
+      else { ctx.fillStyle = coulB; ctx.fill(); }
     }
     // ----- v1.8 : BRUME D'HORIZON EN ARRIÈRE-PLAN -----
     /* Dessinée juste après la piste et AVANT murets/décors/obstacles :
@@ -813,8 +949,13 @@ const M3D = {
       ctx.save();
       ctx.translate(W / 2, H);
       ctx.globalAlpha = .96;
+      /* v1.15.5 : le museau reçoit la matière CUIR (peau) en PHOTO ANIMÉ
+         — il sortait du repli « mur de pierre » (retour client : textures
+         manquantes en 3D). */
+      Art.matiere('cuir');
       // museau vu de l'intérieur
       Art.rr(ctx, -150 * s, -120 * s + bob * .3, 300 * s, 110 * s, 46 * s, P.corps, P.contour, 4 * s);
+      Art.matiere(null);
       // narines
       Art.ell(ctx, -46 * s, -78 * s + bob * .3, 16 * s, 20 * s, '#2A1E2E', null);
       Art.ell(ctx, 46 * s, -78 * s + bob * .3, 16 * s, 20 * s, '#2A1E2E', null);

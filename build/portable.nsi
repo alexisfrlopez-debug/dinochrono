@@ -14,11 +14,11 @@ SubCaption 1 " "
 SubCaption 2 " "
 SubCaption 3 " "
 
-VIProductVersion 1.15.4.0
+VIProductVersion 1.15.5.0
 VIAddVersionKey "ProductName" "Dinochrono Portable"
 VIAddVersionKey "FileDescription" "Dinochrono - Le paradoxe temporel du dinosaure"
 VIAddVersionKey "LegalCopyright" "Dinochrono - licence PolyForm Noncommercial 1.0.0 (usage non commercial ; licence commerciale : voir LICENSE)"
-VIAddVersionKey "FileVersion" "1.6"
+VIAddVersionKey "FileVersion" "1.15.5.0"
 
 Section "Principal"
   IfFileExists "$INSTDIR\Dinochrono.exe" lancer

@@ -1105,10 +1105,10 @@ const UI = {
            voisine (revue VLM : « text is cut off »). À 90·s, même le pire
            cas (voisin plus haut de 38·s + boîte deux lignes de 62·s)
            reste séparé : 38+90 = 128·s > 46+62 = 108·s. */
-        const by = gy - 208 * s - Math.min(e.def.h, 110) * s - (j % 2) * 90 * s;
-        const bw = Math.min(470 * s, W * .44);
+        const by = gy - 224 * s - Math.min(e.def.h, 110) * s - (j % 2) * 90 * s;
+        const bw = Math.min(500 * s, W * .44);
         ctx.save();
-        ctx.font = `700 ${21 * s}px ${F_UI}`;
+        ctx.font = `700 ${24 * s}px ${F_UI}`;
         const mots = e.moquerie.split(' ');
         let l1 = '', l2 = '';
         for (const m2 of mots) {
@@ -1126,8 +1126,12 @@ const UI = {
            est une INTERFACE : boîte et queue sont peintes EN DIRECT —
            crème uni à 97 %, liseré bleu nuit 3·s, ombre portée douce —
            contraste identique dans les 6 styles ; polices 21 px et repli
-           deux lignes de la v1.13.3 inchangés. */
-        const bh = (l2 ? 108 : 78) * s, bx2 = x - bw / 2, byB = by - 46 * s;
+           deux lignes de la v1.13.3 inchangés.
+           v1.15.5 (retour client : « certaines bulles encore illisibles,
+           police trop petite ») : 21 → 24 px, boîtes 78/108 → 86/118·s,
+           étagement ±90·s inchangé (marge 38+90=128 > 46+62+12=120
+           conservée). */
+        const bh = (l2 ? 118 : 86) * s, bx2 = x - bw / 2, byB = by - 46 * s;
         const rr2 = 12 * s;
         ctx.beginPath();
         ctx.moveTo(bx2 + rr2, byB);
@@ -1162,8 +1166,8 @@ const UI = {
         ctx.lineTo(x, qy + 15 * s);
         ctx.lineTo(x + 10 * s, qy);
         ctx.stroke();
-        Art.txt(ctx, l1, x, by - 20 * s, { police: F_UI, gras: true, size: 21, fill: '#241D33', align: 'center', s });
-        if (l2) Art.txt(ctx, l2, x, by + 12 * s, { police: F_UI, gras: true, size: 21, fill: '#241D33', align: 'center', s });
+        Art.txt(ctx, l1, x, by - 20 * s, { police: F_UI, gras: true, size: 24, fill: '#241D33', align: 'center', s });
+        if (l2) Art.txt(ctx, l2, x, by + 14 * s, { police: F_UI, gras: true, size: 24, fill: '#241D33', align: 'center', s });
         ctx.restore();
       }
     }

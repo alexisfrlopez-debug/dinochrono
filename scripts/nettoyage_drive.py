@@ -51,6 +51,8 @@ LIVRABLES_ANCIENS = {
     '1P9uumqX-G39ktEdBOY3GxG5-jn7fhmm6': 'v1.13.0',
     # v1.13.4 (23/12/2026) : la v1.13.3 laisse la racine
     '1ntpQoXbTMypD114Ib5gVObmK8-tC8G_Z': 'v1.13.3',
+    # v1.15.5 (23/12/2026) : la v1.15.4 laisse la racine
+    '19zUv0vrTBmNzCSp18NissZW-hkcC3eZx': 'v1.15.4',
 }
 # --- 14 anciens TACHES (TACHES-v1.13.4.md reste à la racine) --------------
 TACHES_ANCIENS = {
@@ -69,6 +71,8 @@ TACHES_ANCIENS = {
     '1wrLPgzZEz08m7wWyzabb-_zy_WmI_C52': 'TACHES-v1.13.md',
     # v1.13.4 (23/12/2026) : la v1.13.3 laisse la racine
     '1aFCjNJq_F0wQ64RurOB-pykNC1eGpCqb': 'TACHES-v1.13.3.md',
+    # v1.15.5 (23/12/2026) : la v1.15.4 laisse la racine
+    '1sgeQ0jLOBeM8u4Og7JgZgSf6gOQyB600': 'TACHES-v1.15.4.md',
 }
 # --- 16 anciens zip source du Miroir Git (v1.13.4 + bundle restent) ------
 ZIPS_ANCIENS = {
@@ -89,9 +93,20 @@ ZIPS_ANCIENS = {
     '1LIAAz-BL-nZMH1Ij6iFXqeJ-V5EfrldE': 'dinochrono-source-v1.13.0.zip',
     # v1.13.4 (23/12/2026) : la v1.13.3 laisse le Miroir
     '1-9v1CvPIA5byMBf7WqqB5BKgJ8blNFaY': 'dinochrono-source-v1.13.3.zip',
+    # v1.15.5 (23/12/2026) : la v1.15.2 laisse le Miroir (la v1.15.4 n'a
+    # téléversé aucun zip — sync_remotes pointait v1.13.5 ce jour-là)
+    '1-Y3NagqCJYtOshUnMhgSPR2hsYB0j0Y2': 'dinochrono-source-v1.15.2.zip',
 }
 # --- sonde d'écriture jetable (Tokens -> ARCHIVE racine) -----------------
 SONDE = ('1di_hLUoniKv6nNYPpAqKantyV8B2sgtY', 'sonde-jetable-labo.txt', TOKENS)
+
+# --- v1.15.5 : instructions exécutées (dossier Instructions -> ARCHIVE) ---
+INSTRUCTIONS_FAITES = {
+    # 1.txt = retour client traité en v1.15.5 (textures 3D, bonus magie,
+    # bulles illisibles, dinos 3D de dos) — règle permanente du dossier
+    # « Instructions » : archivée une fois exécutée
+    '1Zwr8okBbxhqKPrM0MGLp3ZkDTJ7gpxOg': ('1.txt', '1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0'),
+}
 
 
 def service():
@@ -172,6 +187,12 @@ def main():
     fid, nom, parent = SONDE
     deplacer(s, fid, parent, archive, nom)
     n += 1
+
+    print('— instructions exécutées —')
+    instr_arch = trouver_ou_creer(s, 'Instructions exécutées', archive)
+    for fid, (nom, parent) in INSTRUCTIONS_FAITES.items():
+        deplacer(s, fid, parent, instr_arch, f'instruction {nom} (exécutée)')
+        n += 1
 
     restes = (s.files().list(q=f"'{RACINE}' in parents and trashed=false",
                              fields='files(id,name)', pageSize=100,

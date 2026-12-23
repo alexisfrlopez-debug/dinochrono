@@ -52,6 +52,7 @@ const Photos = {
     nuage0: 'assets/photos/nuage0.png',
     nuage1: 'assets/photos/nuage1.png',
     nuage2: 'assets/photos/nuage2.png',
+    affiche: 'assets/photos/affiche.png',   /* v1.15.1 : affiche de film de l'introduction */
   },
 
   /* ---------- v1.13 : les 6 espèces — POSES STOP-MOTION + ailes ----------
@@ -77,6 +78,11 @@ const Photos = {
     }
     this.FICHIERS.ptero_aile = 'assets/photos/pieces/ptero_aile.png';
     this.FICHIERS.pegase_aile = 'assets/photos/pieces/pegase_aile.png';
+    /* v1.15.1 : racine des assets configurable (build/icon.html rend
+       l'icône depuis build/ avec game/ en base — aucun effet en jeu) */
+    this.RACINE = (typeof window !== 'undefined' && window.PHOTOS_RACINE) || '';
+    for (const k of Object.keys(this.FICHIERS))
+      this.FICHIERS[k] = this.RACINE + this.FICHIERS[k];
     let restants = Object.keys(this.FICHIERS).length;
     let echecs = 0;
     for (const cle in this.FICHIERS) {
@@ -339,6 +345,40 @@ const Photos = {
         Art.ell(ctx, H * .17 - i * .035 * H, -(H * .82 - i * .12 * H),
           .05 * H, .07 * H, cols[i % cols.length], null);
     }
+    /* 7. v1.15.1 (retour client, recensement codes déco) : LUNETTES +
+       MELON sur l'acteur photo — en photo animé 2D, les codes GRRR /
+       SPHINX / CHAT n'avaient AUCUN effet (incohérence avec le dino
+       vectoriel). Grosse tête : la tête photo (tiers supérieur) gonfle
+       autour de son centre, chapeau dedans (×1,15 comme le vectoriel). */
+    if (o.tete) {
+      ctx.save();
+      ctx.translate(0, -H * .80);
+      ctx.scale(1.28, 1.28);
+      ctx.translate(0, H * .80);
+    }
+    if (o.lunettes) {
+      const gx = H * .38, gy = -H * .86;
+      const gs = H * .0032;
+      Art.rr(ctx, gx - 13 * gs * 32, gy - 9 * gs * 32, 28 * gs * 32, 15 * gs * 32, 5 * gs * 32, '#241D33', null);
+      Art.rr(ctx, gx + 13 * gs * 32, gy - 8 * gs * 32, 20 * gs * 32, 13 * gs * 32, 5 * gs * 32, '#241D33', null);
+      Art.line(ctx, gx - 12 * gs * 32, gy - 6 * gs * 32, gx - 27 * gs * 32, gy - 11 * gs * 32, '#241D33', 2.6 * gs * 32);
+      Art.line(ctx, gx - 6 * gs * 32, gy - 2 * gs * 32, gx + 2 * gs * 32, gy - 6 * gs * 32, 'rgba(255,255,255,0.55)', 2.2 * gs * 32);
+      Art.line(ctx, gx + 14 * gs * 32, gy - 2 * gs * 32, gx + 20 * gs * 32, gy - 5 * gs * 32, 'rgba(255,255,255,0.55)', 2.2 * gs * 32);
+    }
+    if (o.chapeau) {
+      const cy = -H * 1.02, kb = o.tete ? 1.15 : 1;
+      ctx.save();
+      ctx.translate(H * .28, cy);
+      ctx.scale(kb, kb);
+      ctx.translate(-H * .28, -cy);
+      Art.ell(ctx, H * .28, cy + .06 * H, .39 * H, .09 * H, '#2A2438', P.contour, 2 * s);
+      ctx.beginPath(); ctx.arc(H * .28, cy + .07 * H, .17 * H, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = '#2A2438'; ctx.fill();
+      ctx.strokeStyle = P.contour; ctx.lineWidth = 2 * s; ctx.stroke();
+      Art.rr(ctx, H * .28 - .17 * H, cy + .01 * H, .34 * H, .05 * H, 2 * s, '#B85A20', null);
+      ctx.restore();
+    }
+    if (o.tete) ctx.restore();
     ctx.restore();
     /* lueur du souffle de feu devant la bouche */
     if (o.feu) Art.glow(ctx, H * .38, -H * .58, 22 * s, '#FF8A2A', .5);
@@ -404,6 +444,37 @@ const Photos = {
         ctx.restore();
       }
     }
+    /* v1.15.1 (recensement codes déco) : GROSSE TÊTE + LUNETTES + MELON
+       vue de dos — en 3D photo animé, GRRR/SPHINX/CHAT n'avaient aucun
+       effet sur la marionnette. Même traitement que pantin (profil). */
+    if (o.tete) {
+      ctx.save();
+      ctx.translate(0, -H * .84);
+      ctx.scale(1.28, 1.28);
+      ctx.translate(0, H * .84);
+    }
+    if (o.lunettes) {
+      const g = .013 * H;
+      Art.rr(ctx, -13 * g, -H * .86 - 9 * g, 26 * g, 15 * g, 5 * g, '#241D33', null);
+      Art.rr(ctx, 13 * g, -H * .86 - 8 * g, 20 * g, 13 * g, 5 * g, '#241D33', null);
+      Art.line(ctx, -12 * g, -H * .86 - 6 * g, -27 * g, -H * .86 - 11 * g, '#241D33', 2.6 * g);
+      Art.line(ctx, -6 * g, -H * .86 - 2 * g, 2 * g, -H * .86 - 6 * g, 'rgba(255,255,255,0.55)', 2.2 * g);
+      Art.line(ctx, 14 * g, -H * .86 - 2 * g, 20 * g, -H * .86 - 5 * g, 'rgba(255,255,255,0.55)', 2.2 * g);
+    }
+    if (o.chapeau) {
+      const cy = -H * 1.06, kb = o.tete ? 1.15 : 1;
+      ctx.save();
+      ctx.translate(0, cy);
+      ctx.scale(kb, kb);
+      ctx.translate(0, -cy);
+      Art.ell(ctx, 0, cy + .07 * H, .30 * H, .07 * H, '#2A2438', P.contour, 2 * s);
+      ctx.beginPath(); ctx.arc(0, cy + .075 * H, .13 * H, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = '#2A2438'; ctx.fill();
+      ctx.strokeStyle = P.contour; ctx.lineWidth = 2 * s; ctx.stroke();
+      Art.rr(ctx, -.13 * H, cy + .02 * H, .26 * H, .045 * H, 2 * s, '#B85A20', null);
+      ctx.restore();
+    }
+    if (o.tete) ctx.restore();
     ctx.restore();
     if (o.feu) Art.glow(ctx, 0, -H * .92, 26 * s, '#FF8A2A', .5);
   },

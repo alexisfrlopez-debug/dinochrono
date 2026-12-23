@@ -622,19 +622,30 @@ const Char = {
       Art.line(ctx, ex - 6 * s, ey - 2 * s, ex + 2 * s, ey - 6 * s, 'rgba(255,255,255,0.55)', 2.2 * s);
       Art.line(ctx, ex + 14 * s, ey - 2 * s, ex + 20 * s, ey - 5 * s, 'rgba(255,255,255,0.55)', 2.2 * s);
     }
-    if (o.tete) ctx.restore();   /* fin grosse tête (v1.11) */
-    if (petiteTete) ctx.restore();   /* fin petite tête stégosaure (v1.13) */
-    if (o.style === 4) ctx.restore();   /* fin tête chibi */
     /* v1.11 CODE DÉCO — CHAPEREAU MELON (mot « CHAT ») : posé entre les
-       épis, ruban rouge, jamais coiffé plus dignement */
+       épis, ruban rouge, jamais coiffé plus dignement.
+       v1.15.1 (retour client) : DANS le bloc grosse tête — coiffé APRÈS
+       le restore, le melon restait petit sur le crâne gonflé (incohérence
+       signalée) ; il suit désormais le même scale 1,5, posé sur la tête
+       agrandie (et 1,15 de plus : un melon se doit d'être un peu trop
+       juste pour une tête pareille). */
     if (o.chapeau) {
       const cy = hy - 32 * s;
+      const kb = o.tete ? 1.15 : 1;
+      ctx.save();
+      ctx.translate(28 * s, cy);
+      ctx.scale(kb, kb);
+      ctx.translate(-28 * s, -cy);
       Art.ell(ctx, 28 * s, cy + 7 * s, 44 * s, 10 * s, '#2A2438', P.contour, w * .9);
       ctx.beginPath(); ctx.arc(28 * s, cy + 8 * s, 19 * s, Math.PI, 0); ctx.closePath();
       ctx.fillStyle = '#2A2438'; ctx.fill();
       ctx.strokeStyle = P.contour; ctx.lineWidth = w * .9; ctx.stroke();
       Art.rr(ctx, 28 * s - 19 * s, cy + 1 * s, 38 * s, 6 * s, 2 * s, '#B85A20', null);
+      ctx.restore();
     }
+    if (o.tete) ctx.restore();   /* fin grosse tête (v1.11) */
+    if (petiteTete) ctx.restore();   /* fin petite tête stégosaure (v1.13) */
+    if (o.style === 4) ctx.restore();   /* fin tête chibi */
 
     // petit bras
     ctx.save();
@@ -739,6 +750,11 @@ const Char = {
     // ---------- tête vue de l'arrière ----------
     const hy = -94 * s;
     if (o.style === 4) { ctx.save(); ctx.translate(0, hy); ctx.scale(1.22, 1.22); ctx.translate(0, -hy); }
+    /* v1.15.1 (retour client, recensement codes déco) : GROSSE TÊTE vue
+       de dos — le crâne gonfle autour de son centre comme en profil
+       (draw), sinon le code GRRR était sans effet en course 3D. Le
+       chapeau suit à l'intérieur du bloc (cf. draw). */
+    if (o.tete) { ctx.save(); ctx.translate(0, hy); ctx.scale(1.5, 1.5); ctx.translate(0, -hy); }
     /* occiput (arrière du crâne), museau invisible mais déborde un peu en haut */
     if (!licorne) EspeceArt.dosTeteDerriere(ctx, s, P, w, hy);   /* v1.13 : collerette */
     Art.circ(ctx, 0, hy, 34 * s, P.corps, noir, w);
@@ -773,14 +789,23 @@ const Char = {
       for (const cote of [-1, 1]) Art.ell(ctx, cote * 26 * s, hy - 18 * s, 7 * s, 9 * s, P.corps2, noir, w * .8);
     }
     /* v1.11 CODE DÉCO — CHAPEREAU MELON, vu de dos : la coupe franche
-       coiffe l'occiput (les codes déco suivent même en course 3D) */
+       coiffe l'occiput (les codes déco suivent même en course 3D) ;
+       v1.15.1 : DANS le bloc grosse tête (scale 1,5 × 1,15 — cf. draw),
+       sinon il restait petit sur le crâne gonflé */
     if (o.chapeau) {
+      const kb = o.tete ? 1.15 : 1;
+      ctx.save();
+      ctx.translate(0, hy - 30 * s);
+      ctx.scale(kb, kb);
+      ctx.translate(0, -(hy - 30 * s));
       Art.ell(ctx, 0, hy - 30 * s, 34 * s, 8 * s, '#2A2438', P.contour, w * .8);
       ctx.beginPath(); ctx.arc(0, hy - 31 * s, 15 * s, Math.PI, 0); ctx.closePath();
       ctx.fillStyle = '#2A2438'; ctx.fill();
       ctx.strokeStyle = P.contour; ctx.lineWidth = w * .8; ctx.stroke();
       Art.rr(ctx, -15 * s, hy - 33 * s, 30 * s, 5 * s, 2 * s, '#B85A20', null);
+      ctx.restore();
     }
+    if (o.tete) ctx.restore();   /* v1.15.1 : fin grosse tête vue de dos */
     if (o.style === 4) ctx.restore();
 
     // ---------- crête dorsale dans l'axe (v1.13 : par espèce) ----------

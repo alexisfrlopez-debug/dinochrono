@@ -11,22 +11,95 @@
 <body>
 <canvas id="c" width="512" height="512"></canvas>
 <script src="../game/js/util.js"></script>
+<script src="../game/js/i18n.js"></script>
+<script src="../game/js/art_styles.js"></script>
+<script>window.PHOTOS_RACINE = '../game/';</script>   <!-- v1.15.1 : racine des assets AVANT l'auto-init de photos.js -->
+<script src="../game/js/photos.js"></script>
 <script src="../game/js/art_core.js"></script>
 <script>
+/* DINOCHRONO v1.15.1 — NOUVELLE ICÔNE (instruction 1.txt) : le dino
+   « affiche de film » — 3/4 face, melon sur la tête, lunettes BAISSÉES
+   sur le museau, sourire confiant. L'affiche photo (assets/photos/
+   affiche.png) sert de fond — cohérence icône/page d'introduction.
+   La marionnette photo du T-Rex (frame f0, 3/4 face) porte chapeau et
+   lunettes baissées ; repli vectoriel si l'affiche n'est pas chargée. */
 window.addEventListener('load', async () => {
   try { await document.fonts.load('64px "Luckiest Guy"'); } catch (e) { }
+  /* (PHOTOS_RACINE posé en tête : photos.js s'auto-initialise) */
+  if (!Photos._charge) Photos.init();
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0, '#FFD98E'); g.addColorStop(1, '#FF9E6D');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
-  Art.glow(ctx, 400, 120, 150, '#FF8A5C', .8);
-  Art.circ(ctx, 400, 120, 52, '#FF8A5C');
-  ctx.fillStyle = '#E8A96C'; ctx.fillRect(0, 424, 512, 88);
-  ctx.fillStyle = '#D89455'; ctx.fillRect(0, 424, 512, 14);
-  ctx.save(); ctx.translate(236, 434); ctx.scale(2.35, 2.35);
-  Char.draw(ctx, 1, { t: 1.2, auSol: true, phase: 0.6 });
-  ctx.restore();
-  Art.star(ctx, 96, 128, 20, .3, '#FFF6E3', null);
+  const attendu = Object.keys(Photos.FICHIERS).length;
+  const pret = () => new Promise(res => {
+    const t0 = performance.now();
+    (function attend() {
+      if (Photos.img.affiche || performance.now() - t0 > 4000) return res();
+      setTimeout(attend, 100);
+    })();
+  });
+  await pret();
+
+  // fond : l'affiche de film, cadrée sur le visage du dino
+  const im = Photos.img.affiche;
+  if (im) {
+    const sc = 1.9;
+    const dw = im.width * sc, dh = im.height * sc;
+    ctx.drawImage(im, 512 / 2 - dw * .46, 512 * .62 - dh * .52, dw, dh);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#FFD98E'); g.addColorStop(1, '#FF9E6D');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+  }
+  // vignette d'objectif : l'icône doit rester lisible en 32 px
+  const vg = ctx.createRadialGradient(256, 250, 130, 256, 260, 330);
+  vg.addColorStop(0, 'rgba(8,10,28,0)');
+  vg.addColorStop(1, 'rgba(8,10,28,0.55)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, 512, 512);
+
+  // le dino : marionnette photo T-Rex 3/4 face, MELON + LUNETTES BAISSÉES
+  if (Photos.img.trex_f0) {
+    ctx.save();
+    /* cadrage : le corps épais de la frame occupe x∈[.26, .86]·W2 (sonde
+       alpha) — on le centre vers x=290, museau vers 493 (dans le cadre) */
+    ctx.translate(-14, 478);
+    const H = 280;
+    const fr = Photos.img.trex_f0;
+    const W2 = H * fr.width / fr.height;
+    ctx.drawImage(fr, -W2 / 2, -H, W2, H);
+    /* repères mesurés sur la frame (sonde VLM) : œil ≈ (.91·W2, 8.8·H%
+       du sommet), museau ≈ (.99·W2, 21·H%), crâne ≈ (.886·W2, 1.8·H%) —
+       convertis en repères du blit (x depuis le centre, y = -H sommet) */
+    // lunettes BAISSEES : posées BAS sur le museau, sous l'œil
+    const g = H * .021;
+    const gx = W2 * .335, gy = -H * .72;
+    /* deux verres NETS (lunettes lisibles même en 32 px) + bride vers
+       l'oreille + pont entre les verres */
+    ctx.fillStyle = '#241D33';
+    ctx.beginPath(); ctx.ellipse(gx - 10 * g, gy, 10 * g, 6.5 * g, -.18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(gx + 14 * g, gy + 2.5 * g, 8 * g, 5.5 * g, -.18, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#241D33'; ctx.lineWidth = 2.8 * g;
+    ctx.beginPath(); ctx.moveTo(gx - 1 * g, gy + .5 * g); ctx.quadraticCurveTo(gx + 2 * g, gy + 2.5 * g, gx + 5 * g, gy + 1.5 * g); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx - 19 * g, gy - 1.5 * g); ctx.lineTo(gx - 27 * g, gy - 6 * g); ctx.stroke();
+    // reflet de star sur la moitié baissée
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2.2 * g;
+    ctx.beginPath(); ctx.moveTo(gx - 5 * g, gy - 3.5 * g); ctx.lineTo(gx + 5 * g, gy - 6 * g); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx + 14 * g, gy - 1.5 * g); ctx.lineTo(gx + 20 * g, gy - 4 * g); ctx.stroke();
+    // le melon, fièrement coiffé sur le sommet du crâne
+    const hx = W2 * .332, cy = -H * .975;
+    ctx.fillStyle = '#2A2438';
+    ctx.beginPath(); ctx.ellipse(hx, cy + .05 * H, .135 * H, .032 * H, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx, cy + .055 * H, .062 * H, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#B85A20';
+    ctx.fillRect(hx - .062 * H, cy + .012 * H, .124 * H, .02 * H);
+    ctx.restore();
+  } else {
+    // repli vectoriel : dino profil, melon
+    ctx.save(); ctx.translate(236, 434); ctx.scale(2.35, 2.35);
+    Char.draw(ctx, 1, { t: 1.2, auSol: true, phase: 0.6, chapeau: true });
+    ctx.restore();
+  }
+
+  // éclats du poster
+  Art.star(ctx, 96, 118, 20, .3, '#FFF6E3', null);
   Art.star(ctx, 452, 336, 15, .8, '#FFD23F', null);
   Art.star(ctx, 148, 300, 10, .2, '#FFF6E3', null);
   window.__iconePret = true;

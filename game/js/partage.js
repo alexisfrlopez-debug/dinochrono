@@ -45,7 +45,8 @@ const Partage = {
     /* v1.13 : PHOTO ANIMÉ — la carte de partage montre le MÊME acteur
        articulé que la course (cinématique = dino en jeu) */
     if (st === 5 && typeof Photos !== 'undefined' && Photos.ok) {
-      Photos.dinoDessine(ctx, 1, { t: 2.6, auSol: true, phase: 1.2, skin: peau, style: st });
+      Photos.dinoDessine(ctx, 1, { t: 2.6, auSol: true, phase: 1.2, skin: peau, style: st,
+        tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau });   /* v1.15.1 : carte de gloire coiffée */
     } else {
       Char.draw(ctx, 1, {
         t: 2.6, auSol: true, phase: 1.2, skin: peau, style: st,

@@ -356,7 +356,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.15.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.15.1 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -631,9 +631,11 @@ const UI = {
       if (styleIdx() === 5 && typeof Photos !== 'undefined' && Photos.ok) {
         /* v1.13 : chaque ESPÈCE a sa marionnette photo — le menu montre
            le vrai jouet du joueur (repli vectoriel intégré au routeur) */
-        Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
+        Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk,
+          tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau });   /* v1.15.1 : le menu montre les codes déco */
       } else {
-        Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk });
+        Char.draw(ctx, s, { t: J.t, auSol: true, phase: J.t * 9 + i * 1.3, skin: dk,
+          tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau });
       }
       ctx.restore();
       // nom
@@ -755,9 +757,56 @@ const UI = {
     this.itemMenu(ctx, s, W / 2, Math.min(y + hPan + 16 * s, H - 70 * s), 420 * s, 0, T('RETOUR'), '', {});
   },
 
-  /* ---------- Intro de niveau ---------- */
+  /* ---------- Intro de niveau ----------
+     v1.15.1 (instruction 1.txt) : AFFICHE DE FILM — en style PHOTO ANIMÉ,
+     l'intro ouvre sur la grande affiche (assets/photos/affiche.png) : le
+     dino melon-lunettes face à son casting hostile. Zoom avant léger,
+     logo du jeu par-dessus, cartouche du tableau qui monte du bas.
+     Les autres styles gardent l'intro classique (le monde dessiné reste
+     dessiné ; l'affiche EST une photo du style 5). */
   rIntro(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
+    if (typeof Photos !== 'undefined' && Photos.ok && Photos.img.affiche
+      && styleIdx() === 5 && !J.original) {
+      const t = J.introT;
+      const k = U.clamp(t * 1.4, 0, 1);                      // entrée
+      const sort = U.clamp((2.7 - t) / .45, 0, 1);           // sortie en fondu
+      const im = Photos.img.affiche;
+      ctx.save();
+      ctx.globalAlpha = sort * U.clamp(k * 2.5, 0, 1);
+      /* zoom avant 1.14 → 1.0 : l'affiche « s'avance » vers le spectateur */
+      const zoom = 1.14 - .14 * U.clamp(t / 2.7, 0, 1);
+      const sc = Math.max(W / im.width, H / im.height) * zoom;
+      const dw = im.width * sc, dh = im.height * sc;
+      ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2 + Math.sin(t * .8) * 6 * s, dw, dh);
+      /* bandes de pellicule haut/bas — façon bande-annonce */
+      ctx.fillStyle = 'rgba(8,10,28,0.5)';
+      ctx.fillRect(0, 0, W, H * .07);
+      ctx.fillRect(0, H * .93, W, H * .07);
+      /* LE TITRE, énorme, en haut — comme sur une vraie affiche */
+      const taille = Logo.texte(ctx, W / 2, H * .17, s * .92, J.t, W);
+      Logo.sousTitre(ctx, W / 2, H * .17 + taille * .62, s * .8, J.t);
+      /* cartouche du tableau : glisse du bas */
+      const montee = U.back(U.clamp((t - .45) * 1.6, 0, 1));
+      const cy = H - 20 * s - montee * 118 * s;
+      const w = Math.min(720 * s, W * .86);
+      ctx.save();
+      ctx.translate(W / 2, cy);
+      ctx.globalAlpha = sort * U.clamp((t - .4) * 3, 0, 1);
+      this.panneau(ctx, -w / 2, -96 * s, w, 118 * s, .88);
+      if (J.infini) {
+        Art.txt(ctx, J.mode3d ? T('COURSE INFINIE 3D') : T('COURSE INFINIE'), 0, -62 * s, { police: F_LOGO, size: 44, fill: '#FFD23F', lw: 9 * s, contour: '#243038', s });
+        Art.txt(ctx, J.mode3d ? T('Les époques défilent vers toi. Bonne chance.') : T('Les époques s\'enchaînent. Bonne chance.'), 0, -16 * s, { police: F_UI, size: 24, fill: '#FFF6E3', s });
+      } else {
+        Art.txt(ctx, J.mode3d ? T('COURSE 3D — TABLEAU ') + J.niveau + T(' / 10') : T('TABLEAU ') + J.niveau + T(' / 10'), 0, -74 * s, { police: F_UI, gras: true, size: 26, fill: '#FFE9B8', s });
+        Art.txt(ctx, J.era.nom, 0, -40 * s, { police: F_LOGO, size: 44, fill: '#FFF6E3', lw: 10 * s, contour: '#243038', s });
+        Art.txt(ctx, T('Objectif : ') + U.fmt(J.cible) + T(' m'), 0, -2 * s, { police: F_UI, gras: true, size: 26, fill: J.pal.accent, s });
+      }
+      Art.txt(ctx, J.mode3d ? T('ESPACE : sauter — ←/→ : esquiver — V : caméra') : T('ESPACE pour commencer plus vite'), 0, 34 * s, { police: F_UI, size: 19, fill: '#C9BEE0', s });
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
     const k = U.clamp(J.introT * 1.8, 0, 1);
     const ease = U.back(k);
     const cx = W / 2, cy = H * .42;
@@ -979,9 +1028,11 @@ const UI = {
     /* v1.13 : cinématique = dino en jeu — en PHOTO ANIMÉ, c'est le MÊME
        acteur articulé qui s'étale (retour client), pas un dino vectoriel */
     if (st === 5 && typeof Photos !== 'undefined' && Photos.ok)
-      Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st });
+      Photos.dinoDessine(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st,
+      tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau });   /* v1.15.1 : codes déco suivis jusque dans la défaite */
     else
-      Char.draw(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st });
+      Char.draw(ctx, s, { t: J.t, auSol: true, phase: 0, skin: peauD, mort: true, style: st,
+      tete: CHEATS.tete, lunettes: CHEATS.lunettes, chapeau: CHEATS.chapeau });
     ctx.restore();
     const tueur = c.liste[0];
     if (tueur) {

@@ -141,7 +141,11 @@ synthétique, les clips disent le bon texte.
 453 clips OGG (14,2 min de voix, 5,8 Mo) ; zip source v1.14.0 ;
 REPRISE.md (v1.14.0) ; TACHES-v1.14.0.md ; LISEZMOI v1.14.0 ;
 NSI/package 1.14.0 (à recompiler hors bac à sable — NSIS absent,
-cf. REPRISE) ; commit + tag v1.14.0 ; MIROIR GIT DRIVE régénéré —
-push GitHub toujours IMPOSSIBLE (PAT expiré, cf. v1.13.5) ;
-anciennes versions archivées sur le Drive (règle du dossier
-« Instructions »).
+cf. REPRISE) ; commit + tag v1.14.0 ; GITHUB RESYNCHRONISÉ le
+23/12/2026 — le client a déposé un PAT à jour dans le dossier
+« Tokens » du Drive (token_git.txt 00:04 UTC, testé VALIDE sur
+l'API ET git ; l'ancien upload/token_git.txt du bac à sable
+restait périmé) : main poussé 686c38a → 907e434 + étiquettes
+v1.13.5 et v1.14.0, 453 clips OGG et manifeste vérifiés sur le
+dépôt distant ; MIROIR GIT DRIVE régénéré ; anciennes versions
+archivées sur le Drive (règle du dossier « Instructions »).

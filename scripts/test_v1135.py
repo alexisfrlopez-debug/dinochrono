@@ -113,17 +113,23 @@ with sync_playwright() as p:
     pg = browser.new_context(viewport={'width': 1280, 'height': 720}).new_page()
     pg.on('pageerror', lambda e: E.append(str(e)))
 
-    # sonde générique : crème pur / bleu nuit dans une boîte
+    # sonde générique : crème pur / bleu nuit / luminance max dans une boîte
+    # v1.15 : lumMax ajouté — la trame bayer retirée du PHOTO ANIMÉ faisait
+    # tomber les petites bulles lissées sur le palier crème (artefact du
+    # damier) ; sans elle, une bulle PEINEMENT peinte peut ne plus toucher
+    # le palier exact (recalage documenté TACHES-v1.15.0)
     PROBE = """(box) => {
       const cv = Jeu.canvas, ctx = cv.getContext('2d');
       const im = ctx.getImageData(box.x, box.y, box.w, box.h).data;
-      let pur = 0, bleu = 0;
+      let pur = 0, bleu = 0, lumMax = 0;
       for (let i = 0; i < im.length; i += 4) {
         const r = im[i], g = im[i+1], b = im[i+2];
         if (Math.abs(r-250) <= 9 && Math.abs(g-241) <= 10 && Math.abs(b-222) <= 12) pur++;
         if (Math.abs(r-20) <= 14 && Math.abs(g-14) <= 14 && Math.abs(b-38) <= 18) bleu++;
+        const l = .3*r + .59*g + .11*b;
+        if (l > lumMax) lumMax = l;
       }
-      return { pur, bleu, n: im.length / 4 };
+      return { pur, bleu, lumMax, n: im.length / 4 };
     }"""
 
     # --- T1.5 RUNTIME : étiquette crème PUR en st 5 (0 sur v1.13.4)
@@ -176,9 +182,9 @@ with sync_playwright() as p:
         if st and 0.60 <= st['p'] <= 0.72:
             got = pg.evaluate(PROBE, st['box'])
             break
-    check('T1.6 RUNTIME (photo animé) : sursaut « ! » à fond PLAT — crème pur > 0',
-          got is not None and got['pur'] > 0,
-          f"crème={got['pur'] if got else 'n/a'} (v1.13.4 : 0)")
+    check('T1.6 RUNTIME (photo animé) : sursaut « ! » à fond PLAT — bulle claire (lum max ≥ 200)',
+          got is not None and (got['pur'] > 0 or got['lumMax'] >= 200),
+          f"crème={got['pur'] if got else 'n/a'} lumMax={got['lumMax'] if got else 'n/a':.0f} (v1.13.4 : texture pierre sombre)")
 
     # --- T1.7 RUNTIME : cartouche du gardien bleu nuit UNI en st 5
     pg.goto(BASE + '&etat=joue&era=0&style=5&dieu=1&infini=1')

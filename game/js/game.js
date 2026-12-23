@@ -363,7 +363,6 @@ const Jeu = {
     this.vus = {};
     this.vusList = {};
     this.defaiteCine = null;   /* v1.11 : nouvelle course, plus de parade de défaite */
-    if (typeof TTS !== 'undefined' && TTS.stop) TTS.stop();   /* v1.14 : les voix de la course précédente se taisent */
     if (typeof Secrets !== 'undefined') Secrets.reset(this);   /* v1.11 : mots cachés */
     if (typeof BOSS !== 'undefined') BOSS.reset();   /* v1.11 : boss de fin d'époque */
     if (typeof GAGS !== 'undefined' && GAGS.resetEpoque) GAGS.resetEpoque();   /* v1.12 : gags premium */
@@ -942,13 +941,6 @@ const Jeu = {
       this.vus[def.k + (alt || '')] = true;
       if (alt === 'haut') this.etiquettes.add(o, def.nom, T('Ne saute pas : passe dessous !'));
       else this.etiquettes.add(o, def.nom, def.blague);
-      /* v1.14 : la bulle de première rencontre est DICTÉE — l'obstacle
-         se présente dans SA voix (famille déterministe + débit propre,
-         cf. assets/tts/tts_manifest.js) : « nom » puis « blague » (ou
-         « passe dessous » pour les volants hauts). Silencieux si la
-         dictée est coupée (option/anglais/volume 0). */
-      if (typeof TTS !== 'undefined' && TTS.ditEtiquette)
-        try { TTS.ditEtiquette(this.eraIdx, def, alt); } catch (e) { }
     }
     this.marquerVu(def, alt);
   },
@@ -1053,19 +1045,12 @@ const Jeu = {
       }
       if (!liste.length)
         liste = (this.era.obstacles || []).slice(0, 3).map((dd) => ({ def: dd, alt: null }));
-      /* v1.14 : la queue de TTS mémorise LE TEMPLATE choisi (moqIdx) :
-         la voix dite correspondra TOUJOURS au texte peint (tueur = -1) */
-      const rndM = Math.floor(Math.random() * MOQUERIES.length);
-      liste = liste.slice(0, 6).map((e, j) => {
-        const tueur = j === 0;
-        const moqIdx = tueur ? -1 : (j + rndM) % MOQUERIES.length;
-        return {
-          def: e.def, alt: e.alt || null, moqIdx,
-          moquerie: tueur
-            ? MOQUERIE_TUEUR(e.def.nom)
-            : MOQUERIES[moqIdx](e.def.nom),
-        };
-      });
+      liste = liste.slice(0, 6).map((e, j) => ({
+        def: e.def, alt: e.alt || null,
+        moquerie: (j === 0 && typeof MOQUERIE_TUEUR !== 'undefined')
+          ? MOQUERIE_TUEUR(e.def.nom)
+          : MOQUERIES[(j + Math.floor(Math.random() * MOQUERIES.length)) % MOQUERIES.length](e.def.nom),
+      }));
       /* v1.12 — PARADE PLUS LENTE : retour client « la parade des
          vainqueurs défile trop rapidement, on n'a pas le temps de lire
          les gags dans les bulles ». La cadence est calibrée sur la

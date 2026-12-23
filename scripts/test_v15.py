@@ -102,10 +102,10 @@ with sync_playwright() as p:
     page.wait_for_timeout(1200)
     h2 = page.evaluate('Jeu.canvas.height')
     check('res=AUTO : canvas suit la fenêtre (800)', h2 >= 798, f'h={h2}')
-    # l'option est bien dans le menu OPTIONS (v1.14 : 12 entrées, VOIX DICTÉES incluse —
-    # recalage documenté TACHES-v1.14.0)
+    # l'option est bien dans le menu OPTIONS (v1.15 : retour à 11 entrées,
+    # VOIX DICTÉES retirées — recalage documenté TACHES-v1.15.0)
     st = page.evaluate("Jeu.etat = 'options'; UI.entrer('options'); UI.nbItems()")
-    check('OPTIONS compte 12 entrées (v1.14 : + VOIX DICTÉES)', st == 12, st)
+    check('OPTIONS compte 11 entrées (v1.15 : VOIX DICTÉES retirées)', st == 11, st)
     r0 = page.evaluate('Save.data.opts.res')
     page.evaluate('UI.focus = 5; UI.valider()')  # v1.7 : RÉSOLUTION passe à l'index 5 (ACCÉLÉRATION en 1)
     page.wait_for_timeout(300)

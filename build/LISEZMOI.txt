@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.14.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.15.0 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,17 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.15.0 (retour de vos retours !) :
++ LES VOIX DICTÉES SONT RETIRÉES — essayées en 1.14.0, elles n'ont pas
+  convaincu : les bulles de dialogue redeviennent SILENCIEUSES comme
+  avant (les textes, la musique et tous les effets sonores, eux, sont
+  inchangés). Le jeu perd aussi ses 5,8 Mo de clips : plus léger.
++ FINI LE « QUADRILLAGE » DU MODE PHOTO ANIMÉ — le fin damier qui
+  restait posé sur toute l'image de jeu (et qui ternissait les photos)
+  est retiré : le style garde son rendu « illustration imprimée »
+  (posterisation), mais l'image est aussi nette et agréable que celle
+  de la cinématique de défaite, à laquelle vous la compariez.
 
 CORRECTIFS 1.14.0 (les bulles de dialogue parlent !) :
 + TOUTES LES BULLES DE DIALOGUE SONT DICTÉES À VOIX HAUTE — l'obstacle

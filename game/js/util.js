@@ -120,7 +120,7 @@ const Save = {
   def() {
     return {
       t: 0,
-      opts: { vitesse: 1.0, difficulte: 1, cycle: 0, style: 0, volume: 8, plein: true, res: 0, vue3d: 0, langue: 'fr', accel: false, voix: true },
+      opts: { vitesse: 1.0, difficulte: 1, cycle: 0, style: 0, volume: 8, plein: true, res: 0, vue3d: 0, langue: 'fr', accel: false },
       dino: 0,
       debloque: 1,
       aventureFinie: false,

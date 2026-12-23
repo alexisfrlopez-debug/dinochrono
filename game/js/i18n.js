@@ -207,13 +207,6 @@ I18N.EN = {
   'Musique et effets (maintiens pour régler)': 'Music and SFX (hold to adjust)',
   'LANGUE': 'LANGUAGE',
   'Le jeu parle français ou anglais': 'The game speaks French or English',
-  /* v1.14 : option VOIX DICTÉES — la dictée TTS n'existe qu'en français
-     (les voix Piper Siwis/Tom sont françaises) : en ENGLISH, l'option
-     s'affiche mais la dictée reste coupée (documenté dans js/tts.js) */
-  'VOIX DICTÉES': 'SPOKEN VOICES',
-  'Les bulles de dialogue parlent (Piper Siwis et Tom)': 'Dialogue bubbles speak (French voices, Piper Siwis and Tom)',
-  'Coupées': 'Off',
-  'Dictées (Siwis et Tom)': 'Spoken (Siwis and Tom)',
   'ACCÉLÉRATION PROGRESSIVE': 'PROGRESSIVE SPEED-UP',
   "Comme le jeu original : ça s'emballe en courant": 'Like the original game: it snowballs as you run',
   'accél. ×': 'accel ×',

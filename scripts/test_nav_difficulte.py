@@ -60,12 +60,12 @@ with sync_playwright() as p:
     brut = page.evaluate("localStorage.getItem('dinochrono_v1')")
     check('sauvegarde localStorage contient difficulte=3', brut and '"difficulte":3' in brut)
 
-    # 5. retour menu : 9 taps pour atteindre RETOUR (2→3→…→11 ; v1.14 :
-    # options à 12 entrées — + VOIX DICTÉES ; recalage documenté TACHES-v1.14.0)
-    for _ in range(9):
+    # 5. retour menu : 8 taps pour atteindre RETOUR (2→3→…→10 ; v1.15 :
+    # retour à 11 entrées — VOIX DICTÉES retirées ; recalage documenté TACHES-v1.15.0)
+    for _ in range(8):
         page.keyboard.press('Space'); page.wait_for_timeout(120)
     f = page.evaluate('UI.focus')
-    check('focus sur RETOUR (options)', f == 11, f'focus={f}')
+    check('focus sur RETOUR (options)', f == 10, f'focus={f}')
     page.keyboard.down('Space'); page.wait_for_timeout(700); page.keyboard.up('Space')
     page.wait_for_timeout(200)
     st = page.evaluate('Jeu.etat')

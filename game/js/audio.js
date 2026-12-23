@@ -28,11 +28,7 @@ const Au = {
 
   setVolume(v) {
     if (!this.master) return;
-    const k = U.clamp(v / 10, 0, 1) * 0.9;
-    this.master.gain.value = k;
-    /* v1.14 : les VOIX DICTÉES (TTS) sont des éléments <audio>, hors du
-       graphe WebAudio (file:// oblige) — leur volume suit le même curseur */
-    if (typeof TTS !== 'undefined' && TTS.regleVolume) TTS.regleVolume(k);
+    this.master.gain.value = U.clamp(v / 10, 0, 1) * 0.9;
   },
 
   _env(t0, a, d, peak) {

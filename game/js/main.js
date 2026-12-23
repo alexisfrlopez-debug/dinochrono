@@ -58,10 +58,11 @@
          (1 px sur 3, alpha .16) posées devant TOUTE l'image de jeu
          cassaient la netteté perçue (amplitude de modulation 15,6
          mesurée dans le ciel). Il ne reste du calque que le VIGNETTAGE
-         d'objectif (.26) : la « digitisation » (posterisation 12
-         niveaux + trame ordonnée) vit dans postTraitement — le style
-         reste photo digitisée, mais plus RIEN ne se pose entre l'image
-         et l'œil. */
+         d'objectif (.26) ; la « digitisation » (posterisation 12
+         niveaux) vit dans postTraitement — v1.15 : la trame ordonnée
+         qui l'accompagnait est retirée (retour client : le
+         « quadrillage » ternissait l'image), le style reste photo
+         digitisée, mais plus RIEN ne se pose entre l'image et l'œil. */
       vignette(c2, W, H, .26);
     }
     overlayCv = cv2; overlayCle = cle;
@@ -239,14 +240,20 @@
     if (st === 5) {
       /* PHOTO ANIMÉ (v1.6) : la passe « digitisation » — v1.13 : TEXTURES
          PLUS DÉTAILLÉES (retour client) : posterisation 12 niveaux/canal
-         (au lieu de 6) sur un tampon /2,4 (au lieu de /3), trame ordonnée
-         plus fine.
+         (au lieu de 6) sur un tampon /2,4 (au lieu de /3).
          v1.13.3 (retour client, fichier 2.txt) : le calque premier plan de
          GRAIN est SUPPRIMÉ (cf. obtenirOverlay) — l'image est aussi nette
          que dans la cinématique de défaite.
          v1.13.4 (retour client) : les SCANLINES sont SUPPRIMÉES elles
          aussi (cf. obtenirOverlay) — plus aucune ligne sombre devant
-         l'image ; la vignette d'objectif reste. */
+         l'image ; la vignette d'objectif reste.
+         v1.15 (retour client) : la TRAME ORDONNÉE (bayer 2×2) est
+         SUPPRIMÉE elle aussi — c'était elle, le « quadrillage » qui
+         ternissait l'image de jeu (un damier d'offsets ±6/±9 posé sur
+         TOUTE l'image, absent de la cinématique d'échec peinte sur le
+         calque net). Il ne reste de la digitisation que la POSTERISATION
+         12 niveaux : les photos gardent leur rendu « illustration
+         imprimée » sans aucun motif devant les yeux. */
       const pw = Math.max(2, Math.round(W / 2.4)), ph = Math.max(2, Math.round(H / 2.4));
       const p = canvasPost(pw, ph), pc = p.getContext('2d');
       pc.imageSmoothingEnabled = true;
@@ -254,15 +261,9 @@
       pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
       try {
         const im = pc.getImageData(0, 0, pw, ph), d = im.data;
-        const bayer = [0, 2, 3, 1];          /* trame ordonnée 2×2 */
         for (let i = 0; i < d.length; i += 4) {
-          const px = (i >> 2) % pw, py = (i >> 2) / pw | 0;
-          const b = bayer[(py & 1) * 2 + (px & 1)] * 6 - 9;
-          for (let c = 0; c < 3; c++) {
-            let v = d[i + c] + b;
-            v = v < 0 ? 0 : (v > 255 ? 255 : v);
-            d[i + c] = Math.round(v / 22) * 22;
-          }
+          for (let c = 0; c < 3; c++)
+            d[i + c] = Math.round(d[i + c] / 22) * 22;   /* posterisation seule */
         }
         pc.putImageData(im, 0, 0);
       } catch (e) { }

@@ -89,9 +89,7 @@ const UI = {
          la parade (elle est plus courte que la cinématique de fin, mais
          on n'enferme personne) — puis la carte OH NON ! s'affiche. */
       if (Jeu.defaiteCine && !Jeu.defaiteCine.fini && Jeu.mortT < Jeu.defaiteCine.duree) {
-        Jeu.defaiteCine.fini = true; Au.clic();
-        if (typeof TTS !== 'undefined' && TTS.stop) TTS.stop();   /* v1.14 : parade passée — les moqueries se taisent */
-        return;
+        Jeu.defaiteCine.fini = true; Au.clic(); return;
       }
       this.rejouer(); return;
     }
@@ -150,12 +148,9 @@ const UI = {
         case 5: o.res = (((o.res | 0) + 1) % RESOLUTIONS.length + RESOLUTIONS.length) % RESOLUTIONS.length; Jeu.redim(); Save.save(); Au.clic(); break;
         case 6: o.volume = (o.volume + 1) % 11; Au.setVolume(o.volume); Save.save(); Au.clic(); break;
         case 7: o.langue = (o.langue === 'en') ? 'fr' : 'en'; I18N.set(o.langue); Save.save(); Au.clic(); break;
-        /* v1.14 : VOIX DICTÉES — les bulles de dialogue en TTS
-           (pré-cuites Piper Siwis/Tom par personnage) on/off */
-        case 8: o.voix = (o.voix === false) ? true : false; Save.save(); Au.clic(); break;
-        case 9: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
-        case 10: Save.effacer(); this.bandeau(T('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.'), 3.4); Au.clic(); break;
-        case 11: this.entrer('menu'); break;
+        case 8: o.plein = !o.plein; pleinEcran(o.plein); Save.save(); Au.clic(); break;
+        case 9: Save.effacer(); this.bandeau(T('Mémoire effacée. Qui étions-nous, déjà ? Ah oui : personne.'), 3.4); Au.clic(); break;
+        case 10: this.entrer('menu'); break;
       }
       return;
     }
@@ -215,7 +210,7 @@ const UI = {
     switch (Jeu.etat) {
       case 'menu': return 10;     // v1.10 : retour à 10 entrées (le DÉLIRE est un STYLE désormais)
       case 'dinos': return DINO_SKINS.length + 1; // 6 dinos + RETOUR
-      case 'options': return 12; // v1.14 : + VOIX DICTÉES (v1.7 : + ACCÉLÉRATION, + LANGUE)
+      case 'options': return 11; // v1.15 : VOIX DICTÉES retirées (retour à 11 — v1.7 : + ACCÉLÉRATION, + LANGUE)
       case 'niveaux': return 11;
       case 'succes': return ACH.length + 1; // succès + RETOUR
       case 'pause': return 3;
@@ -361,7 +356,7 @@ const UI = {
     const pulse = 1 + Math.sin(J.t * 3.2) * .05;
     Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, H * .66, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, H * .66 + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.14.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.15.0 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -663,7 +658,9 @@ const UI = {
     const o = Save.data.opts;
     ctx.fillStyle = 'rgba(18,10,34,0.5)'; ctx.fillRect(0, 0, W, H);
     Art.txt(ctx, T('OPTIONS'), W / 2, 62 * s, { police: F_LOGO, size: 52, fill: '#FFF6E3', lw: 11 * s, contour: '#243038', s });
-    /* v1.14 : 12 entrées (+ VOIX DICTÉES) — rangées resserrées */
+    /* v1.15 : retour à 11 entrées — les VOIX DICTÉES (v1.14) sont
+       retirées (retour client : « enlève les voix, finalement ce n'est
+       pas terrible ») — rangées resserrées */
     const w = Math.min(700 * s, W * .84);
     const y0 = H * .148, h = 64 * s, gap = 8 * s;
     const vitesseTxt = 'x' + U.fmt1(o.vitesse) + (o.vitesse <= 0.8 ? T('  balade') : o.vitesse >= 1.3 ? T('  turbo !') : '');
@@ -680,13 +677,9 @@ const UI = {
     this.itemMenu(ctx, s, W / 2, y0 + 5 * (h + gap), w, 5, T('RÉSOLUTION'), T('Auto / 1080p / 720p / 540p — à baisser si ça rame'), { valeur: rr.nom, h: 64 });
     this.itemMenu(ctx, s, W / 2, y0 + 6 * (h + gap), w, 6, T('VOLUME'), T('Musique et effets (maintiens pour régler)'), { valeur: o.volume + '/10', h: 64 });
     this.itemMenu(ctx, s, W / 2, y0 + 7 * (h + gap), w, 7, T('LANGUE'), T('Le jeu parle français ou anglais'), { valeur: langueTxt, h: 64 });
-    /* v1.14 : les bulles de dialogue dictées (Piper Siwis + Tom, réglages
-       par personnage) — coupées d'office en anglais (voix françaises) */
-    const voixTxt = (o.voix === false) ? T('Coupées') : T('Dictées (Siwis et Tom)');
-    this.itemMenu(ctx, s, W / 2, y0 + 8 * (h + gap), w, 8, T('VOIX DICTÉES'), T('Les bulles de dialogue parlent (Piper Siwis et Tom)'), { valeur: voixTxt, h: 64 });
-    this.itemMenu(ctx, s, W / 2, y0 + 9 * (h + gap), w, 9, T('PLEIN ÉCRAN'), T('Immersion maximale'), { valeur: o.plein ? T('Oui') : T('Non'), h: 64 });
-    this.itemMenu(ctx, s, W / 2, y0 + 10 * (h + gap), w, 10, T('AMNÉSIE TEMPORELLE'), T('Effacer records, pièces et succès'), { pastille: '#FF5E7E', h: 64 });
-    this.itemMenu(ctx, s, W / 2, y0 + 11 * (h + gap), w, 11, T('RETOUR'), '', { h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 8 * (h + gap), w, 8, T('PLEIN ÉCRAN'), T('Immersion maximale'), { valeur: o.plein ? T('Oui') : T('Non'), h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 9 * (h + gap), w, 9, T('AMNÉSIE TEMPORELLE'), T('Effacer records, pièces et succès'), { pastille: '#FF5E7E', h: 64 });
+    this.itemMenu(ctx, s, W / 2, y0 + 10 * (h + gap), w, 10, T('RETOUR'), '', { h: 64 });
     this.hintBas(ctx, s);
   },
 
@@ -1030,17 +1023,6 @@ const UI = {
          interlignes passent à la même échelle (×~1,35), le repli deux
          lignes absorbe les moqueries longues, FR comme EN. */
       if (x > 190 * s && x < W - 150 * s) {
-        /* v1.14 (retour client) : la bulle moqueuse entrée à l'écran est
-           DICTÉE UNE FOIS — le figurant dit son nom puis la queue de sa
-           moquerie, dans la voix de SON personnage (Siwis ou Tom, réglage
-           cuit par personnage — cf. assets/tts/tts_manifest.js). Le journal
-           moqIdx garanti par Jeu.mort fait que la voix dite est TOUJOURS
-           celle du texte peint. */
-        if (!e.dejaDit) {
-          e.dejaDit = true;
-          if (typeof TTS !== 'undefined' && TTS.ditMoquerie)
-            try { TTS.ditMoquerie(c.eraIdx, e.def, e.moqIdx); } catch (err) { }
-        }
         /* v1.13.4 : étagement v1.12 ±30·s → ±90·s — les boîtes agrandies
            en v1.13.3 (78/108·s de haut, jusqu'à 313·s de large contre ~211·s
            d'espacement) se recouvraient et TRONQUAIENT le texte de la bulle

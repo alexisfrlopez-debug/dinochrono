@@ -53,6 +53,8 @@ LIVRABLES_ANCIENS = {
     '1ntpQoXbTMypD114Ib5gVObmK8-tC8G_Z': 'v1.13.3',
     # v1.15.5 (23/12/2026) : la v1.15.4 laisse la racine
     '19zUv0vrTBmNzCSp18NissZW-hkcC3eZx': 'v1.15.4',
+    # v1.15.6 (24/12/2026) : la v1.15.5 laisse la racine
+    '1sysot199ISBdMTqMIFWlMTkbhK6FLIYe': 'v1.15.5',
 }
 # --- 14 anciens TACHES (TACHES-v1.13.4.md reste à la racine) --------------
 TACHES_ANCIENS = {
@@ -73,6 +75,8 @@ TACHES_ANCIENS = {
     '1aFCjNJq_F0wQ64RurOB-pykNC1eGpCqb': 'TACHES-v1.13.3.md',
     # v1.15.5 (23/12/2026) : la v1.15.4 laisse la racine
     '1sgeQ0jLOBeM8u4Og7JgZgSf6gOQyB600': 'TACHES-v1.15.4.md',
+    # v1.15.6 (24/12/2026) : la v1.15.5 laisse la racine
+    '1jaLx-QHLL6QunXAPqJgyfRBBYGApizU3': 'TACHES-v1.15.5.md',
 }
 # --- 16 anciens zip source du Miroir Git (v1.13.4 + bundle restent) ------
 ZIPS_ANCIENS = {

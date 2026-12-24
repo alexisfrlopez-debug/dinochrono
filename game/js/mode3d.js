@@ -764,11 +764,14 @@ const M3D = {
       ctx.fillRect(0, hy, W, H - hy);
     }
     // bandes de piste alternées (défilent avec la distance parcourue)
-    /* v1.15.5 : les bandes reçoivent AUSSI la texture du sol, teintée par
-       leur teinte alternée, et le motif COULE vers le joueur avec le
-       défilement (dyTex) — plus de piste en aplat plat en PHOTO ANIMÉ. */
+    /* v1.15.6 (retour client : « la texture de la route ne donne pas un
+       effet réaliste, il faudrait remettre la texture d'origine ») : la
+       PISTE retrouve son rendu D'ORIGINE — bandes alternées en APLAT
+       (teintes pal.sol / sol2, comme avant v1.15.5 et comme les autres
+       styles) ; la texture d'époque reste sur le TERRAIN autour (demande
+       v1.15.5 « textures réalistes surtout en 3D ») et sur les murets,
+       mais la route praticable reste lisible et propre. */
     const L = 300, u = this.u;
-    const dyTex = (u * 0.45) % 128;
     const kMin = Math.floor((u - L) / L), kMax = Math.ceil((u + this.FOG_D + 600) / L);
     for (let k = kMin; k <= kMax; k++) {
       const d1 = k * L - u, d2 = d1 + L;
@@ -781,8 +784,7 @@ const M3D = {
       ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y);
       ctx.lineTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y);
       ctx.closePath();
-      if (st === 5 && matSol) this._remplitChemin(ctx, coulB, Photos.SOL_EPOQUES[J.era.id], st, dyTex);
-      else { ctx.fillStyle = coulB; ctx.fill(); }
+      ctx.fillStyle = coulB; ctx.fill();
     }
     // ----- v1.8 : BRUME D'HORIZON EN ARRIÈRE-PLAN -----
     /* Dessinée juste après la piste et AVANT murets/décors/obstacles :
@@ -826,12 +828,19 @@ const M3D = {
       const fogA = this.fogO(o.d);
       if (fogA <= 0.02) return;
       /* v1.5.2 : ombre au sol — ancre le billboard sur la piste et sert de
-         repère de taille qui grandit lui aussi avec l'approche */
-      const pg = this.proj(o.zw, 0, o.d);
-      ctx.save();
-      ctx.globalAlpha = fogA * (o.altW ? .35 : .62);
-      Art.ell(ctx, pg.x, pg.y + 4 * this.pk(o.d), o.w * sc * (o.altW ? .45 : .62), o.w * sc * (o.altW ? .13 : .18), 'rgba(8,10,26,.6)', null);
-      ctx.restore();
+         repère de taille qui grandit lui aussi avec l'approche.
+         v1.15.6 (retour client : « supprimer les textures d'ombre sous les
+         obstacles, elles ne matchent pas avec celles du sol où les ombres
+         sont projetées ») : en PHOTO ANIMÉ la tache plate disparaît —
+         sur la piste remise en aplat elle tranchait d'autant ; les autres
+         styles gardent leur ancrage (le sol y est aussi en aplat). */
+      if (st !== 5) {
+        const pg = this.proj(o.zw, 0, o.d);
+        ctx.save();
+        ctx.globalAlpha = fogA * (o.altW ? .35 : .62);
+        Art.ell(ctx, pg.x, pg.y + 4 * this.pk(o.d), o.w * sc * (o.altW ? .45 : .62), o.w * sc * (o.altW ? .13 : .18), 'rgba(8,10,26,.6)', null);
+        ctx.restore();
+      }
       const fn = (EraArt.dessineFace && EraArt.dessineFace[o.k]) || EraArt.dessine[o.k];
       /* v1.6 PHOTO ANIMÉ : obstacles photo en billboards aussi */
       const photo = (st === 5 && typeof Photos !== 'undefined' && Photos.ok) ? Photos.obst(o.k, true) : null;

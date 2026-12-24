@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.15.5 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.15.6 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,21 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.15.6 (la route redevient une route !) :
++ LA ROUTE 3D RETROUVE SON RENDU D'ORIGINE — en style « photo animée »,
+  la texture d'époque couvrait aussi la piste : elle ressemblait à de la
+  broussaille plutôt qu'à une route praticable. La piste retrouve ses
+  bandes alternées bien nettes ; le terrain garde, lui, sa matière
+  d'époque (herbe, sable, béton) sur les côtés.
++ FINI LES TACHES D'OMBRE SOUS LES OBSTACLES — en 3D « photo animée », les
+  taches sombres plates sous les rochers, caisses et tonneaux tranchaient
+  avec le sol : elles disparaissent (l'ombre de contact du dino, elle,
+  reste) ; les autres styles graphiques ne changent pas.
++ PHOTOS RETOUCHÉES — les ombres peintes dans les photos des obstacles
+  (tache du rocher, bande de la caisse, liserés du tonneau) sont
+  effacées proprement : plus aucune ombre « gravée » qui ne colle pas
+  avec le sol sur lequel elle est projetée.
 
 NOUVEAUTÉS 1.15.5 (la 3D entre dans la matière !) :
 + LA COURSE 3D EST TEXTURÉE — piste, terre-plein et murets reçoivent

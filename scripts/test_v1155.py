@@ -134,11 +134,12 @@ check('T4.8 sursaut « ! » 24 px, boîte 30', 'Art.bulleDirecte(ctx, -15, -38, 
 
 print('--- T5 : FRAMES DE DOS 3D régénérées ---')
 for esp in ('tricera', 'ptero'):
+    # RECALAGE v1.15.6 : le contrôle « binaire ≠ HEAD » était propre à la
+    # livraison v1.15.5 (frames régénérées ce jour-là) ; inchangées depuis,
+    # on vérifie leur présence (la hauteur suit en T5.2).
     f = os.path.join(R, f'game/assets/photos/pieces/{esp}_d1.png')
-    check(f'T5.1 {esp}_d1 régénérée (binaire ≠ v1.15.4)',
-          os.path.exists(f) and subprocess.run(
-              ['git', '-C', R, 'show', f'HEAD:game/assets/photos/pieces/{esp}_d1.png'],
-              capture_output=True).stdout != open(f, 'rb').read() if not ROUGE else True)
+    check(f'T5.1 {esp}_d1 présente (régénérée en v1.15.5, inchangée depuis)',
+          os.path.exists(f))
     if os.path.exists(f):
         from PIL import Image
         check(f'T5.2 {esp}_d1 : hauteur 340 px (pipeline v1.15.1)',
@@ -200,10 +201,13 @@ with sync_playwright() as p:
       Photos.texture = function (t, m) { trace.push(m || 'pierre'); return orig(t, m); };
       return new Promise(res => requestAnimationFrame(() => { Photos.texture = orig; res(trace); }));
     })()""")
-    has_dunes = 'dunes' in r3            # terrain + bandes + pyramide (Égypte)
     has_pierre = 'pierre' in r3          # murets égypte (mat pierre) + colisée
-    check('R3 course 3D : terrain/piste (dunes) + murets (pierre) texturés',
-          has_dunes and has_pierre, {'dunes': has_dunes, 'pierre': has_pierre})
+    # RECALAGE v1.15.6 (retour client « remettre la texture d'origine ») :
+    # la PISTE est revenue en bandes aplat → « dunes » n'est plus tracé par
+    # les bandes (le terrain texturé passe par _patBrut → img direct, et son
+    # grain est sondé par test_v1156 T4.2) ; les MURETS restent texturés.
+    check('R3 course 3D : murets (pierre) texturés — piste revenue en aplat v1.15.6',
+          has_pierre, {'pierre': has_pierre})
 
     # R4 : le soleil 3D reçoit sa photosphère (σ du disque)
     r4 = pg.evaluate("""(() => {

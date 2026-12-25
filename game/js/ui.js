@@ -381,7 +381,7 @@ const UI = {
     const yAction = affiche ? H * .80 : H * .66;
     Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, yAction, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, yAction + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.15.6 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.15.7 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -862,6 +862,16 @@ const UI = {
   /* ---------- HUD ---------- */
   rHUD(ctx, s) {
     const J = Jeu, W = J.W, H = J.H;
+    /* v1.15.7 — JEU ORIGINAL : LE HUD DU CLASSIQUE — le score et le record
+       « HI 00000 00000 » en POLICE PIXEL, en haut à droite, comme en 2014.
+       Plus aucun habillage Dinochrono (POINTS/DISTANCE/pièces/indicateur
+       de cycle) : le classique n'affichait que ça. Peint par ORIG2014 sur
+       le calque net, dans l'encre du classique (sombre le jour, clair la
+       nuit — l'inversion l'atteint comme au bon vieux temps). */
+    if (J.original && typeof ORIG2014 !== 'undefined' && ORIG2014.hud) {
+      ORIG2014.hud(ctx, s);
+      return;
+    }
     // points (gauche)
     Art.txt(ctx, T('POINTS'), 30 * s, 34 * s, { police: F_UI, gras: true, size: 19, fill: 'rgba(255,246,227,0.9)', lw: 4 * s, contour: 'rgba(20,14,38,0.65)', align: 'left', s });
     Art.txt(ctx, U.fmt(J.pts), 30 * s, 74 * s, { police: F_LOGO, size: 50, fill: '#FFF6E3', lw: 9 * s, contour: '#243038', align: 'left', s });

@@ -510,6 +510,12 @@ const Jeu = {
     if (!a) return;
     Save.data.succes[id] = true;
     Save.save();
+    /* v1.15.7 — JEU ORIGINAL (épuré par principe) : le succès se débloque
+       (compté, sauvegardé) mais reste INVISIBLE ET SILENCIEUX — aucun toast
+       Dinochrono sur le désert de 2014 : le classique n'affichait que le
+       score, et le toast, peint par les matériaux du style choisi, aurait
+       fait repasser le choix du mode graphique par-dessus le classique. */
+    if (this.original) return;
     Au.succes();
     if (typeof UI !== 'undefined' && UI.toastSucces) UI.toastSucces(a);
   },
@@ -1258,6 +1264,22 @@ const Jeu = {
     /* v1.10 : la CINÉMATIQUE DE FIN peint SA PROPRE scène (parade des
        obstacles rencontrés) — pas de monde de jeu derrière */
     if (this.etat === 'cinematique') return;
+    /* v1.15.7 — JEU ORIGINAL : LES VÉRITABLES GRAPHISMES DE 2014 (retour
+       client : « concernant le jeu original de 2014, je veux les véritables
+       graphismes du jeu original et qu'ils ne soient pas affectés par le
+       choix du mode graphique »). Le classique est peint ENTIÈREMENT par le
+       module dédié ORIG2014 — de vrais sprites pixel (T-Rex 44×47, cactus,
+       ptérodactyle, rocher, nuages, lune, étoiles, ligne d'horizon et score
+       « HI 00000 » en police pixel) — AVANT toute lecture de style
+       (styleIdx, peintres d'époque, MAT, Photos) : aucun des 7 modes
+       graphiques ne peut plus toucher au désert monochrome. Les boîtes de
+       collision ne changent pas d'un pixel : chaque sprite est dessiné à
+       la taille de sa boîte (le museau du T-Rex s'aligne sur le bord
+       droit de la boîte du dino). */
+    if (this.original && typeof ORIG2014 !== 'undefined' && ORIG2014.monde) {
+      ORIG2014.monde(this.ctx, this);
+      return;
+    }
     /* v1.5 : mode 3D — route en perspective + billboards (M3D) */
     if (this.mode3d && typeof M3D !== 'undefined'
       && ['joue', 'intro', 'pause', 'mort', 'finNiveau', 'victoire'].includes(this.etat)) {

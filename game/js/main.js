@@ -143,37 +143,17 @@
      rester fluide même sur de petites machines). */
   function postTraitement() {
     const st = styleIdx();   /* v1.10 : lecture normalisée — le DÉLIRE GRAPHIQUE rend comme le cartoon */
-    /* v1.7 — JEU ORIGINAL : LA passe du classique — pixelisation tiers +
-       conversion en niveaux de gris + posterisation franche, agrandissement
-       net. Prioritaire sur le style : l'original n'a ni couleur ni filtre. */
-    if (Jeu.original) {
-      const cv = canvas, W = cv.width, H = cv.height;
-      const ctx = cv.getContext('2d');
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const pw = Math.max(2, Math.round(W / 4)), ph = Math.max(2, Math.round(H / 4));
-      const p = canvasPost(pw, ph), pc = p.getContext('2d');
-      /* recompute 1 frame sur 2 (comme le bloom photo) : la demi-cadence
-         suffit à un rendu de type 2014 et divise le coût pixel par deux */
-      demiCadence++;
-      if (demiCadence & 1) {
-        pc.imageSmoothingEnabled = true;
-        pc.clearRect(0, 0, pw, ph);
-        pc.drawImage(cv, 0, 0, W, H, 0, 0, pw, ph);
-        try {
-          const im = pc.getImageData(0, 0, pw, ph), d = im.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;   // luminance
-            const v = Math.round(l / 85) * 85;                        // 3 niveaux nets
-            d[i] = d[i + 1] = d[i + 2] = v;
-          }
-          pc.putImageData(im, 0, 0);
-        } catch (e) { }
-      }
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(p, 0, 0, pw, ph, 0, 0, W, H);
-      ctx.imageSmoothingEnabled = true;
-      return;
-    }
+    /* v1.15.7 — JEU ORIGINAL : RIEN À FAIRE, et c'est le but. Le monde du
+       classique est désormais peint par ORIG2014 (art_original.js) avec de
+       VRAIS sprites pixel fidèles à 2014 — T-Rex 44×47, cactus, ptérodactyle,
+       rocher, nuages, lune, étoiles — chacun déjà « chunky » à la grille du
+       classique. L'ancienne passe v1.7 (réduction /4 + niveaux de gris +
+       posterisation + agrandissement net) ne servait qu'à MAQUILLER les
+       peintres de L'ÉPOQUE ET DU STYLE en monochrome pixelisé : avec les
+       peintres concernés plus jamais appelés en JEU ORIGINAL, elle ne
+       ferait que DÉGRADER les sprites fidèles (downscale lissé des pixels
+       2,4 px puis quantification 4 niveaux). */
+    if (Jeu.original) return;
     if (!st) return;                                   // 0 = cartoon, rien à faire
     const cv = canvas, W = cv.width, H = cv.height;
     const ctx = cv.getContext('2d');

@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.15.6 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.15.7 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,22 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.15.7 (2014, la vraie !) :
++ LE JEU ORIGINAL REND EN VÉRITABLES GRAPHISMES DE 2014 — le classique
+  n'emprunte plus les peintres du mode graphique choisi : il a SES
+  sprites pixel à lui — T-Rex 44×47 (courses alternées, pose de saut,
+  œil en croix à la mort, clin d'œil à l'arrêt), cactus, ptérodactyle
+  à deux battements, rocher, nuages, lune et étoiles la nuit, ligne
+  d'horizon et cailloux. AUCUN des 7 modes graphiques (photo animée,
+  délire compris) ne peut plus y toucher : le désert reste monochrome
+  quelle que soit la sélection.
++ LE SCORE DE 2014 — en JEU ORIGINAL, l'écran n'affiche plus que le
+  « HI 00000 » du record et le score courant, en police pixel, en haut
+  à droite, comme dans le navigateur ; la nuit les inverse avec le reste.
++ LA NUIT DE 2014 — inversion sombre à chaque 700 points, lune pixel
+  à cratères et étoiles qui scintillent ; le toast « SUCCÈS » ne
+  traverse plus le classique (les succès se débloquent en silence).
 
 NOUVEAUTÉS 1.15.6 (la route redevient une route !) :
 + LA ROUTE 3D RETROUVE SON RENDU D'ORIGINE — en style « photo animée »,

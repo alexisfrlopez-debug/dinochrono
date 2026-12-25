@@ -89,7 +89,10 @@ public (**CC0**).
   (ciel, sol, brume), murets et grands décors 3D interpolés, plus de flash.
 - **JEU ORIGINAL (v1.7)** : le grand classique « offline » de 2014 jouable
   depuis le menu — désert monochrome pixelisé, accélération progressive,
-  nuit alternée toutes les 700 points, record « HI » dédié.
+  nuit alternée toutes les 700 points, record « HI » dédié. **v1.15.7** :
+  les **VÉRITABLES graphismes de 2014** — sprites pixel fidèles (T-Rex,
+  cactus, ptérodactyle, rocher, nuages, lune et étoiles) et score
+  « HI 00000 » en police pixel, **insensibles au mode graphique choisi**.
 - **Accélération progressive (v1.7)** — option « comme le jeu original » :
   la vitesse grimpe sans arrêt jusqu'au portail (jusqu'à ×1,5).
 - **Bilingue FR / EN (v1.7)** : Menu > OPTIONS > LANGUE — menus, HUD, blagues,
@@ -211,7 +214,9 @@ and English** (Options > LANGUAGE).
   **Endless Run**.
 - **ORIGINAL GAME (v1.7)** — the 2014 classic itself, from the main menu:
   monochrome pixelated desert, progressive speed, night inversion every 700
-  points, authentic GAME OVER, dedicated HI score.
+  points, authentic GAME OVER, dedicated HI score. **v1.15.7**: the TRUE 2014
+  graphics — faithful pixel sprites (T-Rex, cacti, pterodactyl, moon and
+  stars) and the pixel-font score, whatever graphics style is selected.
 - **Progressive acceleration (v1.7)** — an option that makes the run speed up
   the whole way to the portal, just like the original.
 - **FR / EN at the flip of a switch** — menus, HUD, obstacle jokes, deaths,

@@ -1,6 +1,6 @@
 DINOCHRONO — Le paradoxe temporel du dinosaure
 ================================================
-Version 1.15.6 — Jeu autonome pour Windows 10 / 11 (64 bits)
+Version 1.15.8 — Jeu autonome pour Windows 10 / 11 (64 bits)
 Aucune dépendance à installer : tout est inclus.
 
 LICENCE : PolyForm Noncommercial 1.0.0 — jouer, copier, modifier et
@@ -12,6 +12,49 @@ auprès de l'auteur (contact : le dépôt GitHub du projet). Les images
 du style « photo animé » sont des créations originales du projet,
 dédiées au domaine public (CC0). Texte complet de la licence : fichier
 LICENSE à la racine du dépôt (et dans ce dossier).
+
+NOUVEAUTÉS 1.15.8 (le jeu ne plante plus !) :
++ FILET ANTI-PLANTAGE — la boucle du jeu n'avait aucune protection : UNE
+  erreur dans UNE image (au portail de fin de tableau, par exemple)
+  figeait le jeu définitivement, sans message. Désormais l'image fautive
+  est sautée et la partie continue ; si les erreurs s'accumulent, le
+  jeu revient proprement au menu (jamais un écran figé), et si l'incident
+  persiste un écran explique et ESPACE relance.
++ JOURNAL D'INCIDENTS — chaque erreur est consignée avec sa pile ET
+  l'état complet du jeu (mode 3D, tableau, distance, style, caméra, nuit,
+  dino, options, écran) dans « erreurs.log », à côté de « sauvegarde.json »
+  (dossier du jeu ; si ce dossier n'est pas accessible en écriture,
+  le dossier de données de l'application — le chemin est affiché).
+  Des jalons (départ, portail apparu, portail franchi)
+  disent exactement où en est la partie : si le jeu s'arrête encore,
+  renvoyez ce fichier, il contient la cause.
++ FIN DE TABLEAU DÉNOUÉE D'ABORD — au portail, points, record et
+  sauvegarde sont posés avant les fanfares ; un incident dans un son ou
+  un succès ne peut plus laisser la partie en suspens dans le portail.
++ FILETS DE RENDU 3D — le portail, les bonus et le dino (les seuls tracés
+  sans protection) sont protégés comme les obstacles et les décors ; un
+  peintre qui lâche ne casse plus l'image.
++ Le retour « plante en 3D au portail du Far West » n'a pas été reproduit
+  sur plus de 300 courses automatisées (7 styles, caméras, cycles,
+  résolutions, pouvoirs, dinos, sessions longues, vrai runtime NW.js) :
+  le journal dira précisément quelle condition déclenche l'incident sur
+  VOTRE machine.
+
+NOUVEAUTÉS 1.15.7 (2014, la vraie !) :
++ LE JEU ORIGINAL REND EN VÉRITABLES GRAPHISMES DE 2014 — le classique
+  n'emprunte plus les peintres du mode graphique choisi : il a SES
+  sprites pixel à lui — T-Rex 44×47 (courses alternées, pose de saut,
+  œil en croix à la mort, clin d'œil à l'arrêt), cactus, ptérodactyle
+  à deux battements, rocher, nuages, lune et étoiles la nuit, ligne
+  d'horizon et cailloux. AUCUN des 7 modes graphiques (photo animée,
+  délire compris) ne peut plus y toucher : le désert reste monochrome
+  quelle que soit la sélection.
++ LE SCORE DE 2014 — en JEU ORIGINAL, l'écran n'affiche plus que le
+  « HI 00000 » du record et le score courant, en police pixel, en haut
+  à droite, comme dans le navigateur ; la nuit les inverse avec le reste.
++ LA NUIT DE 2014 — inversion sombre à chaque 700 points, lune pixel
+  à cratères et étoiles qui scintillent ; le toast « SUCCÈS » ne
+  traverse plus le classique (les succès se débloquent en silence).
 
 NOUVEAUTÉS 1.15.6 (la route redevient une route !) :
 + LA ROUTE 3D RETROUVE SON RENDU D'ORIGINE — en style « photo animée »,

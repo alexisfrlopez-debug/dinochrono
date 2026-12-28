@@ -299,6 +299,12 @@ I18N.EN = {
   'SUCCÈS : ': 'ACHIEVEMENT: ',
   'LE PARADOXE TEMPOREL DU DINOSAURE': 'THE DINOSAUR\'S TIME PARADOX',
   'LE PORTAIL !': 'THE PORTAL!',
+  /* v1.15.8 — journal d'incidents (journal.js / main.js) */
+  '⚠ Incident consigné : voir erreurs.log': '⚠ Incident logged: see erreurs.log',
+  'Incidents répétés : retour au menu (détails dans erreurs.log)': 'Repeated incidents: back to the menu (details in erreurs.log)',
+  'Oups : incidents répétés': 'Oops: repeated incidents',
+  'Les détails sont dans erreurs.log, à côté de la sauvegarde': 'Details are in erreurs.log, next to the save file',
+  'ESPACE : retour au menu': 'SPACE: back to the menu',
   'ÉPOQUE ': 'ERA ',
   'Ne saute pas : passe dessous !': 'Don\'t jump: duck under it!',
   ' — arrive de face : passe dessous !': ' — comes head-on: go under it!',

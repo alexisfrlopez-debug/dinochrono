@@ -7,6 +7,15 @@ const F_UI = '"Baloo 2", "Noto Sans", sans-serif';
 const Art = {
   /* rectangle arrondi (chemin) */
   rrp(ctx, x, y, w, h, r) {
+    /* v1.15.8 : garde-finite — ctx.arcTo lève une exception (et tuait la
+       boucle) dès qu'une dimension n'est pas finie ; un rectangle dégradé
+       vaut mieux qu'un jeu figé */
+    if (!isFinite(x) || !isFinite(y) || !isFinite(w) || !isFinite(h) || !isFinite(r)) {
+      if (!isFinite(x)) x = 0;
+      if (!isFinite(y)) y = 0;
+      w = isFinite(w) ? Math.abs(w) : 0; h = isFinite(h) ? Math.abs(h) : 0;
+      r = 0;
+    }
     r = Math.max(0, Math.min(r, w / 2, h / 2));
     if (r < .01) r = 0;
     ctx.beginPath();

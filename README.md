@@ -87,6 +87,11 @@ public (**CC0**).
 - **Transitions progressives (v1.9)** : en course infinie (2D et 3D), les
   tableaux se fondent l'un dans l'autre — cross-fade des décors, palette
   (ciel, sol, brume), murets et grands décors 3D interpolés, plus de flash.
+- **Filet anti-plantage (v1.15.8)** : une erreur dans une image ne fige
+  plus jamais le jeu — l'image est sautée, l'incident consigné dans
+  `erreurs.log` (à côté de la sauvegarde) avec la pile et l'état complet de la
+  partie ; si les erreurs s'accumulent, retour propre au menu. Au portail de
+  fin de tableau, points, record et sauvegarde sont posés avant les fanfares.
 - **JEU ORIGINAL (v1.7)** : le grand classique « offline » de 2014 jouable
   depuis le menu — désert monochrome pixelisé, accélération progressive,
   nuit alternée toutes les 700 points, record « HI » dédié. **v1.15.7** :
@@ -212,6 +217,11 @@ and English** (Options > LANGUAGE).
 - **10 levels** — Prehistory, Egypt, Rome, Middle Ages, Far West, Steam Age,
   Neon Years, Present Day, Neo-City 2199, Magic Kingdom — then the unlockable
   **Endless Run**.
+- **Crash-proof loop (v1.15.8)**: one faulty frame can no longer freeze the
+  game — the frame is skipped and the incident logged to `erreurs.log` (next
+  to the save file) with the stack and the full game state; repeated errors
+  return cleanly to the menu. At the end-of-level portal, score, record and
+  save are settled before the fanfare.
 - **ORIGINAL GAME (v1.7)** — the 2014 classic itself, from the main menu:
   monochrome pixelated desert, progressive speed, night inversion every 700
   points, authentic GAME OVER, dedicated HI score. **v1.15.7**: the TRUE 2014

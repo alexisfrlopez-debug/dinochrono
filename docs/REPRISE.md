@@ -1,5 +1,9 @@
 # 🦖 DINOCHRONO — Fichier de reprise du projet
 
+**Dernière mise à jour : 29/12/2026 (v1.15.8) — retour client : « le jeu plante en version 3D, tableau western, quand on arrive au portail de fin de tableau ». NON REPRODUIT malgré plus de 220 courses automatisées (7 styles, caméras 1re/3e pers., cycle jour/nuit et phases d'aube, vitesses, difficultés, pouvoirs déclenchés au portail, résolutions, DPR 1→2, 6 tailles d'écran, 6 espèces, codes déco, FR/EN, entrées humaines simulées, 5 tableaux 3D enchaînés, resize/F11, course infinie 3D, VRAI runtime NW.js v0.122.0 sous Xvfb, fuzz 60 configs aléatoires : 60/60) : 0 erreur JS. CAUSE STRUCTURELLE TROUVÉE : la boucle principale (main.js `boucle`) n'avait AUCUN filet — UNE exception dans UNE image empêchait le requestAnimationFrame suivant : le jeu se figeait DÉFINITIVEMENT sans trace ; et le PORTAIL DE FIN 3D était le SEUL tracé du rendu 3D sans try/catch (avec les bonus et l'acteur), appelé exactément au moment décrit. CORRECTIFS v1.15.8 : (1) FILET ANTI-PLANTAGE (main.js) — rAF demandé AVANT le travail, image fautive sautée, canvas remis à zéro, bandeau ; TEMPÊTE (≥ 24 erreurs/2 s) → MENU DE SÉCURITÉ ; erreur PERMANENTE → ÉCRAN D'INCIDENT en dessin brut + ESPACE ; démarrage protégé. (2) JOURNAL D'INCIDENTS — NOUVEAU MODULE game/js/journal.js : erreurs.log à côté de sauvegarde.json sous NW.js (miroir localStorage ailleurs, 60 entrées) — en-tête de session (version, NW/Chromium, agent, écran, dpr, carte graphique WebGL), chaque erreur avec pile + ÉTAT COMPLET du jeu (mode3d, tableau, dist, portail, nuit, style, caméra, dino, options, codes, dpr, canvas), MARQUEURS (démarrage, départ, portail apparu 2D/3D, portail FRANCHI, portail final) — si le processus meurt SANS exception JS (plantage graphique), la dernière ligne dit où. (3) finNiveau DÉNOUÉ D'ABORD : points, record, état et sauvegarde AVANT musique/succès, chacun isolé et journalisé. (4) FILETS 3D : portail, bonus, acteur (repli vectoriel) ; les filets existants consignent AUSSI. (5) GARDES : particules (arc), rrp (arcTo non fini), promesses Fullscreen. Preuves : test_v1158 (46 contrôles) VERT v1.15.8 / ROUGE v1.15.7 (40 échecs, 7 OK de non-régression ; T2.1 montre le jeu v1.15.7 FIGÉ en « joue » au portail dès que le peintre lève) ; erreurs.log vérifié DANS le vrai runtime NW.js (en-tête + jalons + FILET avec pile). RÉGRESSION : `scripts/regression_v1158.sh` : **29 SUITES TOUT OK, aucun recalage nécessaire** (v1158, v1157, v1156, v1155, v1154, v1152, v1151, v1150, v1135, v1134, v1133, v1132, v1131, v113, v112, v111, v110, v19, v17, v15, styles_v14, styles_v16, dinos, nav_difficulte, antiplantage, saut, i18n, rejouer_3d, difficulte) — aucune erreur JS ; liens de compatibilité créés pour les suites historiques (`/home/z/my-project/work/gitrepo` → le dépôt).. EXES 1.15.8.0 : EXES 1.15.8.0 COMPILÉS : VERSIONINFO vérifié DANS les deux binaires (UTF-16), journal.js/main.js embarqués byte-à-byte (22 fichiers js), 0 clip TTS ; Portable 173 126 989 o (SHA-256 bb81a4d7…1096a) + Installateur 173 350 450 o (SHA-256 0ae043a6…6bcd) ; LISEZMOI livré = source.. Voir TACHES-v1.15.8.md.**
+
+**v1.15.8 (filet anti-plantage + journal d'incidents) : la boucle ne meurt plus d'une exception (image sautée, tempête → menu, écran d'incident) ; erreurs.log à côté de la sauvegarde avec pile + état complet du jeu et jalons (départ, portail apparu, franchi) ; fin de tableau dénouée avant les fanfares ; filets 3D sur portail/bonus/acteur. test_v1158 46 contrôles VERT/ROUGE(40). Voir TACHES-v1.15.8.md.**
+
 **Dernière mise à jour : 25/12/2026 (v1.15.7) — retour client : « concernant le jeu original de 2014, je veux les véritables graphismes du jeu original et qu'ils ne soient pas affectés par le choix du mode graphique ». CORRECTIFS (JEU ORIGINAL SEULEMENT — tous les autres modes strictement inchangés) : (1) NOUVEAU MODULE DÉDIÉ game/js/art_original.js (ORIG2014) — de VRAIS SPRITES PIXEL fidèles à 2014 : T-Rex 44×47 (tête rectangulaire au museau en retrait, œil 2×2, queue en coin, courses A/B alternées, pose de saut, MORT = œil en croix, CLIN D'ŒIL à l'arrêt), cactus petit/moyen/grand (bras soudés, joints 4 px), PTÉRODACTYLE à deux battements AU MÊME CORPS, ROCHER (l'ajout Dinochrono dessiné dans le style), NUAGES trois bosses, LUNE pixel + mers, ÉTOILES scintillantes (12 dont croix), LIGNE D'HORIZON + CAILLOUX déterministes, POLICE PIXEL 5×7. renduMonde bifurque vers ORIG2014.monde AVANT toute lecture de style (StylesArt/MAT/Photos jamais appelés en classique) : saturation mesurée 0,0 avec CHACUN des 7 styles choisis. (2) L'ANCIENNE PASSE de pixelisation (réduction /4 + gris + posterisation) est RETIRÉE de main.js — le fond redevient l'EXACT #F7F7F7 (la posterisation falsifiait 247→255) et n'aurait plus fait que flouter les sprites fidèles. (3) HUD 2014 : rHUD bifurque vers ORIG2014.hud — « HI 00000 » + score en police pixel en haut à droite (inversés la nuit), plus POINTS/DISTANCE/pièces/vitesse·style (sonde : zéro appel Art.txt en jeu). (4) SUCCÈS INVISIBLES en classique (déblocage+save silencieux, ni toast ni son — le toast suivait les matériaux du style). Boîtes de collision INCHANGÉES (museau aligné sur le bord droit de la boîte du dino d.x+49·s ; sprites dessinés à la taille de leur boîte). test_v1157 (22 contrôles) VERT v1.15.7 / ROUGE v1.15.6 ; planche sprites contrôlée vision ×3 (queue soudée, ptéro même corps, cactus joints) + grilles ASCII ; scène jour+nuit vision PASS (« no stray colors », lune 232, étoiles). RÉGRESSIONS : test_v17 TOUS LES TESTS PASSENT (JEU ORIGINAL compris), test_v1156 TOUS LES TESTS PASSENT (route 3D/ombres), test_v1155 VERT (matières/bonus/bulles) ; 0 erreur JS partout. EXES 1.15.7.0. Voir TACHES-v1.15.7.md.**
 
 **Dernière mise à jour : 24/12/2026 (v1.15.6) — retour client (course 3D, photo animé) : « la texture de la route ne donne pas un effet réaliste, il faudrait remettre la texture d'origine ; je voudrais aussi supprimer les textures d'ombre sous les obstacles car elles ne match pas avec celles du sol où les ombres sont projetées ». CORRECTIFS (3D photo animé SEULEMENT — terrain/murets gardent la matière demandée en v1.15.5) : (1) ROUTE D'ORIGINE — la piste retrouve ses bandes alternées en APLAT (la tuile d'époque la couvrait en v1.15.5 et se lisait comme un tapis de broussaille au contrôle vision) ; le terrain garde sa tuile brute + voile (σ grain mesuré identique avant/après : 25,4) et les murets leur matière. (2) OMBRES DES OBSTACLES SUPPRIMÉES — l'ellipse plate v1.5.2 est gardée par if (st !== 5) : plus de tache sombre sous les billboards en photo animé ; l'ombre de contact du DINO reste (151 appels mesurés) ; les autres styles gardent leur ancrage (st 0 : ~110 ellipses). (3) SPRITES RETOUCHÉS — les ombres PEINTES dans les photos sont effacées au pixel près : rocher 6 525 px + coupe de pénombre (la pointe rocheuse sombre gardée, l'ombre lisse partie), caisse 17 879 px (bande droite + interstices + sous-base), tonneau 4 982 px (liserés autour du fond, bois/cerclages jamais touchés), amphore rien (confirmée propre). test_v1156 (19 contrôles) VERT v1.15.6 / ROUGE v1.15.5 (piste σ 0,0 vs 30,9 ; 0 ellipse d'obstacle vs 103 ; zones d'ombre sprites 100% transparentes vs 6 348 px). RÉGRESSION 27 suites TOUT OK après recalages consignés (test_v1155 T5.1 → présence des frames de dos inchangées ; R3 → murets texturés, la piste aplat étant couverte par test_v1156). Pied de menu rattrapé v1.15.3 → v1.15.6.**
@@ -910,7 +914,7 @@ fichier permanent « Ne pas archiver ce fichier.txt » (22/12/2026) :
    (dossier « Dinochrono - Livrables vX », zip source, TACHES-vX.md) :
    la racine du Drive ne garde que le courant. Script :
    `scripts/nettoyage_drive.py` (listes à enrichir à chaque livraison).
-État des instructions (vérifié 23/12/2026 avant ET après la v1.13.4) :
+État des instructions (vérifié 29/12/2026 avant la v1.15.8 — AUCUNE en attente) :
 - **AUCUNE instruction en attente** — le dossier ne contient que le
   fichier permanent « Ne pas archiver ce fichier.txt ». (Historique :
   « 1.txt » traitée en v1.13.2, « 2.txt » traitée en v1.13.3, toutes
@@ -920,7 +924,9 @@ fichier permanent « Ne pas archiver ce fichier.txt » (22/12/2026) :
 ### GitHub (code source + releases)
 - Dépôt (privé) : https://github.com/alexisfrlopez-debug/dinochrono
 - Releases (exe + LISEZMOI + empreintes SHA-256) :
-  - **v1.15.5 (la 3D entre dans la matière : piste/terrain/murets/décors 3D texturés, bonus « pouvoir magique » (nouvelle tuile MAGIE), étoiles de gag lisibles, 2 frames de dos 3D régénérées — DERNIÈRE)** :
+  - **v1.15.8 (filet anti-plantage + journal d'incidents — DERNIÈRE)** :
+    https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.15.8
+  - v1.15.5 (la 3D entre dans la matière : piste/terrain/murets/décors 3D texturés, bonus « pouvoir magique » (nouvelle tuile MAGIE), étoiles de gag lisibles, 2 frames de dos 3D régénérées — DERNIÈRE)** :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.15.5
   - v1.13.4 (scanlines retirées du photo animé ; brume derrière tous les décors — fin du « calque ligne d'horizon » sur les volcans ; bulles de parade à fond plat haut contraste + étagement) :
     https://github.com/alexisfrlopez-debug/dinochrono/releases/tag/v1.13.4
@@ -961,19 +967,19 @@ fichier permanent « Ne pas archiver ce fichier.txt » (22/12/2026) :
   https://drive.google.com/drive/folders/1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74
 - **Racine = uniquement le nécessaire à la suite** (nettoyage 22/12/2026,
   règle du dossier « Instructions » ci-dessus) :
-  - **Livrables v1.15.5** (2 exe + LISEZMOI — DERNIÈRE) : dossier
-    « Dinochrono - Livrables v1.15.5 » à la racine du dossier projet Drive
+  - **Livrables v1.15.8** (2 exe + LISEZMOI — DERNIÈRE) : dossier
+    « Dinochrono - Livrables v1.15.8 » à la racine du dossier projet Drive
   - **Miroir Git** :
     https://drive.google.com/drive/folders/1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X
     - `dinochrono-miroir.git` : **bundle git complet** (historique + étiquettes),
       clonable directement : `git clone dinochrono-miroir.git dinochrono`
-    - `dinochrono-source-v1.15.5.zip` : archive de la source telle que livrée
+    - `dinochrono-source-v1.15.8.zip` : archive de la source telle que livrée
   - **Tokens** (identifiants — jamais commités ; `LE-GESTE-UNIQUE.html`
     sert à renouveler les jetons OAuth)
   - **Instructions** (règle permanente ci-dessus) :
     https://drive.google.com/drive/folders/1awd0zXpm3w12vtjtZ2xRVl21nt7WJdg0
   - `REPRISE.md` (ce fichier, mis à jour par le script de synchronisation)
-    et `TACHES-v1.15.5.md` (TACHES courant)
+    et `TACHES-v1.15.8.md` (TACHES courant)
 - **ARCHIVE** (tout le reste — nettoyage du 22/12/2026) :
   https://drive.google.com/drive/folders/1YYn8cKeAP3LmPiGuDaSCJzBcp911YKgZ
   Sous-dossiers : « Livrables » (16 anciens dossiers v1.0 → v1.13.0),
@@ -993,7 +999,7 @@ fichier permanent « Ne pas archiver ce fichier.txt » (22/12/2026) :
     `/home/z/my-project/upload/physichong-4b3b7222b48c.json` (création de
     dossiers, listing, lecture) : `scripts/drive_test.py`.
 
-### Bac à sable (/home/z/my-project/)
+### Bac à sable (`/home/z/my-project/` ≡ `/home/z/projects/Jeu-Dino/` — même dossier vu par deux points de montage depuis la v1.15.8)
 ```
 (Le 21/12 18:59, le bac à sable a été réagencé : tout vit désormais à la
 RACINE — dinochrono-repo/ est vide et le .git de la racine EST le dépôt du
@@ -1040,6 +1046,7 @@ upload/            ← IDENTIFIANTS — jamais commités (exclus par .gitignore)
 ## Architecture du jeu (game/js/)
 | Fichier | Rôle |
 |---|---|
+| `journal.js` | v1.15.8 **JOURNAL D'INCIDENTS** : `erreurs.log` à côté de la sauvegarde (NW.js) — chaque erreur interceptée avec sa pile et l'état complet du jeu, jalons de progression (départ, portail apparu, franchi) ; la boucle principale (main.js `boucle`) est sous filet : image sautée, tempête → menu, écran d'incident |
 | `util.js` | maths, constantes CFG (physique du saut), difficultés DIFFICULTES (BALADE/NORMAL/SPORTIF/FURIE × espacement), sauvegarde (localStorage + `sauvegarde.json` à côté de l'exe), debug DBG |
 | `audio.js` | WebAudio synthétisé : effets + séquenceur musical 16 pas (un thème par époque) |
 | `art_core.js` | primitives cartoon, dino + licorne (`Char.draw`), items bonus, logo, portail |

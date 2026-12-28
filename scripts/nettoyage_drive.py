@@ -57,6 +57,8 @@ LIVRABLES_ANCIENS = {
     '1sysot199ISBdMTqMIFWlMTkbhK6FLIYe': 'v1.15.5',
     # v1.15.7 (25/12/2026) : la v1.15.6 laisse la racine
     '1qnowdXMBUEQafI-7vc0P7vvULQYr8z7S': 'v1.15.6',
+    # v1.15.8 (29/12/2026) : la v1.15.7 laisse la racine
+    '1mr5Xd1lsdkCErWuFJEFOz3OKVG0g3lhH': 'v1.15.7',
 }
 # --- 14 anciens TACHES (TACHES-v1.13.4.md reste à la racine) --------------
 TACHES_ANCIENS = {
@@ -81,6 +83,8 @@ TACHES_ANCIENS = {
     '1jaLx-QHLL6QunXAPqJgyfRBBYGApizU3': 'TACHES-v1.15.5.md',
     # v1.15.7 (25/12/2026) : la v1.15.6 laisse la racine
     '1ms3oPgPzEjlOJHuL7XF_egvQi2Iubt3s': 'TACHES-v1.15.6.md',
+    # v1.15.8 (29/12/2026) : la v1.15.7 laisse la racine
+    '15aS6IG3Fmt_IOFRcurAVMoqOjbxAq9II': 'TACHES-v1.15.7.md',
 }
 # --- 16 anciens zip source du Miroir Git (v1.13.4 + bundle restent) ------
 ZIPS_ANCIENS = {
@@ -106,6 +110,8 @@ ZIPS_ANCIENS = {
     '1-Y3NagqCJYtOshUnMhgSPR2hsYB0j0Y2': 'dinochrono-source-v1.15.2.zip',
     # v1.15.7 (25/12/2026) : la v1.15.6 laisse le Miroir
     '1NqwoI8guziSiZgggQBpgt3EO3GJXddIO': 'dinochrono-source-v1.15.6.zip',
+    # v1.15.8 (29/12/2026) : la v1.15.7 laisse le Miroir
+    '1Pav9RPiwp-gQtDvS0AlsmtYMC0lnyh2R': 'dinochrono-source-v1.15.7.zip',
 }
 # --- sonde d'écriture jetable (Tokens -> ARCHIVE racine) -----------------
 SONDE = ('1di_hLUoniKv6nNYPpAqKantyV8B2sgtY', 'sonde-jetable-labo.txt', TOKENS)

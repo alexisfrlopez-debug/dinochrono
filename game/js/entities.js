@@ -68,6 +68,9 @@ class Particules {
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .04, p.y - p.vy * .04); ctx.stroke();
           break;
         default:
+          /* v1.15.8 : garde-finite — ctx.arc refuse un centre non fini ou un
+             rayon nul/négatif (exception → boucle morte avant le filet) */
+          if (!isFinite(p.x) || !isFinite(p.y) || !(tt > 0)) break;
           ctx.fillStyle = p.couleur;
           ctx.beginPath(); ctx.arc(p.x, p.y, tt, 0, 7); ctx.fill();
       }

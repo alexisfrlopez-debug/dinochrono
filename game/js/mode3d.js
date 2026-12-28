@@ -307,6 +307,8 @@ const M3D = {
     if (!J.portail && !J.original
       && ((J.infini && J.dist >= J.FIN_DIST) || (!J.infini && J.dist >= J.cible))) {
       J.portail = { d: 2600 };
+      try { Journal.marqueur('portail de fin apparu (3D) — distance ' + Math.round(J.dist) + ' m, caméra '
+        + (this.vue ? '1re personne' : '3e personne')); } catch (e) { }
       Au.portail();
       J.textes.add(T('LE PORTAIL !'), J.W / 2, J.H * .5, J.pal.accent, 46);
     }
@@ -629,6 +631,7 @@ const M3D = {
         } catch (e) {
           if (!Jeu._dessinRate) Jeu._dessinRate = {};
           if (!Jeu._dessinRate[ent.fn]) { Jeu._dessinRate[ent.fn] = (e && e.message) || 'err'; console.error('granddecor ' + ent.fn, e); }
+          if (typeof Journal !== 'undefined') Journal.filet('granddecor-' + ent.fn, e);   /* v1.15.8 */
         }
         ctx.restore();
         ctx.globalAlpha = 1;
@@ -857,6 +860,9 @@ const M3D = {
       } catch (e) {
         if (!Jeu._dessinRate) Jeu._dessinRate = {};
         if (!Jeu._dessinRate[o.k]) { Jeu._dessinRate[o.k] = (e && e.message) || 'err'; console.error('obst3d ' + o.k, e); }
+        /* v1.15.8 : le filet existe toujours — et l'incident est AUSSI consigné
+           dans le journal (journal.js) : un peintre qui lâche n'est plus muet. */
+        if (typeof Journal !== 'undefined') Journal.filet('obst3d-' + o.k, e);
         Art.rr(ctx, -o.w * sc / 2, -o.h * sc, o.w * sc, o.h * sc, 8 * sc, pal.accent, '#241D33', 3 * sc);
       }
       ctx.restore();
@@ -865,13 +871,19 @@ const M3D = {
     for (const o of visibles) if (o.d >= 0) dessinerObst(o);
 
     // ----- portail -----
+    /* v1.15.8 : le portail avait le SEUL tracé 3D sans filet — tout incident
+       dans Portail.draw (matière MAGIE du style PHOTO ANIMÉ, motif, teinte)
+       tuait la boucle au moment même du franchissement, sans trace. Le
+       filet saute le sprite, consigne l'incident (journal.js) et la course
+       continue jusqu'à la carte. */
     if (J.portail) {
       const dP = J.portail.d;
       const p = this.proj(0, 0, dP);
       const fogA = this.fogO(dP);
       if (fogA > 0.02) {
         ctx.save(); ctx.globalAlpha = fogA;
-        Portail.draw(ctx, p.x, p.y, this.kObst(dP) * 1.4, J.era, J.t);
+        try { Portail.draw(ctx, p.x, p.y, this.kObst(dP) * 1.4, J.era, J.t); }
+        catch (e) { if (typeof Journal !== 'undefined') Journal.filet('portail3d', e); else console.error('portail3d', e); }
         ctx.restore(); ctx.globalAlpha = 1;
       }
     }
@@ -884,7 +896,9 @@ const M3D = {
       if (fogA <= 0.02) continue;
       ctx.save(); ctx.globalAlpha = fogA;
       ctx.translate(p.x, p.y);
-      ItemsArt.bulle(ctx, it.type, this.kObst(it.d), it.t);
+      /* v1.15.8 : filet sur les bonus (matières du PHOTO ANIMÉ comprises) */
+      try { ItemsArt.bulle(ctx, it.type, this.kObst(it.d), it.t); }
+      catch (e) { if (typeof Journal !== 'undefined') Journal.filet('item3d-' + it.type, e); else console.error('item3d', e); }
       ctx.restore(); ctx.globalAlpha = 1;
     }
 
@@ -923,6 +937,10 @@ const M3D = {
          MARIONNETTE de l'espèce avec ses POUVOIRS visibles (ailes, cornes,
          licorne) qui manquaient en photo 3D — et PLUS d'inclinaison :
          l'acteur garde son cap, droit, au saut comme au vol (retour client). */
+      /* v1.15.8 : filet sur l'acteur (photos par espèce, marionnettes) —
+         le dino doit TOUJOURS être dessiné : en cas d'incident, le repli est
+         le dessin vectoriel de dos. */
+      try {
       if (st === 5 && typeof Photos !== 'undefined' && Photos.ok) {
         Photos.dinoDessineDos(ctx, this.pk(0) * 1.12, {
           t: J.t, auSol: d.auSol, phase: d.phase, squash: d.sq,
@@ -946,6 +964,10 @@ const M3D = {
         chapeau: CHEATS.chapeau,   /* v1.11 : code déco — le melon suit en 3D */
         mort: d.mort, style: st, incline,
       });
+      }
+      } catch (e) {
+        if (typeof Journal !== 'undefined') Journal.filet('dino3d', e); else console.error('dino3d', e);
+        try { Char.drawDos(ctx, this.pk(0), { t: J.t, skin: peauDino(), auSol: d.auSol, phase: d.phase, style: st }); } catch (e2) { }
       }
       ctx.restore();
       /* v1.12 — GAG INTERACTIF de l'époque : par-dessus le dino,

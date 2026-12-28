@@ -381,7 +381,7 @@ const UI = {
     const yAction = affiche ? H * .80 : H * .66;
     Art.txt(ctx, T('APPUIE SUR  ESPACE'), W / 2, yAction, { police: F_LOGO, size: 46 * pulse, fill: '#FFFFFF', lw: 11 * s, contour: '#241D33', s });
     Art.txt(ctx, T('pour entrer dans la brèche temporelle'), W / 2, yAction + 48 * s, { police: F_UI, gras: true, size: 27, fill: '#FFF6E3', lw: 5 * s, contour: 'rgba(20,14,38,0.6)', s });
-    Art.txt(ctx, 'v1.15.7 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
+    Art.txt(ctx, 'v1.15.8 — ' + T('ESPACE : sauter (+ flèches en course 3D)'), W / 2, H - 40 * s, { police: F_UI, size: 22, fill: 'rgba(255,246,227,0.75)', s });
   },
 
   /* ---------- Élément de menu générique ---------- */
@@ -1486,8 +1486,16 @@ function pleinEcran(on) {
       if (on) win.enterFullscreen(); else win.leaveFullscreen();
       return;
     }
-    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-    else if (!on && document.exitFullscreen) document.exitFullscreen();
+    /* v1.15.8 : les promesses Fullscreen sont rattrapées — un rejet (onglet
+       non actif, document masqué) ne doit jamais remonter en erreur non
+       interceptée */
+    if (on && document.documentElement.requestFullscreen) {
+      const p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => { });
+    } else if (!on && document.exitFullscreen) {
+      const p = document.exitFullscreen();
+      if (p && p.catch) p.catch(() => { });
+    }
   } catch (e) { }
 }
 

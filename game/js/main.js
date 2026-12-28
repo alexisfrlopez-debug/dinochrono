@@ -282,8 +282,16 @@
     if (DBG.vue3d !== undefined) Save.data.opts.vue3d = U.clamp(DBG.vue3d, 0, 1);
     if (DBG.cycle !== undefined) Save.data.opts.cycle = U.clamp(DBG.cycle, 0, 2);
     if (DBG.style !== undefined) Save.data.opts.style = U.clamp(DBG.style, 0, STYLES.length - 1);
-    Jeu.init(canvas);
-    if (DBG.etat && DBG.etat !== 'joue') Jeu.etat = DBG.etat;
+    /* v1.15.8 : le démarrage est protégé — une erreur d'initialisation ne
+       laisse jamais le joueur devant un écran noir sans boucle. */
+    try {
+      Jeu.init(canvas);
+      if (DBG.etat && DBG.etat !== 'joue') Jeu.etat = DBG.etat;
+    } catch (e) {
+      try { console.error('[DINOCHRONO] démarrage', e); } catch (e2) { }
+      try { Journal.consigner('ERREUR', 'démarrage : ' + (e && e.message), (e && e.stack) || '', 'démarrage'); } catch (e2) { }
+    }
+    try { Journal.marqueur('démarrage du jeu' + (DBG.etat ? ' (debug ?etat=' + DBG.etat + ')' : '')); } catch (e) { }
     try { if (window.nw && Save.data.opts.plein) pleinEcran(true); } catch (e) { }
 
     window.addEventListener('keydown', surToucheBas);
@@ -300,7 +308,112 @@
     requestAnimationFrame(boucle);
   }
 
+  /* ---------- v1.15.8 : FILET ANTI-PLANTAGE ----------
+     Retour client : « le jeu plante en version 3D, tableau western, quand on
+     arrive au portail de fin de tableau ». La boucle n'avait AUCUNE
+     protection : une seule exception dans une seule image (peintre, image,
+     audio, valeur hors bornes…) empêchait le requestAnimationFrame suivant et
+     le jeu se figeait DÉFINITIVEMENT, sans message ni trace. Désormais :
+       • l'image suivante est demandée AVANT le travail : la boucle ne peut
+         plus mourir d'une exception ;
+       • l'image fautive est sautée, l'erreur est CONSIGNÉE dans le journal
+         (erreurs.log, avec l'état complet du jeu — cf. journal.js) et un
+         bandeau prévient le joueur ;
+       • l'état du canvas est remis à zéro (save() non rendus, alpha, filtre,
+         composition — sinon l'image suivante héritait d'un contexte cassé) ;
+       • TEMPÊTE d'erreurs (≥ 24 en moins de 2 s : la scène elle-même est
+         corrompue et chaque image retombe) : la partie est ramenée au menu,
+         proprement — le joueur n'est jamais laissé devant un écran figé. */
+  const TEMPETE_SEUIL = 24, TEMPETE_FENETRE = 2000;
+  let errHorodatages = [];
+  function remettreCanvas() {
+    try {
+      const ctx = Jeu.ctx;
+      for (let i = 0; i < 16; i++) ctx.restore();          /* no-op quand la pile est vide */
+      ctx.setTransform(Jeu.dpr, 0, 0, Jeu.dpr, 0, 0);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      ctx.filter = 'none';
+      ctx.shadowBlur = 0; ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+      ctx.lineJoin = 'miter'; ctx.lineCap = 'butt'; ctx.miterLimit = 10;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'ltr';
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';
+      ctx.font = '10px sans-serif';
+    } catch (e) { }
+  }
+  function retourMenuSecurite() {
+    try {
+      Journal.marqueur('TEMPÊTE d\'erreurs : retour au menu de sécurité');
+      if (Jeu.restaurerStyle) Jeu.restaurerStyle();
+      Jeu.portail = null; Jeu.pouvoir = null; Jeu.cine = null; Jeu.defaiteCine = null; Jeu.trans = null;
+      Jeu.obstacles.length = 0; Jeu.items.length = 0;
+      if (Jeu.particules) Jeu.particules.liste.length = 0;
+      if (Jeu.textes) Jeu.textes.liste.length = 0;
+      if (Jeu.etiquettes) Jeu.etiquettes.liste.length = 0;
+      const d = Jeu.dino;
+      d.mort = false; d.vol = false; d.auSol = true; d.alt = 0; d.vy = 0; d.zw = 0; d.maintenu = false;
+      Jeu.secousse = 0; Jeu.flashEre = 0;
+      Jeu.mode3d = false; Jeu.infini = false; Jeu.original = false; Jeu.delire = false;
+      Jeu.etat = 'menu';
+      if (typeof UI !== 'undefined') { UI.focus = 0; UI.bas = false; UI.toasts.length = 0; }
+      try { Au.musiqueStop(); Au.ambStop(); Au.foule(false); } catch (e) { }
+      if (typeof UI !== 'undefined') UI.bandeau(T('Incidents répétés : retour au menu (détails dans erreurs.log)'), 5);
+    } catch (e) { try { console.error('[DINOCHRONO] retour de sécurité', e); } catch (e2) { } }
+  }
+  /* après une tempête, l'erreur qui persiste (scène réellement corrompue) est
+     CONDENSÉE dans le journal (1 ligne pour 25) et le menu de sécurité n'est
+     retenté qu'une fois par 10 s — jamais d'inondation du fichier */
+  let derniereTempete = -1e9;
+  /* erreur PERMANENTE : l'incident survit au retour au menu (chaque image
+     retombe) — l'écran d'incident est peint en dessin brut, sans un seul
+     peintre du jeu, et ESPACE retente une remise à zéro */
+  let errPermanente = false;
+  function ecranIncident() {
+    try {
+      remettreCanvas();
+      const ctx = Jeu.ctx, W = Jeu.W, H = Jeu.H, s = Jeu.s;
+      ctx.fillStyle = '#140E26'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#FFF6E3'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 ' + Math.round(40 * s) + 'px "Baloo 2", sans-serif';
+      ctx.fillText(T('Oups : incidents répétés'), W / 2, H * .40);
+      ctx.font = '400 ' + Math.round(22 * s) + 'px "Baloo 2", sans-serif';
+      ctx.fillText(T('Les détails sont dans erreurs.log, à côté de la sauvegarde'), W / 2, H * .48);
+      /* le dossier réel du journal (repli du dossier de données quand le dossier
+         de l'exe n'est pas accessible en écriture — installateur) */
+      let dossier = '';
+      try { dossier = Journal.dossier(); } catch (e) { }
+      if (dossier) {
+        ctx.globalAlpha = .8;
+        ctx.font = '400 ' + Math.round(17 * s) + 'px "Baloo 2", sans-serif';
+        let aff = dossier;
+        if (aff.length > 90) aff = '…' + aff.slice(-88);
+        ctx.fillText(aff, W / 2, H * .535);
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = '#4DE1A0';
+      ctx.font = '700 ' + Math.round(24 * s) + 'px "Baloo 2", sans-serif';
+      ctx.fillText(T('ESPACE : retour au menu'), W / 2, H * .61);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    } catch (e) { }
+  }
+  function nouvelleChance() { errHorodatages.length = 0; derniereTempete = -1e9; retourMenuSecurite(); }
+  function surErreur(e, origine) {
+    const mtn = performance.now();
+    errHorodatages.push(mtn);
+    errHorodatages = errHorodatages.filter((t) => mtn - t < TEMPETE_FENETRE);
+    Jeu.errsImage++;
+    remettreCanvas();
+    const condensee = (mtn - derniereTempete) < 10000;
+    try { Journal.erreur(e, origine, condensee); } catch (e2) { try { console.error(e); } catch (e3) { } }
+    if (errHorodatages.length >= TEMPETE_SEUIL) {
+      errHorodatages.length = 0;
+      if (!condensee) { derniereTempete = mtn; retourMenuSecurite(); }
+      else errPermanente = true;   /* 2e tempête en moins de 10 s : le retour au menu n'a rien réglé */
+    }
+  }
+
   function boucle(ts) {
+    requestAnimationFrame(boucle);   /* v1.15.8 : AVANT tout travail — la boucle ne meurt plus */
+    try {
     if (redimT > 0) { redimT--; if (redimT === 0) Jeu.redim(); }
     const dt = Math.min(((ts || 0) - derniere) / 1000, 0.033) || 0.016;
     derniere = ts || 0;
@@ -325,7 +438,9 @@
     UI.rendu(ctx, true);
 
     if (DBG.bot && Jeu.etat === 'joue') Jeu.dino.maintenu = Jeu.botAppui > 0;
-    requestAnimationFrame(boucle);
+    Jeu.frames++;                  /* v1.15.8 : images rendues sans incident */
+    errPermanente = false;
+    } catch (e) { surErreur(e, 'boucle'); if (errPermanente) ecranIncident(); }
   }
 
   /* ---------- Entrées ---------- */
@@ -355,6 +470,7 @@
     if (ev.code === 'Space') {
       ev.preventDefault();
       if (ev.repeat) return;
+      if (errPermanente) { nouvelleChance(); return; }   /* v1.15.8 : écran d'incident */
       Au.ensure();
       if (Jeu.etat === 'joue') { Jeu.espaceBas(); Jeu.dino.maintenu = true; }
       else UI.espaceBas();
@@ -410,6 +526,7 @@
   }
 
   function surPointeurBas(ev) {
+    if (errPermanente) { nouvelleChance(); return; }   /* v1.15.8 : écran d'incident */
     Au.ensure();
     if (Jeu.etat === 'joue') { Jeu.espaceBas(); Jeu.dino.maintenu = true; return; }
     if (Jeu.etat === 'intro') { Jeu.introT = 99; return; }

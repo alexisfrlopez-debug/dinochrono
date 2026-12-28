@@ -21,12 +21,12 @@ REPO=/home/z/my-project/work/dinochrono   # correctif v1.13 : le dépôt vit ici
                                            # depuis le recyclage du bac à sable
 DL=/home/z/my-project/download
 ETAT=$DL/.sync-etat.json
-VERSION=v1.15.7
+VERSION=v1.15.8
 GITHUB_URL=https://github.com/alexisfrlopez-debug/dinochrono.git
 DRIVE_PROJET=1o2aX_DhthlXQiKxo5vNt8-zB9q7lJZ74     # racine du dossier projet Drive
 DRIVE_MIROIR=1r61byfrFNmuK3Eb-tfhKuMnKpvW0bp6X      # « Dinochrono - Miroir Git »
 BUNDLE=$DL/dinochrono-miroir.git
-SRCZIP=$DL/dinochrono-source-v1.15.7.zip
+SRCZIP=$DL/dinochrono-source-v1.15.8.zip
 
 PHASE=tout
 FORCE=0
@@ -119,7 +119,7 @@ phase_miroir() {
   # Nettoyage 22/12/2026 (règle du dossier « Instructions » du Drive) : les
   # anciens TACHES-vX.md sont archivés sur le Drive (ARCHIVE/TACHES) — ne
   # synchroniser que le TACHES COURANT à la racine du dossier projet.
-  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.15.7.md" taches_v1157 "Drive      : TACHES-v1.15.7.md (racine)"
+  sync_fichier "$DRIVE_PROJET"  "$REPO/docs/TACHES-v1.15.8.md" taches_v1158 "Drive      : TACHES-v1.15.8.md (racine)"
 }
 
 # ---- phase 3 : livrables Drive -------------------------------------------

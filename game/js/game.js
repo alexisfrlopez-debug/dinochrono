@@ -44,6 +44,7 @@ const Jeu = {
   prochObst: 1.4, prochItem: 4, prochainFeu: 0, prochainAmb: 0, ambType: 'feuilles',
   anachroQueue: [], ligneMort: '', mortT: 0, introT: 0, carteT: 0,
   pouvoir: null, portail: null, secousse: 0, flashEre: 0, tempsSansSauv: 0,
+  frames: 0, errsImage: 0,   /* v1.15.8 : images rendues / incidents interceptés (journal) */
   /* v1.9 : DÉLIRE GRAPHIQUE (course infinie + palettes qui changent le style)
      et transitions PROGRESSIVES entre tableaux (course infinie) ;
      v1.10 : obstacles/PERSONNAGES rencontrés (pour la cinématique de fin) */
@@ -392,6 +393,10 @@ const Jeu = {
     if (DBG.difficulte !== undefined) Save.data.opts.difficulte = U.clamp(DBG.difficulte, 0, 3);
     if (DBG.accel !== undefined) Save.data.opts.accel = !!DBG.accel;
     if (this.delire && typeof UI !== 'undefined') UI.bandeau(T('DÉLIRE GRAPHIQUE : ramasse les palettes !'), 3.6);
+    /* v1.15.8 : jalon du journal d'incidents (cf. journal.js) */
+    try { Journal.marqueur('départ ' + (this.mode3d ? 'COURSE 3D ' : '') + (this.original ? 'JEU ORIGINAL'
+      : this.infini ? 'COURSE INFINIE' : 'tableau ' + this.niveau + ' (' + (this.era && this.era.id) + ')')
+      + (this.mode3d && typeof M3D !== 'undefined' ? ' — caméra ' + (M3D.vue ? '1re personne' : '3e personne') : '')); } catch (e) { }
   },
 
   /* v1.9 — restitue le style graphique choisi par le joueur après un run
@@ -786,6 +791,7 @@ const Jeu = {
     if (!this.portail && !this.original
       && ((this.infini && this.dist >= this.FIN_DIST) || (!this.infini && this.dist >= this.cible))) {
       this.portail = { x: this.W + 150 * this.s };
+      try { Journal.marqueur('portail de fin apparu (2D) — distance ' + Math.round(this.dist) + ' m'); } catch (e) { }
       Au.portail();
       this.textes.add(this.infini ? T('LE PORTAIL DE FIN !') : T('LE PORTAIL !'), this.W / 2, this.gy - 260 * this.s, this.pal.accent, 46);
     }
@@ -1088,27 +1094,40 @@ const Jeu = {
   },
 
   finNiveau() {
+    /* v1.15.8 (retour client : « le jeu plante en 3D, tableau western, quand
+       on arrive au portail de fin de tableau ») : LE DÉNOUEMENT D'ABORD —
+       points, record, état et sauvegarde sont posés AVANT tout habillage.
+       Avant, un incident dans un effet sonore ou un succès (aucun try/catch)
+       laissait la partie « en jouant » les pieds dans le portail, l'exception
+       relancée à chaque image par le même franchissement. Désormais chaque
+       habillage est isolé, journalisé (journal.js) et ne peut rien casser ;
+       et la boucle principale elle-même est protégée (main.js surErreur). */
     this.bonusPts += 100;
     this.pts = Math.floor(this.dist) + this.bonusPts;
-    Au.musiqueStop(); Au.niveauFini(); Au.ambStop();
     const b = Save.data.best[this.niveau] || {};
     if (this.pts > (b.pts || 0)) Save.data.best[this.niveau] = { pts: this.pts, dist: Math.floor(this.dist) };
     this.carteT = 0;
-    if (this.niveau >= 5) this.succes('ere5');
-    if (Save.data.opts.vitesse >= 1.5) this.succes('turbo');
-    if (Save.data.opts.difficulte >= 3) this.succes('furie');
-    if (this.pts >= 1000) this.succes('mille_points');
-    if (this.niveau >= 10) {
-      Save.data.aventureFinie = true;
-      this.succes('fin');
-      this.etat = 'victoire';
-      Au.gagne();
-      for (let i = 0; i < 40; i++) this.confetti();
-    } else {
-      Save.data.debloque = Math.max(Save.data.debloque, this.niveau + 1);
-      this.etat = 'finNiveau';
-    }
+    const victoire = this.niveau >= 10;
+    if (victoire) Save.data.aventureFinie = true;
+    else Save.data.debloque = Math.max(Save.data.debloque, this.niveau + 1);
+    this.etat = victoire ? 'victoire' : 'finNiveau';
     Save.save();
+    try { Journal.marqueur('portail de fin FRANCHI — ' + (this.mode3d ? '3D ' : '2D ') + 'tableau ' + this.niveau
+      + ' (' + (this.era && this.era.id) + ') terminé, ' + Math.round(this.dist) + ' m, ' + this.pts + ' pts'
+      + (victoire ? ' — AVENTURE TERMINÉE' : '')); } catch (e) { }
+    try { Au.musiqueStop(); Au.niveauFini(); Au.ambStop(); }
+    catch (e) { try { Journal.erreur(e, 'finNiveau/son'); } catch (e2) { } }
+    try {
+      if (this.niveau >= 5) this.succes('ere5');
+      if (Save.data.opts.vitesse >= 1.5) this.succes('turbo');
+      if (Save.data.opts.difficulte >= 3) this.succes('furie');
+      if (this.pts >= 1000) this.succes('mille_points');
+      if (victoire) {
+        this.succes('fin');
+        Au.gagne();
+        for (let i = 0; i < 40; i++) this.confetti();
+      }
+    } catch (e) { try { Journal.erreur(e, 'finNiveau/succès'); } catch (e2) { } }
   },
 
   /* v1.10 — FIN DE LA COURSE INFINIE : le portail de fin est franchi après
@@ -1135,6 +1154,7 @@ const Jeu = {
       scroll: 0,
     };
     this.etat = 'cinematique';
+    try { Journal.marqueur('PORTAIL DE FIN de la course infinie franchi — ' + Math.floor(this.dist) + ' m, cinématique'); } catch (e) { }
     Au.foule(true);   /* v1.13 : le public de la parade du temps */
     this.portail = null;
     this.defaiteCine = null;   /* v1.11 : la course est finie en gloire, pas en défaite */
